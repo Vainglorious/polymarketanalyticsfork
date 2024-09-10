@@ -5,9 +5,10 @@ import { Toaster } from '@/components/ui/Toasts/toaster';
 import { PropsWithChildren, Suspense } from 'react';
 import { getURL } from '@/utils/helpers';
 import 'styles/main.css';
+import { Analytics } from '@vercel/analytics/react';
 
-const title = 'Next.js Subscription Starter';
-const description = 'Brought to you by Vercel, Stripe, and Supabase.';
+const title = 'Primo Analytics';
+const description = 'Polymarket data, dashboard, and analytics.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(getURL()),
@@ -29,6 +30,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
           className="min-h-[calc(100dvh-4rem)] md:min-h[calc(100dvh-5rem)]"
         >
           {children}
+          <Analytics />
         </main>
         <Footer />
         <Suspense>

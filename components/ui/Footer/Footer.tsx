@@ -6,7 +6,7 @@ import GitHub from '@/components/icons/GitHub';
 export default function Footer() {
   return (
     <footer className="mx-auto max-w-[1920px] px-6 bg-zinc-900">
-      <div className="grid grid-cols-1 gap-8 py-12 text-white transition-colors duration-150 border-b lg:grid-cols-12 border-zinc-600 bg-zinc-900">
+      {/* <div className="grid grid-cols-1 gap-8 py-12 text-white transition-colors duration-150 border-b lg:grid-cols-12 border-zinc-600 bg-zinc-900">
         <div className="col-span-1 lg:col-span-2">
           <Link
             href="/"
@@ -89,19 +89,33 @@ export default function Footer() {
             </a>
           </div>
         </div>
-      </div>
+      </div> */}
       <div className="flex flex-col items-center justify-between py-12 space-y-4 md:flex-row bg-zinc-900">
         <div>
           <span>
-            &copy; {new Date().getFullYear()} ACME, Inc. All rights reserved.
+            &copy; {new Date().getFullYear()}{' '}
+            <a
+              href="https://primodata.org"
+              className="text-white underline"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Primo Data
+            </a>
+            . All rights reserved.
           </span>
         </div>
         <div className="flex items-center">
-          <span className="text-white">Crafted by</span>
-          <a href="https://vercel.com" aria-label="Vercel.com Link">
+          <span className="text-white">Crafted by Primo Data</span>
+          <a
+            href="https://x.com/primo_data"
+            aria-label="Primo Data Link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <img
-              src="/vercel.svg"
-              alt="Vercel.com Logo"
+              src="/twitter.svg"
+              alt="Twitter Logo"
               className="inline-block h-6 ml-4 text-white"
             />
           </a>
