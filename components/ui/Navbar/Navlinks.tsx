@@ -56,8 +56,7 @@ export default function Navlinks({ user }: NavlinksProps) {
           </div>
           <div className="flex items-center md:hidden">
             <Button
-              variant="ghost"
-              size="icon"
+              variant="flat"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
               <MenuIcon className="h-6 w-6" />
