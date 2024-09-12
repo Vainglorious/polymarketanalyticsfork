@@ -82,7 +82,7 @@ export default function Pricing({ user, products, subscription }: Props) {
 
   return (
     <div>
-      {products.map((product) => {
+      {/* {products.map((product) => {
         const price = product?.prices?.find(
           (price) => price.interval === billingInterval
         );
@@ -107,7 +107,7 @@ export default function Pricing({ user, products, subscription }: Props) {
             />
           </div>
         );
-      })}
+      })} */}
 
       <Dashboard subscription={subscription} />
     </div>

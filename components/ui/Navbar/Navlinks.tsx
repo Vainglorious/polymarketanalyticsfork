@@ -28,7 +28,7 @@ export default function Navlinks({ user }: NavlinksProps) {
             </Link>
             <span className="text-xl font-bold ml-2">Polymarket Analytics</span>
           </div>
-          <div className="hidden md:flex md:items-center md:space-x-8">
+          {/* <div className="hidden md:flex md:items-center md:space-x-8">
             {user ? (
               <>
                 <Link href="/account" className="">
@@ -46,7 +46,7 @@ export default function Navlinks({ user }: NavlinksProps) {
                 Sign In
               </Link>
             )}
-          </div>
+          </div> */}
           <div className="flex items-center md:hidden">
             <Button
               variant="flat"
@@ -60,7 +60,7 @@ export default function Navlinks({ user }: NavlinksProps) {
       </div>
 
       {/* Mobile menu */}
-      {mobileMenuOpen && (
+      {/* {mobileMenuOpen && (
         <div className="md:hidden">
           <div className="pt-2 pb-3 space-y-1">
             {user ? (
@@ -91,7 +91,7 @@ export default function Navlinks({ user }: NavlinksProps) {
             )}
           </div>
         </div>
-      )}
+      )} */}
     </header>
   );
 }
