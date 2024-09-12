@@ -21,29 +21,26 @@ import {
   TableHead,
   TableHeader,
   TableRow
-} from '@/components/ui/Dashboard/table';
+} from './table';
 
-import { Button } from '@/components/ui/Dashboard/button';
+import { Button } from './button';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue
-} from '@/components/ui/Dashboard/select';
+} from './select';
 
-interface TraderData {
-  trader: string;
-  trader_name?: string;
-}
+import { Card, CardContent } from './card'; // Add this import
 
-// Update the DataTableProps to use TraderData
-interface DataTableProps<TData extends TraderData, TValue> {
+// Remove TraderData interface
+interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
 }
 
-export function DataTable<TData extends TraderData, TValue>({
+export function DataTable<TData, TValue>({
   columns,
   data
 }: DataTableProps<TData, TValue>) {
@@ -78,16 +75,23 @@ export function DataTable<TData extends TraderData, TValue>({
 
   return (
     <div>
-      <div className="rounded-md border">
+      {/* Table view for larger screens */}
+      <div className="rounded-md border hidden sm:block">
         <Table className="text-xs">
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
+                  // Skip Trader and Trader Name columns
+                  if (
+                    header.id === 'trader' ||
+                    header.id === 'trader_name' ||
+                    header.id === 'question_slug'
+                  ) {
+                    return null;
+                  }
                   return (
                     <TableHead key={header.id} className="h-16">
-                      {' '}
-                      {/* Added class for height control */}
                       {header.isPlaceholder
                         ? null
                         : flexRender(
@@ -108,36 +112,44 @@ export function DataTable<TData extends TraderData, TValue>({
                   data-state={row.getIsSelected() && 'selected'}
                 >
                   {row.getVisibleCells().map((cell) => {
-                    // Check if the cell is for the 'trader' column
-                    if (cell.column.id === 'trader') {
-                      const trader = row.getValue('trader'); // Get the trader value
-                      const displayName =
-                        (row.original as TraderData)?.trader_name || trader; // Assert type
+                    // Skip Trader and Trader Name cells
+                    if (
+                      cell.column.id === 'trader' ||
+                      cell.column.id === 'trader_name' ||
+                      cell.column.id === 'question_slug'
+                    ) {
+                      return null;
+                    }
+                    const isNumberColumn = typeof cell.getValue() === 'number';
+
+                    // Add special handling for the question column
+                    if (cell.column.id === 'question') {
                       return (
                         <TableCell key={cell.id} className="py-1">
                           <a
-                            href={`https://polymarket.com/profile/${trader}`}
+                            href={`https://polymarket.com/event/${row.getValue('question_slug')}`}
+                            className="text-sm text-blue-600 hover:underline"
                             target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-blue-500 hover:text-blue-700"
                           >
-                            {displayName as string}{' '}
-                            {/* Ensure displayName is treated as a string */}
+                            {row.getValue('question')}
                           </a>
                         </TableCell>
                       );
                     }
-                    // Render other cells normally
-                    const isNumberColumn =
-                      typeof row.getValue(cell.column.id) === 'number'; // Check if the cell value is a number
 
                     return (
                       <TableCell
                         key={cell.id}
-                        className={isNumberColumn ? 'text-right py-1' : 'py-1'}
+                        className={`${isNumberColumn ? 'text-right' : ''} py-1 ${
+                          cell.column.id.includes('gain')
+                            ? Number(cell.getValue()) > 0
+                              ? 'text-green-600'
+                              : Number(cell.getValue()) < 0
+                                ? 'text-red-600'
+                                : 'text-gray-900'
+                            : 'text-gray-900'
+                        }`}
                       >
-                        {' '}
-                        {/* Added class for right alignment */}
                         {flexRender(
                           cell.column.columnDef.cell,
                           cell.getContext()
@@ -160,6 +172,82 @@ export function DataTable<TData extends TraderData, TValue>({
           </TableBody>
         </Table>
       </div>
+
+      {/* Card view for mobile screens */}
+      <div className="sm:hidden space-y-4">
+        {table.getRowModel().rows.map((row) => (
+          <Card key={row.id} className="overflow-hidden">
+            <CardContent className="p-4">
+              {row.getVisibleCells().map((cell) => {
+                // Skip Trader and Trader Name cells
+                if (
+                  cell.column.id === 'trader' ||
+                  cell.column.id === 'trader_name' ||
+                  cell.column.id === 'question_slug'
+                ) {
+                  return null;
+                }
+                const column = cell.column.columnDef as ColumnDef<
+                  TData,
+                  TValue
+                >;
+                const header =
+                  typeof column.header === 'function'
+                    ? column.header({ column } as any)
+                    : column.header;
+
+                const headerText =
+                  typeof header === 'string'
+                    ? header
+                    : header?.props?.children?.[0] || column.id;
+
+                // Remove special handling for trader
+                // Keep special handling for question
+                if (cell.column.id === 'question') {
+                  return (
+                    <div key={cell.id} className="mb-3">
+                      <a
+                        href={`https://polymarket.com/event/${row.getValue('question_slug')}`}
+                        className="text-sm text-blue-600 hover:underline"
+                        target="_blank"
+                      >
+                        {row.getValue('question')}
+                      </a>
+                    </div>
+                  );
+                }
+
+                // For other fields
+                return (
+                  <div key={cell.id} className="flex justify-between py-1">
+                    <span className="text-sm font-medium text-gray-500">
+                      {headerText}:
+                    </span>
+                    <span
+                      className={`text-sm font-semibold ${
+                        cell.column.id.includes('gain')
+                          ? Number(cell.getValue()) > 0
+                            ? 'text-green-600'
+                            : Number(cell.getValue()) < 0
+                              ? 'text-red-600'
+                              : 'text-gray-900'
+                          : 'text-gray-900'
+                      }`}
+                    >
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext()
+                      )}
+                    </span>
+                  </div>
+                );
+              })}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      {/* Pagination controls */}
       <div className="flex items-center justify-between space-x-2 py-4">
         <div className="flex items-center space-x-2">
           <p className="text-sm font-medium">Rows per page</p>

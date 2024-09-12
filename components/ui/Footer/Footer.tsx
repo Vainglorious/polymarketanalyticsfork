@@ -90,7 +90,7 @@ export default function Footer() {
           </div>
         </div>
       </div> */}
-      <div className="flex flex-col items-center justify-between py-12 space-y-4 md:flex-row bg-zinc-900">
+      <div className="flex flex-col items-center justify-between py-12 space-y-4 md:flex-row bg-zinc-900 text-white">
         <div>
           <span>
             &copy; {new Date().getFullYear()}{' '}
@@ -106,7 +106,7 @@ export default function Footer() {
           </span>
         </div>
         <div className="flex items-center">
-          <span className="text-white">Crafted by Primo Data</span>
+          <span className="text-white">Created by Primo Data</span>
           <a
             href="https://x.com/primo_data"
             aria-label="Primo Data Link"
@@ -116,7 +116,7 @@ export default function Footer() {
             <img
               src="/twitter.svg"
               alt="Twitter Logo"
-              className="inline-block h-6 ml-4 text-white"
+              className="inline-block h-6 ml-4 text-white bg-white rounded-full p-1"
             />
           </a>
         </div>

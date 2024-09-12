@@ -9,13 +9,28 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
-    const { data: user_trades, error } = await supabase
-      .from('user_markets')
-      .select('*');
+    const { trader } = await request.json();
+
+    let query = supabase.from('user_markets').select('*');
+
+    if (trader && trader !== 'all') {
+      query = query.eq('trader_name', trader);
+    }
+
+    const { data: user_trades, error } = await query;
+
+    if (error) {
+      throw error;
+    }
+
     return Response.json({ data: user_trades });
   } catch (error) {
-    console.log('Error running query');
+    console.error('Error running query:', error);
+    return Response.json(
+      { error: 'An error occurred while fetching data' },
+      { status: 500 }
+    );
   }
 }

@@ -2,7 +2,7 @@
 
 import { ColumnDef } from '@tanstack/react-table';
 import { ArrowUpDown } from 'lucide-react';
-import { Button } from '@/components/ui/Dashboard/button';
+import { Button } from './button';
 
 export type Item = {
   trader: string;
@@ -15,6 +15,7 @@ export type Item = {
   realized_gain_pct: number;
   unrealized_gain_pct: number;
   last_trade_dttm: Date;
+  question_slug: string;
 };
 
 export const columns: ColumnDef<Item>[] = [
@@ -43,6 +44,21 @@ export const columns: ColumnDef<Item>[] = [
           className="text-xs  whitespace-normal"
         >
           Bet
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    }
+  },
+  {
+    accessorKey: 'question_slug',
+    header: ({ column }) => {
+      return (
+        <Button
+          variant="ghost"
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="text-xs  whitespace-normal"
+        >
+          Slug
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );

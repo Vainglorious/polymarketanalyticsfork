@@ -42,7 +42,7 @@ export default function SignUp({ allowEmail, redirectMethod }: SignUpProps) {
               autoCapitalize="none"
               autoComplete="email"
               autoCorrect="off"
-              className="w-full p-3 rounded-md bg-zinc-800"
+              className="w-full p-3 rounded-md bg-zinc-200"
             />
             <label htmlFor="password">Password</label>
             <input
@@ -51,13 +51,13 @@ export default function SignUp({ allowEmail, redirectMethod }: SignUpProps) {
               type="password"
               name="password"
               autoComplete="current-password"
-              className="w-full p-3 rounded-md bg-zinc-800"
+              className="w-full p-3 rounded-md bg-zinc-200"
             />
           </div>
           <Button
             variant="slim"
             type="submit"
-            className="mt-1"
+            className="mt-1 bg-blue-600 text-white"
             loading={isSubmitting}
           >
             Sign up
@@ -66,7 +66,10 @@ export default function SignUp({ allowEmail, redirectMethod }: SignUpProps) {
       </form>
       <p>Already have an account?</p>
       <p>
-        <Link href="/signin/password_signin" className="font-light text-sm">
+        <Link
+          href="/signin/password_signin"
+          className="text-blue-600 text-sm underline"
+        >
           Sign in with email and password
         </Link>
       </p>

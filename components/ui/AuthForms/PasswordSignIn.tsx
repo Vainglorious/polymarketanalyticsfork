@@ -44,7 +44,7 @@ export default function PasswordSignIn({
               autoCapitalize="none"
               autoComplete="email"
               autoCorrect="off"
-              className="w-full p-3 rounded-md bg-zinc-800"
+              className="w-full p-3 rounded-md bg-zinc-200"
             />
             <label htmlFor="password">Password</label>
             <input
@@ -53,13 +53,13 @@ export default function PasswordSignIn({
               type="password"
               name="password"
               autoComplete="current-password"
-              className="w-full p-3 rounded-md bg-zinc-800"
+              className="w-full p-3 rounded-md bg-zinc-200"
             />
           </div>
           <Button
             variant="slim"
             type="submit"
-            className="mt-1"
+            className="mt-1 bg-blue-600 text-white"
             loading={isSubmitting}
           >
             Sign in
@@ -79,7 +79,7 @@ export default function PasswordSignIn({
         </p>
       )} */}
       <p>
-        <Link href="/signin/signup" className="font-light text-sm">
+        <Link href="/signin/signup" className="text-blue-600 text-sm underline">
           Don't have an account? Sign up
         </Link>
       </p>

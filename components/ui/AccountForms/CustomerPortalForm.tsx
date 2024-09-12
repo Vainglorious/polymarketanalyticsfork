@@ -59,6 +59,7 @@ export default function CustomerPortalForm({ subscription }: Props) {
             variant="slim"
             onClick={handleStripePortalRequest}
             loading={isSubmitting}
+            className="bg-blue-500 hover:bg-blue-600 text-white"
           >
             Open customer portal
           </Button>
