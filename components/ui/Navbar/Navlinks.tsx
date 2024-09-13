@@ -28,7 +28,7 @@ export default function Navlinks({ user }: NavlinksProps) {
             </Link>
             <span className="text-xl font-bold ml-2">Polymarket Analytics</span>
           </div>
-          {/* <div className="hidden md:flex md:items-center md:space-x-8">
+          <div className="hidden md:flex md:items-center md:space-x-8">
             {user ? (
               <>
                 <Link href="/account" className="">
@@ -42,11 +42,12 @@ export default function Navlinks({ user }: NavlinksProps) {
                 </form>
               </>
             ) : (
-              <Link href="/signin" className="">
-                Sign In
-              </Link>
+              // <Link href="/signin" className="">
+              //   Sign In
+              // </Link>
+              <></>
             )}
-          </div> */}
+          </div>
           <div className="flex items-center md:hidden">
             <Button
               variant="flat"
