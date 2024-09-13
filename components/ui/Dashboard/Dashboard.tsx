@@ -33,6 +33,8 @@ import { format, startOfMonth } from 'date-fns';
 import { Tables } from '@/types_db';
 import { useRouter } from 'next/navigation';
 
+type Price = Tables<'prices'>;
+
 interface Item {
   question: string;
   trader: string;
@@ -472,7 +474,7 @@ const chartConfig = {
 
 type Subscription = Tables<'subscriptions'>;
 type Product = Tables<'products'>;
-type Price = Tables<'prices'>;
+type ProductWithPrices = Product & { prices: Price[] };
 interface PriceWithProduct extends Price {
   products: Product | null;
 }
@@ -482,9 +484,17 @@ interface SubscriptionWithProduct extends Subscription {
 
 interface DashboardProps {
   subscription: SubscriptionWithProduct | null;
+  products: ProductWithPrices[];
+  handleStripeCheckout: (price: Price) => Promise<void>;
+  priceIdLoading: string | undefined;
 }
 
-export function Dashboard({ subscription }: DashboardProps) {
+export function Dashboard({
+  subscription,
+  products,
+  handleStripeCheckout,
+  priceIdLoading
+}: DashboardProps) {
   const router = useRouter();
   const [items, setItems] = useState<Item[]>([]);
   const [selectedTraderName, setSelectedTraderName] =
@@ -559,6 +569,17 @@ export function Dashboard({ subscription }: DashboardProps) {
 
   const isSubscribed = !!subscription;
 
+  // Add this function to get the first available price
+  const getFirstAvailablePrice = (): Price | null => {
+    for (const product of products) {
+      const monthlyPrice = product.prices.find(
+        (price) => price.interval === 'month'
+      );
+      if (monthlyPrice) return monthlyPrice;
+    }
+    return null;
+  };
+
   return (
     <main className="flex-grow bg-gray-100">
       <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
@@ -589,13 +610,21 @@ export function Dashboard({ subscription }: DashboardProps) {
             <div className="flex items-center space-x-2">
               {!isSubscribed && (
                 <button
-                  className="px-4 py-2 bg-gray-500 text-white rounded"
+                  className="px-4 py-2 bg-blue-300 text-white rounded"
                   onClick={() => {
-                    router.push('/signin/signup');
+                    const price = getFirstAvailablePrice();
+                    if (price) {
+                      handleStripeCheckout(price);
+                    } else {
+                      console.error('No available price found');
+                    }
                   }}
+                  // disabled={!getFirstAvailablePrice() || !!priceIdLoading}
                   disabled
                 >
-                  Subscribe to see all traders (Coming Soon...)
+                  {priceIdLoading
+                    ? 'Loading...'
+                    : 'Subscribe to see all traders (Coming Soon)'}
                 </button>
               )}
             </div>
