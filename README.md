@@ -23,7 +23,7 @@ The all-in-one starter kit for high-performance SaaS applications. Test.
 
 When deploying this template, the sequence of steps is important. Follow the steps below in order to get up and running.
 
-### Initiate Deployment
+### Initiate Deploymentttt
 
 #### Vercel Deploy Button
 
