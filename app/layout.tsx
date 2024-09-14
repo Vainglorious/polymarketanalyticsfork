@@ -1,32 +1,50 @@
 import { Metadata } from 'next';
 import Footer from '@/components/ui/Footer';
 import Navbar from '@/components/ui/Navbar';
-// import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/Toasts/toaster';
 import { PropsWithChildren, Suspense } from 'react';
-import { getURL } from '@/utils/helpers';
 import 'styles/main.css';
 import { Analytics } from '@vercel/analytics/react';
 
-const title = 'Primo Analytics';
-const description = 'Polymarket data, dashboard, and analytics.';
-
 export const metadata: Metadata = {
   metadataBase: new URL('https://polymarketanalytics.com'),
-  title: 'Polymarket Analytics',
-  description: 'In depth analytics for Polymarket.',
-  keywords: 'Polymarket Analytics, Polymarket Data',
+  title:
+    'Polymarket Analytics | Comprehensive Prediction Market Data and Insights',
+  description:
+    'Explore in-depth Polymarket data, interactive dashboards, and advanced analytics. Get insights for informed decision-making in prediction markets.',
+  keywords:
+    'Polymarket Analytics, Polymarket Data, Polymarket trading analytics, Political prediction market data, Political prediction market analytics',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: 'white' },
-    { media: '(prefers-color-scheme: dark)', color: 'white' }
+    { media: '(prefers-color-scheme: dark)', color: 'black' }
   ],
   openGraph: {
     type: 'website',
     url: 'https://polymarketanalytics.com',
     siteName: 'Polymarket Analytics',
-    locale: 'en_US'
+    title: 'Polymarket Analytics | Comprehensive Market Data and Insights',
+    description:
+      'Explore in-depth Polymarket data, interactive dashboards, and advanced analytics for prediction markets.',
+    locale: 'en_US',
+    images: [
+      {
+        url: 'https://polymarketanalytics.com/opengraph-image.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Polymarket Analytics Dashboard'
+      }
+    ]
   },
-  authors: { name: 'Primo Data' }
+  twitter: {
+    card: 'summary_large_image',
+    site: '@PolymarketAnalytics',
+    creator: '@Primo_Data'
+  },
+  authors: [{ name: 'Primo Data', url: 'https://primodata.com' }],
+  robots: 'index, follow',
+  alternates: {
+    canonical: 'https://polymarketanalytics.com'
+  }
 };
 
 export default async function RootLayout({ children }: PropsWithChildren) {
@@ -39,14 +57,8 @@ export default async function RootLayout({ children }: PropsWithChildren) {
         <Navbar />
         <main
           id="skip"
-          className="min-h-[calc(100dvh-4rem)] md:min-h[calc(100dvh-5rem)] bg-gray-100"
+          className="min-h-[calc(90dvh-4rem)] md:min-h[calc(90dvh-5rem)] bg-gray-100"
         >
-          {/* <ThemeProvider
-            attribute="class"
-            defaultTheme="light"
-            enableSystem={false}
-          > */}
-
           {children}
           <Analytics />
         </main>
@@ -54,7 +66,6 @@ export default async function RootLayout({ children }: PropsWithChildren) {
         <Suspense>
           <Toaster />
         </Suspense>
-        {/* </ThemeProvider> */}
       </body>
     </html>
   );

@@ -8,7 +8,7 @@ import { User } from '@supabase/supabase-js';
 import { useRouter, usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import Dashboard from '@/components/ui/Dashboard/Dashboard';
-import { PricingDialog } from '@/components/ui/PricingDialog';
+import { PricingDialog } from '@/components/ui/Home/SubscribeDialog';
 
 type Subscription = Tables<'subscriptions'>;
 type Product = Tables<'products'>;

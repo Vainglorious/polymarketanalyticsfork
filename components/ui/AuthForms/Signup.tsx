@@ -1,6 +1,6 @@
 'use client';
 
-import Button from '@/components/ui/Button';
+import { Button } from '@/components/ui/Button/button';
 import React from 'react';
 import Link from 'next/link';
 import { signUp } from '@/utils/auth-helpers/server';
@@ -55,10 +55,10 @@ export default function SignUp({ allowEmail, redirectMethod }: SignUpProps) {
             />
           </div>
           <Button
-            variant="slim"
+            // variant="slim"
             type="submit"
             className="mt-1 bg-blue-600 text-white"
-            loading={isSubmitting}
+            // loading={isSubmitting}
           >
             Sign up
           </Button>

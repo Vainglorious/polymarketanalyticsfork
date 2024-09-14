@@ -52,6 +52,16 @@ body {
     --chart-3: 197 37% 24%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
+    --chart-gain-1: 120 75% 60%;
+    --chart-gain-2: 130 70% 55%;
+    --chart-gain-3: 140 65% 50%;
+    --chart-gain-4: 150 60% 45%;
+    --chart-gain-5: 160 55% 40%;
+    --chart-loss-1: 0 75% 60%;
+    --chart-loss-2: 10 70% 55%;
+    --chart-loss-3: 20 65% 50%;
+    --chart-loss-4: 30 60% 45%;
+    --chart-loss-5: 40 55% 40%;
     --radius: 0.5rem;
   }
   .dark {
@@ -79,6 +89,16 @@ body {
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
+    --chart-gain-1: 120 70% 45%;
+    --chart-gain-2: 130 65% 40%;
+    --chart-gain-3: 140 60% 35%;
+    --chart-gain-4: 150 55% 30%;
+    --chart-gain-5: 160 50% 25%;
+    --chart-loss-1: 0 70% 45%;
+    --chart-loss-2: 10 65% 40%;
+    --chart-loss-3: 20 60% 35%;
+    --chart-loss-4: 30 55% 30%;
+    --chart-loss-5: 40 50% 25%;
   }
 }
 

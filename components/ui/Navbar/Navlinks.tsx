@@ -8,7 +8,7 @@ import Logo from '@/components/icons/Logo';
 import { usePathname, useRouter } from 'next/navigation';
 import { getRedirectMethod } from '@/utils/auth-helpers/settings';
 import { MenuIcon } from 'lucide-react';
-import Button from '@/components/ui/Button';
+import { Button } from '@/components/ui/Button/button';
 
 interface NavlinksProps {
   user?: any;
@@ -26,7 +26,9 @@ export default function Navlinks({ user }: NavlinksProps) {
             <Link href="/" className="w-10 h-10 rounded-full" aria-label="Logo">
               <Logo />
             </Link>
-            <span className="text-xl font-bold ml-2">Polymarket Analytics</span>
+            <span className="text-xl font-bold ml-2 text-black">
+              Polymarket Analytics
+            </span>
           </div>
           <div className="hidden md:flex md:items-center md:space-x-8">
             {user ? (
@@ -48,15 +50,16 @@ export default function Navlinks({ user }: NavlinksProps) {
               <></>
             )}
           </div>
-          <div className="flex items-center md:hidden">
+          {/* <div className="flex items-center md:hidden">
             <Button
               variant="flat"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="p-2"
             >
               <MenuIcon className="h-6 w-6" />
               <span className="sr-only">Open main menu</span>
             </Button>
-          </div>
+          </div> */}
         </div>
       </div>
 

@@ -1,4 +1,4 @@
-import Pricing from '@/components/ui/Pricing/Pricing';
+import Pricing from '@/components/ui/Home/Home';
 import { createClient } from '@/utils/supabase/server';
 import {
   getProducts,

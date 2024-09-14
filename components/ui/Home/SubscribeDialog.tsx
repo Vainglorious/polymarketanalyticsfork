@@ -4,8 +4,8 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle
-} from '@/components/ui/dialog';
-import Button from '@/components/ui/Button';
+} from '@/components/ui/Home/dialog';
+import { Button } from '@/components/ui/Button/button';
 import { Tables } from '@/types_db';
 
 type Price = Tables<'prices'>;
@@ -55,9 +55,9 @@ export function PricingDialog({
             </span>
           </p>
           <Button
-            variant="slim"
+            // variant="slim"
             type="button"
-            loading={priceIdLoading === price.id}
+            // loading={priceIdLoading === price.id}
             onClick={() => handleStripeCheckout(price)}
             className="block w-full py-2 mt-4 text-sm font-semibold text-center text-white rounded-md border border-zinc-300 bg-blue-500"
           >

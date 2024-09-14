@@ -3,39 +3,19 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './card';
 import { DollarSignIcon, CalculatorIcon, HandshakeIcon } from 'lucide-react';
-import {
-  Select,
-  SelectTrigger,
-  SelectContent,
-  SelectItem,
-  SelectValue
-} from './select';
 import { DataTable } from './data-table';
 import { columns } from './columns';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  XAxis,
-  YAxis,
-  Label,
-  Pie,
-  PieChart,
-  Cell
-} from 'recharts';
-import {
-  ChartConfig,
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent
-} from './chart';
 import { format, startOfMonth } from 'date-fns';
 import { Tables } from '@/types_db';
-import { useRouter } from 'next/navigation';
+import FilterSelect from './FilterSelect';
+import SummaryCard from './SummaryCard';
+import BarCard from './BarCard';
+import PieChartCard from './PieChartCard';
+import { ChartConfig } from './chart';
 
 type Price = Tables<'prices'>;
 
-interface Item {
+export interface Item {
   question: string;
   trader: string;
   trader_name: string;
@@ -75,36 +55,6 @@ const getTraders = async () => {
   }
   const data = await res.json();
   return data.data.map((item: { trader_name: string }) => item.trader_name);
-};
-
-const CustomTooltip = ({
-  active,
-  payload,
-  label,
-  valueKey
-}: {
-  active: boolean;
-  payload: any;
-  label: string;
-  valueKey: 'count' | 'volume';
-}) => {
-  if (active && payload && payload.length) {
-    const value = payload[0].value;
-    return (
-      <div className="bg-white p-2 border border-gray-300 rounded shadow">
-        <p className="font-bold">{format(new Date(label), 'MMMM yyyy')}</p>
-        <p>
-          {valueKey === 'count'
-            ? `Count: ${value}`
-            : `Volume: $${value.toLocaleString(undefined, {
-                minimumFractionDigits: 2,
-                maximumFractionDigits: 2
-              })}`}
-        </p>
-      </div>
-    );
-  }
-  return null;
 };
 
 const useFilteredItems = (
@@ -160,22 +110,6 @@ const useChartData = (filteredItems: Item[]) => {
   }, [filteredItems]);
 };
 
-const gainColors = [
-  'hsl(var(--chart-gain-1))',
-  'hsl(var(--chart-gain-2))',
-  'hsl(var(--chart-gain-3))',
-  'hsl(var(--chart-gain-4))',
-  'hsl(var(--chart-gain-5))'
-];
-
-const lossColors = [
-  'hsl(var(--chart-loss-1))',
-  'hsl(var(--chart-loss-2))',
-  'hsl(var(--chart-loss-3))',
-  'hsl(var(--chart-loss-4))',
-  'hsl(var(--chart-loss-5))'
-];
-
 const pieChartConfigGains = {
   value: {
     label: 'Realized Gains'
@@ -214,7 +148,9 @@ const usePieData = (
       .map(([question, value], index) => ({
         question,
         value,
-        fill: isLoss ? lossColors[index % 5] : gainColors[index % 5]
+        fill: isLoss
+          ? `hsl(var(--chart-loss-${(index % 5) + 1}))`
+          : `hsl(var(--chart-gain-${(index % 5) + 1}))`
       }));
   }, [filteredItems, gainType, isLoss]);
 };
@@ -228,238 +164,6 @@ const useTotalGains = (filteredItems: Item[], gainType: string) => {
     );
   }, [filteredItems, gainType]);
 };
-
-const FilterSelect = ({
-  items,
-  uniqueItems,
-  placeholder,
-  onChange,
-  disabled,
-  value,
-  isSubscribed
-}: {
-  items: Item[];
-  uniqueItems: string[];
-  placeholder: string;
-  onChange: (value: string) => void;
-  disabled?: boolean;
-  value: string;
-  isSubscribed: boolean;
-}) => (
-  <Select
-    onValueChange={onChange}
-    disabled={disabled || !isSubscribed}
-    value={value}
-  >
-    <SelectTrigger className="bg-white text-black">
-      <SelectValue
-        placeholder={isSubscribed ? placeholder : 'Subscribe to select trader'}
-        className="text-black"
-      />
-    </SelectTrigger>
-    <SelectContent className="bg-white text-black">
-      {uniqueItems.sort().map((item, index) => (
-        <SelectItem key={index} value={item}>
-          {item}
-        </SelectItem>
-      ))}
-    </SelectContent>
-  </Select>
-);
-
-const SummaryCard = ({
-  title,
-  icon: Icon,
-  value,
-  isGain
-}: {
-  title: string;
-  icon: React.ElementType;
-  value: string | number;
-  isGain?: boolean | null;
-}) => {
-  const numericValue =
-    typeof value === 'string'
-      ? parseFloat(value.replace(/[^0-9.-]+/g, ''))
-      : value;
-
-  const textColorClass =
-    isGain === null || numericValue === 0
-      ? 'text-gray-900'
-      : numericValue > 0
-        ? 'text-green-600'
-        : 'text-red-600';
-
-  return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
-        <Icon className="h-4 w-4 text-muted-foreground" />
-      </CardHeader>
-      <CardContent>
-        <div className={`text-2xl font-bold mb-4 ${textColorClass}`}>
-          {value}
-        </div>
-      </CardContent>
-    </Card>
-  );
-};
-
-const BarCard = ({
-  title,
-  icon: Icon,
-  chartConfig,
-  chartData,
-  valueKey
-}: {
-  title: string;
-  icon: React.ElementType;
-  chartConfig: ChartConfig;
-  chartData: any;
-  valueKey: 'count' | 'volume';
-}) => (
-  <Card>
-    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-      <CardTitle className="text-sm font-medium">{title}</CardTitle>
-      <Icon className="h-4 w-4 text-muted-foreground" />
-    </CardHeader>
-    <CardContent className="md:min-h-[250px]">
-      <ChartContainer config={chartConfig}>
-        <BarChart data={chartData}>
-          <CartesianGrid vertical={false} />
-          <XAxis
-            dataKey="date"
-            tickLine={false}
-            tickMargin={10}
-            axisLine={false}
-            tickFormatter={(value) => format(new Date(value), 'MMM')}
-          />
-          <YAxis
-            axisLine={false}
-            tickLine={false}
-            tickMargin={10}
-            tickFormatter={(value) =>
-              valueKey === 'volume' ? `$${value.toLocaleString()}` : value
-            }
-          />
-          <ChartTooltip
-            cursor={false}
-            content={({ active, payload, label }) => (
-              <CustomTooltip
-                active={!!active}
-                payload={payload}
-                label={label}
-                valueKey={valueKey}
-              />
-            )}
-            wrapperStyle={{
-              backgroundColor: 'white',
-              border: 'none'
-            }}
-          />
-          <Bar
-            dataKey={valueKey}
-            fill={chartConfig[valueKey].color}
-            radius={[4, 4, 0, 0]}
-          />
-        </BarChart>
-      </ChartContainer>
-    </CardContent>
-  </Card>
-);
-
-const PieChartCard = ({
-  title,
-  icon: Icon,
-  pieChartData,
-  pieChartConfig,
-  isLoss
-}: {
-  title: string;
-  icon: React.ElementType;
-  pieChartData: any;
-  pieChartConfig: ChartConfig;
-  isLoss: boolean;
-}) => (
-  <Card>
-    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-      <CardTitle className="text-sm font-medium">{title}</CardTitle>
-      <Icon className="h-4 w-4 text-muted-foreground" />
-    </CardHeader>
-    <CardContent className="flex-1 pb-0">
-      {pieChartData.length === 0 ? (
-        <div className="text-2xl font-bold mb-4 text-gray-500">n/a</div>
-      ) : (
-        <ChartContainer
-          config={pieChartConfig}
-          className="mx-auto w-full max-w-[250px] aspect-square"
-        >
-          <PieChart width={250} height={250}>
-            <ChartTooltip
-              cursor={false}
-              content={<ChartTooltipContent hideLabel />}
-              wrapperStyle={{
-                backgroundColor: 'white',
-                border: 'none'
-              }}
-            />
-            <Pie
-              data={pieChartData}
-              dataKey="value"
-              nameKey="question"
-              innerRadius={60}
-              outerRadius={80}
-              strokeWidth={5}
-            >
-              {pieChartData.map((entry: { fill: string }, index: number) => (
-                <Cell key={`cell-${index}`} fill={entry.fill} />
-              ))}
-              <Label
-                content={({ viewBox }) => {
-                  if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
-                    return (
-                      <text
-                        x={viewBox.cx}
-                        y={viewBox.cy}
-                        textAnchor="middle"
-                        dominantBaseline="middle"
-                      >
-                        <tspan
-                          x={viewBox.cx}
-                          y={viewBox.cy}
-                          className="fill-foreground text-3xl font-bold"
-                        >
-                          $
-                          {pieChartData
-                            .reduce(
-                              (acc: number, entry: { value: number }) =>
-                                acc + entry.value,
-                              0
-                            )
-                            .toLocaleString(undefined, {
-                              minimumFractionDigits: 0,
-                              maximumFractionDigits: 0
-                            })}
-                        </tspan>
-                        <tspan
-                          x={viewBox.cx}
-                          y={(viewBox.cy || 0) + 24}
-                          className="fill-muted-foreground"
-                        >
-                          Total $USD
-                        </tspan>
-                      </text>
-                    );
-                  }
-                }}
-              />
-            </Pie>
-          </PieChart>
-        </ChartContainer>
-      )}
-    </CardContent>
-  </Card>
-);
 
 const chartConfig = {
   count: {
@@ -495,7 +199,6 @@ export function Dashboard({
   handleStripeCheckout,
   priceIdLoading
 }: DashboardProps) {
-  const router = useRouter();
   const [items, setItems] = useState<Item[]>([]);
   const [selectedTraderName, setSelectedTraderName] =
     useState<string>('Wook Capital');
@@ -593,6 +296,10 @@ export function Dashboard({
               {maxCreatedAt ? format(maxCreatedAt, 'PPpp') : 'N/A'} U.S. MT
             </span>
           </div>
+          <p className="text-xl text-muted-foreground font-thin">
+            A modal dialog that interrupts the user with important content and
+            expects a response.
+          </p>
 
           {/* Filters Row */}
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">

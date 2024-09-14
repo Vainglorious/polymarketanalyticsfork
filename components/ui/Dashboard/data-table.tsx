@@ -23,7 +23,7 @@ import {
   TableRow
 } from './table';
 
-import { Button } from './button';
+import { Button } from '../Button/button';
 import {
   Select,
   SelectContent,

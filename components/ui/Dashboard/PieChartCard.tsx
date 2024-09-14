@@ -1,0 +1,106 @@
+import React from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from './card';
+import { Pie, PieChart, Cell, Label } from 'recharts';
+import {
+  ChartConfig,
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent
+} from './chart';
+
+interface PieChartCardProps {
+  title: string;
+  icon: React.ElementType;
+  pieChartData: any;
+  pieChartConfig: ChartConfig;
+  isLoss: boolean;
+}
+
+const PieChartCard: React.FC<PieChartCardProps> = ({
+  title,
+  icon: Icon,
+  pieChartData,
+  pieChartConfig,
+  isLoss
+}) => (
+  <Card>
+    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+      <CardTitle className="text-sm font-medium">{title}</CardTitle>
+      <Icon className="h-4 w-4 text-muted-foreground" />
+    </CardHeader>
+    <CardContent className="flex-1 pb-0">
+      {pieChartData.length === 0 ? (
+        <div className="text-2xl font-bold mb-4 text-gray-500">n/a</div>
+      ) : (
+        <ChartContainer
+          config={pieChartConfig}
+          className="mx-auto w-full max-w-[250px] aspect-square"
+        >
+          <PieChart width={250} height={250}>
+            <ChartTooltip
+              cursor={false}
+              content={<ChartTooltipContent hideLabel />}
+              wrapperStyle={{
+                backgroundColor: 'white',
+                border: 'none'
+              }}
+            />
+            <Pie
+              data={pieChartData}
+              dataKey="value"
+              nameKey="question"
+              innerRadius={60}
+              outerRadius={80}
+              strokeWidth={5}
+            >
+              {pieChartData.map((entry: { fill: string }, index: number) => (
+                <Cell key={`cell-${index}`} fill={entry.fill} />
+              ))}
+              <Label
+                content={({ viewBox }) => {
+                  if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
+                    return (
+                      <text
+                        x={viewBox.cx}
+                        y={viewBox.cy}
+                        textAnchor="middle"
+                        dominantBaseline="middle"
+                      >
+                        <tspan
+                          x={viewBox.cx}
+                          y={viewBox.cy}
+                          className="fill-foreground text-3xl font-bold"
+                        >
+                          $
+                          {pieChartData
+                            .reduce(
+                              (acc: number, entry: { value: number }) =>
+                                acc + entry.value,
+                              0
+                            )
+                            .toLocaleString(undefined, {
+                              minimumFractionDigits: 0,
+                              maximumFractionDigits: 0
+                            })}
+                        </tspan>
+                        <tspan
+                          x={viewBox.cx}
+                          y={(viewBox.cy || 0) + 24}
+                          className="fill-muted-foreground"
+                        >
+                          Total $USD
+                        </tspan>
+                      </text>
+                    );
+                  }
+                }}
+              />
+            </Pie>
+          </PieChart>
+        </ChartContainer>
+      )}
+    </CardContent>
+  </Card>
+);
+
+export default PieChartCard;
