@@ -284,153 +284,163 @@ export function Dashboard({
   };
 
   return (
-    <main className="flex-grow bg-gray-100">
-      <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        <div className="px-4 py-6 sm:px-0 ">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
-            <h1 className="text-3xl font-bold text-black mb-2 sm:mb-0">
-              Trader Profile
-            </h1>
-            <span className="text-xs text-gray-600 italic">
-              Last Updated:{' '}
-              {maxCreatedAt ? format(maxCreatedAt, 'PPpp') : 'N/A'} U.S. MT
-            </span>
+    <main>
+      <div className="flex-grow" style={{ backgroundColor: '#1652F0' }}>
+        <div className="max-w-7xl mx-auto pt-6 sm:px-6 lg:px-8">
+          <div className="px-4 py-6 sm:px-0 ">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
+              <h1 className="text-3xl font-bold text-white mb-2 sm:mb-0">
+                Trader Performance
+                <p className="text-xl text-muted-foreground font-light my-4 text-white">
+                  Complete bet history with realized & unrealized gains/losses
+                  for every trader on Polymarket.
+                </p>
+              </h1>
+              <span className="text-xs text-gray-400 italic self-start">
+                Updated Daily. Last Update:{' '}
+                {maxCreatedAt ? format(maxCreatedAt, 'PPpp') : 'N/A'} U.S. MT
+              </span>
+            </div>
           </div>
-          {/* <p className="text-xl text-muted-foreground font-thin">
-            A modal dialog that interrupts the user with important content and
-            expects a response.
-          </p> */}
+        </div>
+      </div>
 
-          {/* Filters Row */}
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
-            <div className="flex items-center space-x-2">
-              <FilterSelect
-                items={items}
-                uniqueItems={traderNames}
-                placeholder={isLoadingTraders ? 'Loading traders...' : 'Trader'}
-                onChange={setSelectedTraderName}
-                disabled={isLoadingTraders}
-                value={selectedTraderName}
-                isSubscribed={isSubscribed}
+      <div className="flex-grow bg-gray-100">
+        <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+          <div className="px-4 py-6 sm:px-0 ">
+            {/* Filters Row */}
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
+              <div className="flex items-center space-x-2">
+                <FilterSelect
+                  items={items}
+                  uniqueItems={traderNames}
+                  placeholder={
+                    isLoadingTraders ? 'Loading traders...' : 'Trader'
+                  }
+                  onChange={setSelectedTraderName}
+                  disabled={isLoadingTraders}
+                  value={selectedTraderName}
+                  isSubscribed={isSubscribed}
+                />
+              </div>
+              <div className="flex items-center space-x-2">
+                {!isSubscribed && (
+                  <button
+                    className="px-4 py-2 bg-blue-300 text-white rounded"
+                    onClick={() => {
+                      const price = getFirstAvailablePrice();
+                      if (price) {
+                        handleStripeCheckout(price);
+                      } else {
+                        console.error('No available price found');
+                      }
+                    }}
+                    // disabled={!getFirstAvailablePrice() || !!priceIdLoading}
+                    disabled
+                  >
+                    {priceIdLoading
+                      ? 'Loading...'
+                      : 'Subscribe to see all traders (Coming Soon)'}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Summary Numbers */}
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
+              <SummaryCard
+                title="Total Bets"
+                icon={HandshakeIcon}
+                value={filteredItems.length}
+                isGain={null}
+              />
+              <SummaryCard
+                title="Net Realized P/L"
+                icon={CalculatorIcon}
+                value={`$${totalRealizedGains.toLocaleString(undefined, {
+                  minimumFractionDigits: 0,
+                  maximumFractionDigits: 0
+                })}`}
+                isGain={totalRealizedGains > 0}
+              />
+              <SummaryCard
+                title="Net Unrealized P/L"
+                icon={CalculatorIcon}
+                value={`$${totalUnrealizedGains.toLocaleString(undefined, {
+                  minimumFractionDigits: 0,
+                  maximumFractionDigits: 0
+                })}`}
+                isGain={totalUnrealizedGains > 0}
               />
             </div>
-            <div className="flex items-center space-x-2">
-              {!isSubscribed && (
-                <button
-                  className="px-4 py-2 bg-blue-300 text-white rounded"
-                  onClick={() => {
-                    const price = getFirstAvailablePrice();
-                    if (price) {
-                      handleStripeCheckout(price);
-                    } else {
-                      console.error('No available price found');
-                    }
-                  }}
-                  // disabled={!getFirstAvailablePrice() || !!priceIdLoading}
-                  disabled
-                >
-                  {priceIdLoading
-                    ? 'Loading...'
-                    : 'Subscribe to see all traders (Coming Soon)'}
-                </button>
-              )}
-            </div>
-          </div>
 
-          {/* Summary Numbers */}
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
-            <SummaryCard
-              title="Total Bets"
-              icon={HandshakeIcon}
-              value={filteredItems.length}
-              isGain={null}
-            />
-            <SummaryCard
-              title="Net Realized P/L"
-              icon={CalculatorIcon}
-              value={`$${totalRealizedGains.toLocaleString(undefined, {
-                minimumFractionDigits: 0,
-                maximumFractionDigits: 0
-              })}`}
-              isGain={totalRealizedGains > 0}
-            />
-            <SummaryCard
-              title="Net Unrealized P/L"
-              icon={CalculatorIcon}
-              value={`$${totalUnrealizedGains.toLocaleString(undefined, {
-                minimumFractionDigits: 0,
-                maximumFractionDigits: 0
-              })}`}
-              isGain={totalUnrealizedGains > 0}
-            />
-          </div>
-
-          {/* Summary Numbers */}
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
-            <BarCard
-              title="Bet Count by Month"
-              icon={HandshakeIcon}
-              chartConfig={chartConfig}
-              chartData={chartData}
-              valueKey="count"
-            />
-            <div className="block sm:hidden">
+            {/* Summary Numbers */}
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
               <BarCard
-                title="Invested Amount ($USD) by Month"
+                title="Bet Count by Month"
                 icon={HandshakeIcon}
                 chartConfig={chartConfig}
                 chartData={chartData}
-                valueKey="volume"
+                valueKey="count"
+              />
+              <div className="block sm:hidden">
+                <BarCard
+                  title="Invested Amount ($USD) by Month"
+                  icon={HandshakeIcon}
+                  chartConfig={chartConfig}
+                  chartData={chartData}
+                  valueKey="volume"
+                />
+              </div>
+              <PieChartCard
+                title="Total Realized Wins"
+                icon={DollarSignIcon}
+                pieChartData={realizedGainsPieChartData}
+                pieChartConfig={pieChartConfigGains}
+                isLoss={false}
+              />
+              <PieChartCard
+                title="Total Unrealized Wins"
+                icon={DollarSignIcon}
+                pieChartData={unrealizedGainsPieChartData}
+                pieChartConfig={pieChartConfigGains}
+                isLoss={false}
+              />
+              <div className="hidden sm:block">
+                <BarCard
+                  title="Invested Amount ($USD) by Month"
+                  icon={HandshakeIcon}
+                  chartConfig={chartConfig}
+                  chartData={chartData}
+                  valueKey="volume"
+                />
+              </div>
+              <PieChartCard
+                title="Total Realized Losses"
+                icon={DollarSignIcon}
+                pieChartData={realizedLossesPieChartData}
+                pieChartConfig={pieChartConfigLosses}
+                isLoss={true}
+              />
+              <PieChartCard
+                title="Total Unrealized Losses"
+                icon={DollarSignIcon}
+                pieChartData={unrealizedLossesPieChartData}
+                pieChartConfig={pieChartConfigLosses}
+                isLoss={true}
               />
             </div>
-            <PieChartCard
-              title="Total Realized Wins"
-              icon={DollarSignIcon}
-              pieChartData={realizedGainsPieChartData}
-              pieChartConfig={pieChartConfigGains}
-              isLoss={false}
-            />
-            <PieChartCard
-              title="Total Unrealized Wins"
-              icon={DollarSignIcon}
-              pieChartData={unrealizedGainsPieChartData}
-              pieChartConfig={pieChartConfigGains}
-              isLoss={false}
-            />
-            <div className="hidden sm:block">
-              <BarCard
-                title="Invested Amount ($USD) by Month"
-                icon={HandshakeIcon}
-                chartConfig={chartConfig}
-                chartData={chartData}
-                valueKey="volume"
-              />
-            </div>
-            <PieChartCard
-              title="Total Realized Losses"
-              icon={DollarSignIcon}
-              pieChartData={realizedLossesPieChartData}
-              pieChartConfig={pieChartConfigLosses}
-              isLoss={true}
-            />
-            <PieChartCard
-              title="Total Unrealized Losses"
-              icon={DollarSignIcon}
-              pieChartData={unrealizedLossesPieChartData}
-              pieChartConfig={pieChartConfigLosses}
-              isLoss={true}
-            />
-          </div>
 
-          {/* Data Table */}
-          <Card>
-            <CardHeader>
-              <CardTitle>All Bets</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <DataTable columns={columns} data={filteredItems} />
-            </CardContent>
-          </Card>
+            {/* Data Table */}
+            <Card>
+              <CardHeader>
+                <CardTitle>All Bets</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <DataTable columns={columns} data={filteredItems} />
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </div>
     </main>

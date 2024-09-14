@@ -1,6 +1,6 @@
 export default function Footer() {
   return (
-    <footer className="mx-auto max-w-[1920px] px-6 bg-gray-900">
+    <footer className="mx-auto max-w-[1920px] px-6 bg-black">
       <div className="flex flex-col items-center justify-between py-6 space-y-4 md:flex-row text-white">
         <div>
           <span>
