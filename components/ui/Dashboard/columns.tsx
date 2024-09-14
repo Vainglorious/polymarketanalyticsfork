@@ -2,7 +2,7 @@
 
 import { ColumnDef } from '@tanstack/react-table';
 import { ArrowUpDown } from 'lucide-react';
-import { Button } from '../Button/button';
+import { Button } from '../Button/Button';
 
 export type Item = {
   trader: string;

@@ -296,10 +296,10 @@ export function Dashboard({
               {maxCreatedAt ? format(maxCreatedAt, 'PPpp') : 'N/A'} U.S. MT
             </span>
           </div>
-          <p className="text-xl text-muted-foreground font-thin">
+          {/* <p className="text-xl text-muted-foreground font-thin">
             A modal dialog that interrupts the user with important content and
             expects a response.
-          </p>
+          </p> */}
 
           {/* Filters Row */}
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
