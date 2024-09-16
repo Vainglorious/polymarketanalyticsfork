@@ -16,10 +16,30 @@ const relevantEvents = new Set([
   'price.updated',
   'price.deleted',
   'checkout.session.completed',
+  'checkout.session.expired',
   'customer.subscription.created',
   'customer.subscription.updated',
   'customer.subscription.deleted',
-  'billing_portal.session.created' // Add this line
+  'customer.updated',
+  'customer.created',
+  'invoice.paid',
+  'invoice.payment_succeeded',
+  'invoice.payment_failed',
+  'invoice.upcoming',
+  'invoice.created',
+  'invoice.updated',
+  'invoice.finalized',
+  'payment_intent.succeeded',
+  'payment_intent.payment_failed',
+  'payment_intent.created',
+  'charge.succeeded',
+  'charge.failed',
+  'charge.refunded',
+  'charge.refund.updated',
+  'billing_portal.session.created',
+  'payment_method.attached',
+  'payment_method.detached',
+  'payment_method.updated'
 ]);
 
 export async function POST(req: Request) {
@@ -76,13 +96,31 @@ export async function POST(req: Request) {
             );
           }
           break;
+        case 'customer.updated':
+        case 'customer.created':
+        case 'invoice.paid':
+        case 'invoice.payment_succeeded':
+        case 'invoice.payment_failed':
+        case 'invoice.upcoming':
+        case 'invoice.created':
+        case 'invoice.updated':
+        case 'invoice.finalized':
+        case 'payment_intent.succeeded':
+        case 'payment_intent.payment_failed':
+        case 'payment_intent.created':
+        case 'charge.succeeded':
+        case 'charge.failed':
+        case 'charge.refunded':
+        case 'charge.refund.updated':
         case 'billing_portal.session.created':
-          // Log the event or perform any necessary actions
-          console.log('Billing portal session created:', event.data.object);
+        case 'payment_method.attached':
+        case 'payment_method.detached':
+        case 'payment_method.updated':
+        case 'checkout.session.expired':
+          console.log(`Event handled: ${event.type}`, event.data.object);
           break;
         default:
           console.log(`Unhandled relevant event type: ${event.type}`);
-          // Remove the throw statement to avoid errors for unhandled types
           break;
       }
     } catch (error) {
