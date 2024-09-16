@@ -18,7 +18,8 @@ const relevantEvents = new Set([
   'checkout.session.completed',
   'customer.subscription.created',
   'customer.subscription.updated',
-  'customer.subscription.deleted'
+  'customer.subscription.deleted',
+  'billing_portal.session.created' // Add this line
 ]);
 
 export async function POST(req: Request) {
@@ -75,8 +76,14 @@ export async function POST(req: Request) {
             );
           }
           break;
+        case 'billing_portal.session.created':
+          // Log the event or perform any necessary actions
+          console.log('Billing portal session created:', event.data.object);
+          break;
         default:
-          throw new Error('Unhandled relevant event!');
+          console.log(`Unhandled relevant event type: ${event.type}`);
+          // Remove the throw statement to avoid errors for unhandled types
+          break;
       }
     } catch (error) {
       console.log(error);
@@ -88,9 +95,8 @@ export async function POST(req: Request) {
       );
     }
   } else {
-    return new Response(`Unsupported event type: ${event.type}`, {
-      status: 400
-    });
+    console.log(`Ignored event type: ${event.type}`);
+    return new Response(JSON.stringify({ received: true }));
   }
   return new Response(JSON.stringify({ received: true }));
 }
