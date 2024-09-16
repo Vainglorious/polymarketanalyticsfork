@@ -1,29 +1,23 @@
-import { createClient } from '@supabase/supabase-js';
+import { Pool } from 'pg';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const postgresUrl = process.env.POSTGRES_URL
+  ? process.env.POSTGRES_URL.replace('?sslmode=require&supa=base-pooler.x', '')
+  : (() => {
+      throw new Error('POSTGRES_URL is not defined');
+    })();
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error('Missing Supabase URL or anonymous key');
-}
-
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
+const pool = new Pool({ connectionString: postgresUrl });
 
 export async function POST(request: Request) {
+  const client = await pool.connect();
   try {
     const { trader } = await request.json();
 
-    let query = supabase.from('user_markets').select('*');
+    let query = 'SELECT * FROM trader_positions';
+    query += ` WHERE trader_name = '${trader}'`;
 
-    if (trader && trader !== 'all') {
-      query = query.eq('trader_name', trader);
-    }
-
-    const { data: user_trades, error } = await query;
-
-    if (error) {
-      throw error;
-    }
+    const result = await client.query(query);
+    const user_trades = result.rows;
 
     return Response.json({ data: user_trades });
   } catch (error) {
@@ -32,5 +26,7 @@ export async function POST(request: Request) {
       { error: 'An error occurred while fetching data' },
       { status: 500 }
     );
+  } finally {
+    client.release();
   }
 }

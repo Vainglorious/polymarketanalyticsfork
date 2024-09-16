@@ -2,32 +2,30 @@
 
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './card';
-import { DollarSignIcon, CalculatorIcon, HandshakeIcon } from 'lucide-react';
+import { DollarSignIcon, CalculatorIcon, Loader2 } from 'lucide-react';
 import { DataTable } from './data-table';
 import { columns } from './columns';
-import { format, startOfMonth } from 'date-fns';
 import { Tables } from '@/types_db';
-import FilterSelect from './FilterSelect';
 import SummaryCard from './SummaryCard';
-import BarCard from './BarCard';
 import PieChartCard from './PieChartCard';
 import { ChartConfig } from './chart';
+import SearchBar from './SearchBar';
+import { format } from 'date-fns';
 
 type Price = Tables<'prices'>;
 
 export interface Item {
-  question: string;
   trader: string;
   trader_name: string;
-  active_deal: boolean;
+  question: string;
+  question_slug: string;
+  current_shares: number;
+  current_value: number;
   invested_usd: number;
   realized_gain_usd: number;
   unrealized_gain_usd: number;
   realized_gain_pct: number;
   unrealized_gain_pct: number;
-  last_trade_dttm: Date;
-  question_slug: string;
-  created_at: Date;
 }
 
 const getData = async (selectedTraderName: string | null) => {
@@ -36,7 +34,7 @@ const getData = async (selectedTraderName: string | null) => {
     headers: {
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify({ trader_name: selectedTraderName })
+    body: JSON.stringify({ trader: selectedTraderName })
   });
   if (!res.ok) {
     throw new Error(`Network response was not ok: ${res.statusText}`);
@@ -48,13 +46,23 @@ const getData = async (selectedTraderName: string | null) => {
   return JSON.parse(text);
 };
 
-const getTraders = async () => {
-  const res = await fetch('/api/traders', { method: 'POST' });
+const getTraders = async (query: string) => {
+  const res = await fetch('/api/traders', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ query })
+  });
   if (!res.ok) {
     throw new Error(`Network response was not ok: ${res.statusText}`);
   }
   const data = await res.json();
-  return data.data.map((item: { trader_name: string }) => item.trader_name);
+  console.log(data);
+  return data.data.map((item: { trader_name: string; trader_id: string }) => ({
+    trader_name: item.trader_name,
+    trader_id: item.trader_id
+  }));
 };
 
 const useFilteredItems = (
@@ -75,39 +83,6 @@ const useFilteredItems = (
       return traderMatch && questionMatch;
     });
   }, [items, selectedTraderName, selectedQuestion]);
-};
-
-const useChartData = (filteredItems: Item[]) => {
-  return useCallback(() => {
-    const currentDate = new Date();
-    const currentYear = currentDate.getFullYear();
-    const currentMonth = currentDate.getMonth();
-
-    const allMonths = Array.from({ length: currentMonth + 1 }, (_, i) =>
-      new Date(currentYear, i, 1).toISOString()
-    );
-
-    const monthData = filteredItems.reduce(
-      (acc, item) => {
-        const monthKey = startOfMonth(
-          new Date(item.last_trade_dttm)
-        ).toISOString();
-        if (!acc[monthKey]) {
-          acc[monthKey] = { count: 0, volume: 0 };
-        }
-        acc[monthKey].count += 1;
-        acc[monthKey].volume += item.invested_usd;
-        return acc;
-      },
-      {} as Record<string, { count: number; volume: number }>
-    );
-
-    return allMonths.map((monthKey) => ({
-      date: monthKey,
-      count: monthData[monthKey]?.count || 0,
-      volume: monthData[monthKey]?.volume || 0
-    }));
-  }, [filteredItems]);
 };
 
 const pieChartConfigGains = {
@@ -158,23 +133,11 @@ const usePieData = (
 const useTotalGains = (filteredItems: Item[], gainType: string) => {
   return useMemo(() => {
     return filteredItems.reduce(
-      (acc: number, item: Item) =>
-        acc + (item[gainType as keyof Item] as number),
+      (acc: number, item: Item) => acc + Number(item[gainType as keyof Item]),
       0
     );
   }, [filteredItems, gainType]);
 };
-
-const chartConfig = {
-  count: {
-    label: 'Bet Count',
-    color: 'hsl(var(--chart-1))'
-  },
-  volume: {
-    label: 'Invested Amount',
-    color: 'hsl(var(--chart-2))'
-  }
-} satisfies ChartConfig;
 
 type Subscription = Tables<'subscriptions'>;
 type Product = Tables<'products'>;
@@ -193,6 +156,19 @@ interface DashboardProps {
   priceIdLoading: string | undefined;
 }
 
+// Add this function to fetch the last updated date
+const getLastUpdated = async () => {
+  const res = await fetch('/api/last_updated');
+  if (!res.ok) {
+    throw new Error(`Network response was not ok: ${res.statusText}`);
+  }
+  const text = await res.text();
+  if (!text) {
+    throw new Error('Empty response from server');
+  }
+  return JSON.parse(text);
+};
+
 export function Dashboard({
   subscription,
   products,
@@ -202,39 +178,67 @@ export function Dashboard({
   const [items, setItems] = useState<Item[]>([]);
   const [selectedTraderName, setSelectedTraderName] =
     useState<string>('Wook Capital');
-  const [traderNames, setTraderNames] = useState<string[]>([]);
+  const [selectedTraderId, setSelectedTraderId] = useState<string>(
+    '0x765384f96e3fa56F7F31edf7ff22BD009bd242E7'
+  );
+  const [traderNames, setTraderNames] = useState<
+    Array<{ trader_name: string; trader_id: string }>
+  >([]);
   const [isLoadingTraders, setIsLoadingTraders] = useState(true);
+  const [isLoadingMarkets, setIsLoadingMarkets] = useState(true);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
+  // Add this effect to fetch the last updated date
   useEffect(() => {
-    const fetchData = async () => {
-      const data = await getData(selectedTraderName);
-      setItems(data.data);
-      console.log(data);
-    };
-
-    const fetchTraders = async () => {
+    const fetchLastUpdated = async () => {
       try {
-        const tradersData = await getTraders();
-        const uniqueTraderNames = Array.from(new Set(tradersData as string[]));
-        setTraderNames(uniqueTraderNames);
-
-        // If "Wook Capital" is not in the list, add it
-        if (!uniqueTraderNames.includes('Wook Capital')) {
-          setTraderNames((prev) => [...prev, 'Wook Capital']);
+        const data = await getLastUpdated();
+        if (data.data) {
+          setLastUpdated(new Date(data.data));
         }
       } catch (error) {
-        console.error('Error fetching traders:', error);
+        console.error('Error fetching last updated date:', error);
+      }
+    };
+
+    fetchLastUpdated();
+  }, []);
+
+  useEffect(() => {
+    const fetchInitialData = async () => {
+      setIsLoadingTraders(true);
+      try {
+        const tradersData = await getTraders('Wook Capital');
+        setTraderNames(tradersData);
+      } catch (error) {
+        console.error('Error fetching initial trader data:', error);
       } finally {
         setIsLoadingTraders(false);
       }
     };
 
+    fetchInitialData();
+  }, []);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setIsLoadingMarkets(true);
+      try {
+        const data = await getData(selectedTraderName);
+        setItems(data.data);
+        console.log(data);
+      } catch (error) {
+        console.error('Error fetching market data:', error);
+      } finally {
+        setIsLoadingMarkets(false);
+      }
+    };
+
     fetchData();
-    fetchTraders();
   }, [selectedTraderName]);
 
   const filteredItems = useFilteredItems(items, selectedTraderName, null);
-  const chartData = useChartData(filteredItems)();
   const realizedGainsPieChartData = usePieData(
     filteredItems,
     'realized_gain_usd',
@@ -261,15 +265,6 @@ export function Dashboard({
     'unrealized_gain_usd'
   );
 
-  const maxCreatedAt = useMemo(() => {
-    if (filteredItems.length === 0) return null;
-    return new Date(
-      Math.max(
-        ...filteredItems.map((item) => new Date(item.created_at).getTime())
-      )
-    );
-  }, [filteredItems]);
-
   const isSubscribed = !!subscription;
 
   // Add this function to get the first available price
@@ -283,23 +278,63 @@ export function Dashboard({
     return null;
   };
 
+  const totalGains = totalRealizedGains + totalUnrealizedGains;
+
+  const totalWinsPieChartData = [
+    ...realizedGainsPieChartData,
+    ...unrealizedGainsPieChartData
+  ];
+
+  const totalLossesPieChartData = [
+    ...realizedLossesPieChartData,
+    ...unrealizedLossesPieChartData
+  ];
+
+  const handleSearch = useCallback(async (query: string) => {
+    setSearchQuery(query);
+    if (query.length >= 3) {
+      setIsLoadingTraders(true);
+      try {
+        const tradersData = await getTraders(query);
+        setTraderNames(tradersData);
+      } catch (error) {
+        console.error('Error fetching traders:', error);
+      } finally {
+        setIsLoadingTraders(false);
+      }
+    } else {
+      setTraderNames([]);
+    }
+  }, []);
+
+  const handleTraderSelect = useCallback(
+    (traderName: string, traderId: string) => {
+      setSelectedTraderName(traderName);
+      setSelectedTraderId(traderId);
+      console.log(`Selected trader: ${traderName}, ID: ${traderId}`);
+    },
+    []
+  );
+
   return (
     <main>
       <div className="flex-grow" style={{ backgroundColor: '#1652F0' }}>
         <div className="max-w-7xl mx-auto pt-6 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0 ">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
-              <h1 className="text-3xl font-bold text-white mb-2 sm:mb-0">
-                Trader Performance
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-6">
+              <div className="flex flex-col">
+                <h1 className="text-3xl font-bold text-white mb-2 sm:mb-0">
+                  Trader Performance
+                </h1>
                 <p className="text-xl text-muted-foreground font-light my-4 text-white">
                   Complete bet history with realized & unrealized gains/losses
                   for every trader on Polymarket.
                 </p>
-              </h1>
-              <span className="text-xs text-gray-400 italic self-start">
-                Updated Daily. Last Update:{' '}
-                {maxCreatedAt ? format(maxCreatedAt, 'PPpp') : 'N/A'} U.S. MT
-              </span>
+                <span className="text-xs text-gray-400 italic">
+                  Data updated daily. Last updated:{' '}
+                  {lastUpdated ? format(lastUpdated, 'PPp') : 'N/A'} U.S. MT.
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -311,20 +346,17 @@ export function Dashboard({
             {/* Filters Row */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
               <div className="flex items-center space-x-2">
-                <FilterSelect
-                  items={items}
-                  uniqueItems={traderNames}
-                  placeholder={
-                    isLoadingTraders ? 'Loading traders...' : 'Trader'
-                  }
-                  onChange={setSelectedTraderName}
-                  disabled={isLoadingTraders}
-                  value={selectedTraderName}
+                <SearchBar
+                  onSearch={handleSearch}
+                  onSelect={handleTraderSelect}
+                  isLoading={isLoadingTraders}
+                  traders={traderNames}
                   isSubscribed={isSubscribed}
+                  selectedTraderName={selectedTraderName}
                 />
               </div>
-              <div className="flex items-center space-x-2">
-                {!isSubscribed && (
+              {!isSubscribed && (
+                <div className="flex items-center space-x-2">
                   <button
                     className="px-4 py-2 bg-blue-300 text-white rounded"
                     onClick={() => {
@@ -342,104 +374,132 @@ export function Dashboard({
                       ? 'Loading...'
                       : 'Subscribe to see all traders (Coming Soon)'}
                   </button>
-                )}
+                </div>
+              )}
+
+              <div className="flex items-center space-x-2">
+                <a
+                  href={`https://polymarket.com/profile/${selectedTraderId}`}
+                  className="px-4 py-2 text-white rounded flex items-center"
+                  style={{ backgroundColor: '#1652F0' }}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <img
+                    src="/polymarket.svg"
+                    alt="Polymarket"
+                    className="h-6 w-6 mr-2"
+                  />
+                  View on Polymarket
+                </a>
               </div>
             </div>
 
-            {/* Summary Numbers */}
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
-              <SummaryCard
-                title="Total Bets"
-                icon={HandshakeIcon}
-                value={filteredItems.length}
-                isGain={null}
-              />
-              <SummaryCard
-                title="Net Realized P/L"
-                icon={CalculatorIcon}
-                value={`$${totalRealizedGains.toLocaleString(undefined, {
-                  minimumFractionDigits: 0,
-                  maximumFractionDigits: 0
-                })}`}
-                isGain={totalRealizedGains > 0}
-              />
-              <SummaryCard
-                title="Net Unrealized P/L"
-                icon={CalculatorIcon}
-                value={`$${totalUnrealizedGains.toLocaleString(undefined, {
-                  minimumFractionDigits: 0,
-                  maximumFractionDigits: 0
-                })}`}
-                isGain={totalUnrealizedGains > 0}
-              />
-            </div>
-
-            {/* Summary Numbers */}
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
-              <BarCard
-                title="Bet Count by Month"
-                icon={HandshakeIcon}
-                chartConfig={chartConfig}
-                chartData={chartData}
-                valueKey="count"
-              />
-              <div className="block sm:hidden">
-                <BarCard
-                  title="Invested Amount ($USD) by Month"
-                  icon={HandshakeIcon}
-                  chartConfig={chartConfig}
-                  chartData={chartData}
-                  valueKey="volume"
-                />
+            {isLoadingMarkets ? (
+              <div className="flex justify-center items-center h-64">
+                <Loader2 className="h-32 w-32 animate-spin text-blue-500" />
               </div>
-              <PieChartCard
-                title="Total Realized Wins"
-                icon={DollarSignIcon}
-                pieChartData={realizedGainsPieChartData}
-                pieChartConfig={pieChartConfigGains}
-                isLoss={false}
-              />
-              <PieChartCard
-                title="Total Unrealized Wins"
-                icon={DollarSignIcon}
-                pieChartData={unrealizedGainsPieChartData}
-                pieChartConfig={pieChartConfigGains}
-                isLoss={false}
-              />
-              <div className="hidden sm:block">
-                <BarCard
-                  title="Invested Amount ($USD) by Month"
-                  icon={HandshakeIcon}
-                  chartConfig={chartConfig}
-                  chartData={chartData}
-                  valueKey="volume"
-                />
-              </div>
-              <PieChartCard
-                title="Total Realized Losses"
-                icon={DollarSignIcon}
-                pieChartData={realizedLossesPieChartData}
-                pieChartConfig={pieChartConfigLosses}
-                isLoss={true}
-              />
-              <PieChartCard
-                title="Total Unrealized Losses"
-                icon={DollarSignIcon}
-                pieChartData={unrealizedLossesPieChartData}
-                pieChartConfig={pieChartConfigLosses}
-                isLoss={true}
-              />
-            </div>
+            ) : (
+              <>
+                {/* Summary Numbers */}
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
+                  <SummaryCard
+                    title="Total PnL"
+                    icon={CalculatorIcon}
+                    value={`$${totalGains.toLocaleString(undefined, {
+                      minimumFractionDigits: 0,
+                      maximumFractionDigits: 0
+                    })}`}
+                    isGain={totalGains > 0}
+                  />
+                  <SummaryCard
+                    title="Net Realized PnL"
+                    icon={CalculatorIcon}
+                    value={`$${totalRealizedGains.toLocaleString(undefined, {
+                      minimumFractionDigits: 0,
+                      maximumFractionDigits: 0
+                    })}`}
+                    isGain={totalRealizedGains > 0}
+                  />
+                  <SummaryCard
+                    title="Net Unrealized PnL"
+                    icon={CalculatorIcon}
+                    value={`$${totalUnrealizedGains.toLocaleString(undefined, {
+                      minimumFractionDigits: 0,
+                      maximumFractionDigits: 0
+                    })}`}
+                    isGain={totalUnrealizedGains > 0}
+                  />
+                </div>
 
-            {/* Data Table */}
-            <Card>
-              <CardHeader>
-                <CardTitle>All Bets</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <DataTable columns={columns} data={filteredItems} />
-              </CardContent>
-            </Card>
+                {/* Summary Numbers */}
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
+                  <PieChartCard
+                    title="Total Wins"
+                    icon={DollarSignIcon}
+                    pieChartData={totalWinsPieChartData}
+                    pieChartConfig={pieChartConfigGains}
+                    isLoss={false}
+                  />
+                  <div className="block sm:hidden">
+                    <PieChartCard
+                      title="Total Losses"
+                      icon={DollarSignIcon}
+                      pieChartData={totalLossesPieChartData}
+                      pieChartConfig={pieChartConfigLosses}
+                      isLoss={true}
+                    />
+                  </div>
+                  <PieChartCard
+                    title="Total Realized Wins"
+                    icon={DollarSignIcon}
+                    pieChartData={realizedGainsPieChartData}
+                    pieChartConfig={pieChartConfigGains}
+                    isLoss={false}
+                  />
+                  <PieChartCard
+                    title="Total Unrealized Wins"
+                    icon={DollarSignIcon}
+                    pieChartData={unrealizedGainsPieChartData}
+                    pieChartConfig={pieChartConfigGains}
+                    isLoss={false}
+                  />
+                  <div className="hidden sm:block">
+                    <PieChartCard
+                      title="Total Losses"
+                      icon={DollarSignIcon}
+                      pieChartData={totalLossesPieChartData}
+                      pieChartConfig={pieChartConfigLosses}
+                      isLoss={true}
+                    />
+                  </div>
+                  <PieChartCard
+                    title="Total Realized Losses"
+                    icon={DollarSignIcon}
+                    pieChartData={realizedLossesPieChartData}
+                    pieChartConfig={pieChartConfigLosses}
+                    isLoss={true}
+                  />
+                  <PieChartCard
+                    title="Total Unrealized Losses"
+                    icon={DollarSignIcon}
+                    pieChartData={unrealizedLossesPieChartData}
+                    pieChartConfig={pieChartConfigLosses}
+                    isLoss={true}
+                  />
+                </div>
+
+                {/* Data Table */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle>All Bets</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <DataTable columns={columns} data={filteredItems} />
+                  </CardContent>
+                </Card>
+              </>
+            )}
           </div>
         </div>
       </div>

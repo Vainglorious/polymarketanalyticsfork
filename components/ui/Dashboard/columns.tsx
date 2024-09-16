@@ -8,14 +8,14 @@ export type Item = {
   trader: string;
   trader_name: string;
   question: string;
-  active_deal: boolean;
+  question_slug: string;
+  current_shares: number;
+  current_value: number;
   invested_usd: number;
   realized_gain_usd: number;
   unrealized_gain_usd: number;
   realized_gain_pct: number;
   unrealized_gain_pct: number;
-  last_trade_dttm: Date;
-  question_slug: string;
 };
 
 export const columns: ColumnDef<Item>[] = [
@@ -24,9 +24,8 @@ export const columns: ColumnDef<Item>[] = [
     header: ({ column }) => {
       return (
         <Button
-          variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs  whitespace-normal"
+          className="text-xs  whitespace-normal bg-white text-black hover:bg-gray-200"
         >
           Trader
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -39,9 +38,8 @@ export const columns: ColumnDef<Item>[] = [
     header: ({ column }) => {
       return (
         <Button
-          variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs  whitespace-normal"
+          className="text-xs  whitespace-normal text-black hover:bg-gray-200 bg-white"
         >
           Bet
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -54,9 +52,8 @@ export const columns: ColumnDef<Item>[] = [
     header: ({ column }) => {
       return (
         <Button
-          variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs  whitespace-normal"
+          className="text-xs  whitespace-normal text-black hover:bg-gray-200 bg-white"
         >
           Slug
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -65,13 +62,47 @@ export const columns: ColumnDef<Item>[] = [
     }
   },
   {
+    accessorKey: 'current_shares',
+    header: ({ column }) => {
+      return (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="text-xs  whitespace-normal text-black hover:bg-gray-200 bg-white"
+        >
+          Current Shares
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    },
+    cell: ({ row }) => {
+      return <div>{row.getValue('current_shares')}</div>;
+    }
+  },
+  {
+    accessorKey: 'current_value',
+    header: ({ column }) => {
+      return (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="text-xs  whitespace-normal text-black hover:bg-gray-200 bg-white"
+        >
+          Current Value
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    },
+    cell: ({ row }) => {
+      return <div>{row.getValue('current_value')}</div>;
+    }
+  },
+
+  {
     accessorKey: 'invested_usd',
     header: ({ column }) => {
       return (
         <Button
-          variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs  whitespace-normal" // Allow wrapping and reduce text size
+          className="text-xs  whitespace-normal text-black hover:bg-gray-200 bg-white"
         >
           Investment (USD)
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -92,11 +123,10 @@ export const columns: ColumnDef<Item>[] = [
     header: ({ column }) => {
       return (
         <Button
-          variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs  whitespace-normal" // Allow wrapping and reduce text size
+          className="text-xs  whitespace-normal text-black hover:bg-gray-200 bg-white"
         >
-          Realized Gain (USD)
+          Realized PnL(USD)
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
@@ -115,11 +145,10 @@ export const columns: ColumnDef<Item>[] = [
     header: ({ column }) => {
       return (
         <Button
-          variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs  whitespace-normal" // Allow wrapping and reduce text size
+          className="text-xs  whitespace-normal text-black hover:bg-gray-200 bg-white"
         >
-          Realized Gain (%)
+          Realized PnL(%)
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
@@ -133,11 +162,10 @@ export const columns: ColumnDef<Item>[] = [
     header: ({ column }) => {
       return (
         <Button
-          variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs  whitespace-normal" // Allow wrapping and reduce text size
+          className="text-xs  whitespace-normal text-black hover:bg-gray-200 bg-white"
         >
-          Unrealized Gain (USD)
+          Unrealized PnL(USD)
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
@@ -156,36 +184,16 @@ export const columns: ColumnDef<Item>[] = [
     header: ({ column }) => {
       return (
         <Button
-          variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs  whitespace-normal" // Allow wrapping and reduce text size
+          className="text-xs  whitespace-normal text-black hover:bg-gray-200 bg-white"
         >
-          Unrealized Gain (%)
+          Unrealized PnL(%)
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
     },
     cell: ({ row }) => {
       return <div>{row.getValue('unrealized_gain_pct')}%</div>; // Directly using unrealized_gain_pct
-    }
-  },
-  {
-    accessorKey: 'last_trade_dttm',
-    header: ({ column }) => {
-      return (
-        <Button
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs  whitespace-normal" // Allow wrapping and reduce text size
-        >
-          Last Trade Date
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const date = new Date(row.getValue('last_trade_dttm'));
-      return <div>{date.toLocaleDateString()}</div>;
     }
   }
 ];

@@ -1,0 +1,87 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { Loader2 } from 'lucide-react';
+
+interface SearchBarProps {
+  onSearch: (query: string) => void;
+  onSelect: (traderName: string, traderId: string) => void;
+  isLoading: boolean;
+  traders: Array<{ trader_name: string; trader_id: string }>;
+  isSubscribed: boolean;
+  selectedTraderName: string;
+}
+
+const SearchBar: React.FC<SearchBarProps> = ({
+  onSearch,
+  onSelect,
+  isLoading,
+  traders,
+  isSubscribed,
+  selectedTraderName
+}) => {
+  const [query, setQuery] = useState(selectedTraderName);
+  const [showDropdown, setShowDropdown] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setQuery(selectedTraderName);
+  }, [selectedTraderName]);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setQuery(value);
+    if (isSubscribed) {
+      onSearch(value);
+      setShowDropdown(true);
+    }
+  };
+
+  const handleTraderSelect = (traderName: string, traderId: string) => {
+    if (isSubscribed) {
+      onSelect(traderName, traderId);
+      setQuery(traderName);
+      setShowDropdown(false);
+    }
+  };
+
+  return (
+    <div className="relative w-full">
+      <input
+        type="text"
+        value={query}
+        onChange={handleInputChange}
+        placeholder={
+          isSubscribed
+            ? 'Search for a trader...'
+            : 'Type to search (subscribe to select)'
+        }
+        className="w-full p-2 border border-gray-300 rounded"
+        disabled={!isSubscribed}
+      />
+      {isLoading && (
+        <div className="absolute right-2 top-2">
+          <Loader2 className="h-6 w-6 animate-spin text-blue-500" />
+        </div>
+      )}
+      {showDropdown && traders.length > 0 && isSubscribed && (
+        <div
+          ref={dropdownRef}
+          className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded shadow-lg max-h-60 overflow-y-auto"
+        >
+          {traders.map((trader, index) => (
+            <div
+              key={index}
+              className="p-2 hover:bg-gray-100 cursor-pointer"
+              onClick={() =>
+                handleTraderSelect(trader.trader_name, trader.trader_id)
+              }
+            >
+              {trader.trader_name}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default SearchBar;

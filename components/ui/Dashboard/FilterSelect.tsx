@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Select,
   SelectTrigger,
@@ -26,26 +26,43 @@ const FilterSelect: React.FC<FilterSelectProps> = ({
   disabled,
   value,
   isSubscribed
-}) => (
-  <Select
-    onValueChange={onChange}
-    disabled={disabled || !isSubscribed}
-    value={value}
-  >
-    <SelectTrigger className="bg-white text-black">
-      <SelectValue
-        placeholder={isSubscribed ? placeholder : 'Subscribe to select trader'}
-        className="text-black"
-      />
-    </SelectTrigger>
-    <SelectContent className="bg-white text-black">
-      {uniqueItems.sort().map((item, index) => (
-        <SelectItem key={index} value={item}>
-          {item}
-        </SelectItem>
-      ))}
-    </SelectContent>
-  </Select>
-);
+}) => {
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredItems = uniqueItems.filter((item) =>
+    item.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  return (
+    <Select
+      onValueChange={onChange}
+      value={value}
+      // disabled={disabled || !isSubscribed}
+    >
+      <SelectTrigger className="bg-white text-black">
+        <SelectValue
+          placeholder={
+            isSubscribed ? placeholder : 'Subscribe to select trader'
+          }
+          className="text-black"
+        />
+      </SelectTrigger>
+      <SelectContent className="bg-white text-black">
+        <input
+          type="text"
+          placeholder="Search..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="w-full p-2 mb-2 border border-gray-300 rounded"
+        />
+        {filteredItems.sort().map((item, index) => (
+          <SelectItem key={index} value={item}>
+            {item}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+};
 
 export default FilterSelect;

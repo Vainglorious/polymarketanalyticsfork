@@ -11,7 +11,8 @@ import {
   SortingState,
   ColumnFiltersState,
   getFilteredRowModel,
-  VisibilityState
+  VisibilityState,
+  PaginationState
 } from '@tanstack/react-table';
 
 import {
@@ -51,6 +52,19 @@ export function DataTable<TData, TValue>({
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({});
   const [rowsPerPage, setRowsPerPage] = React.useState(10);
+  const [{ pageIndex, pageSize }, setPagination] =
+    React.useState<PaginationState>({
+      pageIndex: 0,
+      pageSize: 10
+    });
+
+  const pagination = React.useMemo(
+    () => ({
+      pageIndex,
+      pageSize
+    }),
+    [pageIndex, pageSize]
+  );
 
   const table = useReactTable({
     data,
@@ -62,14 +76,12 @@ export function DataTable<TData, TValue>({
     onColumnFiltersChange: setColumnFilters,
     getFilteredRowModel: getFilteredRowModel(),
     onColumnVisibilityChange: setColumnVisibility,
+    onPaginationChange: setPagination,
     state: {
       sorting,
       columnFilters,
       columnVisibility,
-      pagination: {
-        pageSize: rowsPerPage,
-        pageIndex: 0
-      }
+      pagination
     }
   });
 
@@ -120,7 +132,6 @@ export function DataTable<TData, TValue>({
                     ) {
                       return null;
                     }
-                    const isNumberColumn = typeof cell.getValue() === 'number';
 
                     // Add special handling for the question column
                     if (cell.column.id === 'question') {
@@ -137,10 +148,11 @@ export function DataTable<TData, TValue>({
                       );
                     }
 
+                    // For other fields
                     return (
                       <TableCell
                         key={cell.id}
-                        className={`${isNumberColumn ? 'text-right' : ''} py-1 ${
+                        className={`text-right py-1 ${
                           cell.column.id.includes('gain')
                             ? Number(cell.getValue()) > 0
                               ? 'text-green-600'
@@ -150,10 +162,14 @@ export function DataTable<TData, TValue>({
                             : 'text-gray-900'
                         }`}
                       >
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext()
-                        )}
+                        {cell.column.id === 'current_value'
+                          ? `$${Number(cell.getValue()).toLocaleString()}`
+                          : cell.column.id === 'current_shares'
+                            ? Number(cell.getValue()).toLocaleString()
+                            : flexRender(
+                                cell.column.columnDef.cell,
+                                cell.getContext()
+                              )}
                       </TableCell>
                     );
                   })}
@@ -252,14 +268,13 @@ export function DataTable<TData, TValue>({
         <div className="flex items-center space-x-2">
           <p className="text-sm font-medium">Rows per page</p>
           <Select
-            value={`${rowsPerPage}`}
-            onValueChange={(value) => {
-              setRowsPerPage(Number(value));
-              table.setPageIndex(0);
+            value={`${pagination.pageSize}`}
+            onValueChange={(value: string) => {
+              table.setPageSize(Number(value));
             }}
           >
             <SelectTrigger className="h-8 w-[70px]">
-              <SelectValue placeholder={rowsPerPage} />
+              <SelectValue placeholder={pagination.pageSize} />
             </SelectTrigger>
             <SelectContent side="top">
               {[10, 20, 30, 40, 50].map((pageSize) => (
