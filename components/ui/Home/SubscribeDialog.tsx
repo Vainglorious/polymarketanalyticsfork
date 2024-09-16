@@ -55,11 +55,9 @@ export function PricingDialog({
             </span>
           </p>
           <Button
-            // variant="slim"
             type="button"
-            // loading={priceIdLoading === price.id}
             onClick={() => handleStripeCheckout(price)}
-            className="block w-full py-2 mt-4 text-sm font-semibold text-center text-white rounded-md border border-zinc-300 bg-blue-500"
+            className="block w-full py-2 mt-4 text-center text-white rounded-md border border-zinc-300 bg-green-500 hover:bg-blue-500"
           >
             {subscription ? 'Manage' : 'Subscribe'}
           </Button>

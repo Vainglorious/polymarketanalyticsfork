@@ -34,7 +34,7 @@ const getData = async (selectedTraderName: string | null) => {
     headers: {
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify({ trader: selectedTraderName })
+    body: JSON.stringify({ trader_name: selectedTraderName })
   });
   if (!res.ok) {
     throw new Error(`Network response was not ok: ${res.statusText}`);
@@ -177,9 +177,9 @@ export function Dashboard({
 }: DashboardProps) {
   const [items, setItems] = useState<Item[]>([]);
   const [selectedTraderName, setSelectedTraderName] =
-    useState<string>('Wook Capital');
+    useState<string>('JustKen');
   const [selectedTraderId, setSelectedTraderId] = useState<string>(
-    '0x765384f96e3fa56F7F31edf7ff22BD009bd242E7'
+    '0x9d84ce0306f8551e02efef1680475fc0f1dc1344'
   );
   const [traderNames, setTraderNames] = useState<
     Array<{ trader_name: string; trader_id: string }>
@@ -209,7 +209,7 @@ export function Dashboard({
     const fetchInitialData = async () => {
       setIsLoadingTraders(true);
       try {
-        const tradersData = await getTraders('Wook Capital');
+        const tradersData = await getTraders('JustKen');
         setTraderNames(tradersData);
       } catch (error) {
         console.error('Error fetching initial trader data:', error);
@@ -225,7 +225,7 @@ export function Dashboard({
     const fetchData = async () => {
       setIsLoadingMarkets(true);
       try {
-        const data = await getData(selectedTraderName);
+        const data = await getData(selectedTraderName || null);
         setItems(data.data);
         console.log(data);
       } catch (error) {
@@ -331,7 +331,7 @@ export function Dashboard({
                   for every trader on Polymarket.
                 </p>
                 <span className="text-xs text-gray-400 italic">
-                  Data updated daily. Last updated:{' '}
+                  Data updated hourly. Last updated:{' '}
                   {lastUpdated ? format(lastUpdated, 'PPp') : 'N/A'} U.S. MT.
                 </span>
               </div>
@@ -358,7 +358,7 @@ export function Dashboard({
               {!isSubscribed && (
                 <div className="flex items-center space-x-2">
                   <button
-                    className="px-4 py-2 bg-blue-300 text-white rounded"
+                    className="px-4 py-2 bg-green-500 hover:bg-blue-500 text-white rounded"
                     onClick={() => {
                       const price = getFirstAvailablePrice();
                       if (price) {
@@ -367,12 +367,8 @@ export function Dashboard({
                         console.error('No available price found');
                       }
                     }}
-                    // disabled={!getFirstAvailablePrice() || !!priceIdLoading}
-                    disabled
                   >
-                    {priceIdLoading
-                      ? 'Loading...'
-                      : 'Subscribe to see all traders (Coming Soon)'}
+                    Subscribe to see all traders
                   </button>
                 </div>
               )}
@@ -390,7 +386,7 @@ export function Dashboard({
                     alt="Polymarket"
                     className="h-6 w-6 mr-2"
                   />
-                  View on Polymarket
+                  View Trader on Polymarket
                 </a>
               </div>
             </div>

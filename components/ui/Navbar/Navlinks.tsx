@@ -44,27 +44,25 @@ export default function Navlinks({ user }: NavlinksProps) {
                 </form>
               </>
             ) : (
-              // <Link href="/signin" className="">
-              //   Sign In
-              // </Link>
-              <></>
+              <Link href="/signin" className="">
+                Sign In
+              </Link>
             )}
           </div>
-          {/* <div className="flex items-center md:hidden">
+          <div className="flex items-center md:hidden">
             <Button
-              variant="flat"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2"
+              className="p-2 bg-white text-black hover:bg-white active:bg-white"
             >
               <MenuIcon className="h-6 w-6" />
               <span className="sr-only">Open main menu</span>
             </Button>
-          </div> */}
+          </div>
         </div>
       </div>
 
       {/* Mobile menu */}
-      {/* {mobileMenuOpen && (
+      {mobileMenuOpen && (
         <div className="md:hidden">
           <div className="pt-2 pb-3 space-y-1">
             {user ? (
@@ -95,7 +93,7 @@ export default function Navlinks({ user }: NavlinksProps) {
             )}
           </div>
         </div>
-      )} */}
+      )}
     </header>
   );
 }
