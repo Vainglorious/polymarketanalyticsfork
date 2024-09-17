@@ -16,16 +16,15 @@ export async function POST(request: Request) {
     let query = 'SELECT * FROM trader_positions';
     let params = [];
 
-    if (event_id) {
+    if (event_id === '903193') {
+      query = 'SELECT * FROM trader_positions_election';
+    } else if (event_id) {
       query += ' WHERE event_id = $1';
       params.push(event_id);
     } else if (trader_name) {
       query += ' WHERE trader_name = $1';
       params.push(trader_name);
     }
-
-    // console.log(query);
-    // console.log(params);
     const result = await client.query(query, params);
     const market_data = result.rows;
 

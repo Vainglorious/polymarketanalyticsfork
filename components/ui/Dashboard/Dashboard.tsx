@@ -2,13 +2,13 @@
 
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './card';
-import { DollarSignIcon, CalculatorIcon, Loader2 } from 'lucide-react';
+import { CalculatorIcon, Loader2 } from 'lucide-react';
 import { DataTable } from './data-table';
 import { columns } from './columns';
 import { Tables } from '@/types_db';
 import SummaryCard from './SummaryCard';
-import PieChartCard from './PieChartCard';
-import { ChartConfig } from './chart';
+import { Bar, BarChart, XAxis, YAxis } from 'recharts';
+import { ChartContainer } from '@/components/ui/chart';
 import SearchBar from './SearchBar';
 import { format } from 'date-fns';
 
@@ -85,19 +85,7 @@ const useFilteredItems = (
   }, [items, selectedTraderName, selectedQuestion]);
 };
 
-const pieChartConfigGains = {
-  value: {
-    label: 'Realized Gains'
-  }
-} satisfies ChartConfig;
-
-const pieChartConfigLosses = {
-  value: {
-    label: 'Realized Losses'
-  }
-} satisfies ChartConfig;
-
-const usePieData = (
+const useBarChartData = (
   filteredItems: Item[],
   gainType: string,
   isLoss: boolean = false
@@ -118,16 +106,51 @@ const usePieData = (
     );
 
     return Object.entries(gainsByQuestion)
-      .filter(([_, value]) => value > 0)
-      .sort((a, b) => b[1] - a[1]) // Sort by value in descending order
-      .map(([question, value], index) => ({
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 10)
+      .map(([question, value]) => ({
         question,
-        value,
-        fill: isLoss
-          ? `hsl(var(--chart-loss-${(index % 5) + 1}))`
-          : `hsl(var(--chart-gain-${(index % 5) + 1}))`
+        value: Number(value.toFixed(2))
       }));
   }, [filteredItems, gainType, isLoss]);
+};
+
+const useTotalGainsLossesBarChartData = (filteredItems: Item[]) => {
+  return useCallback(() => {
+    const totalByQuestion = filteredItems.reduce(
+      (acc: Record<string, number>, item: Item) => {
+        if (!acc[item.question]) {
+          acc[item.question] = 0;
+        }
+        acc[item.question] +=
+          Number(item.realized_gain_usd) + Number(item.unrealized_gain_usd);
+        return acc;
+      },
+      {} as Record<string, number>
+    );
+
+    const sortedData = Object.entries(totalByQuestion).sort(
+      (a, b) => Math.abs(b[1]) - Math.abs(a[1])
+    );
+
+    const gains = sortedData
+      .filter(([_, value]) => value > 0)
+      .slice(0, 10)
+      .map(([question, value]) => ({
+        question,
+        value: Number(value.toFixed(2))
+      }));
+
+    const losses = sortedData
+      .filter(([_, value]) => value < 0)
+      .slice(0, 10)
+      .map(([question, value]) => ({
+        question,
+        value: Number(Math.abs(value).toFixed(2))
+      }));
+
+    return { gains, losses };
+  }, [filteredItems]);
 };
 
 const useTotalGains = (filteredItems: Item[], gainType: string) => {
@@ -239,26 +262,28 @@ export function Dashboard({
   }, [selectedTraderName]);
 
   const filteredItems = useFilteredItems(items, selectedTraderName, null);
-  const realizedGainsPieChartData = usePieData(
+  const realizedGainsBarChartData = useBarChartData(
     filteredItems,
     'realized_gain_usd',
     false
   )();
-  const realizedLossesPieChartData = usePieData(
+  const realizedLossesBarChartData = useBarChartData(
     filteredItems,
     'realized_gain_usd',
     true
   )();
-  const unrealizedGainsPieChartData = usePieData(
+  const unrealizedGainsBarChartData = useBarChartData(
     filteredItems,
     'unrealized_gain_usd',
     false
   )();
-  const unrealizedLossesPieChartData = usePieData(
+  const unrealizedLossesBarChartData = useBarChartData(
     filteredItems,
     'unrealized_gain_usd',
     true
   )();
+  const { gains: totalGainsBarChartData, losses: totalLossesBarChartData } =
+    useTotalGainsLossesBarChartData(filteredItems)();
   const totalRealizedGains = useTotalGains(filteredItems, 'realized_gain_usd');
   const totalUnrealizedGains = useTotalGains(
     filteredItems,
@@ -280,16 +305,102 @@ export function Dashboard({
 
   const totalGains = totalRealizedGains + totalUnrealizedGains;
 
-  const totalWinsPieChartData = [
-    ...realizedGainsPieChartData,
-    ...unrealizedGainsPieChartData
-  ];
+  const BarChartCard = ({
+    title,
+    data,
+    isLoss
+  }: {
+    title: string;
+    data: { question: string; value: number }[];
+    isLoss: boolean;
+  }) => {
+    const wrapText = (text: string, maxWidth: number) => {
+      const words = text.split(' ');
+      const lines: string[] = [];
+      let currentLine = '';
 
-  const totalLossesPieChartData = [
-    ...realizedLossesPieChartData,
-    ...unrealizedLossesPieChartData
-  ];
+      words.forEach((word) => {
+        const testLine = currentLine ? `${currentLine} ${word}` : word;
+        if (testLine.length <= maxWidth) {
+          currentLine = testLine;
+        } else {
+          lines.push(currentLine);
+          currentLine = word;
+        }
+      });
+      if (currentLine) {
+        lines.push(currentLine);
+      }
+      return lines;
+    };
 
+    return (
+      <Card className="w-full">
+        <CardHeader>
+          <CardTitle className="text-lg sm:text-xl">{title}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ChartContainer
+            config={{}}
+            className="h-[400px] w-full overflow-x-auto"
+          >
+            <BarChart
+              data={data}
+              layout="vertical"
+              margin={{
+                top: 5,
+                right: 50,
+                left: 10,
+                bottom: 5
+              }}
+            >
+              <XAxis type="number" hide />
+              <YAxis
+                dataKey="question"
+                type="category"
+                width={150}
+                tick={(props) => {
+                  const { x, y, payload } = props;
+                  const lines = wrapText(payload.value, 30);
+                  return (
+                    <g transform={`translate(${x},${y})`}>
+                      {lines.map((line, i) => (
+                        <text
+                          key={i}
+                          x={-150}
+                          y={i * 12}
+                          dy={-8}
+                          textAnchor="start"
+                          fill="hsl(var(--foreground))"
+                          fontSize={10}
+                        >
+                          {line}
+                        </text>
+                      ))}
+                    </g>
+                  );
+                }}
+              />
+              <Bar
+                dataKey="value"
+                fill={
+                  isLoss ? 'hsl(var(--destructive))' : 'hsl(var(--primary))'
+                }
+                radius={[0, 4, 4, 0]}
+                label={{
+                  position: 'right',
+                  fill: 'hsl(var(--foreground))',
+                  fontSize: 10,
+                  formatter: (value: number) =>
+                    `$${Math.round(value).toLocaleString()}`
+                }}
+              />
+            </BarChart>
+          </ChartContainer>
+        </CardContent>
+      </Card>
+    );
+  };
   const handleSearch = useCallback(async (query: string) => {
     setSearchQuery(query);
     if (query.length >= 3) {
@@ -394,7 +505,7 @@ export function Dashboard({
                     alt="Polymarket"
                     className="h-6 w-6 mr-2"
                   />
-                  View Trader on Polymarket
+                  View on Polymarket
                 </a>
               </div>
             </div>
@@ -436,59 +547,36 @@ export function Dashboard({
                   />
                 </div>
 
-                {/* Summary Numbers */}
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
-                  <PieChartCard
-                    title="Total Wins"
-                    icon={DollarSignIcon}
-                    pieChartData={totalWinsPieChartData}
-                    pieChartConfig={pieChartConfigGains}
+                {/* Bar Charts */}
+                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 mb-6">
+                  <BarChartCard
+                    title="Top 10 Total Gains"
+                    data={totalGainsBarChartData}
                     isLoss={false}
                   />
-                  <div className="block sm:hidden">
-                    <PieChartCard
-                      title="Total Losses"
-                      icon={DollarSignIcon}
-                      pieChartData={totalLossesPieChartData}
-                      pieChartConfig={pieChartConfigLosses}
-                      isLoss={true}
-                    />
-                  </div>
-                  <PieChartCard
-                    title="Total Realized Wins"
-                    icon={DollarSignIcon}
-                    pieChartData={realizedGainsPieChartData}
-                    pieChartConfig={pieChartConfigGains}
+                  <BarChartCard
+                    title="Top 10 Realized Gains"
+                    data={realizedGainsBarChartData}
                     isLoss={false}
                   />
-                  <PieChartCard
-                    title="Total Unrealized Wins"
-                    icon={DollarSignIcon}
-                    pieChartData={unrealizedGainsPieChartData}
-                    pieChartConfig={pieChartConfigGains}
+                  <BarChartCard
+                    title="Top 10 Unrealized Gains"
+                    data={unrealizedGainsBarChartData}
                     isLoss={false}
                   />
-                  <div className="hidden sm:block">
-                    <PieChartCard
-                      title="Total Losses"
-                      icon={DollarSignIcon}
-                      pieChartData={totalLossesPieChartData}
-                      pieChartConfig={pieChartConfigLosses}
-                      isLoss={true}
-                    />
-                  </div>
-                  <PieChartCard
-                    title="Total Realized Losses"
-                    icon={DollarSignIcon}
-                    pieChartData={realizedLossesPieChartData}
-                    pieChartConfig={pieChartConfigLosses}
+                  <BarChartCard
+                    title="Top 10 Total Losses"
+                    data={totalLossesBarChartData}
                     isLoss={true}
                   />
-                  <PieChartCard
-                    title="Total Unrealized Losses"
-                    icon={DollarSignIcon}
-                    pieChartData={unrealizedLossesPieChartData}
-                    pieChartConfig={pieChartConfigLosses}
+                  <BarChartCard
+                    title="Top 10 Realized Losses"
+                    data={realizedLossesBarChartData}
+                    isLoss={true}
+                  />
+                  <BarChartCard
+                    title="Top 10 Unrealized Losses"
+                    data={unrealizedLossesBarChartData}
                     isLoss={true}
                   />
                 </div>

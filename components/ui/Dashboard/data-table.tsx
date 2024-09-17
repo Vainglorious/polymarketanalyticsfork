@@ -34,6 +34,7 @@ import {
 } from './select';
 
 import { Card, CardContent } from './card'; // Add this import
+import { SortDesc } from 'lucide-react'; // Add this import
 
 // Remove TraderData interface
 interface DataTableProps<TData, TValue> {
@@ -57,6 +58,9 @@ export function DataTable<TData, TValue>({
       pageIndex: 0,
       pageSize: 10
     });
+
+  // Add this state to control the visibility of sorting options
+  const [showSortOptions, setShowSortOptions] = React.useState(false);
 
   const pagination = React.useMemo(
     () => ({
@@ -91,6 +95,14 @@ export function DataTable<TData, TValue>({
     return `${name.slice(0, 4)}...${name.slice(-4)}`;
   };
 
+  // Add this function to handle sorting
+  const handleSort = (columnId: string) => {
+    const column = table.getColumn(columnId);
+    if (column) {
+      column.toggleSorting(column.getIsSorted() === 'asc');
+    }
+  };
+
   return (
     <div>
       {/* Table view for larger screens */}
@@ -101,11 +113,7 @@ export function DataTable<TData, TValue>({
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
                   // Skip Trader and Trader Name columns
-                  if (
-                    header.id === 'trader' ||
-                    // header.id === 'trader_name' ||
-                    header.id === 'question_slug'
-                  ) {
+                  if (header.id === 'trader' || header.id === 'question_slug') {
                     return null;
                   }
                   return (
@@ -133,7 +141,6 @@ export function DataTable<TData, TValue>({
                     // Skip Trader and Trader Name cells
                     if (
                       cell.column.id === 'trader' ||
-                      // cell.column.id === 'trader_name' ||
                       cell.column.id === 'question_slug'
                     ) {
                       return null;
@@ -145,7 +152,7 @@ export function DataTable<TData, TValue>({
                         <TableCell key={cell.id} className="py-1">
                           <a
                             href={`https://polymarket.com/event/${row.getValue('question_slug')}`}
-                            className="text-sm text-blue-600 hover:underline"
+                            className="text-xs text-blue-600 hover:underline"
                             target="_blank"
                           >
                             {row.getValue('question')}
@@ -162,7 +169,7 @@ export function DataTable<TData, TValue>({
                         <TableCell key={cell.id} className="py-1">
                           <a
                             href={`https://polymarket.com/profile/${row.getValue('trader')}`}
-                            className="text-sm text-blue-600 hover:underline"
+                            className="text-xs text-blue-600 hover:underline"
                             target="_blank"
                             rel="noopener noreferrer"
                             title={fullName} // Add full name as title for hover effect
@@ -187,14 +194,30 @@ export function DataTable<TData, TValue>({
                             : 'text-gray-900'
                         }`}
                       >
-                        {cell.column.id === 'current_value'
-                          ? `$${Number(cell.getValue()).toLocaleString()}`
+                        {cell.column.id === 'current_value' ||
+                        cell.column.id.includes('usd')
+                          ? `$${Number(cell.getValue()).toLocaleString(
+                              undefined,
+                              {
+                                minimumFractionDigits: 0,
+                                maximumFractionDigits: 0
+                              }
+                            )}`
                           : cell.column.id === 'current_shares'
-                            ? Number(cell.getValue()).toLocaleString()
-                            : flexRender(
-                                cell.column.columnDef.cell,
-                                cell.getContext()
-                              )}
+                            ? Number(cell.getValue()).toLocaleString(
+                                undefined,
+                                {
+                                  minimumFractionDigits: 0,
+                                  maximumFractionDigits: 0
+                                }
+                              )
+                            : cell.column.id.includes('gain') ||
+                                cell.column.id.includes('loss')
+                              ? `${Number(cell.getValue()).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`
+                              : flexRender(
+                                  cell.column.columnDef.cell,
+                                  cell.getContext()
+                                )}
                       </TableCell>
                     );
                   })}
@@ -214,16 +237,52 @@ export function DataTable<TData, TValue>({
         </Table>
       </div>
 
-      {/* Card view for mobile screens */}
+      {/* Updated Card view for mobile screens */}
       <div className="sm:hidden space-y-4">
+        <div className="flex justify-between items-center mb-4">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowSortOptions(!showSortOptions)}
+            className="flex items-center"
+          >
+            <SortDesc className="mr-2 h-4 w-4" />
+            {showSortOptions ? 'Hide' : 'Show'} Sort Options
+          </Button>
+        </div>
+
+        {showSortOptions && (
+          <div className="flex flex-wrap gap-2 mb-4">
+            {table.getHeaderGroups().flatMap((headerGroup) =>
+              headerGroup.headers.map((header) => {
+                if (header.id === 'trader' || header.id === 'question_slug') {
+                  return null;
+                }
+                return (
+                  <Button
+                    key={header.id}
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleSort(header.id)}
+                    className={header.column.getIsSorted() ? 'bg-gray-200' : ''}
+                  >
+                    {flexRender(
+                      header.column.columnDef.header,
+                      header.getContext()
+                    )}
+                  </Button>
+                );
+              })
+            )}
+          </div>
+        )}
+
         {table.getRowModel().rows.map((row) => (
           <Card key={row.id} className="overflow-hidden">
             <CardContent className="p-4">
               {row.getVisibleCells().map((cell) => {
-                // Skip Trader and Trader Name cells
                 if (
                   cell.column.id === 'trader' ||
-                  // cell.column.id === 'trader_name' ||
                   cell.column.id === 'question_slug'
                 ) {
                   return null;
@@ -242,7 +301,6 @@ export function DataTable<TData, TValue>({
                     ? header
                     : header?.props?.children?.[0] || column.id;
 
-                // Remove special handling for trader
                 // Keep special handling for question
                 if (cell.column.id === 'question') {
                   return (
@@ -297,10 +355,27 @@ export function DataTable<TData, TValue>({
                           : 'text-gray-900'
                       }`}
                     >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
+                      {cell.column.id === 'current_value' ||
+                      cell.column.id.includes('usd')
+                        ? `$${Number(cell.getValue()).toLocaleString(
+                            undefined,
+                            {
+                              minimumFractionDigits: 0,
+                              maximumFractionDigits: 0
+                            }
+                          )}`
+                        : cell.column.id === 'current_shares'
+                          ? Number(cell.getValue()).toLocaleString(undefined, {
+                              minimumFractionDigits: 0,
+                              maximumFractionDigits: 0
+                            })
+                          : cell.column.id.includes('gain') ||
+                              cell.column.id.includes('loss')
+                            ? `${Number(cell.getValue()).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`
+                            : flexRender(
+                                cell.column.columnDef.cell,
+                                cell.getContext()
+                              )}
                     </span>
                   </div>
                 );

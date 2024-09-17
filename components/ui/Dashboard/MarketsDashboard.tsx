@@ -7,11 +7,7 @@ import { DataTable } from './data-table';
 import { columns } from './columns';
 import { Tables } from '@/types_db';
 import { Bar, BarChart, XAxis, YAxis } from 'recharts';
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent
-} from '@/components/ui/chart';
+import { ChartContainer } from '@/components/ui/chart';
 import SearchBar from '@/components/ui/Dashboard/SearchBar';
 import { format } from 'date-fns';
 
@@ -118,15 +114,6 @@ const useBarChartData = (
         trader_id
       }));
   }, [filteredItems, gainType, isLoss]);
-};
-
-const useTotalGains = (filteredItems: Item[], gainType: string) => {
-  return useMemo(() => {
-    return filteredItems.reduce(
-      (acc: number, item: Item) => acc + Number(item[gainType as keyof Item]),
-      0
-    );
-  }, [filteredItems, gainType]);
 };
 
 // Modify this function to return both gains and losses data
@@ -390,7 +377,6 @@ export function MarketsDashboard({
                   );
                 }}
               />
-              <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
               <Bar
                 dataKey="value"
                 fill={
@@ -521,7 +507,7 @@ export function MarketsDashboard({
                     alt="Polymarket"
                     className="h-6 w-6 mr-2"
                   />
-                  View Market on Polymarket
+                  View on Polymarket
                 </a>
               </div>
             </div>
