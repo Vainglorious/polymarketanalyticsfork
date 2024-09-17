@@ -27,7 +27,7 @@ export default function PasswordSignIn({
   };
 
   return (
-    <div className="my-8">
+    <div className="my-8 text-black">
       <form
         noValidate={true}
         className="mb-4"

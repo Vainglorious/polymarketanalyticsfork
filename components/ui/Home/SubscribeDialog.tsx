@@ -42,15 +42,17 @@ export function PricingDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{product.name}</DialogTitle>
+          <DialogTitle className="text-black">{product.name}</DialogTitle>
         </DialogHeader>
         <div className="mt-4">
           <p className="text-zinc-700">
             Get access to data for all Polymarket traders and markets.
           </p>
           <p className="mt-4">
-            <span className="text-3xl font-extrabold white">{priceString}</span>
-            <span className="text-base font-medium text-zinc-900">
+            <span className="text-3xl font-extrabold text-black">
+              {priceString}
+            </span>
+            <span className="text-base font-medium text-black">
               /{billingInterval}
             </span>
           </p>

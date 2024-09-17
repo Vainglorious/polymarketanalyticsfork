@@ -35,7 +35,7 @@ export default function EmailSignIn({
         className="mb-4"
         onSubmit={(e) => handleSubmit(e)}
       >
-        <div className="grid gap-2">
+        <div className="grid gap-2 text-black">
           <div className="grid gap-1">
             <label htmlFor="email">Email</label>
             <input

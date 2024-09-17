@@ -25,7 +25,7 @@ export default function SignUp({ allowEmail, redirectMethod }: SignUpProps) {
   };
 
   return (
-    <div className="my-8">
+    <div className="my-8 text-black">
       <form
         noValidate={true}
         className="mb-4"
