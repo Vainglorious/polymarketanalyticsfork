@@ -29,6 +29,12 @@ export default function Navlinks({ user }: NavlinksProps) {
             <span className="text-xl font-bold ml-2 text-black">
               Polymarket Analytics
             </span>
+            <Link href="/" className="text-black ml-4">
+              Traders
+            </Link>
+            <Link href="/markets" className="text-black ml-4">
+              Markets
+            </Link>
           </div>
           <div className="hidden md:flex md:items-center md:space-x-8">
             {user ? (

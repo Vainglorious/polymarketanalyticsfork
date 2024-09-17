@@ -54,7 +54,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
             ? 'Search for a trader...'
             : 'Type to search (subscribe to select)'
         }
-        className="w-full p-2 border border-gray-300 rounded"
+        className="w-full p-2 border border-gray-300 rounded text-sm text-black"
         disabled={!isSubscribed}
       />
       {isLoading && (
@@ -70,7 +70,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
           {traders.map((trader, index) => (
             <div
               key={index}
-              className="p-2 hover:bg-gray-100 cursor-pointer"
+              className="p-2 hover:bg-gray-100 cursor-pointer text-sm text-black"
               onClick={() =>
                 handleTraderSelect(trader.trader_name, trader.trader_id)
               }

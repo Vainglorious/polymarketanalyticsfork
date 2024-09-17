@@ -15,18 +15,15 @@ export async function POST(request: Request) {
   const client = await pool.connect();
   try {
     const sqlQuery = `
-      SELECT id as event_id, event_title, event_slug
+      SELECT distinct event_id, event_title, event_slug
       FROM markets
       WHERE event_title ILIKE $1
-      LIMIT 10
+      LIMIT 20
     `;
 
-    console.log('Executing SQL query:', sqlQuery);
-    console.log('With parameter:', `%${query}%`);
     const result = await client.query(sqlQuery, [`%${query}%`]);
     const markets = result.rows;
 
-    console.log('Query results:', markets);
     return Response.json({ data: markets });
   } catch (error) {
     console.error('Error running query:', error);

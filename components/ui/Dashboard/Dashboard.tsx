@@ -327,7 +327,7 @@ export function Dashboard({
                   Trader Performance
                 </h1>
                 <p className="text-xl text-muted-foreground font-light my-4 text-white">
-                  Complete bet history with realized & unrealized gains/losses
+                  Complete trade history with realized & unrealized gains/losses
                   for every trader on Polymarket.
                 </p>
                 <span className="text-xs text-gray-400 italic">
@@ -488,7 +488,7 @@ export function Dashboard({
                 {/* Data Table */}
                 <Card>
                   <CardHeader>
-                    <CardTitle>All Bets</CardTitle>
+                    <CardTitle>All Trades</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <DataTable columns={columns} data={filteredItems} />

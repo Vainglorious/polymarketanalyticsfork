@@ -85,6 +85,12 @@ export function DataTable<TData, TValue>({
     }
   });
 
+  // Function to truncate trader name
+  const truncateTraderName = (name: string) => {
+    if (name.length <= 12) return name;
+    return `${name.slice(0, 4)}...${name.slice(-4)}`;
+  };
+
   return (
     <div>
       {/* Table view for larger screens */}
@@ -97,13 +103,13 @@ export function DataTable<TData, TValue>({
                   // Skip Trader and Trader Name columns
                   if (
                     header.id === 'trader' ||
-                    header.id === 'trader_name' ||
+                    // header.id === 'trader_name' ||
                     header.id === 'question_slug'
                   ) {
                     return null;
                   }
                   return (
-                    <TableHead key={header.id} className="h-16">
+                    <TableHead key={header.id} className="h-16 px-0">
                       {header.isPlaceholder
                         ? null
                         : flexRender(
@@ -127,7 +133,7 @@ export function DataTable<TData, TValue>({
                     // Skip Trader and Trader Name cells
                     if (
                       cell.column.id === 'trader' ||
-                      cell.column.id === 'trader_name' ||
+                      // cell.column.id === 'trader_name' ||
                       cell.column.id === 'question_slug'
                     ) {
                       return null;
@@ -143,6 +149,25 @@ export function DataTable<TData, TValue>({
                             target="_blank"
                           >
                             {row.getValue('question')}
+                          </a>
+                        </TableCell>
+                      );
+                    }
+
+                    // Updated handling for the trader_name column
+                    if (cell.column.id === 'trader_name') {
+                      const fullName = row.getValue('trader_name') as string;
+                      const displayName = truncateTraderName(fullName);
+                      return (
+                        <TableCell key={cell.id} className="py-1">
+                          <a
+                            href={`https://polymarket.com/profile/${row.getValue('trader')}`}
+                            className="text-sm text-blue-600 hover:underline"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={fullName} // Add full name as title for hover effect
+                          >
+                            {displayName}
                           </a>
                         </TableCell>
                       );
@@ -198,7 +223,7 @@ export function DataTable<TData, TValue>({
                 // Skip Trader and Trader Name cells
                 if (
                   cell.column.id === 'trader' ||
-                  cell.column.id === 'trader_name' ||
+                  // cell.column.id === 'trader_name' ||
                   cell.column.id === 'question_slug'
                 ) {
                   return null;
@@ -228,6 +253,28 @@ export function DataTable<TData, TValue>({
                         target="_blank"
                       >
                         {row.getValue('question')}
+                      </a>
+                    </div>
+                  );
+                }
+
+                // Updated handling for trader_name
+                if (cell.column.id === 'trader_name') {
+                  const fullName = row.getValue('trader_name') as string;
+                  const displayName = truncateTraderName(fullName);
+                  return (
+                    <div key={cell.id} className="mb-3">
+                      <span className="text-sm font-medium text-gray-500">
+                        Trader:{' '}
+                      </span>
+                      <a
+                        href={`https://polymarket.com/profile/${row.getValue('trader')}`}
+                        className="text-sm text-blue-600 hover:underline"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={fullName} // Add full name as title for hover effect
+                      >
+                        {displayName}
                       </a>
                     </div>
                   );

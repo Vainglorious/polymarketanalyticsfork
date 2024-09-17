@@ -11,21 +11,21 @@ const pool = new Pool({ connectionString: postgresUrl });
 export async function POST(request: Request) {
   const client = await pool.connect();
   try {
-    const { event_title, trader_name } = await request.json();
+    const { event_id, trader_name } = await request.json();
 
     let query = 'SELECT * FROM trader_positions';
     let params = [];
 
-    if (event_title) {
-      query += ' WHERE event_title = $1';
-      params.push(event_title);
+    if (event_id) {
+      query += ' WHERE event_id = $1';
+      params.push(event_id);
     } else if (trader_name) {
       query += ' WHERE trader_name = $1';
       params.push(trader_name);
     }
 
-    console.log(query);
-    console.log(params);
+    // console.log(query);
+    // console.log(params);
     const result = await client.query(query, params);
     const market_data = result.rows;
 

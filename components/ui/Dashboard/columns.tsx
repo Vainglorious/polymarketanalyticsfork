@@ -27,6 +27,20 @@ export const columns: ColumnDef<Item>[] = [
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
           className="text-xs  whitespace-normal bg-white text-black hover:bg-gray-200"
         >
+          Trader ID
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    }
+  },
+  {
+    accessorKey: 'trader_name',
+    header: ({ column }) => {
+      return (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="text-xs  whitespace-normal bg-white text-black hover:bg-gray-200"
+        >
           Trader
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>

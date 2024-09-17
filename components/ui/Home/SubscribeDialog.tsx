@@ -46,7 +46,7 @@ export function PricingDialog({
         </DialogHeader>
         <div className="mt-4">
           <p className="text-zinc-700">
-            Get access to data for all Polymarket traders.
+            Get access to data for all Polymarket traders and markets.
           </p>
           <p className="mt-4">
             <span className="text-3xl font-extrabold white">{priceString}</span>

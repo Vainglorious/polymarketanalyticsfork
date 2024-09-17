@@ -2,14 +2,17 @@
 
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './card';
-import { DollarSignIcon, CalculatorIcon, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { DataTable } from './data-table';
 import { columns } from './columns';
 import { Tables } from '@/types_db';
-import SummaryCard from './SummaryCard';
-import PieChartCard from './PieChartCard';
-import { ChartConfig } from './chart';
-import SearchBar from './SearchBar';
+import { Bar, BarChart, XAxis, YAxis } from 'recharts';
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent
+} from '@/components/ui/chart';
+import SearchBar from '@/components/ui/Dashboard/SearchBar';
 
 type Price = Tables<'prices'>;
 
@@ -29,13 +32,13 @@ export interface Item {
   question_slug: string;
 }
 
-const getData = async (selectedEventTitle: string | null) => {
+const getData = async (selectedEventId: string | null) => {
   const res = await fetch('/api/user-markets', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify({ event_title: selectedEventTitle })
+    body: JSON.stringify({ event_id: selectedEventId })
   });
   if (!res.ok) {
     throw new Error(`Network response was not ok: ${res.statusText}`);
@@ -82,47 +85,36 @@ const useFilteredItems = (items: Item[], selectedEventTitle: string | null) => {
   }, [items, selectedEventTitle]);
 };
 
-const pieChartConfigGains = {
-  value: {
-    label: 'Realized Gains'
-  }
-} satisfies ChartConfig;
-
-const pieChartConfigLosses = {
-  value: {
-    label: 'Realized Losses'
-  }
-} satisfies ChartConfig;
-
-const usePieData = (
+const useBarChartData = (
   filteredItems: Item[],
   gainType: string,
   isLoss: boolean = false
 ) => {
   return useCallback(() => {
-    const gainsByQuestion = filteredItems.reduce(
-      (acc: Record<string, number>, item: Item) => {
-        if (!acc[item.event_title]) {
-          acc[item.event_title] = 0;
+    const gainsByTrader = filteredItems.reduce(
+      (
+        acc: Record<string, { value: number; trader_id: string }>,
+        item: Item
+      ) => {
+        if (!acc[item.trader_name]) {
+          acc[item.trader_name] = { value: 0, trader_id: item.trader };
         }
         const value = item[gainType as keyof Item] as number;
         if ((isLoss && value < 0) || (!isLoss && value > 0)) {
-          acc[item.event_title] += Math.abs(value);
+          acc[item.trader_name].value += Math.abs(value);
         }
         return acc;
       },
-      {} as Record<string, number>
+      {} as Record<string, { value: number; trader_id: string }>
     );
 
-    return Object.entries(gainsByQuestion)
-      .filter(([_, value]) => value > 0)
-      .sort((a, b) => b[1] - a[1]) // Sort by value in descending order
-      .map(([question, value], index) => ({
-        question,
-        value,
-        fill: isLoss
-          ? `hsl(var(--chart-loss-${(index % 5) + 1}))`
-          : `hsl(var(--chart-gain-${(index % 5) + 1}))`
+    return Object.entries(gainsByTrader)
+      .sort((a, b) => b[1].value - a[1].value)
+      .slice(0, 10)
+      .map(([trader_name, { value, trader_id }]) => ({
+        trader: trader_name,
+        value: Number(value.toFixed(2)),
+        trader_id
       }));
   }, [filteredItems, gainType, isLoss]);
 };
@@ -134,6 +126,50 @@ const useTotalGains = (filteredItems: Item[], gainType: string) => {
       0
     );
   }, [filteredItems, gainType]);
+};
+
+// Modify this function to return both gains and losses data
+const useTotalGainsLossesBarChartData = (filteredItems: Item[]) => {
+  return useCallback(() => {
+    const totalByTrader = filteredItems.reduce(
+      (
+        acc: Record<string, { value: number; trader_id: string }>,
+        item: Item
+      ) => {
+        if (!acc[item.trader_name]) {
+          acc[item.trader_name] = { value: 0, trader_id: item.trader };
+        }
+        acc[item.trader_name].value +=
+          Number(item.realized_gain_usd) + Number(item.unrealized_gain_usd);
+        return acc;
+      },
+      {} as Record<string, { value: number; trader_id: string }>
+    );
+
+    const sortedData = Object.entries(totalByTrader).sort(
+      (a, b) => Math.abs(b[1].value) - Math.abs(a[1].value)
+    );
+
+    const gains = sortedData
+      .filter(([_, { value }]) => value > 0)
+      .slice(0, 10)
+      .map(([trader_name, { value, trader_id }]) => ({
+        trader: trader_name,
+        value: Number(value.toFixed(2)),
+        trader_id
+      }));
+
+    const losses = sortedData
+      .filter(([_, { value }]) => value < 0)
+      .slice(0, 10)
+      .map(([trader_name, { value, trader_id }]) => ({
+        trader: trader_name,
+        value: Number(Math.abs(value).toFixed(2)),
+        trader_id
+      }));
+
+    return { gains, losses };
+  }, [filteredItems]);
 };
 
 type Subscription = Tables<'subscriptions'>;
@@ -182,7 +218,7 @@ export function MarketsDashboard({
   const [selectedEventTitle, setSelectedEventTitle] = useState<string>(
     'Presidential Election Winner 2024'
   );
-  const [selectedEventId, setSelectedEventId] = useState<string>('');
+  const [selectedEventId, setSelectedEventId] = useState<string>('903193');
   const [selectedEventSlug, setSelectedEventSlug] = useState<string>(
     'presidential-election-winner-2024'
   );
@@ -217,7 +253,7 @@ export function MarketsDashboard({
         setEvents([
           {
             event_title: 'Presidential Election Winner 2024',
-            event_id: '',
+            event_id: '903193',
             event_slug: 'presidential-election-winner-2024'
           },
           ...data
@@ -236,7 +272,7 @@ export function MarketsDashboard({
     const fetchData = async () => {
       setIsLoadingMarkets(true);
       try {
-        const data = await getData(selectedEventTitle);
+        const data = await getData(selectedEventId);
         setItems(data.data);
       } catch (error) {
         console.error('Error fetching market data:', error);
@@ -246,34 +282,31 @@ export function MarketsDashboard({
     };
 
     fetchData();
-  }, [selectedEventTitle]);
+  }, [selectedEventId]);
 
   const filteredItems = useFilteredItems(items, selectedEventTitle);
-  const realizedGainsPieChartData = usePieData(
+  const realizedGainsBarChartData = useBarChartData(
     filteredItems,
     'realized_gain_usd',
     false
   )();
-  const realizedLossesPieChartData = usePieData(
+  const realizedLossesBarChartData = useBarChartData(
     filteredItems,
     'realized_gain_usd',
     true
   )();
-  const unrealizedGainsPieChartData = usePieData(
+  const unrealizedGainsBarChartData = useBarChartData(
     filteredItems,
     'unrealized_gain_usd',
     false
   )();
-  const unrealizedLossesPieChartData = usePieData(
+  const unrealizedLossesBarChartData = useBarChartData(
     filteredItems,
     'unrealized_gain_usd',
     true
   )();
-  const totalRealizedGains = useTotalGains(filteredItems, 'realized_gain_usd');
-  const totalUnrealizedGains = useTotalGains(
-    filteredItems,
-    'unrealized_gain_usd'
-  );
+  const { gains: totalGainsBarChartData, losses: totalLossesBarChartData } =
+    useTotalGainsLossesBarChartData(filteredItems)();
 
   const isSubscribed = !!subscription;
 
@@ -288,17 +321,95 @@ export function MarketsDashboard({
     return null;
   };
 
-  const totalGains = totalRealizedGains + totalUnrealizedGains;
+  const BarChartCard = ({
+    title,
+    data,
+    isLoss
+  }: {
+    title: string;
+    data: { trader: string; value: number; trader_id: string }[];
+    isLoss: boolean;
+  }) => {
+    const truncateName = (name: string) => {
+      if (name.length <= 12) return name;
+      return `${name.slice(0, 4)}...${name.slice(-4)}`;
+    };
 
-  const totalWinsPieChartData = [
-    ...realizedGainsPieChartData,
-    ...unrealizedGainsPieChartData
-  ];
-
-  const totalLossesPieChartData = [
-    ...realizedLossesPieChartData,
-    ...unrealizedLossesPieChartData
-  ];
+    return (
+      <Card className="w-full">
+        <CardHeader>
+          <CardTitle className="text-lg sm:text-xl">{title}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ChartContainer
+            config={{}}
+            className="h-[300px] w-full overflow-x-auto"
+          >
+            <BarChart
+              data={data}
+              layout="vertical"
+              margin={{
+                top: 5,
+                right: 60,
+                left: 10,
+                bottom: 5
+              }}
+              width={350}
+              height={300}
+            >
+              <XAxis type="number" hide />
+              <YAxis
+                dataKey="trader"
+                type="category"
+                width={70}
+                tick={(props) => {
+                  const { x, y, payload, index } = props;
+                  const item = data[index];
+                  const truncatedName = truncateName(item.trader);
+                  return (
+                    <g transform={`translate(${x},${y})`}>
+                      <a
+                        href={`https://polymarket.com/profile/${item.trader_id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <text
+                          x={-3}
+                          y={0}
+                          dy={4}
+                          textAnchor="end"
+                          fill="hsl(var(--foreground))"
+                          fontSize={12}
+                          data-title={item.trader} // Add full name as title for hover effect
+                        >
+                          {truncatedName}
+                        </text>
+                      </a>
+                    </g>
+                  );
+                }}
+              />
+              <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+              <Bar
+                dataKey="value"
+                fill={
+                  isLoss ? 'hsl(var(--destructive))' : 'hsl(var(--primary))'
+                }
+                radius={[0, 4, 4, 0]}
+                label={{
+                  position: 'right',
+                  fill: 'hsl(var(--foreground))',
+                  fontSize: 12,
+                  formatter: (value: number) =>
+                    `$${Math.round(value).toLocaleString()}`
+                }}
+              />
+            </BarChart>
+          </ChartContainer>
+        </CardContent>
+      </Card>
+    );
+  };
 
   const handleSearch = useCallback(async (query: string) => {
     setIsLoadingEvents(true);
@@ -320,11 +431,11 @@ export function MarketsDashboard({
             <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-6">
               <div className="flex flex-col">
                 <h1 className="text-3xl font-bold text-white mb-2 sm:mb-0">
-                  Trader Performance
+                  Market Scoreboard
                 </h1>
                 <p className="text-xl text-muted-foreground font-light my-4 text-white">
-                  Complete bet history with realized & unrealized gains/losses
-                  for every trader on Polymarket.
+                  Top winners and losers with realized & unrealized gains/losses
+                  for every market on Polymarket.
                 </p>
                 <span className="text-xs text-gray-400 italic">
                   Data updated hourly. Last updated:{' '}
@@ -347,6 +458,14 @@ export function MarketsDashboard({
                   onSelect={(event: string | Event) => {
                     if (typeof event === 'string') {
                       setSelectedEventTitle(event);
+                      // Find the corresponding event in the events array
+                      const selectedEvent = events.find(
+                        (e) => e.event_title === event
+                      );
+                      if (selectedEvent) {
+                        setSelectedEventId(selectedEvent.event_id);
+                        setSelectedEventSlug(selectedEvent.event_slug);
+                      }
                     } else {
                       setSelectedEventTitle(event.event_title);
                       setSelectedEventId(event.event_id);
@@ -393,7 +512,7 @@ export function MarketsDashboard({
                     alt="Polymarket"
                     className="h-6 w-6 mr-2"
                   />
-                  View Event on Polymarket
+                  View Market on Polymarket
                 </a>
               </div>
             </div>
@@ -404,90 +523,36 @@ export function MarketsDashboard({
               </div>
             ) : (
               <>
-                {/* Summary Numbers */}
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
-                  <SummaryCard
-                    title="Total PnL"
-                    icon={CalculatorIcon}
-                    value={`$${totalGains.toLocaleString(undefined, {
-                      minimumFractionDigits: 0,
-                      maximumFractionDigits: 0
-                    })}`}
-                    isGain={totalGains > 0}
-                  />
-                  <SummaryCard
-                    title="Net Realized PnL"
-                    icon={CalculatorIcon}
-                    value={`$${totalRealizedGains.toLocaleString(undefined, {
-                      minimumFractionDigits: 0,
-                      maximumFractionDigits: 0
-                    })}`}
-                    isGain={totalRealizedGains > 0}
-                  />
-                  <SummaryCard
-                    title="Net Unrealized PnL"
-                    icon={CalculatorIcon}
-                    value={`$${totalUnrealizedGains.toLocaleString(undefined, {
-                      minimumFractionDigits: 0,
-                      maximumFractionDigits: 0
-                    })}`}
-                    isGain={totalUnrealizedGains > 0}
-                  />
-                </div>
-
-                {/* Summary Numbers */}
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
-                  <PieChartCard
-                    title="Total Wins"
-                    icon={DollarSignIcon}
-                    pieChartData={totalWinsPieChartData}
-                    pieChartConfig={pieChartConfigGains}
+                {/* Bar Charts */}
+                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 mb-6">
+                  <BarChartCard
+                    title="Top 10 Total Gains"
+                    data={totalGainsBarChartData}
                     isLoss={false}
                   />
-                  <div className="block sm:hidden">
-                    <PieChartCard
-                      title="Total Losses"
-                      icon={DollarSignIcon}
-                      pieChartData={totalLossesPieChartData}
-                      pieChartConfig={pieChartConfigLosses}
-                      isLoss={true}
-                    />
-                  </div>
-                  <PieChartCard
-                    title="Total Realized Wins"
-                    icon={DollarSignIcon}
-                    pieChartData={realizedGainsPieChartData}
-                    pieChartConfig={pieChartConfigGains}
+                  <BarChartCard
+                    title="Top 10 Realized Gains"
+                    data={realizedGainsBarChartData}
                     isLoss={false}
                   />
-                  <PieChartCard
-                    title="Total Unrealized Wins"
-                    icon={DollarSignIcon}
-                    pieChartData={unrealizedGainsPieChartData}
-                    pieChartConfig={pieChartConfigGains}
+                  <BarChartCard
+                    title="Top 10 Unrealized Gains"
+                    data={unrealizedGainsBarChartData}
                     isLoss={false}
                   />
-                  <div className="hidden sm:block">
-                    <PieChartCard
-                      title="Total Losses"
-                      icon={DollarSignIcon}
-                      pieChartData={totalLossesPieChartData}
-                      pieChartConfig={pieChartConfigLosses}
-                      isLoss={true}
-                    />
-                  </div>
-                  <PieChartCard
-                    title="Total Realized Losses"
-                    icon={DollarSignIcon}
-                    pieChartData={realizedLossesPieChartData}
-                    pieChartConfig={pieChartConfigLosses}
+                  <BarChartCard
+                    title="Top 10 Total Losses"
+                    data={totalLossesBarChartData}
                     isLoss={true}
                   />
-                  <PieChartCard
-                    title="Total Unrealized Losses"
-                    icon={DollarSignIcon}
-                    pieChartData={unrealizedLossesPieChartData}
-                    pieChartConfig={pieChartConfigLosses}
+                  <BarChartCard
+                    title="Top 10 Realized Losses"
+                    data={realizedLossesBarChartData}
+                    isLoss={true}
+                  />
+                  <BarChartCard
+                    title="Top 10 Unrealized Losses"
+                    data={unrealizedLossesBarChartData}
                     isLoss={true}
                   />
                 </div>
@@ -495,7 +560,7 @@ export function MarketsDashboard({
                 {/* Data Table */}
                 <Card>
                   <CardHeader>
-                    <CardTitle>All Bets</CardTitle>
+                    <CardTitle>All Trades</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <DataTable columns={columns} data={filteredItems} />
