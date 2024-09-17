@@ -138,7 +138,7 @@ export const columns: ColumnDef<Item>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs  whitespace-normal text-black hover:bg-gray-200 bg-white"
+          className="text-xs whitespace-normal text-black hover:bg-gray-200 bg-white"
         >
           Realized PnL(USD)
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -152,15 +152,20 @@ export const columns: ColumnDef<Item>[] = [
         currency: 'USD'
       }).format(amount);
       return <div className="font-medium">{formatted}</div>;
+    },
+    sortingFn: (rowA, rowB, columnId) => {
+      const a = parseFloat(rowA.getValue(columnId));
+      const b = parseFloat(rowB.getValue(columnId));
+      return a - b;
     }
   },
   {
-    accessorKey: 'realized_gain_pct', // Updated accessorKey
+    accessorKey: 'realized_gain_pct',
     header: ({ column }) => {
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs  whitespace-normal text-black hover:bg-gray-200 bg-white"
+          className="text-xs whitespace-normal text-black hover:bg-gray-200 bg-white"
         >
           Realized PnL(%)
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -168,7 +173,13 @@ export const columns: ColumnDef<Item>[] = [
       );
     },
     cell: ({ row }) => {
-      return <div>{row.getValue('realized_gain_pct')}%</div>; // Directly using realized_gain_pct
+      const value = parseFloat(row.getValue('realized_gain_pct'));
+      return <div>{value.toFixed(2)}%</div>;
+    },
+    sortingFn: (rowA, rowB, columnId) => {
+      const a = parseFloat(rowA.getValue(columnId));
+      const b = parseFloat(rowB.getValue(columnId));
+      return a - b;
     }
   },
   {
@@ -177,7 +188,7 @@ export const columns: ColumnDef<Item>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs  whitespace-normal text-black hover:bg-gray-200 bg-white"
+          className="text-xs whitespace-normal text-black hover:bg-gray-200 bg-white"
         >
           Unrealized PnL(USD)
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -191,15 +202,20 @@ export const columns: ColumnDef<Item>[] = [
         currency: 'USD'
       }).format(amount);
       return <div className="font-medium">{formatted}</div>;
+    },
+    sortingFn: (rowA, rowB, columnId) => {
+      const a = parseFloat(rowA.getValue(columnId));
+      const b = parseFloat(rowB.getValue(columnId));
+      return a - b;
     }
   },
   {
-    accessorKey: 'unrealized_gain_pct', // Updated accessorKey
+    accessorKey: 'unrealized_gain_pct',
     header: ({ column }) => {
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs  whitespace-normal text-black hover:bg-gray-200 bg-white"
+          className="text-xs whitespace-normal text-black hover:bg-gray-200 bg-white"
         >
           Unrealized PnL(%)
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -207,7 +223,13 @@ export const columns: ColumnDef<Item>[] = [
       );
     },
     cell: ({ row }) => {
-      return <div>{row.getValue('unrealized_gain_pct')}%</div>; // Directly using unrealized_gain_pct
+      const value = parseFloat(row.getValue('unrealized_gain_pct'));
+      return <div>{value.toFixed(2)}%</div>;
+    },
+    sortingFn: (rowA, rowB, columnId) => {
+      const a = parseFloat(rowA.getValue(columnId));
+      const b = parseFloat(rowB.getValue(columnId));
+      return a - b;
     }
   }
 ];

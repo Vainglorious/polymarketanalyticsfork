@@ -13,6 +13,7 @@ import {
   ChartTooltipContent
 } from '@/components/ui/chart';
 import SearchBar from '@/components/ui/Dashboard/SearchBar';
+import { format } from 'date-fns';
 
 type Price = Tables<'prices'>;
 
@@ -437,10 +438,18 @@ export function MarketsDashboard({
                   Top winners and losers with realized & unrealized gains/losses
                   for every market on Polymarket.
                 </p>
-                <span className="text-xs text-gray-400 italic">
-                  Data updated hourly. Last updated:{' '}
-                  {lastUpdated ? lastUpdated.toLocaleString() : 'N/A'} U.S. MT.
-                </span>
+                <p className="text-xs text-white italic mt-4">
+                  <a href="https://goldsky.com" className="text-white">
+                    Powered by{' '}
+                    <img
+                      src="https://goldsky.com/images/favicon.svg"
+                      className="h-4 w-4 inline-block"
+                      alt="Goldsky"
+                    />{' '}
+                    Goldsky
+                  </a>
+                  .
+                </p>{' '}
               </div>
             </div>
           </div>
@@ -569,6 +578,10 @@ export function MarketsDashboard({
               </>
             )}
           </div>
+          <span className="text-xs text-gray-400 italic">
+            Data updated hourly. Last updated:{' '}
+            {lastUpdated ? format(lastUpdated, 'PPp') : 'N/A'} U.S. MT.
+          </span>
         </div>
       </div>
     </main>

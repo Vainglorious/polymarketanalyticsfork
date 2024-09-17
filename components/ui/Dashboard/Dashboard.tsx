@@ -330,10 +330,18 @@ export function Dashboard({
                   Complete trade history with realized & unrealized gains/losses
                   for every trader on Polymarket.
                 </p>
-                <span className="text-xs text-gray-400 italic">
-                  Data updated hourly. Last updated:{' '}
-                  {lastUpdated ? format(lastUpdated, 'PPp') : 'N/A'} U.S. MT.
-                </span>
+                <p className="text-xs text-white italic mt-4">
+                  <a href="https://goldsky.com" className="text-white">
+                    Powered by{' '}
+                    <img
+                      src="https://goldsky.com/images/favicon.svg"
+                      className="h-4 w-4 inline-block"
+                      alt="Goldsky"
+                    />{' '}
+                    Goldsky
+                  </a>
+                  .
+                </p>{' '}
               </div>
             </div>
           </div>
@@ -497,6 +505,10 @@ export function Dashboard({
               </>
             )}
           </div>
+          <span className="text-xs text-gray-400 italic">
+            Data updated hourly. Last updated:{' '}
+            {lastUpdated ? format(lastUpdated, 'PPp') : 'N/A'} U.S. MT.
+          </span>
         </div>
       </div>
     </main>
