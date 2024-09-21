@@ -11,6 +11,7 @@ interface BarCardProps {
   chartConfig: ChartConfig;
   chartData: any;
   valueKey: 'count' | 'volume';
+  question_slug: string;
 }
 
 const BarCard: React.FC<BarCardProps> = ({

@@ -147,7 +147,7 @@ export function DataTable<TData, TValue>({
                     }
 
                     // Add special handling for the question column
-                    if (cell.column.id === 'question') {
+                    if (cell.column.id === 'event_title') {
                       return (
                         <TableCell key={cell.id} className="py-1">
                           <a
@@ -155,7 +155,7 @@ export function DataTable<TData, TValue>({
                             className="text-xs text-blue-600 hover:underline"
                             target="_blank"
                           >
-                            {row.getValue('question')}
+                            {row.getValue('event_title')}
                           </a>
                         </TableCell>
                       );
@@ -184,7 +184,11 @@ export function DataTable<TData, TValue>({
                     return (
                       <TableCell
                         key={cell.id}
-                        className={`text-right py-1 ${
+                        className={`py-1 ${
+                          cell.column.id === 'event_title'
+                            ? 'text-left'
+                            : 'text-right'
+                        } ${
                           cell.column.id.includes('gain')
                             ? Number(cell.getValue()) > 0
                               ? 'text-green-600'
@@ -302,7 +306,7 @@ export function DataTable<TData, TValue>({
                     : header?.props?.children?.[0] || column.id;
 
                 // Keep special handling for question
-                if (cell.column.id === 'question') {
+                if (cell.column.id === 'event_title') {
                   return (
                     <div key={cell.id} className="mb-3">
                       <a
@@ -310,7 +314,7 @@ export function DataTable<TData, TValue>({
                         className="text-sm text-blue-600 hover:underline"
                         target="_blank"
                       >
-                        {row.getValue('question')}
+                        {row.getValue('event_title')}
                       </a>
                     </div>
                   );

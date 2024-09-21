@@ -10,6 +10,10 @@ import { Bar, BarChart, XAxis, YAxis } from 'recharts';
 import { ChartContainer } from '@/components/ui/chart';
 import SearchBar from '@/components/ui/Dashboard/SearchBar';
 import { format } from 'date-fns';
+import { ChevronsUpDown } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/Button/Button';
+import TraderFilter from './TraderFilter';
 
 type Price = Tables<'prices'>;
 
@@ -70,25 +74,32 @@ const getEvents = async (query: string) => {
   );
 };
 
-const useFilteredItems = (items: Item[], selectedEventTitle: string | null) => {
+const useFilteredItems = (
+  items: Item[],
+  selectedEventTitle: string | null,
+  selectedTrader: string | null
+) => {
   return useMemo(() => {
     return items.filter((item) => {
-      return (
+      const eventMatch =
         selectedEventTitle === 'all' ||
         selectedEventTitle === null ||
-        item.event_title === selectedEventTitle
-      );
+        item.event_title === selectedEventTitle;
+
+      const traderMatch =
+        selectedTrader === null || item.trader_name === selectedTrader;
+
+      return eventMatch && traderMatch;
     });
-  }, [items, selectedEventTitle]);
+  }, [items, selectedEventTitle, selectedTrader]);
 };
 
 const useBarChartData = (
   filteredItems: Item[],
-  gainType: string,
-  isLoss: boolean = false
+  gainType: 'realized_gain_usd' | 'unrealized_gain_usd'
 ) => {
   return useCallback(() => {
-    const gainsByTrader = filteredItems.reduce(
+    const netByTrader = filteredItems.reduce(
       (
         acc: Record<string, { value: number; trader_id: string }>,
         item: Item
@@ -96,27 +107,38 @@ const useBarChartData = (
         if (!acc[item.trader_name]) {
           acc[item.trader_name] = { value: 0, trader_id: item.trader };
         }
-        const value = item[gainType as keyof Item] as number;
-        if ((isLoss && value < 0) || (!isLoss && value > 0)) {
-          acc[item.trader_name].value += Math.abs(value);
-        }
+        acc[item.trader_name].value += Number(item[gainType]);
         return acc;
       },
       {} as Record<string, { value: number; trader_id: string }>
     );
 
-    return Object.entries(gainsByTrader)
-      .sort((a, b) => b[1].value - a[1].value)
+    const sortedData = Object.entries(netByTrader).sort(
+      (a, b) => Math.abs(b[1].value) - Math.abs(a[1].value)
+    );
+
+    const gains = sortedData
+      .filter(([_, { value }]) => value > 0)
       .slice(0, 10)
       .map(([trader_name, { value, trader_id }]) => ({
         trader: trader_name,
         value: Number(value.toFixed(2)),
         trader_id
       }));
-  }, [filteredItems, gainType, isLoss]);
+
+    const losses = sortedData
+      .filter(([_, { value }]) => value < 0)
+      .slice(0, 10)
+      .map(([trader_name, { value, trader_id }]) => ({
+        trader: trader_name,
+        value: Number(Math.abs(value).toFixed(2)),
+        trader_id
+      }));
+
+    return { gains, losses };
+  }, [filteredItems, gainType]);
 };
 
-// Modify this function to return both gains and losses data
 const useTotalGainsLossesBarChartData = (filteredItems: Item[]) => {
   return useCallback(() => {
     const totalByTrader = filteredItems.reduce(
@@ -216,6 +238,7 @@ export function MarketsDashboard({
   const [isLoadingEvents, setIsLoadingEvents] = useState(true);
   const [isLoadingMarkets, setIsLoadingMarkets] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [selectedTrader, setSelectedTrader] = useState<string | null>(null);
 
   // Add this effect to fetch the last updated date
   useEffect(() => {
@@ -272,27 +295,19 @@ export function MarketsDashboard({
     fetchData();
   }, [selectedEventId]);
 
-  const filteredItems = useFilteredItems(items, selectedEventTitle);
-  const realizedGainsBarChartData = useBarChartData(
-    filteredItems,
-    'realized_gain_usd',
-    false
-  )();
-  const realizedLossesBarChartData = useBarChartData(
-    filteredItems,
-    'realized_gain_usd',
-    true
-  )();
-  const unrealizedGainsBarChartData = useBarChartData(
-    filteredItems,
-    'unrealized_gain_usd',
-    false
-  )();
-  const unrealizedLossesBarChartData = useBarChartData(
-    filteredItems,
-    'unrealized_gain_usd',
-    true
-  )();
+  const filteredItems = useFilteredItems(
+    items,
+    selectedEventTitle,
+    selectedTrader
+  );
+  const {
+    gains: realizedGainsBarChartData,
+    losses: realizedLossesBarChartData
+  } = useBarChartData(filteredItems, 'realized_gain_usd')();
+  const {
+    gains: unrealizedGainsBarChartData,
+    losses: unrealizedLossesBarChartData
+  } = useBarChartData(filteredItems, 'unrealized_gain_usd')();
   const { gains: totalGainsBarChartData, losses: totalLossesBarChartData } =
     useTotalGainsLossesBarChartData(filteredItems)();
 
@@ -410,6 +425,12 @@ export function MarketsDashboard({
     }
   }, []);
 
+  // Modify this part to extract unique traders from items
+  const traders = useMemo(() => {
+    const uniqueTraders = new Set(items.map((item) => item.trader_name));
+    return Array.from(uniqueTraders);
+  }, [items]);
+
   return (
     <main>
       <div className="flex-grow" style={{ backgroundColor: '#1652F0' }}>
@@ -476,25 +497,25 @@ export function MarketsDashboard({
                   selectedTraderName={selectedEventTitle}
                 />
               </div>
-              {!isSubscribed && (
-                <div className="flex items-center space-x-2">
-                  <button
-                    className="px-4 py-2 bg-green-500 hover:bg-blue-500 text-white rounded"
-                    onClick={() => {
-                      const price = getFirstAvailablePrice();
-                      if (price) {
-                        handleStripeCheckout(price);
-                      } else {
-                        console.error('No available price found');
-                      }
-                    }}
-                  >
-                    Subscribe to see all traders
-                  </button>
-                </div>
-              )}
 
-              <div className="flex items-center space-x-2">
+              <div className="flex items-center space-x-2 col-span-2">
+                {!isSubscribed && (
+                  <div className="flex items-center space-x-2">
+                    <button
+                      className="px-4 py-2 bg-green-500 hover:bg-blue-500 text-white rounded"
+                      onClick={() => {
+                        const price = getFirstAvailablePrice();
+                        if (price) {
+                          handleStripeCheckout(price);
+                        } else {
+                          console.error('No available price found');
+                        }
+                      }}
+                    >
+                      Subscribe to see all traders
+                    </button>
+                  </div>
+                )}
                 <a
                   href={`https://polymarket.com/event/${selectedEventSlug}`}
                   className="px-4 py-2 text-white rounded flex items-center"
@@ -511,7 +532,15 @@ export function MarketsDashboard({
                 </a>
               </div>
             </div>
-
+            <div className="grid grid-cols-3 gap-4 mb-6">
+              <div>
+                <TraderFilter
+                  traders={traders}
+                  selectedTrader={selectedTrader}
+                  onSelect={setSelectedTrader}
+                />
+              </div>
+            </div>
             {isLoadingMarkets ? (
               <div className="flex justify-center items-center h-64">
                 <Loader2 className="h-32 w-32 animate-spin text-blue-500" />
@@ -521,32 +550,32 @@ export function MarketsDashboard({
                 {/* Bar Charts */}
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 mb-6">
                   <BarChartCard
-                    title="Top 10 Total Gains"
+                    title="Top 10 Net Profits"
                     data={totalGainsBarChartData}
                     isLoss={false}
                   />
                   <BarChartCard
-                    title="Top 10 Realized Gains"
+                    title="Top 10 Net Realized Profits"
                     data={realizedGainsBarChartData}
                     isLoss={false}
                   />
                   <BarChartCard
-                    title="Top 10 Unrealized Gains"
+                    title="Top 10 Net Unrealized Profits"
                     data={unrealizedGainsBarChartData}
                     isLoss={false}
                   />
                   <BarChartCard
-                    title="Top 10 Total Losses"
+                    title="Top 10 Net Losses"
                     data={totalLossesBarChartData}
                     isLoss={true}
                   />
                   <BarChartCard
-                    title="Top 10 Realized Losses"
+                    title="Top 10 Net Realized Losses"
                     data={realizedLossesBarChartData}
                     isLoss={true}
                   />
                   <BarChartCard
-                    title="Top 10 Unrealized Losses"
+                    title="Top 10 Net Unrealized Losses"
                     data={unrealizedLossesBarChartData}
                     isLoss={true}
                   />

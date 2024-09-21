@@ -7,6 +7,7 @@ import { Button } from '../Button/Button';
 export type Item = {
   trader: string;
   trader_name: string;
+  event_title: string;
   question: string;
   question_slug: string;
   current_shares: number;
@@ -48,6 +49,20 @@ export const columns: ColumnDef<Item>[] = [
     }
   },
   {
+    accessorKey: 'event_title',
+    header: ({ column }) => {
+      return (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="text-xs  whitespace-normal text-black hover:bg-gray-200 bg-white"
+        >
+          Event
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    }
+  },
+  {
     accessorKey: 'question',
     header: ({ column }) => {
       return (
@@ -55,7 +70,7 @@ export const columns: ColumnDef<Item>[] = [
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
           className="text-xs  whitespace-normal text-black hover:bg-gray-200 bg-white"
         >
-          Bet
+          Position
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
@@ -140,7 +155,7 @@ export const columns: ColumnDef<Item>[] = [
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
           className="text-xs whitespace-normal text-black hover:bg-gray-200 bg-white"
         >
-          Realized PnL(USD)
+          Realized PnL (USD)
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
@@ -167,7 +182,7 @@ export const columns: ColumnDef<Item>[] = [
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
           className="text-xs whitespace-normal text-black hover:bg-gray-200 bg-white"
         >
-          Realized PnL(%)
+          Realized PnL (%)
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
@@ -190,7 +205,7 @@ export const columns: ColumnDef<Item>[] = [
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
           className="text-xs whitespace-normal text-black hover:bg-gray-200 bg-white"
         >
-          Unrealized PnL(USD)
+          Unrealized PnL (USD)
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
@@ -217,7 +232,7 @@ export const columns: ColumnDef<Item>[] = [
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
           className="text-xs whitespace-normal text-black hover:bg-gray-200 bg-white"
         >
-          Unrealized PnL(%)
+          Unrealized PnL (%)
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );

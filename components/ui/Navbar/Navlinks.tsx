@@ -36,7 +36,7 @@ export default function Navlinks({ user }: NavlinksProps) {
               Markets
             </Link>
           </div>
-          <div className="hidden md:flex md:items-center md:space-x-8">
+          <div className="hidden md:flex md:items-center md:space-x-8 text-black">
             {user ? (
               <>
                 <Link href="/account" className="">
