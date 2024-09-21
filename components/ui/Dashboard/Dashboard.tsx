@@ -11,9 +11,6 @@ import { Bar, BarChart, XAxis, YAxis } from 'recharts';
 import { ChartContainer } from '@/components/ui/chart';
 import SearchBar from './SearchBar';
 import { format } from 'date-fns';
-import { Check, ChevronsUpDown } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/Button/Button';
 import EventTitleFilter from './EventTitleFilter';
 import QuestionFilter from './QuestionFilter';
 

@@ -10,10 +10,7 @@ import { Bar, BarChart, XAxis, YAxis } from 'recharts';
 import { ChartContainer } from '@/components/ui/chart';
 import SearchBar from '@/components/ui/Dashboard/SearchBar';
 import { format } from 'date-fns';
-import { ChevronsUpDown } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/Button/Button';
-import TraderFilter from './TraderFilter';
+import TraderFilter from '@/components/ui/Dashboard/TraderFilter';
 
 type Price = Tables<'prices'>;
 
