@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Loader2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
 interface SearchBarProps {
   onSearch: (query: string) => void;
@@ -8,6 +9,7 @@ interface SearchBarProps {
   traders: Array<{ trader_name: string; trader_id: string }>;
   isSubscribed: boolean;
   selectedTraderName: string;
+  isHomePage: boolean;
 }
 
 const SearchBar: React.FC<SearchBarProps> = ({
@@ -16,14 +18,18 @@ const SearchBar: React.FC<SearchBarProps> = ({
   isLoading,
   traders,
   isSubscribed,
-  selectedTraderName
+  selectedTraderName,
+  isHomePage
 }) => {
-  const [query, setQuery] = useState(selectedTraderName);
+  const [query, setQuery] = useState(selectedTraderName || '');
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
 
   useEffect(() => {
-    setQuery(selectedTraderName);
+    if (selectedTraderName) {
+      setQuery(selectedTraderName);
+    }
   }, [selectedTraderName]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -50,9 +56,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
         value={query}
         onChange={handleInputChange}
         placeholder={
-          isSubscribed
-            ? 'Search for a trader...'
-            : 'Type to search (subscribe to select)'
+          isSubscribed ? 'Search...' : 'Type to search (subscribe to select)'
         }
         className="w-full p-2 border border-gray-300 rounded text-sm text-black"
         disabled={!isSubscribed}

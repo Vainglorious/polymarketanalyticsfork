@@ -16,12 +16,9 @@ const EventTitleFilter: React.FC<EventTitleFilterProps> = ({
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const filteredEventTitles = [
-    'All',
-    ...eventTitles.filter((title) =>
-      title?.toLowerCase().includes(query.toLowerCase())
-    )
-  ];
+  const filteredEventTitles = eventTitles.filter((title) =>
+    title?.toLowerCase().includes(query.toLowerCase())
+  );
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -41,21 +38,15 @@ const EventTitleFilter: React.FC<EventTitleFilterProps> = ({
 
   const handleSelect = (title: string) => {
     let newSelection: string[];
-    if (title === 'All') {
-      newSelection =
-        selectedEventTitles.length === eventTitles.length ? [] : eventTitles;
+    if (selectedEventTitles.includes(title)) {
+      newSelection = selectedEventTitles.filter((t) => t !== title);
     } else {
-      newSelection = selectedEventTitles.includes(title)
-        ? selectedEventTitles.filter((t) => t !== title)
-        : [...selectedEventTitles, title];
+      newSelection = [...selectedEventTitles, title];
     }
     onSelect(newSelection);
   };
 
   const isSelected = (title: string) => {
-    if (title === 'All') {
-      return selectedEventTitles.length === eventTitles.length;
-    }
     return selectedEventTitles.includes(title);
   };
 
@@ -66,7 +57,7 @@ const EventTitleFilter: React.FC<EventTitleFilterProps> = ({
         className="w-full p-2 border border-gray-300 rounded text-sm text-black flex justify-between items-center"
       >
         {selectedEventTitles.length === 0
-          ? 'All Events'
+          ? 'Select Events'
           : selectedEventTitles.length === 1
             ? selectedEventTitles[0]
             : `${selectedEventTitles.length} Events Selected`}

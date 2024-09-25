@@ -5,7 +5,7 @@ import { getStripe } from '@/utils/stripe/client';
 import { checkoutWithStripe } from '@/utils/stripe/server';
 import { getErrorRedirect } from '@/utils/helpers';
 import { User } from '@supabase/supabase-js';
-import { useRouter, usePathname } from 'next/navigation';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import Dashboard from '@/components/ui/Dashboard/Dashboard';
 import { PricingDialog } from '@/components/ui/Home/SubscribeDialog';
@@ -27,16 +27,28 @@ interface Props {
   user: User | null | undefined;
   products: ProductWithPrices[];
   subscription: SubscriptionWithProduct | null;
+  traderId?: string;
 }
+
+const DEFAULT_TRADER_ID = '0x9d84ce0306f8551e02efef1680475fc0f1dc1344'; // JustKen's ID
 
 type BillingInterval = 'lifetime' | 'year' | 'month';
 
-export default function Pricing({ user, products, subscription }: Props) {
+export default function Pricing({
+  user,
+  products,
+  subscription,
+  traderId: initialTraderId
+}: Props) {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [billingInterval] = useState<BillingInterval>('month');
   const [priceIdLoading, setPriceIdLoading] = useState<string>();
-  const currentPath = usePathname();
   const [openDialog, setOpenDialog] = useState<string | null>(null);
+  const [currentTraderId, setCurrentTraderId] = useState(
+    initialTraderId || DEFAULT_TRADER_ID
+  );
 
   useEffect(() => {
     // Open the dialog for the first product when the component mounts
@@ -55,7 +67,7 @@ export default function Pricing({ user, products, subscription }: Props) {
 
     const { errorRedirect, sessionId } = await checkoutWithStripe(
       price,
-      currentPath
+      pathname
     );
 
     if (errorRedirect) {
@@ -67,7 +79,7 @@ export default function Pricing({ user, products, subscription }: Props) {
       setPriceIdLoading(undefined);
       return router.push(
         getErrorRedirect(
-          currentPath,
+          pathname,
           'An unknown error occurred.',
           'Please try again later or contact a system administrator.'
         )
@@ -78,6 +90,11 @@ export default function Pricing({ user, products, subscription }: Props) {
     stripe?.redirectToCheckout({ sessionId });
 
     setPriceIdLoading(undefined);
+  };
+
+  const handleTraderSelect = (traderName: string, selectedTraderId: string) => {
+    setCurrentTraderId(selectedTraderId);
+    router.push(`/trader/${selectedTraderId}`);
   };
 
   return (
@@ -114,6 +131,9 @@ export default function Pricing({ user, products, subscription }: Props) {
         products={products}
         handleStripeCheckout={handleStripeCheckout}
         priceIdLoading={priceIdLoading}
+        traderId={currentTraderId}
+        onTraderSelect={handleTraderSelect}
+        isHomePage={pathname === '/'}
       />
     </div>
   );

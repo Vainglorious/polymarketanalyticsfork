@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from './card';
 import { Loader2 } from 'lucide-react';
 import { DataTable } from './data-table';
@@ -30,22 +31,25 @@ export interface Item {
   question_slug: string;
 }
 
-const getData = async (selectedEventId: string | null) => {
+const getData = async (
+  selectedEventId: string | null,
+  selectedTrader: string | null
+) => {
   const res = await fetch('/api/user-markets', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify({ event_id: selectedEventId })
+    body: JSON.stringify({
+      event_id: selectedEventId,
+      trader_name: selectedTrader
+    })
   });
   if (!res.ok) {
     throw new Error(`Network response was not ok: ${res.statusText}`);
   }
-  const text = await res.text();
-  if (!text) {
-    throw new Error('Empty response from server');
-  }
-  return JSON.parse(text);
+  const data = await res.json();
+  return data;
 };
 
 const getEvents = async (query: string) => {
@@ -189,11 +193,12 @@ interface SubscriptionWithProduct extends Subscription {
   prices: PriceWithProduct | null;
 }
 
-interface DashboardProps {
+interface MarketsDashboardProps {
   subscription: SubscriptionWithProduct | null;
   products: ProductWithPrices[];
   handleStripeCheckout: (price: Price) => Promise<void>;
   priceIdLoading: string | undefined;
+  eventId?: string;
 }
 
 // Add this function to fetch the last updated date
@@ -220,17 +225,24 @@ type Event = {
   event_slug: string;
 };
 
+const DEFAULT_EVENT_ID = '903193'; // Presidential Election Winner 2024
+
 export function MarketsDashboard({
   subscription,
   products,
   handleStripeCheckout,
-  priceIdLoading
-}: DashboardProps) {
+  priceIdLoading,
+  eventId
+}: MarketsDashboardProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [items, setItems] = useState<Item[]>([]);
   const [selectedEventTitle, setSelectedEventTitle] = useState<string>(
     'Presidential Election Winner 2024'
   );
-  const [selectedEventId, setSelectedEventId] = useState<string>('903193');
+  const [selectedEventId, setSelectedEventId] = useState<string>(
+    () => eventId || searchParams.get('event') || DEFAULT_EVENT_ID
+  );
   const [selectedEventSlug, setSelectedEventSlug] = useState<string>(
     'presidential-election-winner-2024'
   );
@@ -240,7 +252,9 @@ export function MarketsDashboard({
   const [isLoadingEvents, setIsLoadingEvents] = useState(true);
   const [isLoadingMarkets, setIsLoadingMarkets] = useState(true);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  const [selectedTrader, setSelectedTrader] = useState<string | null>(null);
+  const [selectedTrader, setSelectedTrader] = useState<string | null>(
+    () => searchParams.get('trader') || null
+  );
 
   // Add this effect to fetch the last updated date
   useEffect(() => {
@@ -285,7 +299,7 @@ export function MarketsDashboard({
     const fetchData = async () => {
       setIsLoadingMarkets(true);
       try {
-        const data = await getData(selectedEventId);
+        const data = await getData(selectedEventId, selectedTrader);
         setItems(data.data);
       } catch (error) {
         console.error('Error fetching market data:', error);
@@ -295,13 +309,15 @@ export function MarketsDashboard({
     };
 
     fetchData();
-  }, [selectedEventId]);
+  }, [selectedEventId, selectedTrader]);
 
-  const filteredItems = useFilteredItems(
-    items,
-    selectedEventTitle,
-    selectedTrader
-  );
+  const filteredItems = useMemo(() => {
+    return items.filter((item) => {
+      const traderMatch =
+        !selectedTrader || item.trader_name === selectedTrader;
+      return traderMatch;
+    });
+  }, [items, selectedTrader]);
   const {
     gains: realizedGainsBarChartData,
     losses: realizedLossesBarChartData
@@ -427,11 +443,35 @@ export function MarketsDashboard({
     }
   }, []);
 
+  const handleEventSelect = useCallback(
+    (eventTitle: string, eventId: string, eventSlug: string) => {
+      setSelectedEventTitle(eventTitle);
+      setSelectedEventId(eventId);
+      setSelectedEventSlug(eventSlug);
+      router.push(`/markets?event=${eventId}`, { scroll: false });
+    },
+    [router]
+  );
+
   // Modify this part to extract unique traders from items
   const traders = useMemo(() => {
     const uniqueTraders = new Set(items.map((item) => item.trader_name));
     return Array.from(uniqueTraders);
   }, [items]);
+
+  const handleTraderSelect = useCallback(
+    (trader: string | null) => {
+      setSelectedTrader(trader);
+      const newSearchParams = new URLSearchParams(searchParams);
+      if (trader) {
+        newSearchParams.set('trader', trader);
+      } else {
+        newSearchParams.delete('trader');
+      }
+      router.push(`/markets?${newSearchParams.toString()}`, { scroll: false });
+    },
+    [router, searchParams]
+  );
 
   return (
     <main>
@@ -448,7 +488,12 @@ export function MarketsDashboard({
                   for every market on Polymarket.
                 </p>
                 <p className="text-xs text-white italic mt-4">
-                  <a href="https://goldsky.com" className="text-white">
+                  <a
+                    href="https://goldsky.com"
+                    className="text-white"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     Powered by{' '}
                     <img
                       src="https://goldsky.com/images/favicon.svg"
@@ -468,26 +513,29 @@ export function MarketsDashboard({
       <div className="flex-grow bg-gray-100">
         <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0 ">
-            {/* Filters Row */}
+            {/* Event Search */}
             <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mb-6">
               <div className="flex items-center space-x-2">
                 <SearchBar
                   onSearch={handleSearch}
                   onSelect={(event: string | Event) => {
                     if (typeof event === 'string') {
-                      setSelectedEventTitle(event);
-                      // Find the corresponding event in the events array
                       const selectedEvent = events.find(
                         (e) => e.event_title === event
                       );
                       if (selectedEvent) {
-                        setSelectedEventId(selectedEvent.event_id);
-                        setSelectedEventSlug(selectedEvent.event_slug);
+                        handleEventSelect(
+                          selectedEvent.event_title,
+                          selectedEvent.event_id,
+                          selectedEvent.event_slug
+                        );
                       }
                     } else {
-                      setSelectedEventTitle(event.event_title);
-                      setSelectedEventId(event.event_id);
-                      setSelectedEventSlug(event.event_slug);
+                      handleEventSelect(
+                        event.event_title,
+                        event.event_id,
+                        event.event_slug
+                      );
                     }
                   }}
                   isLoading={isLoadingEvents}
@@ -495,30 +543,12 @@ export function MarketsDashboard({
                     trader_name: event.event_title,
                     trader_id: event.event_id
                   }))}
-                  // isSubscribed={isSubscribed}
                   isSubscribed={true}
                   selectedTraderName={selectedEventTitle}
+                  isHomePage={false}
                 />
               </div>
-
               <div className="flex items-center space-x-2 col-span-2">
-                {/* {!isSubscribed && (
-                  <div className="flex items-center space-x-2">
-                    <button
-                      className="px-4 py-2 bg-green-500 hover:bg-blue-500 text-white rounded"
-                      onClick={() => {
-                        const price = getFirstAvailablePrice();
-                        if (price) {
-                          handleStripeCheckout(price);
-                        } else {
-                          console.error('No available price found');
-                        }
-                      }}
-                    >
-                      Subscribe to see all traders
-                    </button>
-                  </div>
-                )} */}
                 <a
                   href={`https://polymarket.com/event/${selectedEventSlug}`}
                   className="px-4 py-2 text-white rounded flex items-center"
@@ -535,15 +565,19 @@ export function MarketsDashboard({
                 </a>
               </div>
             </div>
+
+            {/* Trader Filter */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
               <div>
                 <TraderFilter
                   traders={traders}
                   selectedTrader={selectedTrader}
-                  onSelect={setSelectedTrader}
+                  onSelect={handleTraderSelect}
                 />
               </div>
             </div>
+
+            {/* Loading state and charts */}
             {isLoadingMarkets ? (
               <div className="flex justify-center items-center h-64">
                 <Loader2 className="h-32 w-32 animate-spin text-blue-500" />

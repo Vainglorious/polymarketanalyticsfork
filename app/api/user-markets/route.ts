@@ -11,7 +11,7 @@ const pool = new Pool({ connectionString: postgresUrl });
 export async function POST(request: Request) {
   const client = await pool.connect();
   try {
-    const { event_id, trader_name } = await request.json();
+    const { event_id, trader_id } = await request.json();
 
     let query = 'SELECT * FROM trader_positions';
     let params = [];
@@ -21,14 +21,24 @@ export async function POST(request: Request) {
     } else if (event_id) {
       query += ' WHERE event_id = $1';
       params.push(event_id);
-    } else if (trader_name) {
-      query += ' WHERE trader_name = $1';
-      params.push(trader_name);
+    } else if (trader_id) {
+      query += ' WHERE trader = $1';
+      params.push(trader_id);
     }
+
     const result = await client.query(query, params);
     const market_data = result.rows;
 
-    return Response.json({ data: market_data });
+    // Fetch trader name if trader_id is provided
+    let trader_name = null;
+    if (trader_id) {
+      const traderNameQuery =
+        'SELECT DISTINCT trader_name FROM trader_positions WHERE trader = $1';
+      const traderNameResult = await client.query(traderNameQuery, [trader_id]);
+      trader_name = traderNameResult.rows[0]?.trader_name || 'Unknown';
+    }
+
+    return Response.json({ data: market_data, trader_name });
   } catch (error) {
     console.error('Error running query:', error);
     return Response.json(

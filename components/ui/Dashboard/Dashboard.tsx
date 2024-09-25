@@ -13,6 +13,7 @@ import SearchBar from './SearchBar';
 import { format } from 'date-fns';
 import EventTitleFilter from './EventTitleFilter';
 import QuestionFilter from './QuestionFilter';
+import { useRouter, useParams, useSearchParams } from 'next/navigation';
 
 type Price = Tables<'prices'>;
 
@@ -31,22 +32,24 @@ export interface Item {
   unrealized_gain_pct: number;
 }
 
-const getData = async (selectedTraderName: string | null) => {
+const DEFAULT_TRADER_ID = '0x9d84ce0306f8551e02efef1680475fc0f1dc1344';
+
+const getData = async (selectedTraderId: string) => {
   const res = await fetch('/api/user-markets', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify({ trader_name: selectedTraderName })
+    body: JSON.stringify({ trader_id: selectedTraderId })
   });
   if (!res.ok) {
     throw new Error(`Network response was not ok: ${res.statusText}`);
   }
-  const text = await res.text();
-  if (!text) {
-    throw new Error('Empty response from server');
-  }
-  return JSON.parse(text);
+  const data = await res.json();
+  return {
+    data: data.data,
+    trader_name: data.trader_name
+  };
 };
 
 const getTraders = async (query: string) => {
@@ -69,12 +72,13 @@ const getTraders = async (query: string) => {
 };
 
 const useFilteredItems = (
-  items: Item[],
+  items: Item[] | undefined,
   selectedTraderName: string | null,
   selectedQuestion: string | null,
   selectedEventTitles: string[]
 ) => {
   return useMemo(() => {
+    if (!items) return [];
     return items.filter((item) => {
       const traderMatch =
         selectedTraderName === 'all' ||
@@ -211,6 +215,9 @@ interface DashboardProps {
   products: ProductWithPrices[];
   handleStripeCheckout: (price: Price) => Promise<void>;
   priceIdLoading: string | undefined;
+  traderId: string;
+  onTraderSelect: (traderName: string, traderId: string) => void;
+  isHomePage: boolean;
 }
 
 // Add this function to fetch the last updated date
@@ -235,13 +242,18 @@ export function Dashboard({
   subscription,
   products,
   handleStripeCheckout,
-  priceIdLoading
+  priceIdLoading,
+  traderId,
+  onTraderSelect,
+  isHomePage
 }: DashboardProps) {
+  const router = useRouter();
+  const params = useParams();
+  const searchParams = useSearchParams();
   const [items, setItems] = useState<Item[]>([]);
-  const [selectedTraderName, setSelectedTraderName] =
-    useState<string>('JustKen');
+  const [selectedTraderName, setSelectedTraderName] = useState<string>('');
   const [selectedTraderId, setSelectedTraderId] = useState<string>(
-    '0x9d84ce0306f8551e02efef1680475fc0f1dc1344'
+    traderId || DEFAULT_TRADER_ID
   );
   const [traderNames, setTraderNames] = useState<
     Array<{ trader_name: string; trader_id: string }>
@@ -250,10 +262,37 @@ export function Dashboard({
   const [isLoadingMarkets, setIsLoadingMarkets] = useState(true);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  const [selectedEventTitles, setSelectedEventTitles] = useState<string[]>([]);
-  const [selectedQuestion, setSelectedQuestion] = useState<string | null>(null);
+  const [selectedEventTitles, setSelectedEventTitles] = useState<string[]>(
+    () => {
+      const eventsParam = searchParams.get('events');
+      return eventsParam ? eventsParam.split(',') : [];
+    }
+  );
+  const [selectedQuestion, setSelectedQuestion] = useState<string | null>(
+    () => {
+      return searchParams.get('question') || null;
+    }
+  );
   const [openEventTitle, setOpenEventTitle] = useState(false);
   const [openQuestion, setOpenQuestion] = useState(false);
+  const [initialTraderName, setInitialTraderName] =
+    useState<string>('Loading...');
+
+  useEffect(() => {
+    const fetchInitialTraderName = async () => {
+      if (traderId) {
+        try {
+          const data = await getData(traderId);
+          setInitialTraderName(data.trader_name || 'Unknown Trader');
+        } catch (error) {
+          console.error('Error fetching initial trader name:', error);
+          setInitialTraderName('Unknown Trader');
+        }
+      }
+    };
+
+    fetchInitialTraderName();
+  }, [traderId]);
 
   // Add this effect to fetch the last updated date
   useEffect(() => {
@@ -288,21 +327,24 @@ export function Dashboard({
   }, []);
 
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchData = async (id: string) => {
       setIsLoadingMarkets(true);
       try {
-        const data = await getData(selectedTraderName || null);
-        setItems(data.data);
-        console.log(data);
+        const data = await getData(id);
+        setItems(data.data || []);
+        setSelectedTraderName(data.trader_name || initialTraderName);
+        setSelectedTraderId(id);
       } catch (error) {
         console.error('Error fetching market data:', error);
+        setItems([]);
       } finally {
         setIsLoadingMarkets(false);
       }
     };
 
-    fetchData();
-  }, [selectedTraderName]);
+    const idToFetch = traderId || DEFAULT_TRADER_ID;
+    fetchData(idToFetch);
+  }, [traderId, initialTraderName]);
 
   const filteredItems = useFilteredItems(
     items,
@@ -394,7 +436,7 @@ export function Dashboard({
               <YAxis
                 dataKey="event_title"
                 type="category"
-                width={150}
+                width={170}
                 tick={(props) => {
                   const { x, y, payload, index } = props;
                   const item = data[index];
@@ -404,12 +446,12 @@ export function Dashboard({
                       {lines.map((line, i) => (
                         <text
                           key={i}
-                          x={-150}
-                          y={i * 12}
-                          dy={-8}
+                          x={-170}
+                          y={i * 14}
+                          dy={-10}
                           textAnchor="start"
                           fill="hsl(var(--foreground))"
-                          fontSize={10}
+                          fontSize={12}
                         >
                           {line}
                         </text>
@@ -456,12 +498,12 @@ export function Dashboard({
   }, []);
 
   const handleTraderSelect = useCallback(
-    (traderName: string, traderId: string) => {
+    (traderName: string, selectedTraderId: string) => {
       setSelectedTraderName(traderName);
-      setSelectedTraderId(traderId);
-      console.log(`Selected trader: ${traderName}, ID: ${traderId}`);
+      setSelectedTraderId(selectedTraderId);
+      onTraderSelect(traderName, selectedTraderId);
     },
-    []
+    [onTraderSelect]
   );
 
   // Add these functions to get unique event titles and questions
@@ -472,6 +514,53 @@ export function Dashboard({
   const getUniqueQuestions = useMemo(() => {
     return Array.from(new Set(items.map((item) => item.question))).sort();
   }, [items]);
+
+  const updateUrlParams = useCallback(() => {
+    const newSearchParams = new URLSearchParams(searchParams);
+
+    if (selectedEventTitles.length > 0) {
+      newSearchParams.set('events', selectedEventTitles.join(','));
+    } else {
+      newSearchParams.delete('events');
+    }
+
+    if (selectedQuestion) {
+      newSearchParams.set('question', selectedQuestion);
+    } else {
+      newSearchParams.delete('question');
+    }
+
+    if (traderId) {
+      newSearchParams.set('trader', traderId);
+    } else {
+      newSearchParams.delete('trader');
+    }
+
+    const newUrl = isHomePage
+      ? `/?${newSearchParams.toString()}`
+      : `/trader/${traderId}?${newSearchParams.toString()}`;
+
+    router.push(newUrl, { scroll: false });
+  }, [
+    selectedEventTitles,
+    selectedQuestion,
+    traderId,
+    router,
+    searchParams,
+    isHomePage
+  ]);
+
+  useEffect(() => {
+    updateUrlParams();
+  }, [selectedEventTitles, selectedQuestion, traderId, updateUrlParams]);
+
+  const handleEventTitleSelect = (eventTitles: string[]) => {
+    setSelectedEventTitles(eventTitles);
+  };
+
+  const handleQuestionSelect = (question: string | null) => {
+    setSelectedQuestion(question);
+  };
 
   return (
     <main>
@@ -488,7 +577,12 @@ export function Dashboard({
                   for every trader on Polymarket.
                 </p>
                 <p className="text-xs text-white italic mt-4">
-                  <a href="https://goldsky.com" className="text-white">
+                  <a
+                    href="https://goldsky.com"
+                    className="text-white"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     Powered by{' '}
                     <img
                       src="https://goldsky.com/images/favicon.svg"
@@ -516,30 +610,13 @@ export function Dashboard({
                   onSelect={handleTraderSelect}
                   isLoading={isLoadingTraders}
                   traders={traderNames}
-                  // isSubscribed={isSubscribed}
                   isSubscribed={true}
-                  selectedTraderName={selectedTraderName}
+                  selectedTraderName={selectedTraderName || initialTraderName}
+                  isHomePage={isHomePage}
                 />
               </div>
 
               <div className="flex items-center space-x-2 col-span-2">
-                {/* {!isSubscribed && (
-                  <div className="flex items-center space-x-2">
-                    <button
-                      className="px-4 py-2 bg-green-500 hover:bg-blue-500 text-white rounded"
-                      onClick={() => {
-                        const price = getFirstAvailablePrice();
-                        if (price) {
-                          handleStripeCheckout(price);
-                        } else {
-                          console.error('No available price found');
-                        }
-                      }}
-                    >
-                      Subscribe to see all traders
-                    </button>
-                  </div>
-                )} */}
                 <a
                   href={`https://polymarket.com/profile/${selectedTraderId}`}
                   className="px-4 py-2 text-white rounded flex items-center"
@@ -562,14 +639,14 @@ export function Dashboard({
                 <EventTitleFilter
                   eventTitles={getUniqueEventTitles}
                   selectedEventTitles={selectedEventTitles}
-                  onSelect={setSelectedEventTitles}
+                  onSelect={handleEventTitleSelect}
                 />
               </div>
               <div>
                 <QuestionFilter
                   questions={getUniqueQuestions}
                   selectedQuestion={selectedQuestion}
-                  onSelect={setSelectedQuestion}
+                  onSelect={handleQuestionSelect}
                 />
               </div>
             </div>
