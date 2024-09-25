@@ -36,7 +36,7 @@ export default function Navlinks({ user }: NavlinksProps) {
               Markets
             </Link>
           </div>
-          <div className="hidden md:flex md:items-center md:space-x-8 text-black">
+          {/* <div className="hidden md:flex md:items-center md:space-x-8 text-black">
             {user ? (
               <>
                 <Link href="/account" className="">
@@ -54,8 +54,8 @@ export default function Navlinks({ user }: NavlinksProps) {
                 Sign In
               </Link>
             )}
-          </div>
-          <div className="flex items-center md:hidden">
+          </div> */}
+          {/* <div className="flex items-center md:hidden">
             <Button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 bg-white text-black hover:bg-white active:bg-white"
@@ -63,12 +63,12 @@ export default function Navlinks({ user }: NavlinksProps) {
               <MenuIcon className="h-6 w-6" />
               <span className="sr-only">Open main menu</span>
             </Button>
-          </div>
+          </div> */}
         </div>
       </div>
 
       {/* Mobile menu */}
-      {mobileMenuOpen && (
+      {/* {mobileMenuOpen && (
         <div className="md:hidden">
           <div className="pt-2 pb-3 space-y-1">
             {user ? (
@@ -99,7 +99,7 @@ export default function Navlinks({ user }: NavlinksProps) {
             )}
           </div>
         </div>
-      )}
+      )} */}
     </header>
   );
 }

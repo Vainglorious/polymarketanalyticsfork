@@ -8,7 +8,7 @@ import {
   getDefaultSignInView,
   getRedirectMethod
 } from '@/utils/auth-helpers/settings';
-import Card from '@/components/ui/Card';
+import Card from '@/components/ui/Card/Card';
 import PasswordSignIn from '@/components/ui/AuthForms/PasswordSignIn';
 import Separator from '@/components/ui/AuthForms/Separator';
 import ForgotPassword from '@/components/ui/AuthForms/ForgotPassword';

@@ -198,7 +198,12 @@ interface DashboardProps {
 
 // Add this function to fetch the last updated date
 const getLastUpdated = async () => {
-  const res = await fetch('/api/last_updated');
+  const res = await fetch('/api/last_updated', {
+    method: 'GET',
+    headers: {
+      'Cache-Control': 'no-store'
+    }
+  });
   if (!res.ok) {
     throw new Error(`Network response was not ok: ${res.statusText}`);
   }
@@ -464,7 +469,7 @@ export function MarketsDashboard({
         <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0 ">
             {/* Filters Row */}
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
+            <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mb-6">
               <div className="flex items-center space-x-2">
                 <SearchBar
                   onSearch={handleSearch}
@@ -490,13 +495,14 @@ export function MarketsDashboard({
                     trader_name: event.event_title,
                     trader_id: event.event_id
                   }))}
-                  isSubscribed={isSubscribed}
+                  // isSubscribed={isSubscribed}
+                  isSubscribed={true}
                   selectedTraderName={selectedEventTitle}
                 />
               </div>
 
               <div className="flex items-center space-x-2 col-span-2">
-                {!isSubscribed && (
+                {/* {!isSubscribed && (
                   <div className="flex items-center space-x-2">
                     <button
                       className="px-4 py-2 bg-green-500 hover:bg-blue-500 text-white rounded"
@@ -512,7 +518,7 @@ export function MarketsDashboard({
                       Subscribe to see all traders
                     </button>
                   </div>
-                )}
+                )} */}
                 <a
                   href={`https://polymarket.com/event/${selectedEventSlug}`}
                   className="px-4 py-2 text-white rounded flex items-center"
@@ -529,7 +535,7 @@ export function MarketsDashboard({
                 </a>
               </div>
             </div>
-            <div className="grid grid-cols-3 gap-4 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
               <div>
                 <TraderFilter
                   traders={traders}

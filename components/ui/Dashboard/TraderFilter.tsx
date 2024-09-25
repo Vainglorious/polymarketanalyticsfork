@@ -39,7 +39,7 @@ const TraderFilter: React.FC<TraderFilterProps> = ({
   }, []);
 
   return (
-    <div className="relative w-full">
+    <div className="relative w-full bg-white">
       <button
         onClick={() => setShowDropdown(!showDropdown)}
         className="w-full p-2 border border-gray-300 rounded text-sm text-black flex justify-between items-center"

@@ -72,7 +72,7 @@ const useFilteredItems = (
   items: Item[],
   selectedTraderName: string | null,
   selectedQuestion: string | null,
-  selectedEventTitle: string | null
+  selectedEventTitles: string[]
 ) => {
   return useMemo(() => {
     return items.filter((item) => {
@@ -85,12 +85,11 @@ const useFilteredItems = (
         selectedQuestion === null ||
         item.question === selectedQuestion;
       const eventTitleMatch =
-        selectedEventTitle === 'all' ||
-        selectedEventTitle === null ||
-        item.event_title === selectedEventTitle;
+        selectedEventTitles.length === 0 ||
+        selectedEventTitles.includes(item.event_title);
       return traderMatch && questionMatch && eventTitleMatch;
     });
-  }, [items, selectedTraderName, selectedQuestion, selectedEventTitle]);
+  }, [items, selectedTraderName, selectedQuestion, selectedEventTitles]);
 };
 
 const useBarChartData = (
@@ -216,7 +215,12 @@ interface DashboardProps {
 
 // Add this function to fetch the last updated date
 const getLastUpdated = async () => {
-  const res = await fetch('/api/last_updated');
+  const res = await fetch('/api/last_updated', {
+    method: 'GET',
+    headers: {
+      'Cache-Control': 'no-store'
+    }
+  });
   if (!res.ok) {
     throw new Error(`Network response was not ok: ${res.statusText}`);
   }
@@ -246,9 +250,7 @@ export function Dashboard({
   const [isLoadingMarkets, setIsLoadingMarkets] = useState(true);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  const [selectedEventTitle, setSelectedEventTitle] = useState<string | null>(
-    null
-  );
+  const [selectedEventTitles, setSelectedEventTitles] = useState<string[]>([]);
   const [selectedQuestion, setSelectedQuestion] = useState<string | null>(null);
   const [openEventTitle, setOpenEventTitle] = useState(false);
   const [openQuestion, setOpenQuestion] = useState(false);
@@ -306,7 +308,7 @@ export function Dashboard({
     items,
     selectedTraderName,
     selectedQuestion,
-    selectedEventTitle
+    selectedEventTitles
   );
   const {
     gains: realizedGainsBarChartData,
@@ -507,20 +509,21 @@ export function Dashboard({
         <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0 ">
             {/* Filters Row */}
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
+            <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mb-6">
               <div className="flex items-center space-x-2">
                 <SearchBar
                   onSearch={handleSearch}
                   onSelect={handleTraderSelect}
                   isLoading={isLoadingTraders}
                   traders={traderNames}
-                  isSubscribed={isSubscribed}
+                  // isSubscribed={isSubscribed}
+                  isSubscribed={true}
                   selectedTraderName={selectedTraderName}
                 />
               </div>
 
               <div className="flex items-center space-x-2 col-span-2">
-                {!isSubscribed && (
+                {/* {!isSubscribed && (
                   <div className="flex items-center space-x-2">
                     <button
                       className="px-4 py-2 bg-green-500 hover:bg-blue-500 text-white rounded"
@@ -536,7 +539,7 @@ export function Dashboard({
                       Subscribe to see all traders
                     </button>
                   </div>
-                )}
+                )} */}
                 <a
                   href={`https://polymarket.com/profile/${selectedTraderId}`}
                   className="px-4 py-2 text-white rounded flex items-center"
@@ -554,12 +557,12 @@ export function Dashboard({
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
               <div>
                 <EventTitleFilter
                   eventTitles={getUniqueEventTitles}
-                  selectedEventTitle={selectedEventTitle}
-                  onSelect={setSelectedEventTitle}
+                  selectedEventTitles={selectedEventTitles}
+                  onSelect={setSelectedEventTitles}
                 />
               </div>
               <div>

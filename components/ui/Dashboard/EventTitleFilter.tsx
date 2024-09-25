@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ChevronsUpDown } from 'lucide-react';
+import { ChevronsUpDown, Check } from 'lucide-react';
 
 interface EventTitleFilterProps {
   eventTitles: string[];
-  selectedEventTitle: string | null;
-  onSelect: (eventTitle: string | null) => void;
+  selectedEventTitles: string[];
+  onSelect: (eventTitles: string[]) => void;
 }
 
 const EventTitleFilter: React.FC<EventTitleFilterProps> = ({
   eventTitles,
-  selectedEventTitle,
+  selectedEventTitles,
   onSelect
 }) => {
   const [query, setQuery] = useState('');
@@ -39,13 +39,37 @@ const EventTitleFilter: React.FC<EventTitleFilterProps> = ({
     };
   }, []);
 
+  const handleSelect = (title: string) => {
+    let newSelection: string[];
+    if (title === 'All') {
+      newSelection =
+        selectedEventTitles.length === eventTitles.length ? [] : eventTitles;
+    } else {
+      newSelection = selectedEventTitles.includes(title)
+        ? selectedEventTitles.filter((t) => t !== title)
+        : [...selectedEventTitles, title];
+    }
+    onSelect(newSelection);
+  };
+
+  const isSelected = (title: string) => {
+    if (title === 'All') {
+      return selectedEventTitles.length === eventTitles.length;
+    }
+    return selectedEventTitles.includes(title);
+  };
+
   return (
-    <div className="relative w-full">
+    <div className="relative w-full bg-white">
       <button
         onClick={() => setShowDropdown(!showDropdown)}
         className="w-full p-2 border border-gray-300 rounded text-sm text-black flex justify-between items-center"
       >
-        {selectedEventTitle || 'All Events'}
+        {selectedEventTitles.length === 0
+          ? 'All Events'
+          : selectedEventTitles.length === 1
+            ? selectedEventTitles[0]
+            : `${selectedEventTitles.length} Events Selected`}
         <ChevronsUpDown className="h-4 w-4 opacity-50" />
       </button>
       {showDropdown && (
@@ -63,13 +87,11 @@ const EventTitleFilter: React.FC<EventTitleFilterProps> = ({
           {filteredEventTitles.map((title, index) => (
             <div
               key={index}
-              className="p-2 hover:bg-gray-100 cursor-pointer text-sm text-black"
-              onClick={() => {
-                onSelect(title === 'All' ? null : title);
-                setShowDropdown(false);
-              }}
+              className="p-2 hover:bg-gray-100 cursor-pointer text-sm text-black flex justify-between items-center"
+              onClick={() => handleSelect(title)}
             >
-              {title}
+              <span>{title}</span>
+              {isSelected(title) && <Check className="h-4 w-4" />}
             </div>
           ))}
         </div>
