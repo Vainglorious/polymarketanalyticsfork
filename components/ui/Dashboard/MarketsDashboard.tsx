@@ -630,10 +630,10 @@ export function MarketsDashboard({
               </>
             )}
           </div>
-          <span className="text-xs text-gray-400 italic">
+          {/* <span className="text-xs text-gray-400 italic">
             Data updated hourly. Last updated:{' '}
             {lastUpdated ? format(lastUpdated, 'PPp') : 'N/A'} U.S. MT.
-          </span>
+          </span> */}
         </div>
       </div>
     </main>
