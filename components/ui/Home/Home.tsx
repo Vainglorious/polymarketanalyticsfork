@@ -30,7 +30,7 @@ interface Props {
   traderId?: string;
 }
 
-const DEFAULT_TRADER_ID = '0x9d84ce0306f8551e02efef1680475fc0f1dc1344'; // JustKen's ID
+const DEFAULT_TRADER_ID = '0x1f2dd6d473f3e824cd2f8a89d9c69fb96f6ad0cf';
 
 type BillingInterval = 'lifetime' | 'year' | 'month';
 
