@@ -2,7 +2,13 @@
 
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Card, CardContent, CardHeader, CardTitle } from './card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription
+} from './card';
 import { Loader2 } from 'lucide-react';
 import { DataTable } from './data-table';
 import { columns } from './columns';
@@ -10,9 +16,9 @@ import { Tables } from '@/types_db';
 import { Bar, BarChart, XAxis, YAxis } from 'recharts';
 import { ChartContainer } from '@/components/ui/chart';
 import SearchBar from '@/components/ui/Dashboard/SearchBar';
-import { format } from 'date-fns';
 import TraderFilter from '@/components/ui/Dashboard/TraderFilter';
 import { SortingState } from '@tanstack/react-table';
+import { Button } from '../Button/Button';
 
 type Price = Tables<'prices'>;
 
@@ -260,6 +266,8 @@ export function MarketsDashboard({
     { id: 'current_value', desc: true }
   ]);
 
+  const [showAllCharts, setShowAllCharts] = useState(false);
+
   // Add this effect to fetch the last updated date
   useEffect(() => {
     const fetchLastUpdated = async () => {
@@ -477,6 +485,157 @@ export function MarketsDashboard({
     [router, searchParams]
   );
 
+  // Update the calculateTopHolders function
+  const calculateTopHolders = (items: Item[]) => {
+    const positionHolders: Record<
+      string,
+      Record<
+        string,
+        {
+          holders: { trader: string; shares: number; percentage: number }[];
+          totalShares: number;
+        }
+      >
+    > = {};
+
+    // Group shares by question, position, and trader
+    items.forEach((item) => {
+      if (!positionHolders[item.question]) {
+        positionHolders[item.question] = {};
+      }
+      if (!positionHolders[item.question][item.event_title]) {
+        positionHolders[item.question][item.event_title] = {
+          holders: [],
+          totalShares: 0
+        };
+      }
+      const position = positionHolders[item.question][item.event_title];
+      position.totalShares += Number(item.current_shares) || 0;
+
+      const existingTrader = position.holders.find(
+        (holder) => holder.trader === item.trader_name
+      );
+      if (existingTrader) {
+        existingTrader.shares += Number(item.current_shares) || 0;
+      } else {
+        position.holders.push({
+          trader: item.trader_name,
+          shares: Number(item.current_shares) || 0,
+          percentage: 0 // Initialize percentage
+        });
+      }
+    });
+
+    // Calculate percentages and get top 5 for each position
+    Object.keys(positionHolders).forEach((question) => {
+      Object.keys(positionHolders[question]).forEach((position) => {
+        const { holders, totalShares } = positionHolders[question][position];
+        if (totalShares > 0) {
+          positionHolders[question][position].holders = holders
+            .map((holder) => ({
+              ...holder,
+              percentage: (holder.shares / totalShares) * 100
+            }))
+            .sort((a, b) => b.percentage - a.percentage)
+            .slice(0, 5);
+        } else {
+          positionHolders[question][position].holders = holders
+            .map((holder) => ({ ...holder, percentage: 0 }))
+            .slice(0, 5);
+        }
+      });
+    });
+
+    return positionHolders;
+  };
+
+  // Update the TopHoldersBarChart component
+  const TopHoldersBarChart = ({
+    data,
+    question,
+    position,
+    totalShares
+  }: {
+    data: { trader: string; shares: number; percentage: number }[];
+    question: string;
+    position: string;
+    totalShares: number;
+  }) => {
+    const truncateName = (name: string) => {
+      if (name.length <= 12) return name;
+      return `${name.slice(0, 11)}...`;
+    };
+
+    return (
+      <Card className="w-full">
+        <CardHeader>
+          <CardTitle className="text-md font-normal">{question}</CardTitle>
+          <p className="text-sm text-muted-foreground">
+            Total Shares: {Math.round(totalShares).toLocaleString()}
+          </p>
+        </CardHeader>
+        <CardContent>
+          <ChartContainer
+            config={{}}
+            className="h-[300px] w-full overflow-x-auto"
+          >
+            <BarChart
+              data={data}
+              layout="vertical"
+              margin={{ top: 5, right: 60, left: 25, bottom: 5 }}
+              width={350}
+              height={300}
+            >
+              <XAxis type="number" domain={[0, 100]} />
+              <YAxis
+                dataKey="trader"
+                type="category"
+                width={70}
+                tick={(props) => {
+                  const { x, y, payload, index } = props;
+                  const item = data[index];
+                  const truncatedName = truncateName(item.trader);
+                  return (
+                    <g transform={`translate(${x},${y})`}>
+                      <text
+                        x={-3}
+                        y={0}
+                        dy={4}
+                        textAnchor="end"
+                        fill="hsl(var(--foreground))"
+                        fontSize={12}
+                        data-title={item.trader}
+                      >
+                        {truncatedName}
+                      </text>
+                    </g>
+                  );
+                }}
+              />
+              <Bar
+                dataKey="percentage"
+                fill="hsl(var(--primary))"
+                radius={[0, 4, 4, 0]}
+                label={{
+                  position: 'right',
+                  fill: 'hsl(var(--foreground))',
+                  fontSize: 12,
+                  formatter: (value: number) =>
+                    value < 0.01 ? '<0.01%' : `${value.toFixed(1)}%`
+                }}
+              />
+            </BarChart>
+          </ChartContainer>
+        </CardContent>
+      </Card>
+    );
+  };
+
+  const topHolders = useMemo(
+    () => calculateTopHolders(filteredItems),
+    [filteredItems]
+  );
+
   return (
     <main>
       <div className="flex-grow" style={{ backgroundColor: '#1652F0' }}>
@@ -588,6 +747,9 @@ export function MarketsDashboard({
               </div>
             ) : (
               <>
+                <h2 className="text-2xl font-bold mb-4 text-black">
+                  Winners & Losers
+                </h2>
                 {/* Bar Charts */}
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
                   <BarChartCard
@@ -600,6 +762,53 @@ export function MarketsDashboard({
                     data={totalLossesBarChartData}
                     isLoss={true}
                   />
+                </div>
+
+                {/* Top Holders Bar Charts */}
+                <div className="mt-6">
+                  <h2 className="text-2xl font-bold mb-4 text-black">
+                    Largest Holders by Position
+                  </h2>
+                  <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-2">
+                    {Object.entries(topHolders)
+                      .flatMap(([question, positions]) =>
+                        Object.entries(positions).map(
+                          (
+                            [position, { holders, totalShares }],
+                            index,
+                            array
+                          ) => (
+                            <div
+                              key={`${question}-${position}`}
+                              className={
+                                index >= 2 && !showAllCharts ? 'hidden' : ''
+                              }
+                            >
+                              <TopHoldersBarChart
+                                data={holders}
+                                question={question}
+                                position={position}
+                                totalShares={totalShares}
+                              />
+                            </div>
+                          )
+                        )
+                      )
+                      .slice(0, showAllCharts ? undefined : 2)}
+                  </div>
+                  {Object.keys(topHolders).length > 1 && (
+                    <div className="mt-4 text-center">
+                      <Button
+                        onClick={() => setShowAllCharts(!showAllCharts)}
+                        // variant="outline"
+                        className="bg-blue-500 text-white mb-6"
+                      >
+                        {showAllCharts
+                          ? '- Show Less Positions'
+                          : '+ Show All Positions'}
+                      </Button>
+                    </div>
+                  )}
                 </div>
 
                 {/* Data Table */}

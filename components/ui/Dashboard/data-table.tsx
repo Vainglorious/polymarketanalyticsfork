@@ -64,6 +64,9 @@ export function DataTable<TData, TValue>({
     });
   const [showSortOptions, setShowSortOptions] = React.useState(false);
 
+  // Limit data to top 10,000 results
+  const limitedData = React.useMemo(() => data.slice(0, 10000), [data]);
+
   const pagination = React.useMemo(
     () => ({
       pageIndex,
@@ -73,7 +76,7 @@ export function DataTable<TData, TValue>({
   );
 
   const table = useReactTable({
-    data,
+    data: limitedData,
     columns,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
