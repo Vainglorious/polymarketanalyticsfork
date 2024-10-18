@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './card';
-import { CalculatorIcon, Loader2 } from 'lucide-react';
+import { CalculatorIcon, Loader2, DollarSign } from 'lucide-react';
 import { DataTable } from './data-table';
 import { columns } from './columns';
 import { Tables } from '@/types_db';
@@ -629,31 +629,41 @@ export function Dashboard({
                 {/* Summary Numbers */}
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
                   <SummaryCard
-                    title="Overall PnL"
+                    title="Total Current Value"
+                    icon={DollarSign}
+                    value={`$${Math.round(
+                      filteredItems.reduce((sum, item) => {
+                        const value = parseFloat(item.current_value.toString());
+                        return sum + (isNaN(value) ? 0 : value);
+                      }, 0)
+                    ).toLocaleString(undefined, {
+                      minimumFractionDigits: 0,
+                      maximumFractionDigits: 0
+                    })}`}
+                  />
+                  <SummaryCard
+                    title="Total Current Shares"
                     icon={CalculatorIcon}
+                    value={Math.round(
+                      filteredItems.reduce((sum, item) => {
+                        const shares = parseFloat(
+                          item.current_shares.toString()
+                        );
+                        return sum + (isNaN(shares) ? 0 : shares);
+                      }, 0)
+                    ).toLocaleString(undefined, {
+                      minimumFractionDigits: 0,
+                      maximumFractionDigits: 0
+                    })}
+                  />
+                  <SummaryCard
+                    title="Overall PnL"
+                    icon={DollarSign}
                     value={`$${totalGains.toLocaleString(undefined, {
                       minimumFractionDigits: 0,
                       maximumFractionDigits: 0
                     })}`}
                     isGain={totalGains > 0}
-                  />
-                  <SummaryCard
-                    title="Realized PnL"
-                    icon={CalculatorIcon}
-                    value={`$${totalRealizedGains.toLocaleString(undefined, {
-                      minimumFractionDigits: 0,
-                      maximumFractionDigits: 0
-                    })}`}
-                    isGain={totalRealizedGains > 0}
-                  />
-                  <SummaryCard
-                    title="Unrealized PnL"
-                    icon={CalculatorIcon}
-                    value={`$${totalUnrealizedGains.toLocaleString(undefined, {
-                      minimumFractionDigits: 0,
-                      maximumFractionDigits: 0
-                    })}`}
-                    isGain={totalUnrealizedGains > 0}
                   />
                 </div>
 
