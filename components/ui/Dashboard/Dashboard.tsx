@@ -10,7 +10,6 @@ import SummaryCard from './SummaryCard';
 import { Bar, BarChart, XAxis, YAxis } from 'recharts';
 import { ChartContainer } from '@/components/ui/chart';
 import SearchBar from './SearchBar';
-import { format } from 'date-fns';
 import EventTitleFilter from './EventTitleFilter';
 import QuestionFilter from './QuestionFilter';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
@@ -28,11 +27,10 @@ export interface Item {
   invested_usd: number;
   realized_gain_usd: number;
   unrealized_gain_usd: number;
-  realized_gain_pct: number;
-  unrealized_gain_pct: number;
+  overall_gain_usd: number;
 }
 
-const DEFAULT_TRADER_ID = '0x9d84ce0306f8551e02efef1680475fc0f1dc1344';
+const DEFAULT_TRADER_ID = '0x1f2dd6d473f3e824cd2f8a89d9c69fb96f6ad0cf';
 
 const getData = async (selectedTraderId: string) => {
   const res = await fetch('/api/user-markets', {
@@ -220,24 +218,6 @@ interface DashboardProps {
   isHomePage: boolean;
 }
 
-// Add this function to fetch the last updated date
-const getLastUpdated = async () => {
-  const res = await fetch('/api/last_updated', {
-    method: 'GET',
-    headers: {
-      'Cache-Control': 'no-store'
-    }
-  });
-  if (!res.ok) {
-    throw new Error(`Network response was not ok: ${res.statusText}`);
-  }
-  const text = await res.text();
-  if (!text) {
-    throw new Error('Empty response from server');
-  }
-  return JSON.parse(text);
-};
-
 export function Dashboard({
   subscription,
   products,
@@ -261,7 +241,6 @@ export function Dashboard({
   const [isLoadingTraders, setIsLoadingTraders] = useState(true);
   const [isLoadingMarkets, setIsLoadingMarkets] = useState(true);
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [selectedEventTitles, setSelectedEventTitles] = useState<string[]>(
     () => {
       const eventsParam = searchParams.get('events');
@@ -294,27 +273,13 @@ export function Dashboard({
     fetchInitialTraderName();
   }, [traderId]);
 
-  // Add this effect to fetch the last updated date
-  useEffect(() => {
-    const fetchLastUpdated = async () => {
-      try {
-        const data = await getLastUpdated();
-        if (data.data) {
-          setLastUpdated(new Date(data.data));
-        }
-      } catch (error) {
-        console.error('Error fetching last updated date:', error);
-      }
-    };
-
-    fetchLastUpdated();
-  }, []);
-
   useEffect(() => {
     const fetchInitialData = async () => {
       setIsLoadingTraders(true);
       try {
-        const tradersData = await getTraders('JustKen');
+        const tradersData = await getTraders(
+          'Trump Whale (Fredi9999, PrincessCaro, Theo4, Michie)'
+        );
         setTraderNames(tradersData);
       } catch (error) {
         console.error('Error fetching initial trader data:', error);
@@ -688,35 +653,15 @@ export function Dashboard({
                 </div>
 
                 {/* Bar Charts */}
-                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 mb-6">
+                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
                   <BarChartCard
                     title="Top 10 Net Profits"
                     data={totalGainsBarChartData}
                     isLoss={false}
                   />
                   <BarChartCard
-                    title="Top 10 Net Realized Profits"
-                    data={realizedGainsBarChartData}
-                    isLoss={false}
-                  />
-                  <BarChartCard
-                    title="Top 10 Net Unrealized Profits"
-                    data={unrealizedGainsBarChartData}
-                    isLoss={false}
-                  />
-                  <BarChartCard
                     title="Top 10 Net Losses"
                     data={totalLossesBarChartData}
-                    isLoss={true}
-                  />
-                  <BarChartCard
-                    title="Top 10 Net Realized Losses"
-                    data={realizedLossesBarChartData}
-                    isLoss={true}
-                  />
-                  <BarChartCard
-                    title="Top 10 Net Unrealized Losses"
-                    data={unrealizedLossesBarChartData}
                     isLoss={true}
                   />
                 </div>
@@ -733,10 +678,6 @@ export function Dashboard({
               </>
             )}
           </div>
-          {/* <span className="text-xs text-gray-400 italic">
-            Data updated hourly. Last updated:{' '}
-            {lastUpdated ? format(lastUpdated, 'PPp') : 'N/A'} U.S. MT.
-          </span> */}
         </div>
       </div>
     </main>

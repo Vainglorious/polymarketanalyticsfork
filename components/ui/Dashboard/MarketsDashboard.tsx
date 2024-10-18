@@ -25,8 +25,7 @@ export interface Item {
   invested_usd: number;
   realized_gain_usd: number;
   unrealized_gain_usd: number;
-  realized_gain_pct: number;
-  unrealized_gain_pct: number;
+  overall_gain_usd: number;
   question: string;
   question_slug: string;
 }
@@ -585,35 +584,15 @@ export function MarketsDashboard({
             ) : (
               <>
                 {/* Bar Charts */}
-                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 mb-6">
+                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
                   <BarChartCard
                     title="Top 10 Net Profits"
                     data={totalGainsBarChartData}
                     isLoss={false}
                   />
                   <BarChartCard
-                    title="Top 10 Net Realized Profits"
-                    data={realizedGainsBarChartData}
-                    isLoss={false}
-                  />
-                  <BarChartCard
-                    title="Top 10 Net Unrealized Profits"
-                    data={unrealizedGainsBarChartData}
-                    isLoss={false}
-                  />
-                  <BarChartCard
                     title="Top 10 Net Losses"
                     data={totalLossesBarChartData}
-                    isLoss={true}
-                  />
-                  <BarChartCard
-                    title="Top 10 Net Realized Losses"
-                    data={realizedLossesBarChartData}
-                    isLoss={true}
-                  />
-                  <BarChartCard
-                    title="Top 10 Net Unrealized Losses"
-                    data={unrealizedLossesBarChartData}
                     isLoss={true}
                   />
                 </div>
@@ -630,10 +609,6 @@ export function MarketsDashboard({
               </>
             )}
           </div>
-          {/* <span className="text-xs text-gray-400 italic">
-            Data updated hourly. Last updated:{' '}
-            {lastUpdated ? format(lastUpdated, 'PPp') : 'N/A'} U.S. MT.
-          </span> */}
         </div>
       </div>
     </main>
