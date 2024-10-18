@@ -12,6 +12,7 @@ import { ChartContainer } from '@/components/ui/chart';
 import SearchBar from '@/components/ui/Dashboard/SearchBar';
 import { format } from 'date-fns';
 import TraderFilter from '@/components/ui/Dashboard/TraderFilter';
+import { SortingState } from '@tanstack/react-table';
 
 type Price = Tables<'prices'>;
 
@@ -255,6 +256,10 @@ export function MarketsDashboard({
     () => searchParams.get('trader') || null
   );
 
+  const [sorting, setSorting] = useState<SortingState>([
+    { id: 'current_value', desc: true }
+  ]);
+
   // Add this effect to fetch the last updated date
   useEffect(() => {
     const fetchLastUpdated = async () => {
@@ -352,7 +357,7 @@ export function MarketsDashboard({
   }) => {
     const truncateName = (name: string) => {
       if (name.length <= 12) return name;
-      return `${name.slice(0, 4)}...${name.slice(-4)}`;
+      return `${name.slice(0, 11)}...`;
     };
 
     return (
@@ -371,7 +376,7 @@ export function MarketsDashboard({
               margin={{
                 top: 5,
                 right: 60,
-                left: 10,
+                left: 25,
                 bottom: 5
               }}
               width={350}
@@ -603,7 +608,12 @@ export function MarketsDashboard({
                     <CardTitle>All Trades</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <DataTable columns={columns} data={filteredItems} />
+                    <DataTable
+                      columns={columns}
+                      data={filteredItems}
+                      sorting={sorting}
+                      onSortingChange={setSorting}
+                    />
                   </CardContent>
                 </Card>
               </>

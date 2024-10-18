@@ -12,7 +12,8 @@ import {
   ColumnFiltersState,
   getFilteredRowModel,
   VisibilityState,
-  PaginationState
+  PaginationState,
+  OnChangeFn
 } from '@tanstack/react-table';
 
 import {
@@ -40,13 +41,16 @@ import { SortDesc } from 'lucide-react'; // Add this import
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
+  sorting: SortingState;
+  onSortingChange: OnChangeFn<SortingState>;
 }
 
 export function DataTable<TData, TValue>({
   columns,
-  data
+  data,
+  sorting,
+  onSortingChange
 }: DataTableProps<TData, TValue>) {
-  const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     []
   );
@@ -58,8 +62,6 @@ export function DataTable<TData, TValue>({
       pageIndex: 0,
       pageSize: 10
     });
-
-  // Add this state to control the visibility of sorting options
   const [showSortOptions, setShowSortOptions] = React.useState(false);
 
   const pagination = React.useMemo(
@@ -75,7 +77,7 @@ export function DataTable<TData, TValue>({
     columns,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    onSortingChange: setSorting,
+    onSortingChange: onSortingChange,
     getSortedRowModel: getSortedRowModel(),
     onColumnFiltersChange: setColumnFilters,
     getFilteredRowModel: getFilteredRowModel(),
@@ -92,14 +94,13 @@ export function DataTable<TData, TValue>({
   // Function to truncate trader name
   const truncateTraderName = (name: string) => {
     if (name.length <= 12) return name;
-    return `${name.slice(0, 4)}...${name.slice(-4)}`;
+    return `${name.slice(0, 11)}...`;
   };
 
-  // Add this function to handle sorting
   const handleSort = (columnId: string) => {
     const column = table.getColumn(columnId);
     if (column) {
-      column.toggleSorting(column.getIsSorted() === 'asc');
+      column.toggleSorting();
     }
   };
 

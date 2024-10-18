@@ -13,6 +13,7 @@ import SearchBar from './SearchBar';
 import EventTitleFilter from './EventTitleFilter';
 import QuestionFilter from './QuestionFilter';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
+import { SortingState } from '@tanstack/react-table';
 
 type Price = Tables<'prices'>;
 
@@ -256,6 +257,10 @@ export function Dashboard({
   const [openQuestion, setOpenQuestion] = useState(false);
   const [initialTraderName, setInitialTraderName] =
     useState<string>('Loading...');
+
+  const [sorting, setSorting] = useState<SortingState>([
+    { id: 'current_value', desc: true }
+  ]);
 
   useEffect(() => {
     const fetchInitialTraderName = async () => {
@@ -672,7 +677,12 @@ export function Dashboard({
                     <CardTitle>All Trades</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <DataTable columns={columns} data={filteredItems} />
+                    <DataTable
+                      columns={columns}
+                      data={filteredItems}
+                      sorting={sorting}
+                      onSortingChange={setSorting}
+                    />
                   </CardContent>
                 </Card>
               </>
