@@ -633,7 +633,9 @@ export function Dashboard({
                     icon={DollarSign}
                     value={`$${Math.round(
                       filteredItems.reduce((sum, item) => {
-                        const value = parseFloat(item.current_value.toString());
+                        const value = parseFloat(
+                          (item.current_value ?? 0).toString()
+                        );
                         return sum + (isNaN(value) ? 0 : value);
                       }, 0)
                     ).toLocaleString(undefined, {
@@ -647,7 +649,7 @@ export function Dashboard({
                     value={Math.round(
                       filteredItems.reduce((sum, item) => {
                         const shares = parseFloat(
-                          item.current_shares.toString()
+                          (item.current_shares ?? 0).toString()
                         );
                         return sum + (isNaN(shares) ? 0 : shares);
                       }, 0)
