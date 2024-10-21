@@ -51,7 +51,7 @@ export default async function TraderPage({
         user={user}
         products={products ?? []}
         subscription={subscription}
-        traderId={params.id}
+        initialTraderId={params.id}
       />
     </Suspense>
   );
