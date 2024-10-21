@@ -31,24 +31,30 @@ export interface Item {
   overall_gain_usd: number;
 }
 
-const DEFAULT_TRADER_ID = '0x1f2dd6d473f3e824cd2f8a89d9c69fb96f6ad0cf';
-
 const getData = async (selectedTraderId: string) => {
-  const res = await fetch('/api/user-markets', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ trader_id: selectedTraderId })
-  });
-  if (!res.ok) {
-    throw new Error(`Network response was not ok: ${res.statusText}`);
+  console.log('getData called with selectedTraderId:', selectedTraderId);
+  try {
+    const res = await fetch('/api/user-markets', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ trader_id: selectedTraderId })
+    });
+    console.log('API response status:', res.status);
+    if (!res.ok) {
+      throw new Error(`Network response was not ok: ${res.statusText}`);
+    }
+    const data = await res.json();
+    console.log('API response data:', data);
+    return {
+      data: data.data,
+      trader_name: data.trader_name
+    };
+  } catch (error) {
+    console.error('Error in getData:', error);
+    throw error;
   }
-  const data = await res.json();
-  return {
-    data: data.data,
-    trader_name: data.trader_name
-  };
 };
 
 const getTraders = async (query: string) => {
@@ -233,9 +239,7 @@ export function Dashboard({
   const searchParams = useSearchParams();
   const [items, setItems] = useState<Item[]>([]);
   const [selectedTraderName, setSelectedTraderName] = useState<string>('');
-  const [selectedTraderId, setSelectedTraderId] = useState<string>(
-    traderId || DEFAULT_TRADER_ID
-  );
+  const [selectedTraderId, setSelectedTraderId] = useState<string>(traderId);
   const [traderNames, setTraderNames] = useState<
     Array<{ trader_name: string; trader_id: string }>
   >([]);
@@ -297,24 +301,33 @@ export function Dashboard({
   }, []);
 
   useEffect(() => {
-    const fetchData = async (id: string) => {
-      setIsLoadingMarkets(true);
-      try {
-        const data = await getData(id);
-        setItems(data.data || []);
-        setSelectedTraderName(data.trader_name || initialTraderName);
-        setSelectedTraderId(id);
-      } catch (error) {
-        console.error('Error fetching market data:', error);
-        setItems([]);
-      } finally {
-        setIsLoadingMarkets(false);
-      }
-    };
+    console.log('Dashboard mounted. Initial traderId:', traderId);
+    if (traderId) {
+      fetchData(traderId);
+    }
+  }, []);
 
-    const idToFetch = traderId || DEFAULT_TRADER_ID;
-    fetchData(idToFetch);
-  }, [traderId, initialTraderName]);
+  useEffect(() => {
+    if (traderId && traderId !== selectedTraderId) {
+      setSelectedTraderId(traderId);
+      fetchData(traderId);
+    }
+  }, [traderId]);
+
+  const fetchData = async (id: string) => {
+    console.log('Fetching data for trader:', id);
+    setIsLoadingMarkets(true);
+    try {
+      const data = await getData(id);
+      setItems(data.data || []);
+      setSelectedTraderName(data.trader_name || 'Unknown Trader');
+    } catch (error) {
+      console.error('Error fetching market data:', error);
+      setItems([]);
+    } finally {
+      setIsLoadingMarkets(false);
+    }
+  };
 
   const filteredItems = useFilteredItems(
     items,
@@ -467,14 +480,12 @@ export function Dashboard({
     }
   }, []);
 
-  const handleTraderSelect = useCallback(
-    (traderName: string, selectedTraderId: string) => {
-      setSelectedTraderName(traderName);
-      setSelectedTraderId(selectedTraderId);
-      onTraderSelect(traderName, selectedTraderId);
-    },
-    [onTraderSelect]
-  );
+  const handleTraderFilterSelect = (
+    traderName: string,
+    selectedTraderId: string
+  ) => {
+    onTraderSelect(traderName, selectedTraderId);
+  };
 
   // Add these functions to get unique event titles and questions
   const getUniqueEventTitles = useMemo(() => {
@@ -577,7 +588,7 @@ export function Dashboard({
               <div className="flex items-center space-x-2">
                 <SearchBar
                   onSearch={handleSearch}
-                  onSelect={handleTraderSelect}
+                  onSelect={handleTraderFilterSelect}
                   isLoading={isLoadingTraders}
                   traders={traderNames}
                   isSubscribed={true}

@@ -8,7 +8,11 @@ import {
 } from '@/utils/supabase/queries';
 import { Loader2 } from 'lucide-react';
 
-export default async function Page({ params }: { params: { id?: string } }) {
+export default async function Page({
+  searchParams
+}: {
+  searchParams: { trader?: string };
+}) {
   const supabase = createClient();
   const [user, products, subscription] = await Promise.all([
     getUser(supabase),
@@ -16,13 +20,15 @@ export default async function Page({ params }: { params: { id?: string } }) {
     getSubscription(supabase)
   ]);
 
+  const traderId = searchParams.trader || undefined;
+
   return (
     <Suspense fallback={<Loader2 className="h-32 w-32 animate-spin" />}>
       <Home
         user={user}
         products={products ?? []}
         subscription={subscription}
-        traderId={params.id}
+        initialTraderId={traderId}
       />
     </Suspense>
   );

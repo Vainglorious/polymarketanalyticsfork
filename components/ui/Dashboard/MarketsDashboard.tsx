@@ -233,6 +233,22 @@ type Event = {
 
 const DEFAULT_EVENT_ID = '903193'; // Presidential Election Winner 2024
 
+// Add this new function to fetch event details by ID
+const getEventById = async (eventId: string) => {
+  const res = await fetch('/api/event', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ event_id: eventId })
+  });
+  if (!res.ok) {
+    throw new Error(`Network response was not ok: ${res.statusText}`);
+  }
+  const data = await res.json();
+  return data.data;
+};
+
 export function MarketsDashboard({
   subscription,
   products,
@@ -243,15 +259,12 @@ export function MarketsDashboard({
   const router = useRouter();
   const searchParams = useSearchParams();
   const [items, setItems] = useState<Item[]>([]);
-  const [selectedEventTitle, setSelectedEventTitle] = useState<string>(
-    'Presidential Election Winner 2024'
-  );
+  const [selectedEventTitle, setSelectedEventTitle] =
+    useState<string>('Search...');
   const [selectedEventId, setSelectedEventId] = useState<string>(
     () => eventId || searchParams.get('event') || DEFAULT_EVENT_ID
   );
-  const [selectedEventSlug, setSelectedEventSlug] = useState<string>(
-    'presidential-election-winner-2024'
-  );
+  const [selectedEventSlug, setSelectedEventSlug] = useState<string>('');
   const [events, setEvents] = useState<
     Array<{ event_title: string; event_id: string; event_slug: string }>
   >([]);
@@ -267,6 +280,35 @@ export function MarketsDashboard({
   ]);
 
   const [showAllCharts, setShowAllCharts] = useState(false);
+
+  // Fetch the event details when the component mounts
+  useEffect(() => {
+    const fetchEventDetails = async () => {
+      if (selectedEventId) {
+        try {
+          const response = await fetch('/api/markets', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ eventId: selectedEventId })
+          });
+          const data = await response.json();
+          if (data.data && data.data.length > 0) {
+            const eventDetails = data.data[0];
+            setSelectedEventTitle(eventDetails.event_title);
+            setSelectedEventSlug(eventDetails.event_slug);
+          } else {
+            console.error('No event details found for the given ID');
+          }
+        } catch (error) {
+          console.error('Error fetching event details:', error);
+        }
+      }
+    };
+
+    fetchEventDetails();
+  }, [selectedEventId]);
 
   // Add this effect to fetch the last updated date
   useEffect(() => {

@@ -9,19 +9,34 @@ const postgresUrl = process.env.POSTGRES_URL
 const pool = new Pool({ connectionString: postgresUrl });
 
 export async function POST(request: Request) {
-  const { query } = await request.json();
-  console.log('Received query:', query); // Add this line
+  const { query, eventId } = await request.json();
+  console.log('Received query:', query, 'Event ID:', eventId); // Add this line
 
   const client = await pool.connect();
   try {
-    const sqlQuery = `
-      SELECT distinct event_id, event_title, event_slug
-      FROM markets
-      WHERE event_title ILIKE $1
-      LIMIT 20
-    `;
+    let sqlQuery;
+    let params;
 
-    const result = await client.query(sqlQuery, [`%${query}%`]);
+    if (eventId) {
+      // Fetch event details by event ID
+      sqlQuery = `
+        SELECT event_id, event_title, event_slug
+        FROM markets
+        WHERE event_id = $1
+      `;
+      params = [eventId];
+    } else {
+      // Fetch events by title query
+      sqlQuery = `
+        SELECT distinct event_id, event_title, event_slug
+        FROM markets
+        WHERE event_title ILIKE $1
+        LIMIT 20
+      `;
+      params = [`%${query}%`];
+    }
+
+    const result = await client.query(sqlQuery, params);
     const markets = result.rows;
 
     return Response.json({ data: markets });
