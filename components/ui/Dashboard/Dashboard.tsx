@@ -614,6 +614,40 @@ export function Dashboard({
               </div>
             </div>
 
+            <div className="mb-6">
+              <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-2 sm:space-y-0">
+                <p className="text-sm font-bold text-black flex items-center justify-start sm:justify-center mb-2 sm:mb-0">
+                  Popular:
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <a
+                    href={`/?trader=0x1f2dd6d473f3e824cd2f8a89d9c69fb96f6ad0cf`}
+                    className="inline-block px-4 py-2 text-white rounded text-sm font-light whitespace-nowrap"
+                    style={{ backgroundColor: '#1d2b39' }}
+                    rel="noopener noreferrer"
+                  >
+                    Trump Whale
+                  </a>
+                  <a
+                    href={`/?trader=0x9d84ce0306f8551e02efef1680475fc0f1dc1344`}
+                    className="inline-block px-4 py-2 text-white rounded text-sm font-light whitespace-nowrap"
+                    style={{ backgroundColor: '#1d2b39' }}
+                    rel="noopener noreferrer"
+                  >
+                    JustKen
+                  </a>
+                  <a
+                    href={`/?trader=0x3cf3e8d5427aed066a7a5926980600f6c3cf87b3`}
+                    className="inline-block px-4 py-2 text-white rounded text-sm font-light whitespace-nowrap"
+                    style={{ backgroundColor: '#1d2b39' }}
+                    rel="noopener noreferrer"
+                  >
+                    50-Pence
+                  </a>
+                </div>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
               <div>
                 <EventTitleFilter

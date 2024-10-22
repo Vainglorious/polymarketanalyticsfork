@@ -18,6 +18,8 @@ export async function POST(request: Request) {
 
     if (event_id === '903193') {
       query = 'SELECT * FROM trader_positions_election';
+    } else if (event_id === '903216') {
+      query = 'SELECT * FROM trader_positions_popvote';
     } else if (event_id) {
       query += ' WHERE event_id = $1';
       params.push(event_id);

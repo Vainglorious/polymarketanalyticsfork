@@ -675,6 +675,40 @@ export function MarketsDashboard({
               </div>
             </div>
 
+            <div className="mb-6">
+              <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-2 sm:space-y-0">
+                <p className="text-sm font-bold text-black flex items-center justify-start sm:justify-center mb-2 sm:mb-0">
+                  Popular:
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <a
+                    href={`/markets?event=903193`}
+                    className="inline-block px-4 py-2 text-white rounded text-sm font-light whitespace-nowrap"
+                    style={{ backgroundColor: '#1d2b39' }}
+                    rel="noopener noreferrer"
+                  >
+                    Presidential Election Winner
+                  </a>
+                  <a
+                    href={`/markets?event=903216`}
+                    className="inline-block px-4 py-2 text-white rounded text-sm font-light whitespace-nowrap"
+                    style={{ backgroundColor: '#1d2b39' }}
+                    rel="noopener noreferrer"
+                  >
+                    Popular Vote
+                  </a>
+                  <a
+                    href={`/markets?event=10223`}
+                    className="inline-block px-4 py-2 text-white rounded text-sm font-light whitespace-nowrap"
+                    style={{ backgroundColor: '#1d2b39' }}
+                    rel="noopener noreferrer"
+                  >
+                    Balance of Power
+                  </a>
+                </div>
+              </div>
+            </div>
+
             {/* Trader Filter */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
               <div>

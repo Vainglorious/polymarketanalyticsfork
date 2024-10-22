@@ -5,10 +5,9 @@ import { getStripe } from '@/utils/stripe/client';
 import { checkoutWithStripe } from '@/utils/stripe/server';
 import { getErrorRedirect } from '@/utils/helpers';
 import { User } from '@supabase/supabase-js';
-import { useRouter, usePathname } from 'next/navigation';
-import { useState, useEffect } from 'react';
-import MarketsDashboard from '@/components/ui/Dashboard/MarketsDashboard';
-import { PricingDialog } from '@/components/ui/Home/SubscribeDialog';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
+import Leaderboard from '@/components/ui/Dashboard/Leaderboard';
 
 type Subscription = Tables<'subscriptions'>;
 type Product = Tables<'products'>;
@@ -27,23 +26,22 @@ interface Props {
   user: User | null | undefined;
   products: ProductWithPrices[];
   subscription: SubscriptionWithProduct | null;
+  eventId?: string; // Add this line
 }
 
 type BillingInterval = 'lifetime' | 'year' | 'month';
 
-export default function Pricing({ user, products, subscription }: Props) {
+export default function LeaderboardPage({
+  user,
+  products,
+  subscription,
+  eventId
+}: Props) {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [billingInterval] = useState<BillingInterval>('month');
   const [priceIdLoading, setPriceIdLoading] = useState<string>();
-  const currentPath = usePathname();
-  const [openDialog, setOpenDialog] = useState<string | null>(null);
-
-  useEffect(() => {
-    // Open the dialog for the first product when the component mounts
-    if (products.length > 0 && !subscription) {
-      setOpenDialog(products[0].id);
-    }
-  }, [products, subscription]);
 
   const handleStripeCheckout = async (price: Price) => {
     setPriceIdLoading(price.id);
@@ -55,7 +53,7 @@ export default function Pricing({ user, products, subscription }: Props) {
 
     const { errorRedirect, sessionId } = await checkoutWithStripe(
       price,
-      currentPath
+      pathname || '/'
     );
 
     if (errorRedirect) {
@@ -67,7 +65,7 @@ export default function Pricing({ user, products, subscription }: Props) {
       setPriceIdLoading(undefined);
       return router.push(
         getErrorRedirect(
-          currentPath,
+          pathname || '/',
           'An unknown error occurred.',
           'Please try again later or contact a system administrator.'
         )
@@ -82,38 +80,12 @@ export default function Pricing({ user, products, subscription }: Props) {
 
   return (
     <div>
-      {/* {products.map((product) => {
-        const price = product?.prices?.find(
-          (price) => price.interval === billingInterval
-        );
-        if (!price) return null;
-        const priceString = new Intl.NumberFormat('en-US', {
-          style: 'currency',
-          currency: price.currency!,
-          minimumFractionDigits: 0
-        }).format((price?.unit_amount || 0) / 100);
-        return (
-          <div key={product.id}>
-            <PricingDialog
-              open={openDialog === product.id}
-              onOpenChange={(open) => setOpenDialog(open ? product.id : null)}
-              product={product}
-              price={price}
-              priceString={priceString}
-              billingInterval={billingInterval}
-              handleStripeCheckout={handleStripeCheckout}
-              priceIdLoading={priceIdLoading}
-              subscription={!!subscription}
-            />
-          </div>
-        );
-      })} */}
-
-      <MarketsDashboard
+      <Leaderboard
         subscription={subscription}
         products={products}
         handleStripeCheckout={handleStripeCheckout}
         priceIdLoading={priceIdLoading}
+        eventId={eventId} // Add this line
       />
     </div>
   );
