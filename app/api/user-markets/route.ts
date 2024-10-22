@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   try {
     const { event_id, trader_id } = await request.json();
 
-    let query = 'SELECT * FROM trader_positions_cleaned';
+    let query = 'SELECT * FROM trader_positions';
     let params = [];
 
     if (event_id === '903193') {
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     let trader_name = null;
     if (trader_id) {
       const traderNameQuery =
-        'SELECT DISTINCT trader_name FROM trader_positions_cleaned WHERE trader = $1';
+        'SELECT DISTINCT trader_name FROM trader_positions WHERE trader = $1';
       const traderNameResult = await client.query(traderNameQuery, [trader_id]);
       trader_name = traderNameResult.rows[0]?.trader_name || 'Unknown';
     }

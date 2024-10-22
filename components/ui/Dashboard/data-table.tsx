@@ -123,8 +123,8 @@ export function DataTable<TData, TValue>({
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
-                  // Skip Trader and Trader Name columns
-                  if (header.id === 'trader' || header.id === 'question_slug') {
+                  // Skip Trader column
+                  if (header.id === 'trader') {
                     return null;
                   }
                   return (
@@ -149,11 +149,8 @@ export function DataTable<TData, TValue>({
                   data-state={row.getIsSelected() && 'selected'}
                 >
                   {row.getVisibleCells().map((cell) => {
-                    // Skip Trader and Trader Name cells
-                    if (
-                      cell.column.id === 'trader' ||
-                      cell.column.id === 'question_slug'
-                    ) {
+                    // Skip Trader cell
+                    if (cell.column.id === 'trader') {
                       return null;
                     }
 
@@ -161,13 +158,7 @@ export function DataTable<TData, TValue>({
                     if (cell.column.id === 'event_title') {
                       return (
                         <TableCell key={cell.id} className="py-1">
-                          <a
-                            href={`https://polymarket.com/event/${row.getValue('question_slug')}`}
-                            className="text-xs text-blue-600 hover:underline"
-                            target="_blank"
-                          >
-                            {row.getValue('event_title')}
-                          </a>
+                          {row.getValue('event_title')}
                         </TableCell>
                       );
                     }
@@ -270,7 +261,7 @@ export function DataTable<TData, TValue>({
           <div className="flex flex-wrap gap-2 mb-4">
             {table.getHeaderGroups().flatMap((headerGroup) =>
               headerGroup.headers.map((header) => {
-                if (header.id === 'trader' || header.id === 'question_slug') {
+                if (header.id === 'trader') {
                   return null;
                 }
                 return (
@@ -296,10 +287,7 @@ export function DataTable<TData, TValue>({
           <Card key={row.id} className="overflow-hidden">
             <CardContent className="p-4">
               {row.getVisibleCells().map((cell) => {
-                if (
-                  cell.column.id === 'trader' ||
-                  cell.column.id === 'question_slug'
-                ) {
+                if (cell.column.id === 'trader') {
                   return null;
                 }
                 const column = cell.column.columnDef as ColumnDef<
@@ -320,13 +308,7 @@ export function DataTable<TData, TValue>({
                 if (cell.column.id === 'event_title') {
                   return (
                     <div key={cell.id} className="mb-3">
-                      <a
-                        href={`https://polymarket.com/event/${row.getValue('question_slug')}`}
-                        className="text-sm text-blue-600 hover:underline"
-                        target="_blank"
-                      >
-                        {row.getValue('event_title')}
-                      </a>
+                      {row.getValue('event_title')}
                     </div>
                   );
                 }

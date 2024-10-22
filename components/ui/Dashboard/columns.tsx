@@ -9,7 +9,6 @@ export type Item = {
   trader_name: string;
   event_title: string;
   question: string;
-  question_slug: string;
   current_shares: number;
   current_value: number;
   invested_usd: number;
@@ -70,20 +69,6 @@ export const columns: ColumnDef<Item>[] = [
           className="text-xs  whitespace-normal text-black hover:bg-gray-200 bg-white"
         >
           Position
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    }
-  },
-  {
-    accessorKey: 'question_slug',
-    header: ({ column }) => {
-      return (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs  whitespace-normal text-black hover:bg-gray-200 bg-white"
-        >
-          Slug
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );

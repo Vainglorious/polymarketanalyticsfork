@@ -28,7 +28,6 @@ export interface Item {
   unrealized_gain_usd: number;
   overall_gain_usd: number;
   question: string;
-  question_slug: string;
 }
 
 // Add this interface near the top of the file

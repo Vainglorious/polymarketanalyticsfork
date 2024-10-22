@@ -22,7 +22,6 @@ export interface Item {
   trader_name: string;
   event_title: string;
   question: string;
-  question_slug: string;
   current_shares: number;
   current_value: number;
   invested_usd: number;
