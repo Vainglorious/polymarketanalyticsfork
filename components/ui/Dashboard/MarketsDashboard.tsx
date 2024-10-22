@@ -49,7 +49,10 @@ const getData = async (
     body: JSON.stringify({
       event_id: selectedEventId,
       trader_name: selectedTrader
-    })
+    }),
+    next: {
+      revalidate: 3600 // 1 hour
+    }
   });
   if (!res.ok) {
     throw new Error(`Network response was not ok: ${res.statusText}`);
