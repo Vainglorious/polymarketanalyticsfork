@@ -10,7 +10,6 @@ const pool = new Pool({ connectionString: postgresUrl });
 
 export async function POST(request: Request) {
   const { query, eventId } = await request.json();
-  console.log('Received query:', query, 'Event ID:', eventId); // Add this line
 
   const client = await pool.connect();
   try {

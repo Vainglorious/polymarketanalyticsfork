@@ -2,13 +2,7 @@
 
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription
-} from './card';
+import { Card, CardContent, CardHeader, CardTitle } from './card';
 import { Loader2 } from 'lucide-react';
 import { DataTable } from './data-table';
 import { columns } from './columns';
@@ -37,6 +31,13 @@ export interface Item {
   question_slug: string;
 }
 
+// Add this interface near the top of the file
+interface Event {
+  event_title: string;
+  event_id: string;
+  event_slug: string;
+}
+
 const getData = async (
   selectedEventId: string | null,
   selectedTrader: string | null
@@ -59,7 +60,6 @@ const getData = async (
 };
 
 const getEvents = async (query: string) => {
-  console.log('Sending query:', query); // Add this line
   const res = await fetch('/api/markets', {
     method: 'POST',
     headers: {
@@ -71,7 +71,6 @@ const getEvents = async (query: string) => {
     throw new Error(`Network response was not ok: ${res.statusText}`);
   }
   const data = await res.json();
-  console.log(data);
   return data.data.map(
     (item: { event_title: string; event_id: string; event_slug: string }) => ({
       event_title: item.event_title,
@@ -79,26 +78,6 @@ const getEvents = async (query: string) => {
       event_slug: item.event_slug
     })
   );
-};
-
-const useFilteredItems = (
-  items: Item[],
-  selectedEventTitle: string | null,
-  selectedTrader: string | null
-) => {
-  return useMemo(() => {
-    return items.filter((item) => {
-      const eventMatch =
-        selectedEventTitle === 'all' ||
-        selectedEventTitle === null ||
-        item.event_title === selectedEventTitle;
-
-      const traderMatch =
-        selectedTrader === null || item.trader_name === selectedTrader;
-
-      return eventMatch && traderMatch;
-    });
-  }, [items, selectedEventTitle, selectedTrader]);
 };
 
 const useBarChartData = (
@@ -207,47 +186,7 @@ interface MarketsDashboardProps {
   eventId?: string;
 }
 
-// Add this function to fetch the last updated date
-const getLastUpdated = async () => {
-  const res = await fetch('/api/last_updated', {
-    method: 'GET',
-    headers: {
-      'Cache-Control': 'no-store'
-    }
-  });
-  if (!res.ok) {
-    throw new Error(`Network response was not ok: ${res.statusText}`);
-  }
-  const text = await res.text();
-  if (!text) {
-    throw new Error('Empty response from server');
-  }
-  return JSON.parse(text);
-};
-
-type Event = {
-  event_title: string;
-  event_id: string;
-  event_slug: string;
-};
-
 const DEFAULT_EVENT_ID = '903193'; // Presidential Election Winner 2024
-
-// Add this new function to fetch event details by ID
-const getEventById = async (eventId: string) => {
-  const res = await fetch('/api/event', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ event_id: eventId })
-  });
-  if (!res.ok) {
-    throw new Error(`Network response was not ok: ${res.statusText}`);
-  }
-  const data = await res.json();
-  return data.data;
-};
 
 export function MarketsDashboard({
   subscription,
@@ -270,7 +209,6 @@ export function MarketsDashboard({
   >([]);
   const [isLoadingEvents, setIsLoadingEvents] = useState(true);
   const [isLoadingMarkets, setIsLoadingMarkets] = useState(true);
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [selectedTrader, setSelectedTrader] = useState<string | null>(
     () => searchParams.get('trader') || null
   );
@@ -281,7 +219,6 @@ export function MarketsDashboard({
 
   const [showAllCharts, setShowAllCharts] = useState(false);
 
-  // Fetch the event details when the component mounts
   useEffect(() => {
     const fetchEventDetails = async () => {
       if (selectedEventId) {
@@ -309,22 +246,6 @@ export function MarketsDashboard({
 
     fetchEventDetails();
   }, [selectedEventId]);
-
-  // Add this effect to fetch the last updated date
-  useEffect(() => {
-    const fetchLastUpdated = async () => {
-      try {
-        const data = await getLastUpdated();
-        if (data.data) {
-          setLastUpdated(new Date(data.data));
-        }
-      } catch (error) {
-        console.error('Error fetching last updated date:', error);
-      }
-    };
-
-    fetchLastUpdated();
-  }, []);
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -384,17 +305,6 @@ export function MarketsDashboard({
     useTotalGainsLossesBarChartData(filteredItems)();
 
   const isSubscribed = !!subscription;
-
-  // Add this function to get the first available price
-  const getFirstAvailablePrice = (): Price | null => {
-    for (const product of products) {
-      const monthlyPrice = product.prices.find(
-        (price) => price.interval === 'month'
-      );
-      if (monthlyPrice) return monthlyPrice;
-    }
-    return null;
-  };
 
   const BarChartCard = ({
     title,
@@ -507,7 +417,6 @@ export function MarketsDashboard({
     [router]
   );
 
-  // Modify this part to extract unique traders from items
   const traders = useMemo(() => {
     const uniqueTraders = new Set(items.map((item) => item.trader_name));
     return Array.from(uniqueTraders);
@@ -527,7 +436,6 @@ export function MarketsDashboard({
     [router, searchParams]
   );
 
-  // Update the calculateTopHolders function
   const calculateTopHolders = (items: Item[]) => {
     const positionHolders: Record<
       string,
@@ -540,7 +448,6 @@ export function MarketsDashboard({
       >
     > = {};
 
-    // Group shares by question, position, and trader
     items.forEach((item) => {
       if (!positionHolders[item.question]) {
         positionHolders[item.question] = {};
@@ -563,12 +470,11 @@ export function MarketsDashboard({
         position.holders.push({
           trader: item.trader_name,
           shares: Number(item.current_shares) || 0,
-          percentage: 0 // Initialize percentage
+          percentage: 0
         });
       }
     });
 
-    // Calculate percentages and get top 5 for each position
     Object.keys(positionHolders).forEach((question) => {
       Object.keys(positionHolders[question]).forEach((position) => {
         const { holders, totalShares } = positionHolders[question][position];
@@ -591,7 +497,6 @@ export function MarketsDashboard({
     return positionHolders;
   };
 
-  // Update the TopHoldersBarChart component
   const TopHoldersBarChart = ({
     data,
     question,
@@ -842,7 +747,6 @@ export function MarketsDashboard({
                     <div className="mt-4 text-center">
                       <Button
                         onClick={() => setShowAllCharts(!showAllCharts)}
-                        // variant="outline"
                         className="bg-blue-500 text-white mb-6"
                       >
                         {showAllCharts
@@ -856,7 +760,7 @@ export function MarketsDashboard({
                 {/* Data Table */}
                 <Card>
                   <CardHeader>
-                    <CardTitle>All Trades</CardTitle>
+                    <CardTitle>Top 100 Positions</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <DataTable

@@ -64,8 +64,15 @@ export function DataTable<TData, TValue>({
     });
   const [showSortOptions, setShowSortOptions] = React.useState(false);
 
-  // Limit data to top 10,000 results
-  const limitedData = React.useMemo(() => data.slice(0, 10000), [data]);
+  // Sort data by current_value in descending order and limit to top 100 results
+  const sortedAndLimitedData = React.useMemo(() => {
+    const sorted = [...data].sort((a, b) => {
+      const aValue = (a as any).current_value;
+      const bValue = (b as any).current_value;
+      return bValue - aValue; // Descending order
+    });
+    return sorted.slice(0, 100);
+  }, [data]);
 
   const pagination = React.useMemo(
     () => ({
@@ -76,7 +83,7 @@ export function DataTable<TData, TValue>({
   );
 
   const table = useReactTable({
-    data: limitedData,
+    data: sortedAndLimitedData, // Use the sorted and limited data
     columns,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
