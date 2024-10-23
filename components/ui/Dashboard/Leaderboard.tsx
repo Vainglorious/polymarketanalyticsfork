@@ -104,11 +104,10 @@ export function Leaderboard({
             <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-6">
               <div className="flex flex-col">
                 <h1 className="text-3xl font-bold text-white mb-2 sm:mb-0">
-                  Market Scoreboard
+                  Leaderboard
                 </h1>
                 <p className="text-xl text-muted-foreground font-light my-4 text-white">
-                  Top winners and losers with realized & unrealized gains/losses
-                  for every market on Polymarket.
+                  Biggest wins & winners, and largest positions on Polymarket.
                 </p>
                 <p className="text-xs text-white italic mt-4">
                   <a
@@ -140,21 +139,21 @@ export function Leaderboard({
               <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-2 sm:space-y-0">
                 <div className="flex flex-wrap gap-2">
                   <a
-                    href={`/markets?event=903193`}
+                    href={`/leaderboard`}
                     className="inline-block px-4 py-2 text-white rounded text-sm font-light whitespace-nowrap"
                     style={{ backgroundColor: '#1d2b39' }}
                     rel="noopener noreferrer"
                   >
-                    Presidential Election Winner
+                    Largest Positions
                   </a>
-                  <a
+                  {/* <a
                     href={`/markets?event=903216`}
                     className="inline-block px-4 py-2 text-white rounded text-sm font-light whitespace-nowrap"
                     style={{ backgroundColor: '#1d2b39' }}
                     rel="noopener noreferrer"
                   >
                     Popular Vote
-                  </a>
+                  </a> */}
                 </div>
               </div>
             </div>

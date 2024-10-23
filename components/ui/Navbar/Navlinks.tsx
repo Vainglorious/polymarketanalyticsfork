@@ -29,11 +29,20 @@ export default function Navlinks({ user }: NavlinksProps) {
             <span className="text-xl font-bold ml-2 text-black">
               Polymarket Analytics
             </span>
-            <Link href="/" className="text-black ml-4">
+            <Link href="/" className="text-black ml-4 hidden sm:inline-block">
               Traders
             </Link>
-            <Link href="/markets" className="text-black ml-4">
+            <Link
+              href="/markets"
+              className="text-black ml-4 hidden sm:inline-block"
+            >
               Markets
+            </Link>
+            <Link
+              href="/leaderboard"
+              className="text-black ml-4 hidden sm:inline-block"
+            >
+              Leaderboard
             </Link>
           </div>
           {/* <div className="hidden md:flex md:items-center md:space-x-8 text-black">
@@ -55,7 +64,7 @@ export default function Navlinks({ user }: NavlinksProps) {
               </Link>
             )}
           </div> */}
-          {/* <div className="flex items-center md:hidden">
+          <div className="flex items-center md:hidden">
             <Button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 bg-white text-black hover:bg-white active:bg-white"
@@ -63,43 +72,26 @@ export default function Navlinks({ user }: NavlinksProps) {
               <MenuIcon className="h-6 w-6" />
               <span className="sr-only">Open main menu</span>
             </Button>
-          </div> */}
+          </div>
         </div>
       </div>
 
       {/* Mobile menu */}
-      {/* {mobileMenuOpen && (
+      {mobileMenuOpen && (
         <div className="md:hidden">
           <div className="pt-2 pb-3 space-y-1">
-            {user ? (
-              <>
-                <Link
-                  href="/account"
-                  className="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900"
-                >
-                  Account
-                </Link>
-                <form onSubmit={(e) => handleRequest(e, SignOut, router)}>
-                  <input type="hidden" name="pathName" value={usePathname()} />
-                  <button
-                    type="submit"
-                    className="block w-full text-left px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900"
-                  >
-                    Sign out
-                  </button>
-                </form>
-              </>
-            ) : (
-              <Link
-                href="/signin"
-                className="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900"
-              >
-                Sign In
-              </Link>
-            )}
+            <Link href="/" className="block text-black ml-4">
+              Traders
+            </Link>
+            <Link href="/markets" className="block text-black ml-4">
+              Markets
+            </Link>
+            <Link href="/leaderboard" className="block text-black ml-4">
+              Leaderboard
+            </Link>
           </div>
         </div>
-      )} */}
+      )}
     </header>
   );
 }

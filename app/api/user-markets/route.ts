@@ -1,5 +1,4 @@
 import { Pool } from 'pg';
-import { NextResponse } from 'next/server';
 
 const postgresUrl = process.env.POSTGRES_URL
   ? process.env.POSTGRES_URL.replace('?sslmode=require&supa=base-pooler.x', '')
@@ -41,18 +40,10 @@ export async function POST(request: Request) {
       trader_name = traderNameResult.rows[0]?.trader_name || 'Unknown';
     }
 
-    // Use NextResponse instead of Response
-    return NextResponse.json(
-      { data: market_data, trader_name },
-      {
-        headers: {
-          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=59'
-        }
-      }
-    );
+    return Response.json({ data: market_data, trader_name });
   } catch (error) {
     console.error('Error running query:', error);
-    return NextResponse.json(
+    return Response.json(
       { error: 'An error occurred while fetching data' },
       { status: 500 }
     );
