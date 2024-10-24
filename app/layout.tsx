@@ -24,9 +24,9 @@ export const metadata: Metadata = {
     locale: 'en_US',
     images: [
       {
-        url: 'https://polymarketanalytics.com/opengraph-image.jpg',
+        url: 'https://polymarketanalytics.com/opengraph-image.jpeg',
         width: 1200,
-        height: 630,
+        height: 600,
         alt: 'Polymarket Analytics Dashboard'
       }
     ]

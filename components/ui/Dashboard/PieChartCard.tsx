@@ -25,7 +25,7 @@ const PieChartCard: React.FC<PieChartCardProps> = ({
 }) => (
   <Card>
     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-      <CardTitle className="text-sm font-medium">{title}</CardTitle>
+      <CardTitle className="text-lg sm:text-xl">{title}</CardTitle>
       <Icon className="h-4 w-4 text-muted-foreground" />
     </CardHeader>
     <CardContent className="flex-1 pb-0">
@@ -71,7 +71,7 @@ const PieChartCard: React.FC<PieChartCardProps> = ({
                           y={viewBox.cy}
                           className="fill-foreground text-3xl font-bold"
                         >
-                          $
+                          {title !== 'Current Shares by Position' && '$'}
                           {pieChartData
                             .reduce(
                               (acc: number, entry: { value: number }) =>
@@ -88,7 +88,7 @@ const PieChartCard: React.FC<PieChartCardProps> = ({
                           y={(viewBox.cy || 0) + 24}
                           className="fill-muted-foreground"
                         >
-                          Total $USD
+                          Total
                         </tspan>
                       </text>
                     );

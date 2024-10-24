@@ -14,6 +14,8 @@ import EventTitleFilter from './EventTitleFilter';
 import QuestionFilter from './QuestionFilter';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { SortingState } from '@tanstack/react-table';
+import PieChartCard from './PieChartCard';
+import { ChartConfig } from './chart';
 
 type Price = Tables<'prices'>;
 
@@ -223,6 +225,53 @@ interface DashboardProps {
   onTraderSelect: (traderName: string, traderId: string) => void;
   isHomePage: boolean;
 }
+
+const pieChartConfigGains = {
+  value: {
+    label: 'Current Value'
+  }
+} satisfies ChartConfig;
+
+const pieChartConfigLosses = {
+  value: {
+    label: 'Current Value'
+  }
+} satisfies ChartConfig;
+
+const pieChartConfigShares = {
+  value: {
+    label: 'Current Shares'
+  }
+} satisfies ChartConfig;
+
+const usePieData = (
+  filteredItems: Item[],
+  valueType: string,
+  isLoss: boolean = false
+) => {
+  return useCallback(() => {
+    const valuesByQuestion = filteredItems.reduce(
+      (acc: Record<string, number>, item: Item) => {
+        if (!acc[item.question]) {
+          acc[item.question] = 0;
+        }
+        const value = item[valueType as keyof Item] as number;
+        acc[item.question] += Math.abs(value);
+        return acc;
+      },
+      {} as Record<string, number>
+    );
+
+    return Object.entries(valuesByQuestion)
+      .filter(([_, value]) => value > 0)
+      .sort((a, b) => b[1] - a[1])
+      .map(([question, value], index) => ({
+        question,
+        value,
+        fill: `hsl(var(--chart-${isLoss ? 'loss' : 'gain'}-${(index % 5) + 1}))`
+      }));
+  }, [filteredItems, valueType, isLoss]);
+};
 
 export function Dashboard({
   subscription,
@@ -542,6 +591,18 @@ export function Dashboard({
     setSelectedQuestion(question);
   };
 
+  const currentValuePieChartData = usePieData(
+    filteredItems,
+    'current_value',
+    false
+  )();
+
+  const currentSharesPieChartData = usePieData(
+    filteredItems,
+    'current_shares',
+    false
+  )();
+
   return (
     <main>
       <div className="flex-grow" style={{ backgroundColor: '#1652F0' }}>
@@ -710,6 +771,24 @@ export function Dashboard({
                       maximumFractionDigits: 0
                     })}`}
                     isGain={totalGains > 0}
+                  />
+                </div>
+
+                {/* Add Realized Gains Pie Chart */}
+                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
+                  <PieChartCard
+                    title="Current Value by Position"
+                    icon={DollarSign}
+                    pieChartData={currentValuePieChartData}
+                    pieChartConfig={pieChartConfigGains}
+                    isLoss={false}
+                  />
+                  <PieChartCard
+                    title="Current Shares by Position"
+                    icon={CalculatorIcon}
+                    pieChartData={currentSharesPieChartData}
+                    pieChartConfig={pieChartConfigShares}
+                    isLoss={false}
                   />
                 </div>
 
