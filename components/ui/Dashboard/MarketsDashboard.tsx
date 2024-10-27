@@ -5,12 +5,12 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from './card';
 import { Loader2 } from 'lucide-react';
 import { DataTable } from './data-table';
-import { columns } from './columns';
+import { marketColumns } from './market-columns'; // Use marketColumns instead of columns
 import { Tables } from '@/types_db';
 import { Bar, BarChart, XAxis, YAxis } from 'recharts';
 import { ChartContainer } from '@/components/ui/chart';
-import SearchBar from '@/components/ui/Dashboard/SearchBar';
-import TraderFilter from '@/components/ui/Dashboard/TraderFilter';
+import SearchBar from './SearchBar';
+import TraderFilter from './TraderFilter';
 import { SortingState } from '@tanstack/react-table';
 import { Button } from '../Button/Button';
 
@@ -797,7 +797,7 @@ export function MarketsDashboard({
                   </CardHeader>
                   <CardContent>
                     <DataTable
-                      columns={columns}
+                      columns={marketColumns}
                       data={filteredItems}
                       sorting={sorting}
                       onSortingChange={setSorting}

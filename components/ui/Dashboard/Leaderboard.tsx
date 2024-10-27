@@ -5,44 +5,15 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from './card';
 import { Loader2 } from 'lucide-react';
 import { DataTable } from './data-table';
-import { columns } from './columns';
 import { Tables } from '@/types_db';
-import { Bar, BarChart, XAxis, YAxis } from 'recharts';
-import { ChartContainer } from '@/components/ui/chart';
-import SearchBar from '@/components/ui/Dashboard/SearchBar';
-import TraderFilter from '@/components/ui/Dashboard/TraderFilter';
 import { SortingState } from '@tanstack/react-table';
-import { Button } from '../Button/Button';
+import {
+  columns as traderPnlColumns,
+  TraderPnlItem
+} from './trader-pnl-columns';
+import TraderFilter from './TraderFilter';
 
 type Price = Tables<'prices'>;
-
-export interface Item {
-  trader: string;
-  trader_name: string;
-  event_title: string;
-  event_slug: string;
-  current_shares: number;
-  current_value: number;
-  invested_usd: number;
-  realized_gain_usd: number;
-  unrealized_gain_usd: number;
-  overall_gain_usd: number;
-  question: string;
-}
-
-const getData = async () => {
-  const res = await fetch('/api/leaderboard', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    }
-  });
-  if (!res.ok) {
-    throw new Error(`Network response was not ok: ${res.statusText}`);
-  }
-  const data = await res.json();
-  return data;
-};
 
 type Subscription = Tables<'subscriptions'>;
 type Product = Tables<'products'>;
@@ -62,6 +33,11 @@ interface MarketsDashboardProps {
   eventId?: string;
 }
 
+// Add rank to the TraderPnlItem type
+type ExtendedTraderPnlItem = TraderPnlItem & {
+  rank: number;
+};
+
 export function Leaderboard({
   subscription,
   products,
@@ -71,30 +47,94 @@ export function Leaderboard({
 }: MarketsDashboardProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [items, setItems] = useState<Item[]>([]);
-  const [isLoadingMarkets, setIsLoadingMarkets] = useState(true);
+  // Update the state type to include rank
+  const [traderPnlItems, setTraderPnlItems] = useState<ExtendedTraderPnlItem[]>(
+    []
+  );
+  const [isLoadingTraderPnl, setIsLoadingTraderPnl] = useState(true);
 
-  const [sorting, setSorting] = useState<SortingState>([
-    { id: 'current_value', desc: true }
+  const [traderPnlSorting, setTraderPnlSorting] = useState<SortingState>([
+    { id: 'overall_gain_usd', desc: true }
   ]);
+
+  const [selectedTrader, setSelectedTrader] = useState<string | null>(
+    () => searchParams.get('trader') || null
+  );
 
   useEffect(() => {
     const fetchData = async () => {
-      setIsLoadingMarkets(true);
+      setIsLoadingTraderPnl(true);
       try {
-        const data = await getData();
-        setItems(data.data);
+        const traderPnlData = await getTraderPnlData();
+        // Sort and add rank before setting the state
+        const rankedData = traderPnlData.data
+          .sort(
+            (a: TraderPnlItem, b: TraderPnlItem) =>
+              b.overall_gain_usd - a.overall_gain_usd
+          )
+          .map((item: TraderPnlItem, index: number) => ({
+            ...item,
+            rank: index + 1 // Store the rank with the item
+          }));
+        setTraderPnlItems(rankedData);
       } catch (error) {
-        console.error('Error fetching market data:', error);
+        console.error('Error fetching data:', error);
       } finally {
-        setIsLoadingMarkets(false);
+        setIsLoadingTraderPnl(false);
       }
     };
 
     fetchData();
   }, []);
 
+  const getTraderPnlData = async () => {
+    const res = await fetch('/api/trader-pnl', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      }
+    });
+    if (!res.ok) {
+      throw new Error(`Network response was not ok: ${res.statusText}`);
+    }
+    const data = await res.json();
+    return data;
+  };
+
   const isSubscribed = !!subscription;
+
+  const traders = useMemo(() => {
+    const uniqueTraders = new Set(
+      traderPnlItems
+        .filter((item) => !item.trader_name.startsWith('0x'))
+        .map((item) => item.trader_name)
+    );
+    return Array.from(uniqueTraders);
+  }, [traderPnlItems]);
+
+  const handleTraderSelect = useCallback(
+    (trader: string | null) => {
+      setSelectedTrader(trader);
+      const newSearchParams = new URLSearchParams(searchParams);
+      if (trader) {
+        newSearchParams.set('trader', trader);
+      } else {
+        newSearchParams.delete('trader');
+      }
+      router.push(`/leaderboard?${newSearchParams.toString()}`, {
+        scroll: false
+      });
+    },
+    [router, searchParams]
+  );
+
+  const filteredTraderPnlItems = useMemo(() => {
+    return traderPnlItems.filter((item) => {
+      const traderMatch =
+        !selectedTrader || item.trader_name === selectedTrader;
+      return traderMatch;
+    });
+  }, [traderPnlItems, selectedTrader]);
 
   return (
     <main>
@@ -107,7 +147,8 @@ export function Leaderboard({
                   Leaderboard
                 </h1>
                 <p className="text-xl text-muted-foreground font-light my-4 text-white">
-                  Biggest wins & winners, and largest positions on Polymarket.
+                  Biggest winners & losers by overall profit and loss on
+                  Polymarket.
                 </p>
                 <p className="text-xs text-white italic mt-4">
                   <a
@@ -135,51 +176,36 @@ export function Leaderboard({
       <div className="flex-grow bg-gray-100">
         <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0 ">
-            <div className="mb-6">
-              <div className="flex flex-col sm:flex-row sm:space-x-4 space-y-2 sm:space-y-0">
-                <div className="flex flex-wrap gap-2">
-                  <a
-                    href={`/leaderboard`}
-                    className="inline-block px-4 py-2 text-white rounded text-sm font-light whitespace-nowrap"
-                    style={{ backgroundColor: '#1d2b39' }}
-                    rel="noopener noreferrer"
-                  >
-                    Largest Positions
-                  </a>
-                  {/* <a
-                    href={`/markets?event=903216`}
-                    className="inline-block px-4 py-2 text-white rounded text-sm font-light whitespace-nowrap"
-                    style={{ backgroundColor: '#1d2b39' }}
-                    rel="noopener noreferrer"
-                  >
-                    Popular Vote
-                  </a> */}
-                </div>
+            {/* Add Trader Filter */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+              <div>
+                <TraderFilter
+                  traders={traders}
+                  selectedTrader={selectedTrader}
+                  onSelect={handleTraderSelect}
+                />
               </div>
             </div>
 
-            {/* Loading state and charts */}
-            {isLoadingMarkets ? (
+            {isLoadingTraderPnl ? (
               <div className="flex justify-center items-center h-64">
                 <Loader2 className="h-32 w-32 animate-spin text-blue-500" />
               </div>
             ) : (
-              <>
-                {/* Data Table */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Top 100 Active Positions</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <DataTable
-                      columns={columns}
-                      data={items}
-                      sorting={sorting}
-                      onSortingChange={setSorting}
-                    />
-                  </CardContent>
-                </Card>
-              </>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Traders by Overall PnL</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <DataTable
+                    columns={traderPnlColumns}
+                    data={filteredTraderPnlItems} // Use filtered items instead of all items
+                    sorting={traderPnlSorting}
+                    onSortingChange={setTraderPnlSorting}
+                    tableType="traderPnl"
+                  />
+                </CardContent>
+              </Card>
             )}
           </div>
         </div>

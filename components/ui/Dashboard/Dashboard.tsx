@@ -4,7 +4,7 @@ import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './card';
 import { CalculatorIcon, Loader2, DollarSign } from 'lucide-react';
 import { DataTable } from './data-table';
-import { columns } from './columns';
+import { dashboardColumns } from './dashboard-columns';
 import { Tables } from '@/types_db';
 import SummaryCard from './SummaryCard';
 import { Bar, BarChart, XAxis, YAxis } from 'recharts';
@@ -813,7 +813,7 @@ export function Dashboard({
                   </CardHeader>
                   <CardContent>
                     <DataTable
-                      columns={columns}
+                      columns={dashboardColumns}
                       data={filteredItems}
                       sorting={sorting}
                       onSortingChange={setSorting}

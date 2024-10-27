@@ -24,7 +24,7 @@ export const columns: ColumnDef<Item>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs  whitespace-normal bg-white text-black hover:bg-gray-200"
+          className="text-xs whitespace-normal bg-white text-black hover:bg-gray-200"
         >
           Trader ID
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -38,7 +38,7 @@ export const columns: ColumnDef<Item>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs  whitespace-normal bg-white text-black hover:bg-gray-200"
+          className="text-xs whitespace-normal bg-white text-black hover:bg-gray-200"
         >
           Trader
           <ArrowUpDown className="ml-2 h-4 w-4" />

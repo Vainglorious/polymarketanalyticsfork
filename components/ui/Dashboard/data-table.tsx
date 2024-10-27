@@ -43,13 +43,17 @@ interface DataTableProps<TData, TValue> {
   data: TData[];
   sorting: SortingState;
   onSortingChange: OnChangeFn<SortingState>;
+  tableType?: 'positions' | 'traderPnl';
+  showMobileCards?: boolean; // New prop
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
   sorting,
-  onSortingChange
+  onSortingChange,
+  tableType,
+  showMobileCards = false // Default to false
 }: DataTableProps<TData, TValue>) {
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     []
@@ -64,15 +68,22 @@ export function DataTable<TData, TValue>({
     });
   const [showSortOptions, setShowSortOptions] = React.useState(false);
 
-  // Sort data by current_value in descending order and limit to top 100 results
-  const sortedAndLimitedData = React.useMemo(() => {
-    const sorted = [...data].sort((a, b) => {
-      const aValue = (a as any).current_value;
-      const bValue = (b as any).current_value;
-      return bValue - aValue; // Descending order
-    });
-    return sorted.slice(0, 100);
-  }, [data]);
+  // Log the incoming data
+  React.useEffect(() => {
+    console.log(`${tableType} data:`, data);
+  }, [data, tableType]);
+
+  const tableData = React.useMemo(() => {
+    if (tableType === 'positions') {
+      const sorted = [...data].sort((a, b) => {
+        const aValue = (a as any).current_value;
+        const bValue = (b as any).current_value;
+        return bValue - aValue; // Descending order
+      });
+      return sorted.slice(0, 100);
+    }
+    return data; // For traderPnl, use the data as is
+  }, [data, tableType]);
 
   const pagination = React.useMemo(
     () => ({
@@ -83,7 +94,7 @@ export function DataTable<TData, TValue>({
   );
 
   const table = useReactTable({
-    data: sortedAndLimitedData, // Use the sorted and limited data
+    data: tableData, // Use tableData instead of sortedAndLimitedData
     columns,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -116,15 +127,20 @@ export function DataTable<TData, TValue>({
 
   return (
     <div>
-      {/* Table view for larger screens */}
-      <div className="rounded-md border hidden sm:block">
+      {/* Table view */}
+      <div
+        className={
+          showMobileCards
+            ? 'rounded-md border hidden sm:block'
+            : 'rounded-md border'
+        }
+      >
         <Table className="text-xs">
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
-                  // Skip Trader column
-                  if (header.id === 'trader') {
+                  if (tableType === 'positions' && header.id === 'trader') {
                     return null;
                   }
                   return (
@@ -149,35 +165,89 @@ export function DataTable<TData, TValue>({
                   data-state={row.getIsSelected() && 'selected'}
                 >
                   {row.getVisibleCells().map((cell) => {
-                    // Skip Trader cell
-                    if (cell.column.id === 'trader') {
+                    if (
+                      tableType === 'positions' &&
+                      cell.column.id === 'trader'
+                    ) {
                       return null;
-                    }
-
-                    // Add special handling for the question column
-                    if (cell.column.id === 'event_title') {
-                      return (
-                        <TableCell key={cell.id} className="py-1">
-                          {row.getValue('event_title')}
-                        </TableCell>
-                      );
                     }
 
                     // Updated handling for the trader_name column
                     if (cell.column.id === 'trader_name') {
-                      const fullName = row.getValue('trader_name') as string;
-                      const displayName = truncateTraderName(fullName);
+                      const trader = (row.original as any).trader;
+                      const traderName = (row.original as any).trader_name;
                       return (
                         <TableCell key={cell.id} className="py-1">
                           <a
-                            href={`https://polymarket.com/profile/${row.getValue('trader')}`}
+                            href={`https://polymarket.com/profile/${trader}`}
                             className="text-xs text-blue-600 hover:underline"
                             target="_blank"
                             rel="noopener noreferrer"
-                            title={fullName} // Add full name as title for hover effect
+                            title={traderName}
                           >
-                            {displayName}
+                            {traderName}
                           </a>
+                        </TableCell>
+                      );
+                    }
+
+                    // Update the rendering for numeric values
+                    if (
+                      [
+                        'current_value',
+                        'invested_usd',
+                        'overall_gain_usd',
+                        'realized_gain_usd',
+                        'unrealized_gain_usd'
+                      ].includes(cell.column.id)
+                    ) {
+                      const value = cell.getValue();
+                      const numericValue =
+                        typeof value === 'string'
+                          ? parseFloat(value)
+                          : (value as number);
+                      const formatted = new Intl.NumberFormat('en-US', {
+                        style: 'currency',
+                        currency: 'USD',
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0
+                      }).format(numericValue);
+
+                      return (
+                        <TableCell
+                          key={cell.id}
+                          className={`py-1 text-right ${
+                            [
+                              'overall_gain_usd',
+                              'realized_gain_usd',
+                              'unrealized_gain_usd'
+                            ].includes(cell.column.id)
+                              ? numericValue >= 0
+                                ? 'text-green-600'
+                                : 'text-red-600'
+                              : 'text-gray-900'
+                          }`}
+                        >
+                          {formatted}
+                        </TableCell>
+                      );
+                    }
+
+                    // Add special handling for current_shares
+                    if (cell.column.id === 'current_shares') {
+                      const value = cell.getValue();
+                      const numericValue =
+                        typeof value === 'string'
+                          ? parseFloat(value)
+                          : (value as number);
+                      const formatted = new Intl.NumberFormat('en-US', {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0
+                      }).format(numericValue);
+
+                      return (
+                        <TableCell key={cell.id} className="py-1 text-right">
+                          {formatted}
                         </TableCell>
                       );
                     }
@@ -187,43 +257,16 @@ export function DataTable<TData, TValue>({
                       <TableCell
                         key={cell.id}
                         className={`py-1 ${
-                          cell.column.id === 'event_title'
+                          cell.column.id === 'event_title' ||
+                          cell.column.id === 'question'
                             ? 'text-left'
                             : 'text-right'
-                        } ${
-                          cell.column.id.includes('gain')
-                            ? Number(cell.getValue()) > 0
-                              ? 'text-green-600'
-                              : Number(cell.getValue()) < 0
-                                ? 'text-red-600'
-                                : 'text-gray-900'
-                            : 'text-gray-900'
                         }`}
                       >
-                        {cell.column.id === 'current_value' ||
-                        cell.column.id.includes('usd')
-                          ? `$${Number(cell.getValue()).toLocaleString(
-                              undefined,
-                              {
-                                minimumFractionDigits: 0,
-                                maximumFractionDigits: 0
-                              }
-                            )}`
-                          : cell.column.id === 'current_shares'
-                            ? Number(cell.getValue()).toLocaleString(
-                                undefined,
-                                {
-                                  minimumFractionDigits: 0,
-                                  maximumFractionDigits: 0
-                                }
-                              )
-                            : cell.column.id.includes('gain') ||
-                                cell.column.id.includes('loss')
-                              ? `${Number(cell.getValue()).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`
-                              : flexRender(
-                                  cell.column.columnDef.cell,
-                                  cell.getContext()
-                                )}
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext()
+                        )}
                       </TableCell>
                     );
                   })}
@@ -243,144 +286,123 @@ export function DataTable<TData, TValue>({
         </Table>
       </div>
 
-      {/* Updated Card view for mobile screens */}
-      <div className="sm:hidden space-y-4">
-        <div className="flex justify-between items-center mb-4">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setShowSortOptions(!showSortOptions)}
-            className="flex items-center"
-          >
-            <SortDesc className="mr-2 h-4 w-4" />
-            {showSortOptions ? 'Hide' : 'Show'} Sort Options
-          </Button>
-        </div>
+      {/* Mobile card view - only show if showMobileCards is true */}
+      {showMobileCards && (
+        <div className="sm:hidden space-y-4">
+          {table.getRowModel().rows.map((row) => (
+            <Card key={row.id} className="overflow-hidden">
+              <CardContent className="p-4">
+                {row.getVisibleCells().map((cell) => {
+                  if (
+                    tableType === 'positions' &&
+                    cell.column.id === 'trader'
+                  ) {
+                    return null;
+                  }
 
-        {showSortOptions && (
-          <div className="flex flex-wrap gap-2 mb-4">
-            {table.getHeaderGroups().flatMap((headerGroup) =>
-              headerGroup.headers.map((header) => {
-                if (header.id === 'trader') {
-                  return null;
-                }
-                return (
-                  <Button
-                    key={header.id}
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleSort(header.id)}
-                    className={header.column.getIsSorted() ? 'bg-gray-200' : ''}
-                  >
-                    {flexRender(
-                      header.column.columnDef.header,
-                      header.getContext()
-                    )}
-                  </Button>
-                );
-              })
-            )}
-          </div>
-        )}
+                  // Updated handling for the trader_name column
+                  if (cell.column.id === 'trader_name') {
+                    const trader = (row.original as any).trader;
+                    const traderName = (row.original as any).trader_name;
+                    return (
+                      <TableCell key={cell.id} className="py-1">
+                        <a
+                          href={`https://polymarket.com/profile/${trader}`}
+                          className="text-xs text-blue-600 hover:underline"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={traderName}
+                        >
+                          {traderName}
+                        </a>
+                      </TableCell>
+                    );
+                  }
 
-        {table.getRowModel().rows.map((row) => (
-          <Card key={row.id} className="overflow-hidden">
-            <CardContent className="p-4">
-              {row.getVisibleCells().map((cell) => {
-                if (cell.column.id === 'trader') {
-                  return null;
-                }
-                const column = cell.column.columnDef as ColumnDef<
-                  TData,
-                  TValue
-                >;
-                const header =
-                  typeof column.header === 'function'
-                    ? column.header({ column } as any)
-                    : column.header;
+                  // Update the rendering for numeric values
+                  if (
+                    [
+                      'current_value',
+                      'invested_usd',
+                      'overall_gain_usd',
+                      'realized_gain_usd',
+                      'unrealized_gain_usd'
+                    ].includes(cell.column.id)
+                  ) {
+                    const value = cell.getValue();
+                    const numericValue =
+                      typeof value === 'string'
+                        ? parseFloat(value)
+                        : (value as number);
+                    const formatted = new Intl.NumberFormat('en-US', {
+                      style: 'currency',
+                      currency: 'USD',
+                      minimumFractionDigits: 0,
+                      maximumFractionDigits: 0
+                    }).format(numericValue);
 
-                const headerText =
-                  typeof header === 'string'
-                    ? header
-                    : header?.props?.children?.[0] || column.id;
-
-                // Keep special handling for question
-                if (cell.column.id === 'event_title') {
-                  return (
-                    <div key={cell.id} className="mb-3">
-                      {row.getValue('event_title')}
-                    </div>
-                  );
-                }
-
-                // Updated handling for trader_name
-                if (cell.column.id === 'trader_name') {
-                  const fullName = row.getValue('trader_name') as string;
-                  const displayName = truncateTraderName(fullName);
-                  return (
-                    <div key={cell.id} className="mb-3">
-                      <span className="text-sm font-medium text-gray-500">
-                        Trader:{' '}
-                      </span>
-                      <a
-                        href={`https://polymarket.com/profile/${row.getValue('trader')}`}
-                        className="text-sm text-blue-600 hover:underline"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title={fullName} // Add full name as title for hover effect
+                    return (
+                      <TableCell
+                        key={cell.id}
+                        className={`py-1 text-right ${
+                          [
+                            'overall_gain_usd',
+                            'realized_gain_usd',
+                            'unrealized_gain_usd'
+                          ].includes(cell.column.id)
+                            ? numericValue >= 0
+                              ? 'text-green-600'
+                              : 'text-red-600'
+                            : 'text-gray-900'
+                        }`}
                       >
-                        {displayName}
-                      </a>
-                    </div>
-                  );
-                }
+                        {formatted}
+                      </TableCell>
+                    );
+                  }
 
-                // For other fields
-                return (
-                  <div key={cell.id} className="flex justify-between py-1">
-                    <span className="text-sm font-medium text-gray-500">
-                      {headerText}:
-                    </span>
-                    <span
-                      className={`text-sm font-semibold ${
-                        cell.column.id.includes('gain')
-                          ? Number(cell.getValue()) > 0
-                            ? 'text-green-600'
-                            : Number(cell.getValue()) < 0
-                              ? 'text-red-600'
-                              : 'text-gray-900'
-                          : 'text-gray-900'
+                  // Add special handling for current_shares
+                  if (cell.column.id === 'current_shares') {
+                    const value = cell.getValue();
+                    const numericValue =
+                      typeof value === 'string'
+                        ? parseFloat(value)
+                        : (value as number);
+                    const formatted = new Intl.NumberFormat('en-US', {
+                      minimumFractionDigits: 0,
+                      maximumFractionDigits: 0
+                    }).format(numericValue);
+
+                    return (
+                      <TableCell key={cell.id} className="py-1 text-right">
+                        {formatted}
+                      </TableCell>
+                    );
+                  }
+
+                  // For other fields
+                  return (
+                    <TableCell
+                      key={cell.id}
+                      className={`py-1 ${
+                        cell.column.id === 'event_title' ||
+                        cell.column.id === 'question'
+                          ? 'text-left'
+                          : 'text-right'
                       }`}
                     >
-                      {cell.column.id === 'current_value' ||
-                      cell.column.id.includes('usd')
-                        ? `$${Number(cell.getValue()).toLocaleString(
-                            undefined,
-                            {
-                              minimumFractionDigits: 0,
-                              maximumFractionDigits: 0
-                            }
-                          )}`
-                        : cell.column.id === 'current_shares'
-                          ? Number(cell.getValue()).toLocaleString(undefined, {
-                              minimumFractionDigits: 0,
-                              maximumFractionDigits: 0
-                            })
-                          : cell.column.id.includes('gain') ||
-                              cell.column.id.includes('loss')
-                            ? `${Number(cell.getValue()).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`
-                            : flexRender(
-                                cell.column.columnDef.cell,
-                                cell.getContext()
-                              )}
-                    </span>
-                  </div>
-                );
-              })}
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext()
+                      )}
+                    </TableCell>
+                  );
+                })}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
 
       {/* Pagination controls */}
       <div className="flex items-center justify-between space-x-2 py-4">
