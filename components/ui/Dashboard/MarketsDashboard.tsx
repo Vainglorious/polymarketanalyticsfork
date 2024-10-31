@@ -443,6 +443,7 @@ export function MarketsDashboard({
         {
           holders: { trader: string; shares: number; percentage: number }[];
           totalShares: number;
+          uniqueTraders: number;
         }
       >
     > = {};
@@ -454,11 +455,15 @@ export function MarketsDashboard({
       if (!positionHolders[item.question][item.event_title]) {
         positionHolders[item.question][item.event_title] = {
           holders: [],
-          totalShares: 0
+          totalShares: 0,
+          uniqueTraders: 0
         };
       }
       const position = positionHolders[item.question][item.event_title];
-      position.totalShares += Number(item.current_shares) || 0;
+
+      if (Number(item.current_shares) > 0) {
+        position.totalShares += Number(item.current_shares);
+      }
 
       const existingTrader = position.holders.find(
         (holder) => holder.trader === item.trader_name
@@ -477,8 +482,18 @@ export function MarketsDashboard({
     Object.keys(positionHolders).forEach((question) => {
       Object.keys(positionHolders[question]).forEach((position) => {
         const { holders, totalShares } = positionHolders[question][position];
+
+        const uniqueTraders = new Set(
+          holders
+            .filter((holder) => holder.shares > 0)
+            .map((holder) => holder.trader)
+        ).size;
+
+        positionHolders[question][position].uniqueTraders = uniqueTraders;
+
         if (totalShares > 0) {
           positionHolders[question][position].holders = holders
+            .filter((holder) => holder.shares > 0)
             .map((holder) => ({
               ...holder,
               percentage: (holder.shares / totalShares) * 100
@@ -486,9 +501,7 @@ export function MarketsDashboard({
             .sort((a, b) => b.percentage - a.percentage)
             .slice(0, 5);
         } else {
-          positionHolders[question][position].holders = holders
-            .map((holder) => ({ ...holder, percentage: 0 }))
-            .slice(0, 5);
+          positionHolders[question][position].holders = [];
         }
       });
     });
@@ -500,12 +513,14 @@ export function MarketsDashboard({
     data,
     question,
     position,
-    totalShares
+    totalShares,
+    uniqueTraders
   }: {
     data: { trader: string; shares: number; percentage: number }[];
     question: string;
     position: string;
     totalShares: number;
+    uniqueTraders: number;
   }) => {
     const truncateName = (name: string) => {
       if (name.length <= 12) return name;
@@ -516,9 +531,10 @@ export function MarketsDashboard({
       <Card className="w-full">
         <CardHeader>
           <CardTitle className="text-md font-normal">{question}</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Total Shares: {Math.round(totalShares).toLocaleString()}
-          </p>
+          <div className="text-sm text-muted-foreground">
+            <p>Total Shares: {Math.round(totalShares).toLocaleString()}</p>
+            <p>Unique Traders: {uniqueTraders.toLocaleString()}</p>
+          </div>
         </CardHeader>
         <CardContent>
           <ChartContainer
@@ -754,7 +770,7 @@ export function MarketsDashboard({
                       .flatMap(([question, positions]) =>
                         Object.entries(positions).map(
                           (
-                            [position, { holders, totalShares }],
+                            [position, { holders, totalShares, uniqueTraders }],
                             index,
                             array
                           ) => (
@@ -769,6 +785,7 @@ export function MarketsDashboard({
                                 question={question}
                                 position={position}
                                 totalShares={totalShares}
+                                uniqueTraders={uniqueTraders}
                               />
                             </div>
                           )
