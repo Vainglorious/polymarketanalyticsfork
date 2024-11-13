@@ -1,4 +1,15 @@
 User-agent: *
+Disallow: /api/
+Disallow: /private/
+Disallow: /admin/
+Disallow: /*.json$
+Disallow: /*?*
+
+# Allow specific search engine crawlers
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
 Allow: /
 
 Sitemap: https://www.polymarketanalytics.com/sitemap.xml
