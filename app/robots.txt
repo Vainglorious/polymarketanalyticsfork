@@ -1,4 +1,9 @@
 User-agent: *
 Allow: /
+Allow: /markets/
+Allow: /leaderboard/
+Allow: /privacy/
+Allow: /sitemap.xml
+Disallow: /api/
 
 Sitemap: https://www.polymarketanalytics.com/sitemap.xml
