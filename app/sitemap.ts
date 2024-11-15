@@ -15,6 +15,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     {
       url: `${EXTERNAL_DATA_URL}/leaderboard`,
       lastModified: new Date()
+    },
+    {
+      url: `${EXTERNAL_DATA_URL}/privacy`,
+      lastModified: new Date()
     }
   ];
 }
