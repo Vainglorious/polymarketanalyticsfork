@@ -2,10 +2,10 @@
 
 import { ColumnDef } from '@tanstack/react-table';
 import { ArrowUpDown } from 'lucide-react';
-import { Button } from '../Button/Button';
-import { Item } from './columns';
+import { Button } from '@/components/ui/Button/Button';
+import { Item } from '@/components/ui/Dashboard/Markets/MarketsDashboard';
 
-export const marketColumns: ColumnDef<Item>[] = [
+export const MarketColumns: ColumnDef<Item>[] = [
   {
     accessorKey: 'trader_name',
     header: ({ column }) => {

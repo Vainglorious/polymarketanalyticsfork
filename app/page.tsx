@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import Home from '@/components/ui/Home/Home';
+import Traders from '@/components/ui/Dashboard/Traders/Traders';
 import { createClient } from '@/utils/supabase/server';
 import {
   getProducts,
@@ -24,7 +24,7 @@ export default async function Page({
 
   return (
     <Suspense fallback={<Loader2 className="h-32 w-32 animate-spin" />}>
-      <Home
+      <Traders
         user={user}
         products={products ?? []}
         subscription={subscription}

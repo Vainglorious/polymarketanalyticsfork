@@ -2,16 +2,21 @@
 
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Card, CardContent, CardHeader, CardTitle } from './card';
 import { Loader2 } from 'lucide-react';
-import { DataTable } from './data-table';
-import { Tables } from '@/types_db';
 import { SortingState } from '@tanstack/react-table';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle
+} from '@/components/ui/Dashboard/Card';
+import { DataTable } from '@/components/ui/Dashboard/DataTable';
+import { Tables } from '@/types_db';
 import {
   columns as traderPnlColumns,
   TraderPnlItem
-} from './trader-pnl-columns';
-import TraderFilter from './TraderFilter';
+} from '@/components/ui/Dashboard/Leaderboard/LeaderboardColumns';
+import TraderFilter from '@/components/ui/Dashboard/TraderFilter';
 
 type Price = Tables<'prices'>;
 
@@ -38,7 +43,7 @@ type ExtendedTraderPnlItem = TraderPnlItem & {
   rank: number;
 };
 
-export function Leaderboard({
+export function LeaderboardDashboard({
   subscription,
   products,
   handleStripeCheckout,
@@ -214,4 +219,4 @@ export function Leaderboard({
   );
 }
 
-export default Leaderboard;
+export default LeaderboardDashboard;

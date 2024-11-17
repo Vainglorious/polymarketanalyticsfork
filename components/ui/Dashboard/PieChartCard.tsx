@@ -1,12 +1,17 @@
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from './card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle
+} from '@/components/ui/Dashboard/Card';
 import { Pie, PieChart, Cell, Label } from 'recharts';
 import {
   ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent
-} from './chart';
+} from '@/components/ui/Dashboard/Chart';
 
 interface PieChartCardProps {
   title: string;

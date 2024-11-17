@@ -2,17 +2,22 @@
 
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Card, CardContent, CardHeader, CardTitle } from './card';
 import { Loader2 } from 'lucide-react';
-import { DataTable } from './data-table';
-import { marketColumns } from './market-columns'; // Use marketColumns instead of columns
-import { Tables } from '@/types_db';
 import { Bar, BarChart, XAxis, YAxis } from 'recharts';
-import { ChartContainer } from '@/components/ui/chart';
-import SearchBar from './SearchBar';
-import TraderFilter from './TraderFilter';
 import { SortingState } from '@tanstack/react-table';
-import { Button } from '../Button/Button';
+import { Tables } from '@/types_db';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle
+} from '@/components/ui/Dashboard/Card';
+import { DataTable } from '@/components/ui/Dashboard/DataTable';
+import { MarketColumns } from '@/components/ui/Dashboard/Markets/MarketColumns';
+import { ChartContainer } from '@/components/ui/Dashboard/Chart';
+import { Button } from '@/components/ui/Button/Button';
+import SearchBar from '@/components/ui/Dashboard/SearchBar';
+import TraderFilter from '@/components/ui/Dashboard/TraderFilter';
 
 type Price = Tables<'prices'>;
 
@@ -292,14 +297,8 @@ export function MarketsDashboard({
       return traderMatch;
     });
   }, [items, selectedTrader]);
-  const {
-    gains: realizedGainsBarChartData,
-    losses: realizedLossesBarChartData
-  } = useBarChartData(filteredItems, 'realized_gain_usd')();
-  const {
-    gains: unrealizedGainsBarChartData,
-    losses: unrealizedLossesBarChartData
-  } = useBarChartData(filteredItems, 'unrealized_gain_usd')();
+  const {} = useBarChartData(filteredItems, 'realized_gain_usd')();
+  const {} = useBarChartData(filteredItems, 'unrealized_gain_usd')();
   const { gains: totalGainsBarChartData, losses: totalLossesBarChartData } =
     useTotalGainsLossesBarChartData(filteredItems)();
 
@@ -830,7 +829,7 @@ export function MarketsDashboard({
                   </CardHeader>
                   <CardContent>
                     <DataTable
-                      columns={marketColumns}
+                      columns={MarketColumns}
                       data={filteredItems}
                       sorting={sorting}
                       onSortingChange={setSorting}

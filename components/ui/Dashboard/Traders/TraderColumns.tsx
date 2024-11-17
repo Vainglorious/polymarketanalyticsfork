@@ -2,50 +2,10 @@
 
 import { ColumnDef } from '@tanstack/react-table';
 import { ArrowUpDown } from 'lucide-react';
-import { Button } from '../Button/Button';
+import { Button } from '@/components/ui/Button/Button';
+import { Item } from '@/components/ui/Dashboard/Traders/TradersDashboard';
 
-export type Item = {
-  trader: string;
-  trader_name: string;
-  event_title: string;
-  question: string;
-  current_shares: number;
-  current_value: number;
-  invested_usd: number;
-  realized_gain_usd: number;
-  unrealized_gain_usd: number;
-  overall_gain_usd: number;
-};
-
-export const columns: ColumnDef<Item>[] = [
-  {
-    accessorKey: 'trader',
-    header: ({ column }) => {
-      return (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs whitespace-normal bg-white text-black hover:bg-gray-200"
-        >
-          Trader ID
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    }
-  },
-  {
-    accessorKey: 'trader_name',
-    header: ({ column }) => {
-      return (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs whitespace-normal bg-white text-black hover:bg-gray-200"
-        >
-          Trader
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    }
-  },
+export const TraderColumns: ColumnDef<Item>[] = [
   {
     accessorKey: 'event_title',
     header: ({ column }) => {
@@ -108,7 +68,6 @@ export const columns: ColumnDef<Item>[] = [
       return <div>{row.getValue('current_value')}</div>;
     }
   },
-
   {
     accessorKey: 'invested_usd',
     header: ({ column }) => {

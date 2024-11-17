@@ -1,21 +1,26 @@
 'use client';
 
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from './card';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { CalculatorIcon, Loader2, DollarSign } from 'lucide-react';
-import { DataTable } from './data-table';
-import { dashboardColumns } from './dashboard-columns';
-import { Tables } from '@/types_db';
-import SummaryCard from './SummaryCard';
 import { Bar, BarChart, XAxis, YAxis } from 'recharts';
-import { ChartContainer } from '@/components/ui/chart';
-import SearchBar from './SearchBar';
-import EventTitleFilter from './EventTitleFilter';
-import QuestionFilter from './QuestionFilter';
-import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { SortingState } from '@tanstack/react-table';
-import PieChartCard from './PieChartCard';
-import { ChartConfig } from './chart';
+import { Tables } from '@/types_db';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle
+} from '@/components/ui/Dashboard/Card';
+import { DataTable } from '@/components/ui/Dashboard/DataTable';
+import { TraderColumns } from '@/components/ui/Dashboard/Traders/TraderColumns';
+import { ChartContainer } from '@/components/ui/Dashboard/Chart';
+import SummaryCard from '@/components/ui/Dashboard/SummaryCard';
+import SearchBar from '@/components/ui/Dashboard/SearchBar';
+import EventTitleFilter from '@/components/ui/Dashboard/EventTitleFilter';
+import QuestionFilter from '@/components/ui/Dashboard/QuestionFilter';
+import PieChartCard from '@/components/ui/Dashboard/PieChartCard';
+import { ChartConfig } from '@/components/ui/Dashboard/Chart';
 
 type Price = Tables<'prices'>;
 
@@ -232,12 +237,6 @@ const pieChartConfigGains = {
   }
 } satisfies ChartConfig;
 
-const pieChartConfigLosses = {
-  value: {
-    label: 'Current Value'
-  }
-} satisfies ChartConfig;
-
 const pieChartConfigShares = {
   value: {
     label: 'Current Shares'
@@ -273,7 +272,7 @@ const usePieData = (
   }, [filteredItems, valueType, isLoss]);
 };
 
-export function Dashboard({
+export function TradersDashboard({
   subscription,
   products,
   handleStripeCheckout,
@@ -283,7 +282,6 @@ export function Dashboard({
   isHomePage
 }: DashboardProps) {
   const router = useRouter();
-  const params = useParams();
   const searchParams = useSearchParams();
   const [items, setItems] = useState<Item[]>([]);
   const [selectedTraderName, setSelectedTraderName] = useState<string>('');
@@ -305,8 +303,6 @@ export function Dashboard({
       return searchParams.get('question') || null;
     }
   );
-  const [openEventTitle, setOpenEventTitle] = useState(false);
-  const [openQuestion, setOpenQuestion] = useState(false);
   const [initialTraderName, setInitialTraderName] =
     useState<string>('Loading...');
 
@@ -383,14 +379,8 @@ export function Dashboard({
     selectedQuestion,
     selectedEventTitles
   );
-  const {
-    gains: realizedGainsBarChartData,
-    losses: realizedLossesBarChartData
-  } = useBarChartData(filteredItems, 'realized_gain_usd')();
-  const {
-    gains: unrealizedGainsBarChartData,
-    losses: unrealizedLossesBarChartData
-  } = useBarChartData(filteredItems, 'unrealized_gain_usd')();
+  const {} = useBarChartData(filteredItems, 'realized_gain_usd')();
+  const {} = useBarChartData(filteredItems, 'unrealized_gain_usd')();
   const { gains: totalGainsBarChartData, losses: totalLossesBarChartData } =
     useTotalGainsLossesBarChartData(filteredItems)();
   const totalRealizedGains = useTotalGains(filteredItems, 'realized_gain_usd');
@@ -400,17 +390,6 @@ export function Dashboard({
   );
 
   const isSubscribed = !!subscription;
-
-  // Add this function to get the first available price
-  const getFirstAvailablePrice = (): Price | null => {
-    for (const product of products) {
-      const monthlyPrice = product.prices.find(
-        (price) => price.interval === 'month'
-      );
-      if (monthlyPrice) return monthlyPrice;
-    }
-    return null;
-  };
 
   const totalGains = totalRealizedGains + totalUnrealizedGains;
 
@@ -559,15 +538,17 @@ export function Dashboard({
       newSearchParams.delete('question');
     }
 
-    if (traderId) {
+    if (traderId && traderId !== '0x1f2dd6d473f3e824cd2f8a89d9c69fb96f6ad0cf') {
       newSearchParams.set('trader', traderId);
     } else {
       newSearchParams.delete('trader');
     }
 
     const newUrl = isHomePage
-      ? `/?${newSearchParams.toString()}`
-      : `/trader/${traderId}?${newSearchParams.toString()}`;
+      ? `${newSearchParams.toString() ? `/?${newSearchParams.toString()}` : '/'}`
+      : `/trader/${traderId}${
+          newSearchParams.toString() ? `?${newSearchParams.toString()}` : ''
+        }`;
 
     router.push(newUrl, { scroll: false });
   }, [
@@ -705,6 +686,14 @@ export function Dashboard({
                   >
                     50-Pence
                   </a>
+                  <a
+                    href={`/?trader=0x59ce25a63a7b4f3d03f25976f9cb3b2625f5cc34`}
+                    className="inline-block px-4 py-2 text-white rounded text-sm font-light whitespace-nowrap"
+                    style={{ backgroundColor: '#1d2b39' }}
+                    rel="noopener noreferrer"
+                  >
+                    Redegen
+                  </a>
                 </div>
               </div>
             </div>
@@ -813,7 +802,7 @@ export function Dashboard({
                   </CardHeader>
                   <CardContent>
                     <DataTable
-                      columns={dashboardColumns}
+                      columns={TraderColumns}
                       data={filteredItems}
                       sorting={sorting}
                       onSortingChange={setSorting}
@@ -829,4 +818,4 @@ export function Dashboard({
   );
 }
 
-export default Dashboard;
+export default TradersDashboard;

@@ -4,7 +4,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle
-} from '@/components/ui/Home/dialog';
+} from '@/components/ui/Dialog/dialog';
 import { Button } from '@/components/ui/Button/Button';
 import { Tables } from '@/types_db';
 

@@ -23,19 +23,18 @@ import {
   TableHead,
   TableHeader,
   TableRow
-} from './table';
+} from '@/components/ui/Dashboard/Table';
 
-import { Button } from '../Button/Button';
+import { Button } from '@/components/ui/Button/Button';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue
-} from './select';
+} from '@/components/ui/Dashboard/Select';
 
-import { Card, CardContent } from './card'; // Add this import
-import { SortDesc } from 'lucide-react'; // Add this import
+import { Card, CardContent } from '@/components/ui/Dashboard/Card';
 
 // Remove TraderData interface
 interface DataTableProps<TData, TValue> {

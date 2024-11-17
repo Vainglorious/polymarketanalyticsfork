@@ -7,7 +7,7 @@ import { getErrorRedirect } from '@/utils/helpers';
 import { User } from '@supabase/supabase-js';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import MarketsDashboard from '@/components/ui/Dashboard/MarketsDashboard';
+import MarketsDashboard from '@/components/ui/Dashboard/Markets/MarketsDashboard';
 
 type Subscription = Tables<'subscriptions'>;
 type Product = Tables<'products'>;

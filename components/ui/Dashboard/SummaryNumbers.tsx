@@ -1,7 +1,7 @@
 import React from 'react';
 import SummaryCard from './SummaryCard';
 import { CalculatorIcon, HandshakeIcon } from 'lucide-react';
-import { Item } from './Dashboard';
+import { Item } from '@/components/ui/Dashboard/Traders/TradersDashboard';
 
 interface SummaryNumbersProps {
   filteredItems: Item[];

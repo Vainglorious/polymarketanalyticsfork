@@ -4,7 +4,7 @@ import type { Tables } from '@/types_db';
 import { User } from '@supabase/supabase-js';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import Dashboard from '@/components/ui/Dashboard/Dashboard';
+import TradersDashboard from '@/components/ui/Dashboard/Traders/TradersDashboard';
 
 type Subscription = Tables<'subscriptions'>;
 type Product = Tables<'products'>;
@@ -28,7 +28,7 @@ interface Props {
 
 const DEFAULT_TRADER_ID = '0x1f2dd6d473f3e824cd2f8a89d9c69fb96f6ad0cf';
 
-export default function Home({
+export default function Traders({
   user,
   products,
   subscription,
@@ -39,7 +39,7 @@ export default function Home({
   const searchParams = useSearchParams();
 
   const [currentTraderId, setCurrentTraderId] = useState<string>(
-    initialTraderId || searchParams.get('trader') || DEFAULT_TRADER_ID
+    () => initialTraderId || searchParams.get('trader') || DEFAULT_TRADER_ID
   );
 
   const [priceIdLoading, setPriceIdLoading] = useState<string>();
@@ -47,7 +47,13 @@ export default function Home({
   const handleTraderSelect = (traderName: string, selectedTraderId: string) => {
     setCurrentTraderId(selectedTraderId);
     const newSearchParams = new URLSearchParams(searchParams.toString());
-    newSearchParams.set('trader', selectedTraderId);
+
+    if (selectedTraderId !== DEFAULT_TRADER_ID) {
+      newSearchParams.set('trader', selectedTraderId);
+    } else {
+      newSearchParams.delete('trader');
+    }
+
     const newPathname = `${pathname}?${newSearchParams.toString()}`;
     router.push(newPathname, { scroll: false });
   };
@@ -59,7 +65,7 @@ export default function Home({
   };
 
   return (
-    <Dashboard
+    <TradersDashboard
       subscription={subscription}
       products={products}
       traderId={currentTraderId}
