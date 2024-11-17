@@ -185,7 +185,7 @@ interface MarketsDashboardProps {
   eventId?: string;
 }
 
-const DEFAULT_EVENT_ID = '903193'; // Presidential Election Winner 2024
+const DEFAULT_EVENT_ID = '903691'; // Presidential Election Winner 2024
 
 export function MarketsDashboard({
   subscription,
@@ -253,9 +253,9 @@ export function MarketsDashboard({
         const data = await getEvents(''); // Fetch all events initially
         setEvents([
           {
-            event_title: 'Presidential Election Winner 2024',
-            event_id: '903193',
-            event_slug: 'presidential-election-winner-2024'
+            event_title: 'Will Bitcoin hit $100k in 2024?',
+            event_id: '903691',
+            event_slug: 'will-bitcoin-hit-100k-in-2024'
           },
           ...data
         ]);
@@ -698,28 +698,36 @@ export function MarketsDashboard({
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <a
-                    href={`/markets?event=903193`}
+                    href={`/markets?event=903691`}
                     className="inline-block px-4 py-2 text-white rounded text-sm font-light whitespace-nowrap"
                     style={{ backgroundColor: '#1d2b39' }}
                     rel="noopener noreferrer"
                   >
-                    Presidential Election Winner
+                    BTC $100k in 2024
                   </a>
                   <a
-                    href={`/markets?event=903216`}
+                    href={`/markets?event=14034`}
                     className="inline-block px-4 py-2 text-white rounded text-sm font-light whitespace-nowrap"
                     style={{ backgroundColor: '#1d2b39' }}
                     rel="noopener noreferrer"
                   >
-                    Popular Vote
+                    Trump Administration
                   </a>
                   <a
-                    href={`/markets?event=10223`}
+                    href={`/markets?event=11439`}
                     className="inline-block px-4 py-2 text-white rounded text-sm font-light whitespace-nowrap"
                     style={{ backgroundColor: '#1d2b39' }}
                     rel="noopener noreferrer"
                   >
-                    Balance of Power
+                    Super Bowl Winner
+                  </a>
+                  <a
+                    href={`/markets?event=12585`}
+                    className="inline-block px-4 py-2 text-white rounded text-sm font-light whitespace-nowrap"
+                    style={{ backgroundColor: '#1d2b39' }}
+                    rel="noopener noreferrer"
+                  >
+                    Champions League Winner
                   </a>
                 </div>
               </div>
