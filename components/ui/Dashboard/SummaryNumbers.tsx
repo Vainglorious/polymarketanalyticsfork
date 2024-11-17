@@ -1,5 +1,5 @@
 import React from 'react';
-import SummaryCard from './SummaryCard';
+import SummaryCard from '@/components/ui/Dashboard/SummaryCard';
 import { CalculatorIcon, HandshakeIcon } from 'lucide-react';
 import { Item } from '@/components/ui/Dashboard/Traders/TradersDashboard';
 

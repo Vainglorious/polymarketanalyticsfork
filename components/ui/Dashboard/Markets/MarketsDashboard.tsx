@@ -6,12 +6,7 @@ import { Loader2 } from 'lucide-react';
 import { Bar, BarChart, XAxis, YAxis } from 'recharts';
 import { SortingState } from '@tanstack/react-table';
 import { Tables } from '@/types_db';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle
-} from '@/components/ui/Dashboard/Card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { DataTable } from '@/components/ui/Dashboard/DataTable';
 import { MarketColumns } from '@/components/ui/Dashboard/Markets/MarketColumns';
 import { ChartContainer } from '@/components/ui/Dashboard/Chart';

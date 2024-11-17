@@ -6,12 +6,7 @@ import { CalculatorIcon, Loader2, DollarSign } from 'lucide-react';
 import { Bar, BarChart, XAxis, YAxis } from 'recharts';
 import { SortingState } from '@tanstack/react-table';
 import { Tables } from '@/types_db';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle
-} from '@/components/ui/Dashboard/Card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { DataTable } from '@/components/ui/Dashboard/DataTable';
 import { TraderColumns } from '@/components/ui/Dashboard/Traders/TraderColumns';
 import { ChartContainer } from '@/components/ui/Dashboard/Chart';

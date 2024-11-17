@@ -23,7 +23,7 @@ import {
   TableHead,
   TableHeader,
   TableRow
-} from '@/components/ui/Dashboard/Table';
+} from '@/components/ui/Table';
 
 import { Button } from '@/components/ui/Button/Button';
 import {
@@ -32,9 +32,9 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue
-} from '@/components/ui/Dashboard/Select';
+} from '@/components/ui/Select';
 
-import { Card, CardContent } from '@/components/ui/Dashboard/Card';
+import { Card, CardContent } from '@/components/ui/Card';
 
 // Remove TraderData interface
 interface DataTableProps<TData, TValue> {
