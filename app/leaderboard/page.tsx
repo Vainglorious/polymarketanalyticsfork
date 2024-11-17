@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import Leaderboard from '@/components/ui/Dashboard/Leaderboard/Leaderboard';
+import Leaderboard from '@/components/ui/Dashboard/Pages/Leaderboard/Leaderboard';
 import { createClient } from '@/utils/supabase/server';
 import {
   getProducts,

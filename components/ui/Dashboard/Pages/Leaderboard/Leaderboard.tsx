@@ -7,7 +7,7 @@ import { getErrorRedirect } from '@/utils/helpers';
 import { User } from '@supabase/supabase-js';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import MarketsDashboard from '@/components/ui/Dashboard/Markets/MarketsDashboard';
+import Leaderboard from '@/components/ui/Dashboard/Pages/Leaderboard/LeaderboardDashboard';
 
 type Subscription = Tables<'subscriptions'>;
 type Product = Tables<'products'>;
@@ -31,7 +31,7 @@ interface Props {
 
 type BillingInterval = 'lifetime' | 'year' | 'month';
 
-export default function Markets({
+export default function LeaderboardPage({
   user,
   products,
   subscription,
@@ -80,7 +80,7 @@ export default function Markets({
 
   return (
     <div>
-      <MarketsDashboard
+      <Leaderboard
         subscription={subscription}
         products={products}
         handleStripeCheckout={handleStripeCheckout}

@@ -7,12 +7,13 @@ import { Bar, BarChart, XAxis, YAxis } from 'recharts';
 import { SortingState } from '@tanstack/react-table';
 import { Tables } from '@/types_db';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
-import { DataTable } from '@/components/ui/Dashboard/DataTable';
-import { MarketColumns } from '@/components/ui/Dashboard/Markets/MarketColumns';
+import { DataTable } from '@/components/ui/Dashboard/Charts/DataTable';
+import { MarketColumns } from '@/components/ui/Dashboard/Pages/Markets/MarketColumns';
 import { ChartContainer } from '@/components/ui/Chart';
 import { Button } from '@/components/ui/Button/Button';
-import SearchBar from '@/components/ui/Dashboard/SearchBar';
-import TraderFilter from '@/components/ui/Dashboard/TraderFilter';
+import SearchBar from '@/components/ui/Dashboard/Filters/SearchBar';
+import TraderFilter from '@/components/ui/Dashboard/Filters/TraderFilter';
+import { BarChartCard } from '@/components/ui/Dashboard/Charts/BarChartCard';
 
 type Price = Tables<'prices'>;
 
@@ -58,13 +59,13 @@ const getData = async (
   return data;
 };
 
-const getEvents = async (query: string) => {
+const getEvents = async (query: string = '', eventId?: string) => {
   const res = await fetch('/api/markets', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
     },
-    body: JSON.stringify({ query })
+    body: JSON.stringify({ query, eventId })
   });
   if (!res.ok) {
     throw new Error(`Network response was not ok: ${res.statusText}`);
@@ -222,16 +223,8 @@ export function MarketsDashboard({
     const fetchEventDetails = async () => {
       if (selectedEventId) {
         try {
-          const response = await fetch('/api/markets', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ eventId: selectedEventId })
-          });
-          const data = await response.json();
-          if (data.data && data.data.length > 0) {
-            const eventDetails = data.data[0];
+          const [eventDetails] = await getEvents('', selectedEventId);
+          if (eventDetails) {
             setSelectedEventTitle(eventDetails.event_title);
             setSelectedEventSlug(eventDetails.event_slug);
           } else {
@@ -298,95 +291,6 @@ export function MarketsDashboard({
     useTotalGainsLossesBarChartData(filteredItems)();
 
   const isSubscribed = !!subscription;
-
-  const BarChartCard = ({
-    title,
-    data,
-    isLoss
-  }: {
-    title: string;
-    data: { trader: string; value: number; trader_id: string }[];
-    isLoss: boolean;
-  }) => {
-    const truncateName = (name: string) => {
-      if (name.length <= 12) return name;
-      return `${name.slice(0, 11)}...`;
-    };
-
-    return (
-      <Card className="w-full">
-        <CardHeader>
-          <CardTitle className="text-lg sm:text-xl">{title}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ChartContainer
-            config={{}}
-            className="h-[300px] w-full overflow-x-auto"
-          >
-            <BarChart
-              data={data}
-              layout="vertical"
-              margin={{
-                top: 5,
-                right: 60,
-                left: 25,
-                bottom: 5
-              }}
-              width={350}
-              height={300}
-            >
-              <XAxis type="number" hide />
-              <YAxis
-                dataKey="trader"
-                type="category"
-                width={70}
-                tick={(props) => {
-                  const { x, y, payload, index } = props;
-                  const item = data[index];
-                  const truncatedName = truncateName(item.trader);
-                  return (
-                    <g transform={`translate(${x},${y})`}>
-                      <a
-                        href={`https://polymarket.com/profile/${item.trader_id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <text
-                          x={-3}
-                          y={0}
-                          dy={4}
-                          textAnchor="end"
-                          fill="hsl(var(--foreground))"
-                          fontSize={12}
-                          data-title={item.trader} // Add full name as title for hover effect
-                        >
-                          {truncatedName}
-                        </text>
-                      </a>
-                    </g>
-                  );
-                }}
-              />
-              <Bar
-                dataKey="value"
-                fill={
-                  isLoss ? 'hsl(var(--destructive))' : 'hsl(var(--primary))'
-                }
-                radius={[0, 4, 4, 0]}
-                label={{
-                  position: 'right',
-                  fill: 'hsl(var(--foreground))',
-                  fontSize: 12,
-                  formatter: (value: number) =>
-                    `$${Math.round(value).toLocaleString()}`
-                }}
-              />
-            </BarChart>
-          </ChartContainer>
-        </CardContent>
-      </Card>
-    );
-  };
 
   const handleSearch = useCallback(async (query: string) => {
     setIsLoadingEvents(true);
@@ -762,11 +666,13 @@ export function MarketsDashboard({
                     title="Top 10 Net Profits"
                     data={totalGainsBarChartData}
                     isLoss={false}
+                    isMarketDashboard={true}
                   />
                   <BarChartCard
                     title="Top 10 Net Losses"
                     data={totalLossesBarChartData}
                     isLoss={true}
+                    isMarketDashboard={true}
                   />
                 </div>
 

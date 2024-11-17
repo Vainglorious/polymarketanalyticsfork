@@ -5,13 +5,13 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { SortingState } from '@tanstack/react-table';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
-import { DataTable } from '@/components/ui/Dashboard/DataTable';
+import { DataTable } from '@/components/ui/Dashboard/Charts/DataTable';
 import { Tables } from '@/types_db';
 import {
   columns as traderPnlColumns,
   TraderPnlItem
-} from '@/components/ui/Dashboard/Leaderboard/LeaderboardColumns';
-import TraderFilter from '@/components/ui/Dashboard/TraderFilter';
+} from '@/components/ui/Dashboard/Pages/Leaderboard/LeaderboardColumns';
+import TraderFilter from '@/components/ui/Dashboard/Filters/TraderFilter';
 
 type Price = Tables<'prices'>;
 

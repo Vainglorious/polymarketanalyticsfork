@@ -4,7 +4,7 @@ import type { Tables } from '@/types_db';
 import { User } from '@supabase/supabase-js';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import TradersDashboard from '@/components/ui/Dashboard/Traders/TradersDashboard';
+import TradersDashboard from '@/components/ui/Dashboard/Pages/Traders/TradersDashboard';
 
 type Subscription = Tables<'subscriptions'>;
 type Product = Tables<'products'>;

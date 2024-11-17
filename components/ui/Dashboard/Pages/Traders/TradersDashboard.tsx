@@ -3,19 +3,18 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { CalculatorIcon, Loader2, DollarSign } from 'lucide-react';
-import { Bar, BarChart, XAxis, YAxis } from 'recharts';
 import { SortingState } from '@tanstack/react-table';
 import { Tables } from '@/types_db';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
-import { DataTable } from '@/components/ui/Dashboard/DataTable';
-import { TraderColumns } from '@/components/ui/Dashboard/Traders/TraderColumns';
-import { ChartContainer } from '@/components/ui/Chart';
-import SummaryCard from '@/components/ui/Dashboard/SummaryCard';
-import SearchBar from '@/components/ui/Dashboard/SearchBar';
-import EventTitleFilter from '@/components/ui/Dashboard/EventTitleFilter';
-import QuestionFilter from '@/components/ui/Dashboard/QuestionFilter';
-import PieChartCard from '@/components/ui/Dashboard/PieChartCard';
+import { DataTable } from '@/components/ui/Dashboard/Charts/DataTable';
+import { TraderColumns } from '@/components/ui/Dashboard/Pages/Traders/TraderColumns';
+import SummaryCard from '@/components/ui/Dashboard/Charts/SummaryCard';
+import SearchBar from '@/components/ui/Dashboard/Filters/SearchBar';
+import EventTitleFilter from '@/components/ui/Dashboard/Filters/EventTitleFilter';
+import QuestionFilter from '@/components/ui/Dashboard/Filters/QuestionFilter';
+import PieChartCard from '@/components/ui/Dashboard/Charts/PieChartCard';
 import { ChartConfig } from '@/components/ui/Chart';
+import { BarChartCard } from '@/components/ui/Dashboard/Charts/BarChartCard';
 
 type Price = Tables<'prices'>;
 
@@ -388,103 +387,6 @@ export function TradersDashboard({
 
   const totalGains = totalRealizedGains + totalUnrealizedGains;
 
-  const BarChartCard = ({
-    title,
-    data,
-    isLoss
-  }: {
-    title: string;
-    data: { event_title: string; value: number }[];
-    isLoss: boolean;
-  }) => {
-    const wrapText = (text: string, maxWidth: number) => {
-      const words = text.split(' ');
-      const lines: string[] = [];
-      let currentLine = '';
-
-      words.forEach((word) => {
-        const testLine = currentLine ? `${currentLine} ${word}` : word;
-        if (testLine.length <= maxWidth) {
-          currentLine = testLine;
-        } else {
-          lines.push(currentLine);
-          currentLine = word;
-        }
-      });
-      if (currentLine) {
-        lines.push(currentLine);
-      }
-      return lines;
-    };
-
-    return (
-      <Card className="w-full">
-        <CardHeader>
-          <CardTitle className="text-lg sm:text-xl">{title}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ChartContainer
-            config={{}}
-            className="h-[400px] w-full overflow-x-auto"
-          >
-            <BarChart
-              data={data}
-              layout="vertical"
-              margin={{
-                top: 5,
-                right: 50,
-                left: 10,
-                bottom: 5
-              }}
-            >
-              <XAxis type="number" hide />
-              <YAxis
-                dataKey="event_title"
-                type="category"
-                width={170}
-                tick={(props) => {
-                  const { x, y, payload, index } = props;
-                  const item = data[index];
-                  const lines = wrapText(item.event_title, 30);
-                  return (
-                    <g transform={`translate(${x},${y})`}>
-                      {lines.map((line, i) => (
-                        <text
-                          key={i}
-                          x={-170}
-                          y={i * 14}
-                          dy={-10}
-                          textAnchor="start"
-                          fill="hsl(var(--foreground))"
-                          fontSize={12}
-                        >
-                          {line}
-                        </text>
-                      ))}
-                    </g>
-                  );
-                }}
-              />
-              <Bar
-                dataKey="value"
-                fill={
-                  isLoss ? 'hsl(var(--destructive))' : 'hsl(var(--primary))'
-                }
-                radius={[0, 4, 4, 0]}
-                label={{
-                  position: 'right',
-                  fill: 'hsl(var(--foreground))',
-                  fontSize: 10,
-                  formatter: (value: number) =>
-                    `$${Math.round(value).toLocaleString()}`
-                }}
-              />
-            </BarChart>
-          </ChartContainer>
-        </CardContent>
-      </Card>
-    );
-  };
   const handleSearch = useCallback(async (query: string) => {
     setSearchQuery(query);
     if (query.length >= 3) {

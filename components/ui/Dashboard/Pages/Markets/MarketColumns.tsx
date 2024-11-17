@@ -3,7 +3,7 @@
 import { ColumnDef } from '@tanstack/react-table';
 import { ArrowUpDown } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
-import { Item } from '@/components/ui/Dashboard/Markets/MarketsDashboard';
+import { Item } from '@/components/ui/Dashboard/Pages/Markets/MarketsDashboard';
 
 export const MarketColumns: ColumnDef<Item>[] = [
   {

@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import Home from '@/components/ui/Dashboard/Traders/Traders';
+import Home from '@/components/ui/Dashboard/Pages/Traders/Traders';
 import { createClient } from '@/utils/supabase/server';
 import {
   getProducts,
