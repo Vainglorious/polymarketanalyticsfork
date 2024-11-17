@@ -714,6 +714,14 @@ export function MarketsDashboard({
                     Trump Administration
                   </a>
                   <a
+                    href={`/markets?event=903193`}
+                    className="inline-block px-4 py-2 text-white rounded text-sm font-light whitespace-nowrap"
+                    style={{ backgroundColor: '#1d2b39' }}
+                    rel="noopener noreferrer"
+                  >
+                    U.S. Presidential Election Winner
+                  </a>
+                  <a
                     href={`/markets?event=11439`}
                     className="inline-block px-4 py-2 text-white rounded text-sm font-light whitespace-nowrap"
                     style={{ backgroundColor: '#1d2b39' }}
