@@ -6,7 +6,7 @@ import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent
-} from '@/components/ui/Dashboard/Chart';
+} from '@/components/ui/Chart';
 
 interface PieChartCardProps {
   title: string;

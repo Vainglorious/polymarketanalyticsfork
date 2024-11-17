@@ -9,13 +9,13 @@ import { Tables } from '@/types_db';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { DataTable } from '@/components/ui/Dashboard/DataTable';
 import { TraderColumns } from '@/components/ui/Dashboard/Traders/TraderColumns';
-import { ChartContainer } from '@/components/ui/Dashboard/Chart';
+import { ChartContainer } from '@/components/ui/Chart';
 import SummaryCard from '@/components/ui/Dashboard/SummaryCard';
 import SearchBar from '@/components/ui/Dashboard/SearchBar';
 import EventTitleFilter from '@/components/ui/Dashboard/EventTitleFilter';
 import QuestionFilter from '@/components/ui/Dashboard/QuestionFilter';
 import PieChartCard from '@/components/ui/Dashboard/PieChartCard';
-import { ChartConfig } from '@/components/ui/Dashboard/Chart';
+import { ChartConfig } from '@/components/ui/Chart';
 
 type Price = Tables<'prices'>;
 

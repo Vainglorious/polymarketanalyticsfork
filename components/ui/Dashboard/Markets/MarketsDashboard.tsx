@@ -9,7 +9,7 @@ import { Tables } from '@/types_db';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { DataTable } from '@/components/ui/Dashboard/DataTable';
 import { MarketColumns } from '@/components/ui/Dashboard/Markets/MarketColumns';
-import { ChartContainer } from '@/components/ui/Dashboard/Chart';
+import { ChartContainer } from '@/components/ui/Chart';
 import { Button } from '@/components/ui/Button/Button';
 import SearchBar from '@/components/ui/Dashboard/SearchBar';
 import TraderFilter from '@/components/ui/Dashboard/TraderFilter';
