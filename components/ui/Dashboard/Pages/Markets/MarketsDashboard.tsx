@@ -510,22 +510,49 @@ export function MarketsDashboard({
                   Top winners and losers with realized & unrealized gains/losses
                   for every market on Polymarket.
                 </p>
-                <p className="text-xs text-white italic mt-4">
+                <hr className="my-4 full-width" />
+                <p className="text-md text-white mt-4">
+                  <a
+                    href="https://www.wsj.com/finance/trump-odds-polymarket-election-betting-whale-3d94bed3"
+                    className="text-white"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span className=" mr-1">Cited by</span>{' '}
+                    <img
+                      src="/WSJ_Logo.svg"
+                      className="h-4 inline-block"
+                      alt="Wall Street Journal"
+                    />{' '}
+                  </a>
+                  <a
+                    href="https://www.coindesk.com/markets/2024/11/06/polymarket-resolves-presidential-election-contract/"
+                    className="text-white"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <img
+                      src="/coindesk.svg"
+                      className="h-4 inline-block"
+                      alt="CoinDesk"
+                    />{' '}
+                  </a>
+                </p>{' '}
+                <p className="text-xs text-white mt-4">
                   <a
                     href="https://goldsky.com"
                     className="text-white"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Powered by{' '}
+                    <span className=" mr-1">Powered by</span>{' '}
                     <img
                       src="https://goldsky.com/images/favicon.svg"
                       className="h-4 w-4 inline-block"
                       alt="Goldsky"
                     />{' '}
-                    Goldsky
+                    GOLDSKY
                   </a>
-                  .
                 </p>{' '}
               </div>
             </div>
