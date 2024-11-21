@@ -31,7 +31,7 @@ export default function Navlinks({ user }: NavlinksProps) {
             </span>
             <Link
               href="/"
-              className="text-black ml-4 hidden sm:inline-block ml-16"
+              className="text-black ml-4 hidden sm:inline-block ml-8"
             >
               <div className="flex items-center gap-1">
                 <Users size={18} />

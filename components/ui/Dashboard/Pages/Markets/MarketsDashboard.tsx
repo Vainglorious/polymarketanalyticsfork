@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/Button/Button';
 import SearchBar from '@/components/ui/Dashboard/Filters/SearchBar';
 import TraderFilter from '@/components/ui/Dashboard/Filters/TraderFilter';
 import { BarChartCard } from '@/components/ui/Dashboard/Charts/BarChartCard';
+import { Citations } from '@/components/ui/Dashboard/Common/Citations';
 
 type Price = Tables<'prices'>;
 
@@ -510,55 +511,13 @@ export function MarketsDashboard({
                   Top winners and losers with realized & unrealized gains/losses
                   for every market on Polymarket.
                 </p>
-                <hr className="my-4 full-width" />
-                <p className="text-md text-white mt-4">
-                  <a
-                    href="https://www.wsj.com/finance/trump-odds-polymarket-election-betting-whale-3d94bed3"
-                    className="text-white"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <span className=" mr-1">Cited by</span>{' '}
-                    <img
-                      src="/WSJ_Logo.svg"
-                      className="h-4 inline-block"
-                      alt="Wall Street Journal"
-                    />{' '}
-                  </a>
-                  <a
-                    href="https://www.coindesk.com/markets/2024/11/06/polymarket-resolves-presidential-election-contract/"
-                    className="text-white"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <img
-                      src="/coindesk.svg"
-                      className="h-4 inline-block"
-                      alt="CoinDesk"
-                    />{' '}
-                  </a>
-                </p>{' '}
-                <p className="text-xs text-white mt-4">
-                  <a
-                    href="https://goldsky.com"
-                    className="text-white"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <span className=" mr-1">Powered by</span>{' '}
-                    <img
-                      src="https://goldsky.com/images/favicon.svg"
-                      className="h-4 w-4 inline-block"
-                      alt="Goldsky"
-                    />{' '}
-                    GOLDSKY
-                  </a>
-                </p>{' '}
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      <Citations />
 
       <div className="flex-grow bg-gray-100">
         <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
