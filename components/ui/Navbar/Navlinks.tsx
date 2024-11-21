@@ -7,7 +7,7 @@ import { handleRequest } from '@/utils/auth-helpers/client';
 import Logo from '@/components/icons/Logo';
 import { usePathname, useRouter } from 'next/navigation';
 import { getRedirectMethod } from '@/utils/auth-helpers/settings';
-import { MenuIcon } from 'lucide-react';
+import { MenuIcon, Users, BarChart2, Trophy, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
 
 interface NavlinksProps {
@@ -29,20 +29,41 @@ export default function Navlinks({ user }: NavlinksProps) {
             <span className="text-xl font-bold ml-2 text-black">
               Polymarket Analytics
             </span>
-            <Link href="/" className="text-black ml-4 hidden sm:inline-block">
-              Traders
+            <Link
+              href="/"
+              className="text-black ml-4 hidden sm:inline-block ml-16"
+            >
+              <div className="flex items-center gap-1">
+                <Users size={18} />
+                Traders
+              </div>
             </Link>
             <Link
               href="/markets"
-              className="text-black ml-4 hidden sm:inline-block"
+              className="text-black ml-4 hidden sm:inline-block ml-8"
             >
-              Markets
+              <div className="flex items-center gap-1">
+                <BarChart2 size={18} />
+                Markets
+              </div>
             </Link>
             <Link
               href="/leaderboard"
-              className="text-black ml-4 hidden sm:inline-block"
+              className="text-black ml-4 hidden sm:inline-block ml-8"
             >
-              Leaderboard
+              <div className="flex items-center gap-1">
+                <Trophy size={18} />
+                Leaderboard
+              </div>
+            </Link>
+            <Link
+              href="/tools"
+              className="text-black ml-4 hidden sm:inline-block ml-8"
+            >
+              <div className="flex items-center gap-1">
+                <Settings size={18} />
+                Tools
+              </div>
             </Link>
           </div>
           {/* <div className="hidden md:flex md:items-center md:space-x-8 text-black">
@@ -81,13 +102,28 @@ export default function Navlinks({ user }: NavlinksProps) {
         <div className="md:hidden">
           <div className="pt-2 pb-3 space-y-1">
             <Link href="/" className="block text-black ml-4">
-              Traders
+              <div className="flex items-center gap-1 my-2">
+                <Users size={18} />
+                Traders
+              </div>
             </Link>
             <Link href="/markets" className="block text-black ml-4">
-              Markets
+              <div className="flex items-center gap-1 my-3">
+                <BarChart2 size={18} />
+                Markets
+              </div>
             </Link>
             <Link href="/leaderboard" className="block text-black ml-4">
-              Leaderboard
+              <div className="flex items-center gap-1 my-3">
+                <Trophy size={18} />
+                Leaderboard
+              </div>
+            </Link>
+            <Link href="/tools" className="block text-black ml-4">
+              <div className="flex items-center gap-1 my-2">
+                <Settings size={18} />
+                Tools
+              </div>
             </Link>
           </div>
         </div>
