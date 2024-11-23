@@ -11,7 +11,16 @@ const pool = new Pool({ connectionString: postgresUrl });
 export async function POST(request: Request) {
   const client = await pool.connect();
   try {
-    const query = 'SELECT * FROM all_trader_pnl';
+    const query = `
+      SELECT 
+        trader,
+        trader_name,
+        overall_gain_usd,
+        total_positions,
+        active_positions,
+        total_current_value
+      FROM all_trader_pnl
+    `;
 
     const result = await client.query(query);
     const trader_pnl_data = result.rows;

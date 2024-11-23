@@ -12,6 +12,7 @@ interface BarChartData {
 
 interface BarChartCardProps {
   title: string;
+  subtitle?: string;
   data: BarChartData[];
   isLoss: boolean;
   isMarketDashboard?: boolean;
@@ -19,6 +20,7 @@ interface BarChartCardProps {
 
 export function BarChartCard({
   title,
+  subtitle,
   data,
   isLoss,
   isMarketDashboard = false
@@ -52,6 +54,9 @@ export function BarChartCard({
     <Card className="w-full">
       <CardHeader>
         <CardTitle className="text-lg sm:text-xl">{title}</CardTitle>
+        {subtitle && (
+          <p className="text-sm text-muted-foreground">{subtitle}</p>
+        )}
       </CardHeader>
       <CardContent>
         <ChartContainer

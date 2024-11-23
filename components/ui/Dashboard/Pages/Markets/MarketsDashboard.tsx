@@ -219,6 +219,9 @@ export function MarketsDashboard({
   ]);
 
   const [showAllCharts, setShowAllCharts] = useState(false);
+  const [marketsSorting, setMarketsSorting] = useState<SortingState>([
+    { id: 'overall_gain_usd', desc: true }
+  ]);
 
   useEffect(() => {
     const fetchEventDetails = async () => {
@@ -649,13 +652,15 @@ export function MarketsDashboard({
                 {/* Bar Charts */}
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
                   <BarChartCard
-                    title="Top 10 Net Profits"
+                    title="Top 10 Winners"
+                    subtitle="Largest total realized and unrealized profits by trader"
                     data={totalGainsBarChartData}
                     isLoss={false}
                     isMarketDashboard={true}
                   />
                   <BarChartCard
-                    title="Top 10 Net Losses"
+                    title="Top 10 Losers"
+                    subtitle="Largest total realized and unrealized losses by trader"
                     data={totalLossesBarChartData}
                     isLoss={true}
                     isMarketDashboard={true}
@@ -712,14 +717,14 @@ export function MarketsDashboard({
                 {/* Data Table */}
                 <Card>
                   <CardHeader>
-                    <CardTitle>Top 100 Positions</CardTitle>
+                    <CardTitle>All Trader Positions</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <DataTable
                       columns={MarketColumns}
                       data={filteredItems}
-                      sorting={sorting}
-                      onSortingChange={setSorting}
+                      sorting={marketsSorting}
+                      onSortingChange={setMarketsSorting}
                     />
                   </CardContent>
                 </Card>

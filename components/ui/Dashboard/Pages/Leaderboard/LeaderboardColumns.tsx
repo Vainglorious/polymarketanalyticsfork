@@ -8,7 +8,10 @@ export type TraderPnlItem = {
   trader: string;
   trader_name: string;
   overall_gain_usd: number;
-  rank: number; // Add this line
+  rank: number;
+  total_positions: number;
+  active_positions: number;
+  total_current_value: number;
 };
 
 export const columns: ColumnDef<TraderPnlItem>[] = [
@@ -16,14 +19,15 @@ export const columns: ColumnDef<TraderPnlItem>[] = [
     id: 'rank',
     header: () => {
       return (
-        <div className="text-xs whitespace-normal bg-white text-black ml-2">
+        <div className="text-xs whitespace-normal text-white bg-[#1652F0]">
           Rank
         </div>
       );
     },
     cell: ({ row }) => {
-      // Use the stored rank instead of row.index
-      return <div className="text-xs text-gray-900">#{row.original.rank}</div>;
+      const rank = row.original.rank;
+      const formatted = new Intl.NumberFormat('en-US').format(rank);
+      return <div className="text-xs text-gray-900">{formatted}</div>;
     }
   },
   {
@@ -32,7 +36,7 @@ export const columns: ColumnDef<TraderPnlItem>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs whitespace-normal bg-white text-black hover:bg-gray-200"
+          className="text-xs whitespace-normal text-white hover:bg-[#1142C5] bg-[#1652F0]"
         >
           Trader
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -55,12 +59,86 @@ export const columns: ColumnDef<TraderPnlItem>[] = [
     }
   },
   {
+    accessorKey: 'total_positions',
+    header: ({ column }) => {
+      return (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="text-xs whitespace-normal text-white hover:bg-[#1142C5] w-full justify-end bg-[#1652F0]"
+        >
+          Total Positions
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    },
+    cell: ({ row }) => {
+      const value = row.getValue('total_positions') as number;
+      const formatted = new Intl.NumberFormat('en-US').format(value);
+      return (
+        <div className="text-xs text-gray-900 text-right">{formatted}</div>
+      );
+    }
+  },
+  {
+    accessorKey: 'active_positions',
+    header: ({ column }) => {
+      return (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="text-xs whitespace-normal text-white hover:bg-[#1142C5] w-full justify-end bg-[#1652F0]"
+        >
+          Active Positions
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    },
+    cell: ({ row }) => {
+      const value = row.getValue('active_positions') as number;
+      const formatted = new Intl.NumberFormat('en-US').format(value);
+      return (
+        <div className="text-xs text-gray-900 text-right">{formatted}</div>
+      );
+    }
+  },
+  {
+    accessorKey: 'total_current_value',
+    header: ({ column }) => {
+      return (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="text-xs whitespace-normal text-white hover:bg-[#1142C5] w-full justify-end bg-[#1652F0]"
+        >
+          Current Value
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    },
+    cell: ({ row }) => {
+      const amount = Math.round(
+        parseFloat(row.getValue('total_current_value'))
+      );
+      const formatted = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0
+      }).format(amount);
+      return (
+        <div className="text-xs text-gray-900 text-right">{formatted}</div>
+      );
+    },
+    sortingFn: (rowA, rowB, columnId) => {
+      const a = parseFloat(rowA.getValue(columnId));
+      const b = parseFloat(rowB.getValue(columnId));
+      return a - b;
+    }
+  },
+  {
     accessorKey: 'overall_gain_usd',
     header: ({ column }) => {
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs whitespace-normal text-black hover:bg-gray-200 bg-white"
+          className="text-xs whitespace-normal text-white hover:bg-[#1142C5] w-full justify-end bg-[#1652F0]"
         >
           Overall PnL (USD)
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -68,14 +146,15 @@ export const columns: ColumnDef<TraderPnlItem>[] = [
       );
     },
     cell: ({ row }) => {
-      const amount = parseFloat(row.getValue('overall_gain_usd'));
+      const amount = Math.round(parseFloat(row.getValue('overall_gain_usd')));
       const formatted = new Intl.NumberFormat('en-US', {
         style: 'currency',
-        currency: 'USD'
+        currency: 'USD',
+        maximumFractionDigits: 0
       }).format(amount);
       return (
         <div
-          className={`font-medium ${
+          className={`font-medium text-right ${
             amount >= 0 ? 'text-green-600' : 'text-red-600'
           }`}
         >

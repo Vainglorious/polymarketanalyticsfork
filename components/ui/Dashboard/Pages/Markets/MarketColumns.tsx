@@ -12,12 +12,20 @@ export const MarketColumns: ColumnDef<Item>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs whitespace-normal bg-white text-black hover:bg-gray-200"
+          className="text-xs whitespace-normal text-white hover:bg-[#1142C5] bg-[#1652F0]"
         >
           Trader
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
+    },
+    cell: ({ row }) => {
+      const traderName = row.getValue('trader_name') as string;
+      const displayName =
+        traderName.length > 15
+          ? `${traderName.slice(0, 3)}...${traderName.slice(-3)}`
+          : traderName;
+      return <div className="text-xs">{displayName}</div>;
     }
   },
   {
@@ -26,12 +34,15 @@ export const MarketColumns: ColumnDef<Item>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs  whitespace-normal text-black hover:bg-gray-200 bg-white"
+          className="text-xs whitespace-normal text-white hover:bg-[#1142C5] bg-[#1652F0]"
         >
           Position
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
+    },
+    cell: ({ row }) => {
+      return <div className="text-xs">{row.getValue('question')}</div>;
     }
   },
   {
@@ -40,7 +51,7 @@ export const MarketColumns: ColumnDef<Item>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs  whitespace-normal text-black hover:bg-gray-200 bg-white"
+          className="text-xs whitespace-normal text-white hover:bg-[#1142C5] bg-[#1652F0]"
         >
           Current Shares
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -48,7 +59,9 @@ export const MarketColumns: ColumnDef<Item>[] = [
       );
     },
     cell: ({ row }) => {
-      return <div>{row.getValue('current_shares')}</div>;
+      const value = Math.round(parseFloat(row.getValue('current_shares')));
+      const formatted = new Intl.NumberFormat('en-US').format(value);
+      return <div className="text-xs text-right">{formatted}</div>;
     }
   },
   {
@@ -57,7 +70,7 @@ export const MarketColumns: ColumnDef<Item>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs  whitespace-normal text-black hover:bg-gray-200 bg-white"
+          className="text-xs whitespace-normal text-white hover:bg-[#1142C5] bg-[#1652F0]"
         >
           Current Value
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -65,7 +78,13 @@ export const MarketColumns: ColumnDef<Item>[] = [
       );
     },
     cell: ({ row }) => {
-      return <div>{row.getValue('current_value')}</div>;
+      const amount = Math.round(parseFloat(row.getValue('current_value')));
+      const formatted = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0
+      }).format(amount);
+      return <div className="text-xs text-right">{formatted}</div>;
     }
   },
   {
@@ -74,7 +93,7 @@ export const MarketColumns: ColumnDef<Item>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs  whitespace-normal text-black hover:bg-gray-200 bg-white"
+          className="text-xs whitespace-normal text-white hover:bg-[#1142C5] bg-[#1652F0]"
         >
           Investment (USD)
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -82,12 +101,13 @@ export const MarketColumns: ColumnDef<Item>[] = [
       );
     },
     cell: ({ row }) => {
-      const amount = parseFloat(row.getValue('invested_usd'));
+      const amount = Math.round(parseFloat(row.getValue('invested_usd')));
       const formatted = new Intl.NumberFormat('en-US', {
         style: 'currency',
-        currency: 'USD'
+        currency: 'USD',
+        maximumFractionDigits: 0
       }).format(amount);
-      return <div className="font-medium">{formatted}</div>;
+      return <div className="text-xs text-right">{formatted}</div>;
     }
   },
   {
@@ -96,7 +116,7 @@ export const MarketColumns: ColumnDef<Item>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs whitespace-normal text-black hover:bg-gray-200 bg-white"
+          className="text-xs whitespace-normal text-white hover:bg-[#1142C5] bg-[#1652F0]"
         >
           Realized PnL (USD)
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -104,17 +124,19 @@ export const MarketColumns: ColumnDef<Item>[] = [
       );
     },
     cell: ({ row }) => {
-      const amount = parseFloat(row.getValue('realized_gain_usd'));
+      const amount = Math.round(parseFloat(row.getValue('realized_gain_usd')));
       const formatted = new Intl.NumberFormat('en-US', {
         style: 'currency',
-        currency: 'USD'
+        currency: 'USD',
+        maximumFractionDigits: 0
       }).format(amount);
-      return <div className="font-medium">{formatted}</div>;
-    },
-    sortingFn: (rowA, rowB, columnId) => {
-      const a = parseFloat(rowA.getValue(columnId));
-      const b = parseFloat(rowB.getValue(columnId));
-      return a - b;
+      return (
+        <div
+          className={`text-xs text-right ${amount >= 0 ? 'text-green-600' : 'text-red-600'}`}
+        >
+          {formatted}
+        </div>
+      );
     }
   },
   {
@@ -123,7 +145,7 @@ export const MarketColumns: ColumnDef<Item>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs whitespace-normal text-black hover:bg-gray-200 bg-white"
+          className="text-xs whitespace-normal text-white hover:bg-[#1142C5] bg-[#1652F0]"
         >
           Unrealized PnL (USD)
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -131,17 +153,21 @@ export const MarketColumns: ColumnDef<Item>[] = [
       );
     },
     cell: ({ row }) => {
-      const amount = parseFloat(row.getValue('unrealized_gain_usd'));
+      const amount = Math.round(
+        parseFloat(row.getValue('unrealized_gain_usd'))
+      );
       const formatted = new Intl.NumberFormat('en-US', {
         style: 'currency',
-        currency: 'USD'
+        currency: 'USD',
+        maximumFractionDigits: 0
       }).format(amount);
-      return <div className="font-medium">{formatted}</div>;
-    },
-    sortingFn: (rowA, rowB, columnId) => {
-      const a = parseFloat(rowA.getValue(columnId));
-      const b = parseFloat(rowB.getValue(columnId));
-      return a - b;
+      return (
+        <div
+          className={`text-xs text-right ${amount >= 0 ? 'text-green-600' : 'text-red-600'}`}
+        >
+          {formatted}
+        </div>
+      );
     }
   },
   {
@@ -150,7 +176,7 @@ export const MarketColumns: ColumnDef<Item>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs whitespace-normal text-black hover:bg-gray-200 bg-white"
+          className="text-xs whitespace-normal text-white hover:bg-[#1142C5] bg-[#1652F0]"
         >
           Overall PnL (USD)
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -158,17 +184,19 @@ export const MarketColumns: ColumnDef<Item>[] = [
       );
     },
     cell: ({ row }) => {
-      const amount = parseFloat(row.getValue('overall_gain_usd'));
+      const amount = Math.round(parseFloat(row.getValue('overall_gain_usd')));
       const formatted = new Intl.NumberFormat('en-US', {
         style: 'currency',
-        currency: 'USD'
+        currency: 'USD',
+        maximumFractionDigits: 0
       }).format(amount);
-      return <div className="font-medium">{formatted}</div>;
-    },
-    sortingFn: (rowA, rowB, columnId) => {
-      const a = parseFloat(rowA.getValue(columnId));
-      const b = parseFloat(rowB.getValue(columnId));
-      return a - b;
+      return (
+        <div
+          className={`text-xs text-right ${amount >= 0 ? 'text-green-600' : 'text-red-600'}`}
+        >
+          {formatted}
+        </div>
+      );
     }
   }
 ];

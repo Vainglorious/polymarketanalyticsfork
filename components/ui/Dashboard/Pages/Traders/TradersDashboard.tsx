@@ -301,8 +301,8 @@ export function TradersDashboard({
   const [initialTraderName, setInitialTraderName] =
     useState<string>('Loading...');
 
-  const [sorting, setSorting] = useState<SortingState>([
-    { id: 'current_value', desc: true }
+  const [tradersSorting, setTradersSorting] = useState<SortingState>([
+    { id: 'overall_gain_usd', desc: true }
   ]);
 
   useEffect(() => {
@@ -683,12 +683,14 @@ export function TradersDashboard({
                 {/* Bar Charts */}
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
                   <BarChartCard
-                    title="Top 10 Net Profits"
+                    title="Top 10 Wins"
+                    subtitle="Largest total realized and unrealized gains by market"
                     data={totalGainsBarChartData}
                     isLoss={false}
                   />
                   <BarChartCard
-                    title="Top 10 Net Losses"
+                    title="Top 10 Losses"
+                    subtitle="Largest total realized and unrealized losses by market"
                     data={totalLossesBarChartData}
                     isLoss={true}
                   />
@@ -703,8 +705,8 @@ export function TradersDashboard({
                     <DataTable
                       columns={TraderColumns}
                       data={filteredItems}
-                      sorting={sorting}
-                      onSortingChange={setSorting}
+                      sorting={tradersSorting}
+                      onSortingChange={setTradersSorting}
                     />
                   </CardContent>
                 </Card>
