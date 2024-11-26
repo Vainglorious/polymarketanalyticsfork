@@ -50,6 +50,39 @@ export default function DataToolsPage() {
 
           <div className="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 border border-gray-100">
             <img
+              src="/screenshot_goldsky.jpeg"
+              alt="Goldsky"
+              className="w-full h-48 object-cover rounded-lg mb-4"
+            />
+            <h2 className="text-2xl font-semibold mb-2 text-gray-800">
+              Goldsky
+            </h2>
+            <div className="flex items-center space-x-2 mb-3">
+              <a
+                href="https://goldsky.com/blog/polymarket-dataset"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-blue-600 transition-colors inline-flex items-center hover:underline"
+              >
+                <Link className="w-4 h-4" />
+              </a>
+              <a
+                href="https://twitter.com/goldskyio"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-blue-600 transition-colors inline-flex items-center hover:underline"
+              >
+                <img src="/twitter.svg" alt="Twitter" className="w-4 h-4" />
+              </a>
+            </div>
+            <p className="text-gray-600 leading-relaxed">
+              Comprehensive datasets and tools for Polymarket researchers and
+              analysts.
+            </p>
+          </div>
+
+          <div className="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 border border-gray-100">
+            <img
               src="/screenshot_parsec.jpeg"
               alt="Parsec Dashboard"
               className="w-full h-48 object-cover rounded-lg mb-4"
@@ -211,39 +244,6 @@ export default function DataToolsPage() {
             <p className="text-gray-600 leading-relaxed">
               Research-driven insights and analysis of Polymarket data and
               trends.
-            </p>
-          </div>
-
-          <div className="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 border border-gray-100">
-            <img
-              src="/screenshot_goldsky.jpeg"
-              alt="Goldsky"
-              className="w-full h-48 object-cover rounded-lg mb-4"
-            />
-            <h2 className="text-2xl font-semibold mb-2 text-gray-800">
-              Goldsky
-            </h2>
-            <div className="flex items-center space-x-2 mb-3">
-              <a
-                href="https://goldsky.com/blog/polymarket-dataset"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-blue-600 transition-colors inline-flex items-center hover:underline"
-              >
-                <Link className="w-4 h-4" />
-              </a>
-              <a
-                href="https://twitter.com/goldskyio"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-blue-600 transition-colors inline-flex items-center hover:underline"
-              >
-                <img src="/twitter.svg" alt="Twitter" className="w-4 h-4" />
-              </a>
-            </div>
-            <p className="text-gray-600 leading-relaxed">
-              Comprehensive datasets and tools for Polymarket researchers and
-              analysts.
             </p>
           </div>
 

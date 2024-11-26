@@ -4,7 +4,7 @@ export default function Footer() {
       <div className="flex flex-col items-center justify-between py-6 space-y-4 md:flex-row text-white">
         <div>
           <span>
-            &copy; {new Date().getFullYear()}{' '}
+            Copyright &copy; {new Date().getFullYear()}{' '}
             <a
               href="https://primodata.org"
               className="text-white underline"
@@ -17,7 +17,6 @@ export default function Footer() {
           </span>
         </div>
         <div className="flex items-center">
-          <span className="text-white">Created by Primo Data</span>
           <a
             href="https://x.com/primo_data"
             aria-label="Primo Data Link"

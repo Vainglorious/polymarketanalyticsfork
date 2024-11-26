@@ -7,8 +7,16 @@ import { handleRequest } from '@/utils/auth-helpers/client';
 import Logo from '@/components/icons/Logo';
 import { usePathname, useRouter } from 'next/navigation';
 import { getRedirectMethod } from '@/utils/auth-helpers/settings';
-import { MenuIcon, Users, BarChart2, Trophy, Settings } from 'lucide-react';
+import {
+  MenuIcon,
+  Users,
+  BarChart2,
+  Trophy,
+  Settings,
+  Heart
+} from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
+import { TipsDialog } from '@/components/ui/Dialog/TipsDialog';
 
 interface NavlinksProps {
   user?: any;
@@ -17,6 +25,7 @@ interface NavlinksProps {
 export default function Navlinks({ user }: NavlinksProps) {
   const router = getRedirectMethod() === 'client' ? useRouter() : null;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [tipsDialogOpen, setTipsDialogOpen] = useState(false);
 
   return (
     <header className="bg-white shadow">
@@ -85,14 +94,27 @@ export default function Navlinks({ user }: NavlinksProps) {
               </Link>
             )}
           </div> */}
-          <div className="flex items-center md:hidden">
+          <div className="flex items-center">
             <Button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 bg-white text-black hover:bg-white active:bg-white"
+              onClick={() => setTipsDialogOpen(true)}
+              className="hidden sm:flex items-center gap-1 mr-4 bg-white text-black hover:bg-white active:bg-white border border-green-500"
             >
-              <MenuIcon className="h-6 w-6" />
-              <span className="sr-only">Open main menu</span>
+              <Heart size={18} className="text-green-500" />
+              Tips
             </Button>
+            <TipsDialog
+              open={tipsDialogOpen}
+              onOpenChange={setTipsDialogOpen}
+            />
+            <div className="flex items-center md:hidden ml-4">
+              <Button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="p-2 bg-white text-black hover:bg-white active:bg-white"
+              >
+                <MenuIcon className="h-6 w-6" />
+                <span className="sr-only">Open main menu</span>
+              </Button>
+            </div>
           </div>
         </div>
       </div>
@@ -125,6 +147,20 @@ export default function Navlinks({ user }: NavlinksProps) {
                 Tools
               </div>
             </Link>
+            <br />
+
+            <div className="flex items-center gap-1 my-2 mx-2">
+              <Button
+                onClick={() => {
+                  setTipsDialogOpen(true);
+                  setMobileMenuOpen(false);
+                }}
+                className="flex items-center gap-1 bg-white text-black hover:bg-white active:bg-white border border-green-500"
+              >
+                <Heart size={18} className="text-green-500" />
+                Tips
+              </Button>
+            </div>
           </div>
         </div>
       )}
