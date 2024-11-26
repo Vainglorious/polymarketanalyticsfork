@@ -21,11 +21,19 @@ export const MarketColumns: ColumnDef<Item>[] = [
     },
     cell: ({ row }) => {
       const traderName = row.getValue('trader_name') as string;
+      const traderId = row.original.trader;
       const displayName =
         traderName.length > 15
           ? `${traderName.slice(0, 3)}...${traderName.slice(-3)}`
           : traderName;
-      return <div className="text-xs">{displayName}</div>;
+      return (
+        <a
+          href={`/?trader=${traderId}`}
+          className="text-xs text-blue-600 hover:underline"
+        >
+          {displayName}
+        </a>
+      );
     }
   },
   {

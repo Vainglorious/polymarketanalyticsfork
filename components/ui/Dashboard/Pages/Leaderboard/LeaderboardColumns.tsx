@@ -48,10 +48,8 @@ export const columns: ColumnDef<TraderPnlItem>[] = [
       const traderName = row.original.trader_name;
       return (
         <a
-          href={`https://polymarket.com/profile/${traderId}`}
+          href={`/?trader=${traderId}`}
           className="text-xs text-blue-600 hover:underline"
-          target="_blank"
-          rel="noopener noreferrer"
         >
           {traderName}
         </a>

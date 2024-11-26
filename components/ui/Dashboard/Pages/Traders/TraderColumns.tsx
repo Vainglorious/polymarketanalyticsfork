@@ -20,7 +20,16 @@ export const TraderColumns: ColumnDef<Item>[] = [
       );
     },
     cell: ({ row }) => {
-      return <div className="text-xs">{row.getValue('event_title')}</div>;
+      const eventTitle = row.getValue('event_title') as string;
+      const eventId = row.original.event_id;
+      return (
+        <a
+          href={`/markets?event=${eventId}`}
+          className="text-xs text-blue-600 hover:underline"
+        >
+          {eventTitle}
+        </a>
+      );
     }
   },
   {

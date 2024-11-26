@@ -22,6 +22,7 @@ type Price = Tables<'prices'>;
 export interface Item {
   trader: string;
   trader_name: string;
+  event_id: string;
   event_title: string;
   question: string;
   current_shares: number;
@@ -33,7 +34,6 @@ export interface Item {
 }
 
 const getData = async (selectedTraderId: string) => {
-  console.log('getData called with selectedTraderId:', selectedTraderId);
   try {
     const res = await fetch('/api/user-markets', {
       method: 'POST',
@@ -42,12 +42,10 @@ const getData = async (selectedTraderId: string) => {
       },
       body: JSON.stringify({ trader_id: selectedTraderId })
     });
-    console.log('API response status:', res.status);
     if (!res.ok) {
       throw new Error(`Network response was not ok: ${res.statusText}`);
     }
     const data = await res.json();
-    console.log('API response data:', data);
     return {
       data: data.data,
       trader_name: data.trader_name
@@ -70,7 +68,6 @@ const getTraders = async (query: string) => {
     throw new Error(`Network response was not ok: ${res.statusText}`);
   }
   const data = await res.json();
-  console.log(data);
   return data.data.map((item: { trader_name: string; trader_id: string }) => ({
     trader_name: item.trader_name,
     trader_id: item.trader_id
@@ -109,21 +106,28 @@ const useBarChartData = (
   return useCallback(() => {
     const netByEventTitle = filteredItems.reduce(
       (
-        acc: Record<string, { value: number; event_title: string }>,
+        acc: Record<
+          string,
+          { value: number; event_title: string; event_id: string }
+        >,
         item: Item
       ) => {
         if (item.event_title && item.event_title !== 'Unknown Event') {
           if (!acc[item.event_title]) {
             acc[item.event_title] = {
               value: 0,
-              event_title: item.event_title
+              event_title: item.event_title,
+              event_id: item.event_id
             };
           }
           acc[item.event_title].value += Number(item[gainType]);
         }
         return acc;
       },
-      {} as Record<string, { value: number; event_title: string }>
+      {} as Record<
+        string,
+        { value: number; event_title: string; event_id: string }
+      >
     );
 
     const sortedData = Object.entries(netByEventTitle).sort(
@@ -133,17 +137,19 @@ const useBarChartData = (
     const gains = sortedData
       .filter(([_, { value }]) => value > 0)
       .slice(0, 10)
-      .map(([event_title, { value }]) => ({
+      .map(([event_title, { value, event_id }]) => ({
         event_title,
-        value: Number(value.toFixed(2))
+        value: Number(value.toFixed(2)),
+        event_id
       }));
 
     const losses = sortedData
       .filter(([_, { value }]) => value < 0)
       .slice(0, 10)
-      .map(([event_title, { value }]) => ({
+      .map(([event_title, { value, event_id }]) => ({
         event_title,
-        value: Number(Math.abs(value).toFixed(2))
+        value: Number(Math.abs(value).toFixed(2)),
+        event_id
       }));
 
     return { gains, losses };
@@ -154,14 +160,18 @@ const useTotalGainsLossesBarChartData = (filteredItems: Item[]) => {
   return useCallback(() => {
     const netByEventTitle = filteredItems.reduce(
       (
-        acc: Record<string, { value: number; event_title: string }>,
+        acc: Record<
+          string,
+          { value: number; event_title: string; event_id: string }
+        >,
         item: Item
       ) => {
         if (item.event_title && item.event_title !== 'Unknown Event') {
           if (!acc[item.event_title]) {
             acc[item.event_title] = {
               value: 0,
-              event_title: item.event_title
+              event_title: item.event_title,
+              event_id: item.event_id
             };
           }
           // Sum both realized and unrealized gains/losses
@@ -170,7 +180,10 @@ const useTotalGainsLossesBarChartData = (filteredItems: Item[]) => {
         }
         return acc;
       },
-      {} as Record<string, { value: number; event_title: string }>
+      {} as Record<
+        string,
+        { value: number; event_title: string; event_id: string }
+      >
     );
 
     const sortedData = Object.entries(netByEventTitle).sort(
@@ -180,17 +193,19 @@ const useTotalGainsLossesBarChartData = (filteredItems: Item[]) => {
     const gains = sortedData
       .filter(([_, { value }]) => value > 0)
       .slice(0, 10)
-      .map(([event_title, { value }]) => ({
+      .map(([event_title, { value, event_id }]) => ({
         event_title,
-        value: Number(value.toFixed(2))
+        value: Number(value.toFixed(2)),
+        event_id
       }));
 
     const losses = sortedData
       .filter(([_, { value }]) => value < 0)
       .slice(0, 10)
-      .map(([event_title, { value }]) => ({
+      .map(([event_title, { value, event_id }]) => ({
         event_title,
-        value: Number(Math.abs(value).toFixed(2))
+        value: Number(Math.abs(value).toFixed(2)),
+        event_id
       }));
 
     return { gains, losses };

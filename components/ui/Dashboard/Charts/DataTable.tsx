@@ -7,7 +7,8 @@ import {
   getCoreRowModel,
   getSortedRowModel,
   getPaginationRowModel,
-  useReactTable
+  useReactTable,
+  OnChangeFn
 } from '@tanstack/react-table';
 
 import {
@@ -32,7 +33,7 @@ interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
   sorting?: SortingState;
-  onSortingChange?: (sorting: SortingState) => void;
+  onSortingChange?: OnChangeFn<SortingState>;
   tableType?: string;
 }
 
@@ -49,7 +50,7 @@ export function DataTable<TData, TValue>({
     state: {
       sorting: sorting || [{ id: 'overall_gain_usd', desc: true }]
     },
-    onSortingChange,
+    onSortingChange: onSortingChange as OnChangeFn<SortingState>,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel()

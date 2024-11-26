@@ -381,34 +381,48 @@ export function MarketsDashboard({
       }
     });
 
-    Object.keys(positionHolders).forEach((question) => {
-      Object.keys(positionHolders[question]).forEach((position) => {
-        const { holders, totalShares } = positionHolders[question][position];
+    const sortedPositions = Object.entries(positionHolders).flatMap(
+      ([question, positions]) =>
+        Object.entries(positions).map(([eventTitle, data]) => ({
+          question,
+          eventTitle,
+          data
+        }))
+    );
 
-        const uniqueTraders = new Set(
-          holders
-            .filter((holder) => holder.shares > 0)
-            .map((holder) => holder.trader)
-        ).size;
+    sortedPositions.sort((a, b) => b.data.totalShares - a.data.totalShares);
 
-        positionHolders[question][position].uniqueTraders = uniqueTraders;
+    const sortedPositionHolders: typeof positionHolders = {};
 
-        if (totalShares > 0) {
-          positionHolders[question][position].holders = holders
-            .filter((holder) => holder.shares > 0)
-            .map((holder) => ({
-              ...holder,
-              percentage: (holder.shares / totalShares) * 100
-            }))
-            .sort((a, b) => b.percentage - a.percentage)
-            .slice(0, 5);
-        } else {
-          positionHolders[question][position].holders = [];
-        }
-      });
+    sortedPositions.forEach(({ question, eventTitle, data }) => {
+      if (!sortedPositionHolders[question]) {
+        sortedPositionHolders[question] = {};
+      }
+
+      const uniqueTraders = new Set(
+        data.holders
+          .filter((holder) => holder.shares > 0)
+          .map((holder) => holder.trader)
+      ).size;
+
+      if (data.totalShares > 0) {
+        data.holders = data.holders
+          .filter((holder) => holder.shares > 0)
+          .map((holder) => ({
+            ...holder,
+            percentage: (holder.shares / data.totalShares) * 100
+          }))
+          .sort((a, b) => b.percentage - a.percentage)
+          .slice(0, 5);
+      } else {
+        data.holders = [];
+      }
+
+      data.uniqueTraders = uniqueTraders;
+      sortedPositionHolders[question][eventTitle] = data;
     });
 
-    return positionHolders;
+    return sortedPositionHolders;
   };
 
   const TopHoldersBarChart = ({
@@ -424,74 +438,21 @@ export function MarketsDashboard({
     totalShares: number;
     uniqueTraders: number;
   }) => {
-    const truncateName = (name: string) => {
-      if (name.length <= 12) return name;
-      return `${name.slice(0, 11)}...`;
-    };
+    const chartData = data.map((item) => ({
+      trader: item.trader,
+      value: item.percentage,
+      trader_id: ''
+    }));
 
     return (
-      <Card className="w-full">
-        <CardHeader>
-          <CardTitle className="text-md font-normal">{question}</CardTitle>
-          <div className="text-sm text-muted-foreground">
-            <p>Total Shares: {Math.round(totalShares).toLocaleString()}</p>
-            <p>Unique Traders: {uniqueTraders.toLocaleString()}</p>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <ChartContainer
-            config={{}}
-            className="h-[300px] w-full overflow-x-auto"
-          >
-            <BarChart
-              data={data}
-              layout="vertical"
-              margin={{ top: 5, right: 60, left: 25, bottom: 5 }}
-              width={350}
-              height={300}
-            >
-              <XAxis type="number" domain={[0, 100]} />
-              <YAxis
-                dataKey="trader"
-                type="category"
-                width={70}
-                tick={(props) => {
-                  const { x, y, payload, index } = props;
-                  const item = data[index];
-                  const truncatedName = truncateName(item.trader);
-                  return (
-                    <g transform={`translate(${x},${y})`}>
-                      <text
-                        x={-3}
-                        y={0}
-                        dy={4}
-                        textAnchor="end"
-                        fill="hsl(var(--foreground))"
-                        fontSize={12}
-                        data-title={item.trader}
-                      >
-                        {truncatedName}
-                      </text>
-                    </g>
-                  );
-                }}
-              />
-              <Bar
-                dataKey="percentage"
-                fill="hsl(var(--primary))"
-                radius={[0, 4, 4, 0]}
-                label={{
-                  position: 'right',
-                  fill: 'hsl(var(--foreground))',
-                  fontSize: 12,
-                  formatter: (value: number) =>
-                    value < 0.01 ? '<0.01%' : `${value.toFixed(1)}%`
-                }}
-              />
-            </BarChart>
-          </ChartContainer>
-        </CardContent>
-      </Card>
+      <BarChartCard
+        title={question}
+        subtitle={`Total Shares: ${Math.round(totalShares).toLocaleString()} | Unique Traders: ${uniqueTraders.toLocaleString()}`}
+        data={chartData}
+        isLoss={false}
+        isMarketDashboard={true}
+        isPercentage={true}
+      />
     );
   };
 
