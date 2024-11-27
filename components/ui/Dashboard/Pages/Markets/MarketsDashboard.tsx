@@ -6,7 +6,13 @@ import { Loader2 } from 'lucide-react';
 import { Bar, BarChart, XAxis, YAxis } from 'recharts';
 import { SortingState } from '@tanstack/react-table';
 import { Tables } from '@/types_db';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription
+} from '@/components/ui/Card';
 import { DataTable } from '@/components/ui/Dashboard/Charts/DataTable';
 import { MarketColumns } from '@/components/ui/Dashboard/Pages/Markets/MarketColumns';
 import { ChartContainer } from '@/components/ui/Chart';
@@ -39,11 +45,24 @@ interface Event {
   event_slug: string;
 }
 
+// Add this new interface near the top with other interfaces
+interface TopHolder {
+  question: string;
+  event_title: string;
+  total_shares: number;
+  unique_traders: number;
+  holders: Array<{
+    trader: string;
+    shares: number;
+    percentage: number;
+  }>;
+}
+
 const getData = async (
   selectedEventId: string | null,
   selectedTrader: string | null
 ) => {
-  const res = await fetch('/api/user-markets', {
+  const res = await fetch('/api/markets-positions', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -79,6 +98,21 @@ const getEvents = async (query: string = '', eventId?: string) => {
       event_slug: item.event_slug
     })
   );
+};
+
+const getTopHolders = async (eventId: string) => {
+  const res = await fetch('/api/market-holders', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ event_id: eventId })
+  });
+  if (!res.ok) {
+    throw new Error(`Network response was not ok: ${res.statusText}`);
+  }
+  const data = await res.json();
+  return data.data;
 };
 
 const useBarChartData = (
@@ -223,6 +257,8 @@ export function MarketsDashboard({
     { id: 'overall_gain_usd', desc: true }
   ]);
 
+  const [topHolders, setTopHolders] = useState<TopHolder[]>([]);
+
   useEffect(() => {
     const fetchEventDetails = async () => {
       if (selectedEventId) {
@@ -281,6 +317,21 @@ export function MarketsDashboard({
 
     fetchData();
   }, [selectedEventId, selectedTrader]);
+
+  useEffect(() => {
+    const fetchTopHolders = async () => {
+      if (selectedEventId) {
+        try {
+          const data = await getTopHolders(selectedEventId);
+          setTopHolders(data);
+        } catch (error) {
+          console.error('Error fetching top holders:', error);
+        }
+      }
+    };
+
+    fetchTopHolders();
+  }, [selectedEventId]);
 
   const filteredItems = useMemo(() => {
     return items.filter((item) => {
@@ -381,48 +432,23 @@ export function MarketsDashboard({
       }
     });
 
-    const sortedPositions = Object.entries(positionHolders).flatMap(
-      ([question, positions]) =>
-        Object.entries(positions).map(([eventTitle, data]) => ({
-          question,
-          eventTitle,
-          data
-        }))
-    );
-
-    sortedPositions.sort((a, b) => b.data.totalShares - a.data.totalShares);
-
-    const sortedPositionHolders: typeof positionHolders = {};
-
-    sortedPositions.forEach(({ question, eventTitle, data }) => {
-      if (!sortedPositionHolders[question]) {
-        sortedPositionHolders[question] = {};
-      }
-
-      const uniqueTraders = new Set(
-        data.holders
-          .filter((holder) => holder.shares > 0)
-          .map((holder) => holder.trader)
-      ).size;
-
-      if (data.totalShares > 0) {
-        data.holders = data.holders
+    // Calculate percentages and sort
+    Object.values(positionHolders).forEach((positions) => {
+      Object.values(positions).forEach((position) => {
+        position.holders = position.holders
           .filter((holder) => holder.shares > 0)
           .map((holder) => ({
             ...holder,
-            percentage: (holder.shares / data.totalShares) * 100
+            percentage: (holder.shares / position.totalShares) * 100
           }))
           .sort((a, b) => b.percentage - a.percentage)
           .slice(0, 5);
-      } else {
-        data.holders = [];
-      }
 
-      data.uniqueTraders = uniqueTraders;
-      sortedPositionHolders[question][eventTitle] = data;
+        position.uniqueTraders = position.holders.length;
+      });
     });
 
-    return sortedPositionHolders;
+    return positionHolders;
   };
 
   const TopHoldersBarChart = ({
@@ -452,14 +478,10 @@ export function MarketsDashboard({
         isLoss={false}
         isMarketDashboard={true}
         isPercentage={true}
+        barColor="#1652F0"
       />
     );
   };
-
-  const topHolders = useMemo(
-    () => calculateTopHolders(filteredItems),
-    [filteredItems]
-  );
 
   return (
     <main>
@@ -631,46 +653,50 @@ export function MarketsDashboard({
                 {/* Top Holders Bar Charts */}
                 <div className="mt-6">
                   <h2 className="text-2xl font-bold mb-4 text-black">
-                    Largest Holders by Position
+                    Largest Holders
                   </h2>
-                  <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-2">
-                    {Object.entries(topHolders)
-                      .flatMap(([question, positions]) =>
-                        Object.entries(positions).map(
-                          (
-                            [position, { holders, totalShares, uniqueTraders }],
-                            index,
-                            array
-                          ) => (
+                  {topHolders && topHolders.length > 0 ? (
+                    <>
+                      <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-2">
+                        {topHolders
+                          .map((position, index) => (
                             <div
-                              key={`${question}-${position}`}
+                              key={`${position.question}`}
                               className={
                                 index >= 2 && !showAllCharts ? 'hidden' : ''
                               }
                             >
                               <TopHoldersBarChart
-                                data={holders}
-                                question={question}
-                                position={position}
-                                totalShares={totalShares}
-                                uniqueTraders={uniqueTraders}
+                                data={position.holders}
+                                question={position.question}
+                                position={position.event_title}
+                                totalShares={position.total_shares}
+                                uniqueTraders={position.unique_traders}
                               />
                             </div>
-                          )
-                        )
-                      )
-                      .slice(0, showAllCharts ? undefined : 2)}
-                  </div>
-                  {Object.keys(topHolders).length > 1 && (
-                    <div className="mt-4 text-center">
-                      <Button
-                        onClick={() => setShowAllCharts(!showAllCharts)}
-                        className="bg-blue-500 text-white mb-6"
-                      >
-                        {showAllCharts
-                          ? '- Show Less Positions'
-                          : '+ Show All Positions'}
-                      </Button>
+                          ))
+                          .slice(0, showAllCharts ? undefined : 2)}
+                      </div>
+                      {(topHolders.length > 2 && (
+                        <div className="mt-4 text-center">
+                          <Button
+                            onClick={() => setShowAllCharts(!showAllCharts)}
+                            className="bg-blue-500 text-white mb-6"
+                          >
+                            {showAllCharts
+                              ? '- Show Less Positions'
+                              : '+ Show All Positions'}
+                          </Button>
+                        </div>
+                      )) || (
+                        <>
+                          <br />
+                        </>
+                      )}
+                    </>
+                  ) : (
+                    <div className="flex justify-center items-center h-64">
+                      <Loader2 className="h-32 w-32 animate-spin text-blue-500" />
                     </div>
                   )}
                 </div>
@@ -678,7 +704,10 @@ export function MarketsDashboard({
                 {/* Data Table */}
                 <Card>
                   <CardHeader>
-                    <CardTitle>All Trader Positions</CardTitle>
+                    <CardTitle>Trader Positions</CardTitle>
+                    <CardDescription>
+                      Shows top 10,000 trader positions by absolute PnL value.
+                    </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <DataTable

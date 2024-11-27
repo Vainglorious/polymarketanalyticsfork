@@ -22,6 +22,7 @@ interface BarChartCardProps {
   isLoss: boolean;
   isMarketDashboard?: boolean;
   isPercentage?: boolean;
+  barColor?: string;
 }
 
 export function BarChartCard({
@@ -30,7 +31,8 @@ export function BarChartCard({
   data,
   isLoss,
   isMarketDashboard = false,
-  isPercentage = false
+  isPercentage = false,
+  barColor
 }: BarChartCardProps) {
   const chartRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -261,7 +263,10 @@ export function BarChartCard({
             />
             <Bar
               dataKey="value"
-              fill={isLoss ? 'hsl(var(--destructive))' : 'hsl(var(--primary))'}
+              fill={
+                barColor ||
+                (isLoss ? 'hsl(var(--destructive))' : 'hsl(var(--primary))')
+              }
               radius={[0, 4, 4, 0]}
               label={{
                 position: 'right',

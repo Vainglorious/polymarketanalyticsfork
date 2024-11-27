@@ -1,7 +1,7 @@
 import { Pool } from 'pg';
 
-const postgresUrl = process.env.POSTGRES_URL
-  ? process.env.POSTGRES_URL.replace('?sslmode=require&supa=base-pooler.x', '')
+const postgresUrl = process.env.HYDRA_POSTGRES_URL
+  ? process.env.HYDRA_POSTGRES_URL
   : (() => {
       throw new Error('POSTGRES_URL is not defined');
     })();
@@ -11,21 +11,19 @@ const pool = new Pool({ connectionString: postgresUrl });
 export async function POST(request: Request) {
   const client = await pool.connect();
   try {
+    const { trader_id } = await request.json();
+
     const query = `
-      SELECT 
-        trader,
-        trader_name,
-        overall_gain_usd,
-        total_positions,
-        active_positions,
-        total_current_value
-      FROM all_trader_pnl
+      SELECT *
+      FROM v_polymarket_trader_positions
+      WHERE lower(trader) = lower($1)
     `;
+    const params = [trader_id];
+    const result = await client.query(query, params);
+    const data = result.rows;
+    const trader_name = data.length > 0 ? data[0].trader_name : 'Unknown';
 
-    const result = await client.query(query);
-    const trader_pnl_data = result.rows;
-
-    return Response.json({ data: trader_pnl_data });
+    return Response.json({ data, trader_name });
   } catch (error) {
     console.error('Error running query:', error);
     return Response.json(

@@ -35,7 +35,7 @@ export interface Item {
 
 const getData = async (selectedTraderId: string) => {
   try {
-    const res = await fetch('/api/user-markets', {
+    const res = await fetch('/api/traders-positions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'

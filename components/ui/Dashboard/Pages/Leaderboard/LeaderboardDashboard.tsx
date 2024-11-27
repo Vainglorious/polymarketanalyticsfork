@@ -89,7 +89,7 @@ export function LeaderboardDashboard({
   }, []);
 
   const getTraderPnlData = async () => {
-    const res = await fetch('/api/trader-pnl', {
+    const res = await fetch('/api/leaderboard', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'

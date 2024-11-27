@@ -1,7 +1,7 @@
 import { Pool } from 'pg';
 
-const postgresUrl = process.env.POSTGRES_URL
-  ? process.env.POSTGRES_URL.replace('?sslmode=require&supa=base-pooler.x', '')
+const postgresUrl = process.env.HYDRA_POSTGRES_URL
+  ? process.env.HYDRA_POSTGRES_URL
   : (() => {
       throw new Error('POSTGRES_URL is not defined');
     })();
@@ -20,7 +20,7 @@ export async function POST(request: Request) {
       // Fetch event details by event ID
       sqlQuery = `
         SELECT event_id, event_title, event_slug
-        FROM markets
+        FROM polymarket_markets
         WHERE event_id = $1
       `;
       params = [eventId];
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
       // Fetch events by title query
       sqlQuery = `
         SELECT distinct event_id, event_title, event_slug
-        FROM markets
+        FROM polymarket_markets
         WHERE event_title ILIKE $1
         LIMIT 20
       `;

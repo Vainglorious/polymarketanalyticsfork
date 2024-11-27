@@ -1,7 +1,7 @@
 import { Pool } from 'pg';
 
-const postgresUrl = process.env.POSTGRES_URL
-  ? process.env.POSTGRES_URL.replace('?sslmode=require&supa=base-pooler.x', '')
+const postgresUrl = process.env.HYDRA_POSTGRES_URL
+  ? process.env.HYDRA_POSTGRES_URL
   : (() => {
       throw new Error('POSTGRES_URL is not defined');
     })();
@@ -13,8 +13,8 @@ export async function POST(request: Request) {
   const client = await pool.connect();
   try {
     const sqlQuery = `
-      SELECT trader_id, trader_name 
-      FROM traders_all 
+      SELECT id trader_id, trader_name 
+      FROM polymarket_traders
       WHERE trader_name ILIKE $1
       LIMIT 10
     `;
