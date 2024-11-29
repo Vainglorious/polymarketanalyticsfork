@@ -141,6 +141,11 @@ export const TraderColumns: ColumnDef<Item>[] = [
           {formatted}
         </div>
       );
+    },
+    sortingFn: (rowA, rowB) => {
+      const a = parseFloat(rowA.getValue('realized_gain_usd'));
+      const b = parseFloat(rowB.getValue('realized_gain_usd'));
+      return a - b;
     }
   },
   {
@@ -172,6 +177,11 @@ export const TraderColumns: ColumnDef<Item>[] = [
           {formatted}
         </div>
       );
+    },
+    sortingFn: (rowA, rowB) => {
+      const a = parseFloat(rowA.getValue('unrealized_gain_usd'));
+      const b = parseFloat(rowB.getValue('unrealized_gain_usd'));
+      return a - b;
     }
   },
   {

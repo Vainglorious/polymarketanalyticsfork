@@ -145,6 +145,11 @@ export const MarketColumns: ColumnDef<Item>[] = [
           {formatted}
         </div>
       );
+    },
+    sortingFn: (rowA, rowB) => {
+      const a = parseFloat(rowA.getValue('realized_gain_usd'));
+      const b = parseFloat(rowB.getValue('realized_gain_usd'));
+      return a - b;
     }
   },
   {
