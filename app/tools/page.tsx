@@ -328,6 +328,64 @@ export default function DataToolsPage() {
               Track Polymarket and the news together in real-time.
             </p>
           </div>
+
+          <div className="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 border border-gray-100">
+            <img
+              src="/screenshot_betmoar.jpeg"
+              alt="Betmoar"
+              className="w-full h-48 object-cover rounded-lg mb-4"
+            />
+            <h2 className="text-2xl font-semibold mb-2 text-gray-800">
+              Betmoar
+            </h2>
+            <div className="flex items-center space-x-2 mb-3">
+              <a
+                href="https://www.betmoar.fun/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-blue-600 transition-colors inline-flex items-center hover:underline"
+              >
+                <Link className="w-4 h-4" />
+              </a>{' '}
+              <a
+                href="https://twitter.com/betmoardotfun"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-blue-600 transition-colors inline-flex items-center hover:underline"
+              >
+                <img src="/twitter.svg" alt="Twitter" className="w-4 h-4" />
+              </a>
+            </div>
+            <p className="text-gray-600 leading-relaxed">
+              Alternative prediction market platform with focus on sports,
+              politics, and cryptocurrency markets.
+            </p>
+          </div>
+
+          <div className="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 border border-gray-100">
+            <img
+              src="/screenshot_predictablefyi.jpeg"
+              alt="Predictable.fyi"
+              className="w-full h-48 object-cover rounded-lg mb-4"
+            />
+            <h2 className="text-2xl font-semibold mb-2 text-gray-800">
+              Predictable.fyi
+            </h2>
+            <div className="flex items-center space-x-2 mb-3">
+              <a
+                href="https://predictable.fyi/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-blue-600 transition-colors inline-flex items-center hover:underline"
+              >
+                <Link className="w-4 h-4" />
+              </a>
+            </div>
+            <p className="text-gray-600 leading-relaxed">
+              Analytics platform providing prediction market data, charts and
+              optimal betting size calculations.
+            </p>
+          </div>
         </div>
       </article>
     </div>
