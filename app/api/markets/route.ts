@@ -30,7 +30,8 @@ export async function POST(request: Request) {
         SELECT distinct event_id, event_title, event_slug
         FROM polymarket_markets
         WHERE event_title ILIKE $1
-        LIMIT 20
+        ORDER BY event_title ASC
+        LIMIT 100
       `;
       params = [`%${query}%`];
     }

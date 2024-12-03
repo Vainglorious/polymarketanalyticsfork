@@ -77,7 +77,7 @@ const getTraders = async (query: string) => {
 const useFilteredItems = (
   items: Item[] | undefined,
   selectedTraderName: string | null,
-  selectedQuestion: string | null,
+  selectedQuestions: string[],
   selectedEventTitles: string[]
 ) => {
   return useMemo(() => {
@@ -88,15 +88,14 @@ const useFilteredItems = (
         selectedTraderName === null ||
         item.trader_name === selectedTraderName;
       const questionMatch =
-        selectedQuestion === 'all' ||
-        selectedQuestion === null ||
-        item.question === selectedQuestion;
+        selectedQuestions.length === 0 ||
+        selectedQuestions.includes(item.question);
       const eventTitleMatch =
         selectedEventTitles.length === 0 ||
         selectedEventTitles.includes(item.event_title);
       return traderMatch && questionMatch && eventTitleMatch;
     });
-  }, [items, selectedTraderName, selectedQuestion, selectedEventTitles]);
+  }, [items, selectedTraderName, selectedQuestions, selectedEventTitles]);
 };
 
 const useBarChartData = (
@@ -308,11 +307,10 @@ export function TradersDashboard({
       return eventsParam ? eventsParam.split(',') : [];
     }
   );
-  const [selectedQuestion, setSelectedQuestion] = useState<string | null>(
-    () => {
-      return searchParams.get('question') || null;
-    }
-  );
+  const [selectedQuestion, setSelectedQuestion] = useState<string[]>(() => {
+    const questionParam = searchParams.get('question');
+    return questionParam ? questionParam.split(',') : [];
+  });
   const [initialTraderName, setInitialTraderName] =
     useState<string>('Loading...');
 
@@ -433,8 +431,32 @@ export function TradersDashboard({
   }, [items]);
 
   const getUniqueQuestions = useMemo(() => {
-    return Array.from(new Set(items.map((item) => item.question))).sort();
-  }, [items]);
+    if (selectedEventTitles.length === 0) {
+      // If no events selected, return all unique questions
+      return Array.from(new Set(items.map((item) => item.question))).sort();
+    }
+    // Filter questions to only those from selected events
+    return Array.from(
+      new Set(
+        items
+          .filter((item) => selectedEventTitles.includes(item.event_title))
+          .map((item) => item.question)
+      )
+    ).sort();
+  }, [items, selectedEventTitles]);
+
+  // When an event is selected, we should reset the selected question if it's no longer valid
+  useEffect(() => {
+    if (selectedQuestion.length > 0) {
+      const validQuestions = getUniqueQuestions;
+      const invalidQuestions = selectedQuestion.filter(
+        (question) => !validQuestions.includes(question)
+      );
+      if (invalidQuestions.length > 0) {
+        setSelectedQuestion(invalidQuestions);
+      }
+    }
+  }, [selectedEventTitles, getUniqueQuestions, selectedQuestion]);
 
   const updateUrlParams = useCallback(() => {
     const newSearchParams = new URLSearchParams(searchParams);
@@ -445,8 +467,8 @@ export function TradersDashboard({
       newSearchParams.delete('events');
     }
 
-    if (selectedQuestion) {
-      newSearchParams.set('question', selectedQuestion);
+    if (selectedQuestion.length > 0) {
+      newSearchParams.set('question', selectedQuestion.join(','));
     } else {
       newSearchParams.delete('question');
     }
@@ -481,8 +503,8 @@ export function TradersDashboard({
     setSelectedEventTitles(eventTitles);
   };
 
-  const handleQuestionSelect = (question: string | null) => {
-    setSelectedQuestion(question);
+  const handleQuestionSelect = (questions: string[]) => {
+    setSelectedQuestion(questions);
   };
 
   const currentValuePieChartData = usePieData(
@@ -623,7 +645,7 @@ export function TradersDashboard({
               <div>
                 <QuestionFilter
                   questions={getUniqueQuestions}
-                  selectedQuestion={selectedQuestion}
+                  selectedQuestions={selectedQuestion}
                   onSelect={handleQuestionSelect}
                 />
               </div>
@@ -702,12 +724,14 @@ export function TradersDashboard({
                     subtitle="Largest total realized and unrealized gains by market"
                     data={totalGainsBarChartData}
                     isLoss={false}
+                    selectedTraderName={selectedTraderName}
                   />
                   <BarChartCard
                     title="Top 10 Losses"
                     subtitle="Largest total realized and unrealized losses by market"
                     data={totalLossesBarChartData}
                     isLoss={true}
+                    selectedTraderName={selectedTraderName}
                   />
                 </div>
 

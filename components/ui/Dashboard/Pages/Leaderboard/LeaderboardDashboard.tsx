@@ -4,7 +4,13 @@ import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { SortingState } from '@tanstack/react-table';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardFooter
+} from '@/components/ui/Card';
 import { DataTable } from '@/components/ui/Dashboard/Charts/DataTable';
 import { Tables } from '@/types_db';
 import {
@@ -191,6 +197,14 @@ export function LeaderboardDashboard({
                     tableType="traderPnl"
                   />
                 </CardContent>
+                <CardFooter>
+                  <div className="text-xs">
+                    <i>
+                      Note: Traders must have invested at least $1,000 USD to be
+                      included.
+                    </i>
+                  </div>
+                </CardFooter>
               </Card>
             )}
           </div>

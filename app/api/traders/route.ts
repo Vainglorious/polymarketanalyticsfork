@@ -16,7 +16,9 @@ export async function POST(request: Request) {
       SELECT id trader_id, trader_name 
       FROM polymarket_traders
       WHERE trader_name ILIKE $1
-      LIMIT 10
+      and trader_name not like 'Anon (%'
+      ORDER BY trader_name ASC
+      LIMIT 25
     `;
 
     const result = await client.query(sqlQuery, [`%${query}%`]);

@@ -640,6 +640,7 @@ export function MarketsDashboard({
                     data={totalGainsBarChartData}
                     isLoss={false}
                     isMarketDashboard={true}
+                    selectedEventTitle={selectedEventTitle}
                   />
                   <BarChartCard
                     title="Top 10 Losers"
@@ -647,6 +648,7 @@ export function MarketsDashboard({
                     data={totalLossesBarChartData}
                     isLoss={true}
                     isMarketDashboard={true}
+                    selectedEventTitle={selectedEventTitle}
                   />
                 </div>
 

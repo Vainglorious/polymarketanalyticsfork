@@ -23,6 +23,8 @@ interface BarChartCardProps {
   isMarketDashboard?: boolean;
   isPercentage?: boolean;
   barColor?: string;
+  selectedTraderName?: string;
+  selectedEventTitle?: string;
 }
 
 export function BarChartCard({
@@ -32,7 +34,9 @@ export function BarChartCard({
   isLoss,
   isMarketDashboard = false,
   isPercentage = false,
-  barColor
+  barColor,
+  selectedTraderName,
+  selectedEventTitle
 }: BarChartCardProps) {
   const chartRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -53,30 +57,49 @@ export function BarChartCard({
 
       const header = document.createElement('div');
       header.style.display = 'flex';
-      header.style.alignItems = 'center';
-      header.style.justifyContent = 'flex-start';
-      header.style.marginBottom = '20px';
+      header.style.flexDirection = 'column';
       header.style.gap = '8px';
-      header.style.height = '32px';
+      header.style.marginBottom = '20px';
+
+      const logoContainer = document.createElement('div');
+      logoContainer.style.display = 'flex';
+      logoContainer.style.alignItems = 'center';
+      logoContainer.style.gap = '4px';
+      logoContainer.style.height = '16px';
 
       const logo = document.createElement('img');
       logo.src = '/polymarket.png';
-      logo.style.height = '24px';
+      logo.style.height = '12px';
       logo.style.width = 'auto';
       logo.style.display = 'block';
-      logo.style.marginTop = '2px';
+      logo.style.marginTop = '0px';
 
       const siteName = document.createElement('span');
       siteName.textContent = 'PolymarketAnalytics.com';
-      siteName.style.fontSize = '18px';
+      siteName.style.fontSize = '12px';
       siteName.style.fontWeight = 'bold';
       siteName.style.color = 'white';
       siteName.style.lineHeight = '24px';
       siteName.style.display = 'block';
       siteName.style.marginTop = '-15px';
 
-      header.appendChild(logo);
-      header.appendChild(siteName);
+      logoContainer.appendChild(logo);
+      logoContainer.appendChild(siteName);
+      header.appendChild(logoContainer);
+
+      if (selectedTraderName || selectedEventTitle) {
+        const subtitle = document.createElement('div');
+        subtitle.style.color = 'white';
+        subtitle.style.fontSize = '24px';
+        subtitle.style.fontWeight = 'bold';
+        subtitle.style.marginTop = '0px';
+        subtitle.style.marginBottom = '4px';
+        subtitle.style.textAlign = 'center';
+        subtitle.style.width = '100%';
+        subtitle.textContent = selectedTraderName || selectedEventTitle || '';
+        header.appendChild(subtitle);
+      }
+
       container.appendChild(header);
 
       const clone = cardRef.current.cloneNode(true) as HTMLElement;

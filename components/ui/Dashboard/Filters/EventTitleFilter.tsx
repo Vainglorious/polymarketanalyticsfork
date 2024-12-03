@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ChevronsUpDown, Check } from 'lucide-react';
+import { ChevronsUpDown, Check, X } from 'lucide-react';
 
 interface EventTitleFilterProps {
   eventTitles: string[];
@@ -50,18 +50,33 @@ const EventTitleFilter: React.FC<EventTitleFilterProps> = ({
     return selectedEventTitles.includes(title);
   };
 
+  const handleClear = (e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent dropdown from opening
+    onSelect([]);
+  };
+
   return (
     <div className="relative w-full bg-white">
       <button
         onClick={() => setShowDropdown(!showDropdown)}
         className="w-full p-2 border border-gray-300 rounded text-sm text-black flex justify-between items-center"
       >
-        {selectedEventTitles.length === 0
-          ? 'Select Events'
-          : selectedEventTitles.length === 1
-            ? selectedEventTitles[0]
-            : `${selectedEventTitles.length} Events Selected`}
-        <ChevronsUpDown className="h-4 w-4 opacity-50" />
+        <span className="truncate">
+          {selectedEventTitles.length === 0
+            ? 'Select Events'
+            : selectedEventTitles.length === 1
+              ? selectedEventTitles[0]
+              : `${selectedEventTitles.length} Events Selected`}
+        </span>
+        <div className="flex items-center gap-2">
+          {selectedEventTitles.length > 0 && (
+            <X
+              className="h-4 w-4 opacity-50 hover:opacity-100 cursor-pointer"
+              onClick={handleClear}
+            />
+          )}
+          <ChevronsUpDown className="h-4 w-4 opacity-50" />
+        </div>
       </button>
       {showDropdown && (
         <div
