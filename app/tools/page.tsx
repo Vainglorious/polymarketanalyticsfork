@@ -2,7 +2,7 @@ import { Link } from 'lucide-react';
 
 export default function DataToolsPage() {
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8 text-black">
+    <div className="max-w-6xl mx-auto px-4 py-8 text-black">
       <article className="space-y-8">
         <div className="text-center mb-12">
           <h1 className="text-5xl font-bold mb-4 bg-clip-text text-gray-800">
@@ -15,7 +15,7 @@ export default function DataToolsPage() {
         </div>
 
         {/* Tool Cards */}
-        <div className="grid gap-8 md:grid-cols-2">
+        <div className="grid gap-8 md:grid-cols-3">
           <div className="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 border border-gray-100">
             <img
               src="/screenshot_polymarket.jpeg"
@@ -384,6 +384,39 @@ export default function DataToolsPage() {
             <p className="text-gray-600 leading-relaxed">
               Analytics platform providing prediction market data, charts and
               optimal betting size calculations.
+            </p>
+          </div>
+
+          <div className="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 border border-gray-100">
+            <img
+              src="/screenshot_polytrader.jpeg"
+              alt="Polytrader"
+              className="w-full h-48 object-cover rounded-lg mb-4"
+            />
+            <h2 className="text-2xl font-semibold mb-2 text-gray-800">
+              Polytrader
+            </h2>
+            <div className="flex items-center space-x-2 mb-3">
+              <a
+                href="https://www.polytrader.ai/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-blue-600 transition-colors inline-flex items-center hover:underline"
+              >
+                <Link className="w-4 h-4" />
+              </a>
+              <a
+                href="https://twitter.com/polytraderAI"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-blue-600 transition-colors inline-flex items-center hover:underline"
+              >
+                <img src="/twitter.svg" alt="Twitter" className="w-4 h-4" />
+              </a>
+            </div>
+            <p className="text-gray-600 leading-relaxed">
+              AI-powered analytics platform that provides market sentiment
+              analysis and actionable insights for Polymarket traders.
             </p>
           </div>
         </div>
