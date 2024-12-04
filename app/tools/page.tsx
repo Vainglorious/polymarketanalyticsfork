@@ -387,7 +387,7 @@ export default function DataToolsPage() {
             </p>
           </div>
 
-          <div className="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 border border-gray-100">
+          {/* <div className="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 border border-gray-100">
             <img
               src="/screenshot_polytrader.jpeg"
               alt="Polytrader"
@@ -418,7 +418,7 @@ export default function DataToolsPage() {
               AI-powered analytics platform that provides market sentiment
               analysis and actionable insights for Polymarket traders.
             </p>
-          </div>
+          </div> */}
         </div>
       </article>
     </div>
