@@ -26,7 +26,7 @@ interface Props {
   initialTraderId?: string;
 }
 
-const DEFAULT_TRADER_ID = '0x1f2dd6d473f3e824cd2f8a89d9c69fb96f6ad0cf';
+const DEFAULT_TRADER_ID = '0x7c3db723f1d4d8cb9c550095203b686cb11e5c6b';
 
 export default function Traders({
   user,

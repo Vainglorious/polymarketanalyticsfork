@@ -583,12 +583,12 @@ export function TradersDashboard({
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <a
-                    href={`/?trader=0x1f2dd6d473f3e824cd2f8a89d9c69fb96f6ad0cf`}
+                    href={`/?trader=0x7c3db723f1d4d8cb9c550095203b686cb11e5c6b`}
                     className="inline-block px-4 py-2 text-white rounded text-sm font-light whitespace-nowrap"
                     style={{ backgroundColor: '#1d2b39' }}
                     rel="noopener noreferrer"
                   >
-                    Trump Whale
+                    Car
                   </a>
                   <a
                     href={`/?trader=0x9d84ce0306f8551e02efef1680475fc0f1dc1344`}
@@ -596,7 +596,7 @@ export function TradersDashboard({
                     style={{ backgroundColor: '#1d2b39' }}
                     rel="noopener noreferrer"
                   >
-                    JustKen
+                    JustPunched
                   </a>
                   <a
                     href={`/?trader=0x3cf3e8d5427aed066a7a5926980600f6c3cf87b3`}
@@ -604,15 +604,7 @@ export function TradersDashboard({
                     style={{ backgroundColor: '#1d2b39' }}
                     rel="noopener noreferrer"
                   >
-                    50-Pence
-                  </a>
-                  <a
-                    href={`/?trader=0x59ce25a63a7b4f3d03f25976f9cb3b2625f5cc34`}
-                    className="inline-block px-4 py-2 text-white rounded text-sm font-light whitespace-nowrap"
-                    style={{ backgroundColor: '#1d2b39' }}
-                    rel="noopener noreferrer"
-                  >
-                    Redegen
+                    Rueben
                   </a>
                   <a
                     href={`/?trader=0x44c1dfe43260c94ed4f1d00de2e1f80fb113ebc1`}

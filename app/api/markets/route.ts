@@ -1,7 +1,7 @@
 import { Pool } from 'pg';
 
-const postgresUrl = process.env.HYDRA_POSTGRES_URL
-  ? process.env.HYDRA_POSTGRES_URL
+const postgresUrl = process.env.GCP_POSTGRES_URL
+  ? process.env.GCP_POSTGRES_URL
   : (() => {
       throw new Error('POSTGRES_URL is not defined');
     })();
