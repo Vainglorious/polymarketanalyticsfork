@@ -281,6 +281,34 @@ const usePieData = (
   }, [filteredItems, valueType, isLoss]);
 };
 
+const getPolymarketPnL = async (address: string) => {
+  try {
+    const res = await fetch(`/api/polymarket-pnl?address=${address}`);
+    if (!res.ok) {
+      throw new Error(`Network response was not ok: ${res.statusText}`);
+    }
+    const data = await res.json();
+    return data.amount;
+  } catch (error) {
+    console.error('Error fetching Polymarket PnL:', error);
+    return null;
+  }
+};
+
+const getPolymarketValue = async (address: string) => {
+  try {
+    const res = await fetch(`/api/polymarket-value?address=${address}`);
+    if (!res.ok) {
+      throw new Error(`Network response was not ok: ${res.statusText}`);
+    }
+    const data = await res.json();
+    return data.amount;
+  } catch (error) {
+    console.error('Error fetching Polymarket value:', error);
+    return null;
+  }
+};
+
 export function TradersDashboard({
   subscription,
   products,
@@ -318,6 +346,9 @@ export function TradersDashboard({
     { id: 'overall_gain_usd', desc: true }
   ]);
 
+  const [polymarketPnL, setPolymarketPnL] = useState<number | null>(null);
+  const [polymarketValue, setPolymarketValue] = useState<number | null>(null);
+
   useEffect(() => {
     const fetchInitialTraderName = async () => {
       if (traderId) {
@@ -338,9 +369,7 @@ export function TradersDashboard({
     const fetchInitialData = async () => {
       setIsLoadingTraders(true);
       try {
-        const tradersData = await getTraders(
-          'Trump Whale (Fredi9999, PrincessCaro, Theo4, Michie)'
-        );
+        const tradersData = await getTraders('Car');
         setTraderNames(tradersData);
       } catch (error) {
         console.error('Error fetching initial trader data:', error);
@@ -365,6 +394,28 @@ export function TradersDashboard({
       fetchData(traderId);
     }
   }, [traderId]);
+
+  useEffect(() => {
+    const fetchPolymarketPnL = async () => {
+      if (selectedTraderId) {
+        const pnl = await getPolymarketPnL(selectedTraderId);
+        setPolymarketPnL(pnl);
+      }
+    };
+
+    fetchPolymarketPnL();
+  }, [selectedTraderId]);
+
+  useEffect(() => {
+    const fetchPolymarketValue = async () => {
+      if (selectedTraderId) {
+        const value = await getPolymarketValue(selectedTraderId);
+        setPolymarketValue(value);
+      }
+    };
+
+    fetchPolymarketValue();
+  }, [selectedTraderId]);
 
   const fetchData = async (id: string) => {
     console.log('Fetching data for trader:', id);
@@ -473,7 +524,7 @@ export function TradersDashboard({
       newSearchParams.delete('question');
     }
 
-    if (traderId && traderId !== '0x1f2dd6d473f3e824cd2f8a89d9c69fb96f6ad0cf') {
+    if (traderId && traderId !== '0x7c3db723f1d4d8cb9c550095203b686cb11e5c6b') {
       newSearchParams.set('trader', traderId);
     } else {
       newSearchParams.delete('trader');
@@ -650,21 +701,50 @@ export function TradersDashboard({
               <>
                 {/* Summary Numbers */}
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
-                  <SummaryCard
-                    title="Total Current Value"
-                    icon={DollarSign}
-                    value={`$${Math.round(
-                      filteredItems.reduce((sum, item) => {
-                        const value = parseFloat(
-                          (item.current_value ?? 0).toString()
-                        );
-                        return sum + (isNaN(value) ? 0 : value);
-                      }, 0)
-                    ).toLocaleString(undefined, {
-                      minimumFractionDigits: 0,
-                      maximumFractionDigits: 0
-                    })}`}
-                  />
+                  <div className="relative">
+                    <SummaryCard
+                      title="Total Current Value"
+                      icon={DollarSign}
+                      value={`$${Math.round(
+                        filteredItems.reduce((sum, item) => {
+                          const value = parseFloat(
+                            (item.current_value ?? 0).toString()
+                          );
+                          return sum + (isNaN(value) ? 0 : value);
+                        }, 0)
+                      ).toLocaleString(undefined, {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0
+                      })}`}
+                    />
+                    {polymarketValue !== null && (
+                      <div className="mt-2 text-sm text-muted-foreground">
+                        <span className="text-muted-foreground italic text-xs">
+                          Official Polymarket Value: $
+                          {Math.round(polymarketValue).toLocaleString()}
+                        </span>
+                        {polymarketValue !== 0 && (
+                          <span className="ml-2 text-xs text-muted-foreground italic">
+                            (
+                            {(
+                              (filteredItems.reduce(
+                                (sum, item) =>
+                                  sum +
+                                  (parseFloat(
+                                    (item.current_value ?? 0).toString()
+                                  ) || 0),
+                                0
+                              ) /
+                                polymarketValue -
+                                1) *
+                              100
+                            ).toFixed(1)}
+                            % diff)
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
                   <SummaryCard
                     title="Total Current Shares"
                     icon={CalculatorIcon}
@@ -680,15 +760,34 @@ export function TradersDashboard({
                       maximumFractionDigits: 0
                     })}
                   />
-                  <SummaryCard
-                    title="Overall PnL"
-                    icon={DollarSign}
-                    value={`$${totalGains.toLocaleString(undefined, {
-                      minimumFractionDigits: 0,
-                      maximumFractionDigits: 0
-                    })}`}
-                    isGain={totalGains > 0}
-                  />
+                  <div className="relative">
+                    <SummaryCard
+                      title="Overall PnL"
+                      icon={DollarSign}
+                      value={`$${totalGains.toLocaleString(undefined, {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0
+                      })}`}
+                      isGain={totalGains > 0}
+                    />
+                    {polymarketPnL !== null && (
+                      <div className="mt-2 text-sm text-muted-foreground">
+                        <span className="text-muted-foreground italic text-xs">
+                          Official Polymarket PnL: $
+                          {Math.round(polymarketPnL).toLocaleString()}
+                        </span>
+                        {polymarketPnL !== 0 && (
+                          <span className="ml-2 text-xs text-muted-foreground italic">
+                            (
+                            {((totalGains / polymarketPnL - 1) * 100).toFixed(
+                              1
+                            )}
+                            % diff)
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 {/* Add Realized Gains Pie Chart */}

@@ -1,29 +1,37 @@
-import { Pool } from 'pg';
+import { createClient } from '@clickhouse/client';
 
-const postgresUrl = process.env.GCP_POSTGRES_URL
-  ? process.env.GCP_POSTGRES_URL
+const clickhouseUrl = process.env.CLICKHOUSE_URL
+  ? process.env.CLICKHOUSE_URL
   : (() => {
-      throw new Error('POSTGRES_URL is not defined');
+      throw new Error('CLICKHOUSE_URL is not defined');
     })();
 
-const pool = new Pool({ connectionString: postgresUrl });
+const client = createClient({
+  url: clickhouseUrl,
+  username: process.env.CLICKHOUSE_USER,
+  password: process.env.CLICKHOUSE_PASSWORD,
+  database: process.env.CLICKHOUSE_DB
+});
 
 export async function POST(request: Request) {
-  const client = await pool.connect();
   try {
     const query = `
       SELECT 
-        trader,
+        trader_id trader,
         trader_name,
-        overall_gain_usd,
+        overall_gain overall_gain_usd,
         total_positions,
         active_positions,
         total_current_value
-      FROM v_polymarket_pnl_leaderboard
+      FROM polymarket_pnl_leaderboard_v
     `;
 
-    const result = await client.query(query);
-    const trader_pnl_data = result.rows;
+    const result = await client.query({
+      query,
+      format: 'JSONEachRow'
+    });
+
+    const trader_pnl_data = await result.json();
 
     return Response.json({ data: trader_pnl_data });
   } catch (error) {
@@ -32,7 +40,5 @@ export async function POST(request: Request) {
       { error: 'An error occurred while fetching data' },
       { status: 500 }
     );
-  } finally {
-    client.release();
   }
 }

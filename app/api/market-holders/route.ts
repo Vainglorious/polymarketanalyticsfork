@@ -1,75 +1,116 @@
-import { Pool } from 'pg';
+import { createClient } from '@clickhouse/client';
 
-const postgresUrl = process.env.GCP_POSTGRES_URL
-  ? process.env.GCP_POSTGRES_URL
+const clickhouseUrl = process.env.CLICKHOUSE_URL
+  ? process.env.CLICKHOUSE_URL
   : (() => {
-      throw new Error('POSTGRES_URL is not defined');
+      throw new Error('CLICKHOUSE_URL is not defined');
     })();
 
-const pool = new Pool({ connectionString: postgresUrl });
+const client = createClient({
+  url: clickhouseUrl,
+  username: process.env.CLICKHOUSE_USER,
+  password: process.env.CLICKHOUSE_PASSWORD,
+  database: process.env.CLICKHOUSE_DB
+});
+
+interface MarketHolder {
+  event_id: string;
+  event_title: string;
+  question: string;
+  total_current_shares: string;
+  total_traders: number;
+  trader?: string;
+  trader_name?: string;
+  holder_shares?: string;
+  rank?: number;
+}
 
 export async function POST(request: Request) {
-  const client = await pool.connect();
   try {
     const { event_id } = await request.json();
 
-    // First query to get totals
-    const totalQuery = `
-      select event_id, event_title, question, sum(current_shares) total_current_shares, count(distinct trader) total_traders
-      from v_polymarket_trader_positions
-      where current_shares > 0
-      and event_id = $1
-      group by 1,2,3
-    `;
-
-    // Second query to get individual holder data
-    const holdersQuery = `
-      WITH RankedHolders AS (
+    // Query to get totals and top holders in one go
+    const sqlQuery = `
+      WITH total_stats AS (
         SELECT 
-          event_id, 
-          event_title, 
-          question, 
-          trader, 
-          trader_name, 
-          sum(current_shares) total_current_shares,
-          ROW_NUMBER() OVER (PARTITION BY question ORDER BY sum(current_shares) DESC) as rank
-        FROM v_polymarket_trader_positions
+          event_id,
+          event_title,
+          question,
+          sum(current_shares) as total_current_shares,
+          count(DISTINCT trader_id) as total_traders
+        FROM polymarket_trader_pnl_current_v
         WHERE current_shares > 0
-        AND event_id = $1
-        GROUP BY 1,2,3,4,5
+        AND event_id = '${event_id}'
+        GROUP BY event_id, event_title, question
+      ),
+      holder_stats AS (
+        SELECT 
+          event_id,
+          event_title,
+          question,
+          trader_id trader,
+          trader_name,
+          sum(current_shares) as total_current_shares
+        FROM polymarket_trader_pnl_current_v
+        WHERE current_shares > 0
+        AND event_id = '${event_id}'
+        GROUP BY event_id, event_title, question, trader_id, trader_name
+      ),
+      ranked_holders AS (
+        SELECT 
+          *,
+          ROW_NUMBER() OVER (PARTITION BY question ORDER BY total_current_shares DESC) as rank
+        FROM holder_stats
       )
-      SELECT * FROM RankedHolders 
-      WHERE rank <= 10
+      SELECT 
+        t.event_id,
+        t.event_title,
+        t.question,
+        t.total_current_shares,
+        t.total_traders,
+        r.trader,
+        r.trader_name,
+        r.total_current_shares as holder_shares,
+        r.rank
+      FROM total_stats t
+      LEFT JOIN ranked_holders r ON t.question = r.question
+      WHERE r.rank <= 10
+      ORDER BY t.question, r.rank
     `;
 
-    const [totalsResult, holdersResult] = await Promise.all([
-      client.query(totalQuery, [event_id]),
-      client.query(holdersQuery, [event_id])
-    ]);
+    const result = await client.query({
+      query: sqlQuery,
+      format: 'JSONEachRow'
+    });
+
+    const rows = (await result.json()) as MarketHolder[];
 
     // Process and combine the data
-    const processedData = totalsResult.rows.map((totalRow) => {
-      const relevantHolders = holdersResult.rows
-        .filter((holder) => holder.question === totalRow.question)
-        .map((holder) => ({
-          trader: holder.trader_name,
-          shares: Number(holder.total_current_shares),
-          percentage:
-            (Number(holder.total_current_shares) /
-              Number(totalRow.total_current_shares)) *
-            100
-        }))
-        .sort((a, b) => b.percentage - a.percentage)
-        .slice(0, 5);
+    const processedData = Object.values(
+      rows.reduce((acc: any, row: any) => {
+        if (!acc[row.question]) {
+          acc[row.question] = {
+            question: row.question,
+            event_title: row.event_title,
+            total_shares: Number(row.total_current_shares),
+            unique_traders: Number(row.total_traders),
+            holders: []
+          };
+        }
 
-      return {
-        question: totalRow.question,
-        event_title: totalRow.event_title,
-        total_shares: Number(totalRow.total_current_shares),
-        unique_traders: Number(totalRow.total_traders),
-        holders: relevantHolders
-      };
-    });
+        if (row.trader) {
+          acc[row.question].holders.push({
+            trader: row.trader_name,
+            shares: Number(row.holder_shares),
+            percentage:
+              (Number(row.holder_shares) / Number(row.total_current_shares)) *
+              100
+          });
+        }
+
+        return acc;
+      }, {})
+    );
 
     return Response.json({ data: processedData });
   } catch (error) {
@@ -78,7 +119,5 @@ export async function POST(request: Request) {
       { error: 'An error occurred while fetching data' },
       { status: 500 }
     );
-  } finally {
-    client.release();
   }
 }
