@@ -53,6 +53,7 @@ interface TopHolder {
   unique_traders: number;
   holders: Array<{
     trader: string;
+    trader_id: string;
     shares: number;
     percentage: number;
   }>;
@@ -471,8 +472,8 @@ export function MarketsDashboard({
   }) => {
     const chartData = data.map((item) => ({
       trader: item.trader,
-      value: item.percentage,
-      trader_id: item.trader_id
+      trader_id: item.trader_id,
+      value: item.percentage
     }));
 
     return (
@@ -675,8 +676,10 @@ export function MarketsDashboard({
                             >
                               <TopHoldersBarChart
                                 data={position.holders.map((holder) => ({
-                                  ...holder,
-                                  trader_id: holder.trader
+                                  trader: holder.trader,
+                                  trader_id: holder.trader_id,
+                                  shares: holder.shares,
+                                  percentage: holder.percentage
                                 }))}
                                 question={position.question}
                                 position={position.event_title}
