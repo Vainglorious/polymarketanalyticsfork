@@ -283,7 +283,13 @@ const usePieData = (
 
 const getPolymarketPnL = async (address: string) => {
   try {
-    const res = await fetch(`/api/polymarket-pnl?address=${address}`);
+    const res = await fetch(`/api/polymarket-pnl?address=${address}`, {
+      cache: 'no-store',
+      headers: {
+        'Cache-Control': 'no-cache',
+        Pragma: 'no-cache'
+      }
+    });
     if (!res.ok) {
       throw new Error(`Network response was not ok: ${res.statusText}`);
     }
@@ -297,7 +303,13 @@ const getPolymarketPnL = async (address: string) => {
 
 const getPolymarketValue = async (address: string) => {
   try {
-    const res = await fetch(`/api/polymarket-value?address=${address}`);
+    const res = await fetch(`/api/polymarket-value?address=${address}`, {
+      cache: 'no-store',
+      headers: {
+        'Cache-Control': 'no-cache',
+        Pragma: 'no-cache'
+      }
+    });
     if (!res.ok) {
       throw new Error(`Network response was not ok: ${res.statusText}`);
     }
@@ -396,37 +408,31 @@ export function TradersDashboard({
   }, [traderId]);
 
   useEffect(() => {
-    const fetchPolymarketPnL = async () => {
-      if (selectedTraderId) {
-        const pnl = await getPolymarketPnL(selectedTraderId);
-        setPolymarketPnL(pnl);
-      }
+    return () => {
+      setPolymarketPnL(null);
+      setPolymarketValue(null);
     };
-
-    fetchPolymarketPnL();
-  }, [selectedTraderId]);
-
-  useEffect(() => {
-    const fetchPolymarketValue = async () => {
-      if (selectedTraderId) {
-        const value = await getPolymarketValue(selectedTraderId);
-        setPolymarketValue(value);
-      }
-    };
-
-    fetchPolymarketValue();
-  }, [selectedTraderId]);
+  }, [traderId]);
 
   const fetchData = async (id: string) => {
     console.log('Fetching data for trader:', id);
     setIsLoadingMarkets(true);
     try {
-      const data = await getData(id);
+      const [data, pnl, value] = await Promise.all([
+        getData(id),
+        getPolymarketPnL(id),
+        getPolymarketValue(id)
+      ]);
+
       setItems(data.data || []);
       setSelectedTraderName(data.trader_name || 'Unknown Trader');
+      setPolymarketPnL(pnl);
+      setPolymarketValue(value);
     } catch (error) {
-      console.error('Error fetching market data:', error);
+      console.error('Error fetching data:', error);
       setItems([]);
+      setPolymarketPnL(null);
+      setPolymarketValue(null);
     } finally {
       setIsLoadingMarkets(false);
     }

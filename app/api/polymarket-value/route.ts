@@ -10,7 +10,14 @@ export async function GET(request: Request) {
 
   try {
     const response = await fetch(
-      `https://data-api.polymarket.com/value?user=${address}`
+      `https://data-api.polymarket.com/value?user=${address}`,
+      {
+        cache: 'no-store',
+        headers: {
+          'Cache-Control': 'no-cache',
+          Pragma: 'no-cache'
+        }
+      }
     );
 
     if (!response.ok) {
@@ -18,9 +25,21 @@ export async function GET(request: Request) {
     }
 
     const data = await response.json();
-    return NextResponse.json({
-      amount: Math.round(data[0]?.value || 0)
-    });
+    console.log(data);
+
+    return NextResponse.json(
+      {
+        amount: Math.round(data[0]?.value || 0)
+      },
+      {
+        headers: {
+          'Cache-Control':
+            'no-store, no-cache, must-revalidate, proxy-revalidate',
+          Pragma: 'no-cache',
+          Expires: '0'
+        }
+      }
+    );
   } catch (error) {
     console.error('Error fetching from Polymarket API:', error);
     return NextResponse.json(

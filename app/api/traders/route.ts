@@ -16,7 +16,6 @@ const client = createClient({
 export async function POST(request: Request) {
   const { query } = await request.json();
   try {
-    console.log(query);
     const sqlQuery = `
       SELECT trader_id, trader_name 
       FROM polymarket_traders
