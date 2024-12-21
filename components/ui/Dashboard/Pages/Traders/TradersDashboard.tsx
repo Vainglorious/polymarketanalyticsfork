@@ -709,6 +709,34 @@ export function TradersDashboard({
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
                   <div className="relative">
                     <SummaryCard
+                      title="Overall PnL"
+                      icon={DollarSign}
+                      value={`$${totalGains.toLocaleString(undefined, {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0
+                      })}`}
+                      isGain={totalGains > 0}
+                    />
+                    {polymarketPnL !== null && (
+                      <div className="mt-2 text-sm text-muted-foreground">
+                        <span className="text-muted-foreground italic text-xs">
+                          Official Polymarket PnL: $
+                          {Math.round(polymarketPnL).toLocaleString()}
+                        </span>
+                        {polymarketPnL !== 0 && (
+                          <span className="ml-2 text-xs text-muted-foreground italic">
+                            (
+                            {((totalGains / polymarketPnL - 1) * 100).toFixed(
+                              1
+                            )}
+                            % diff)
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <SummaryCard
                       title="Total Current Value"
                       icon={DollarSign}
                       value={`$${Math.round(
@@ -751,52 +779,31 @@ export function TradersDashboard({
                       </div>
                     )}
                   </div>
-                  <SummaryCard
-                    title="Total Current Shares"
-                    icon={CalculatorIcon}
-                    value={Math.round(
-                      filteredItems.reduce((sum, item) => {
-                        const shares = parseFloat(
-                          (item.current_shares ?? 0).toString()
-                        );
-                        return sum + (isNaN(shares) ? 0 : shares);
-                      }, 0)
-                    ).toLocaleString(undefined, {
-                      minimumFractionDigits: 0,
-                      maximumFractionDigits: 0
-                    })}
-                  />
                   <div className="relative">
                     <SummaryCard
-                      title="Overall PnL"
-                      icon={DollarSign}
-                      value={`$${totalGains.toLocaleString(undefined, {
+                      title="Total Current Shares"
+                      icon={CalculatorIcon}
+                      value={Math.round(
+                        filteredItems.reduce((sum, item) => {
+                          const shares = parseFloat(
+                            (item.current_shares ?? 0).toString()
+                          );
+                          return sum + (isNaN(shares) ? 0 : shares);
+                        }, 0)
+                      ).toLocaleString(undefined, {
                         minimumFractionDigits: 0,
                         maximumFractionDigits: 0
-                      })}`}
-                      isGain={totalGains > 0}
+                      })}
                     />
-                    {polymarketPnL !== null && (
-                      <div className="mt-2 text-sm text-muted-foreground">
-                        <span className="text-muted-foreground italic text-xs">
-                          Official Polymarket PnL: $
-                          {Math.round(polymarketPnL).toLocaleString()}
-                        </span>
-                        {polymarketPnL !== 0 && (
-                          <span className="ml-2 text-xs text-muted-foreground italic">
-                            (
-                            {((totalGains / polymarketPnL - 1) * 100).toFixed(
-                              1
-                            )}
-                            % diff)
-                          </span>
-                        )}
-                      </div>
-                    )}
+                    <div className="mt-2 text-sm text-muted-foreground invisible">
+                      <span className="text-muted-foreground italic text-xs">
+                        Placeholder for alignment
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                {/* Add Realized Gains Pie Chart */}
+                {/* Pie Charts */}
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
                   <PieChartCard
                     title="Current Value by Position"

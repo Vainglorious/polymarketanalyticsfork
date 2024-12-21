@@ -144,7 +144,7 @@ const useBarChartData = (
       .map(([trader_name, { value, trader_id }]) => ({
         trader: trader_name,
         value: Number(value.toFixed(2)),
-        trader_id
+        trader_id: trader_id
       }));
 
     const losses = sortedData
@@ -153,7 +153,7 @@ const useBarChartData = (
       .map(([trader_name, { value, trader_id }]) => ({
         trader: trader_name,
         value: Number(Math.abs(value).toFixed(2)),
-        trader_id
+        trader_id: trader_id
       }));
 
     return { gains, losses };
@@ -187,7 +187,7 @@ const useTotalGainsLossesBarChartData = (filteredItems: Item[]) => {
       .map(([trader_name, { value, trader_id }]) => ({
         trader: trader_name,
         value: Number(value.toFixed(2)),
-        trader_id
+        trader_id: trader_id
       }));
 
     const losses = sortedData
@@ -196,7 +196,7 @@ const useTotalGainsLossesBarChartData = (filteredItems: Item[]) => {
       .map(([trader_name, { value, trader_id }]) => ({
         trader: trader_name,
         value: Number(Math.abs(value).toFixed(2)),
-        trader_id
+        trader_id: trader_id
       }));
 
     return { gains, losses };
@@ -458,7 +458,12 @@ export function MarketsDashboard({
     totalShares,
     uniqueTraders
   }: {
-    data: { trader: string; shares: number; percentage: number }[];
+    data: {
+      trader: string;
+      trader_id: string;
+      shares: number;
+      percentage: number;
+    }[];
     question: string;
     position: string;
     totalShares: number;
@@ -467,7 +472,7 @@ export function MarketsDashboard({
     const chartData = data.map((item) => ({
       trader: item.trader,
       value: item.percentage,
-      trader_id: ''
+      trader_id: item.trader_id
     }));
 
     return (
@@ -669,7 +674,10 @@ export function MarketsDashboard({
                               }
                             >
                               <TopHoldersBarChart
-                                data={position.holders}
+                                data={position.holders.map((holder) => ({
+                                  ...holder,
+                                  trader_id: holder.trader
+                                }))}
                                 question={position.question}
                                 position={position.event_title}
                                 totalShares={position.total_shares}

@@ -19,6 +19,7 @@ import {
 } from '@/components/ui/Dashboard/Pages/Leaderboard/LeaderboardColumns';
 import TraderFilter from '@/components/ui/Dashboard/Filters/TraderFilter';
 import { Citations } from '@/components/ui/Dashboard/Common/Citations';
+import SearchBar from '@/components/ui/Dashboard/Filters/SearchBar';
 
 type Price = Tables<'prices'>;
 
@@ -45,6 +46,24 @@ type ExtendedTraderPnlItem = TraderPnlItem & {
   rank: number;
 };
 
+const getTraders = async (query: string) => {
+  const res = await fetch('/api/traders', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ query })
+  });
+  if (!res.ok) {
+    throw new Error(`Network response was not ok: ${res.statusText}`);
+  }
+  const data = await res.json();
+  return data.data.map((item: { trader_name: string; trader_id: string }) => ({
+    trader_name: item.trader_name,
+    trader_id: item.trader_id
+  }));
+};
+
 export function LeaderboardDashboard({
   subscription,
   products,
@@ -67,6 +86,11 @@ export function LeaderboardDashboard({
   const [selectedTrader, setSelectedTrader] = useState<string | null>(
     () => searchParams.get('trader') || null
   );
+
+  const [traderNames, setTraderNames] = useState<
+    Array<{ trader_name: string; trader_id: string }>
+  >([]);
+  const [isLoadingTraders, setIsLoadingTraders] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -119,12 +143,28 @@ export function LeaderboardDashboard({
     return Array.from(uniqueTraders);
   }, [traderPnlItems]);
 
+  const handleSearch = useCallback(async (query: string) => {
+    if (query.length >= 3) {
+      setIsLoadingTraders(true);
+      try {
+        const tradersData = await getTraders(query);
+        setTraderNames(tradersData);
+      } catch (error) {
+        console.error('Error fetching traders:', error);
+      } finally {
+        setIsLoadingTraders(false);
+      }
+    } else {
+      setTraderNames([]);
+    }
+  }, []);
+
   const handleTraderSelect = useCallback(
-    (trader: string | null) => {
-      setSelectedTrader(trader);
+    (traderName: string, traderId: string) => {
+      setSelectedTrader(traderName);
       const newSearchParams = new URLSearchParams(searchParams);
-      if (trader) {
-        newSearchParams.set('trader', trader);
+      if (traderName) {
+        newSearchParams.set('trader', traderName);
       } else {
         newSearchParams.delete('trader');
       }
@@ -171,11 +211,20 @@ export function LeaderboardDashboard({
             {/* Add Trader Filter */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
               <div>
-                <TraderFilter
-                  traders={traders}
-                  selectedTrader={selectedTrader}
-                  onSelect={handleTraderSelect}
-                />
+                <div className="flex items-center gap-2">
+                  <label className="text-sm font-medium text-gray-700 whitespace-nowrap">
+                    Traders:
+                  </label>
+                  <SearchBar
+                    onSearch={handleSearch}
+                    onSelect={handleTraderSelect}
+                    isLoading={isLoadingTraders}
+                    traders={traderNames}
+                    isSubscribed={true}
+                    selectedTraderName={selectedTrader || ''}
+                    isHomePage={false}
+                  />
+                </div>
               </div>
             </div>
 

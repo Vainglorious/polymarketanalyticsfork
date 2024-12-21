@@ -48,7 +48,7 @@ export async function POST(request: Request) {
           event_id,
           event_title,
           question,
-          trader_id trader,
+          trader_id,
           trader_name,
           sum(current_shares) as total_current_shares
         FROM polymarket_trader_pnl_current_v
@@ -68,7 +68,7 @@ export async function POST(request: Request) {
         t.question,
         t.total_current_shares,
         t.total_traders,
-        r.trader,
+        r.trader_id,
         r.trader_name,
         r.total_current_shares as holder_shares,
         r.rank
@@ -98,9 +98,10 @@ export async function POST(request: Request) {
           };
         }
 
-        if (row.trader) {
+        if (row.trader_id) {
           acc[row.question].holders.push({
             trader: row.trader_name,
+            trader_id: row.trader_id,
             shares: Number(row.holder_shares),
             percentage:
               (Number(row.holder_shares) / Number(row.total_current_shares)) *
