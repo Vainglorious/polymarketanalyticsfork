@@ -16,6 +16,7 @@ import PieChartCard from '@/components/ui/Dashboard/Charts/PieChartCard';
 import { ChartConfig } from '@/components/ui/Chart';
 import { BarChartCard } from '@/components/ui/Dashboard/Charts/BarChartCard';
 import { Citations } from '@/components/ui/Dashboard/Common/Citations';
+import { LineChartCard } from '@/components/ui/Dashboard/Charts/LineChartCard';
 
 type Price = Tables<'prices'>;
 
@@ -321,6 +322,31 @@ const getPolymarketValue = async (address: string) => {
   }
 };
 
+interface PnLDataPoint {
+  dt: string;
+  daily_pnl_usd: number;
+}
+
+const getTraderPnLHistory = async (traderId: string) => {
+  try {
+    const res = await fetch('/api/trader-pnl-history', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ trader_id: traderId })
+    });
+    if (!res.ok) {
+      throw new Error(`Network response was not ok: ${res.statusText}`);
+    }
+    const data = await res.json();
+    return data.data;
+  } catch (error) {
+    console.error('Error fetching PnL history:', error);
+    return [];
+  }
+};
+
 export function TradersDashboard({
   subscription,
   products,
@@ -360,6 +386,7 @@ export function TradersDashboard({
 
   const [polymarketPnL, setPolymarketPnL] = useState<number | null>(null);
   const [polymarketValue, setPolymarketValue] = useState<number | null>(null);
+  const [pnlHistory, setPnlHistory] = useState<PnLDataPoint[]>([]);
 
   useEffect(() => {
     const fetchInitialTraderName = async () => {
@@ -418,21 +445,24 @@ export function TradersDashboard({
     console.log('Fetching data for trader:', id);
     setIsLoadingMarkets(true);
     try {
-      const [data, pnl, value] = await Promise.all([
+      const [data, pnl, value, history] = await Promise.all([
         getData(id),
         getPolymarketPnL(id),
-        getPolymarketValue(id)
+        getPolymarketValue(id),
+        getTraderPnLHistory(id)
       ]);
 
       setItems(data.data || []);
       setSelectedTraderName(data.trader_name || 'Unknown Trader');
       setPolymarketPnL(pnl);
       setPolymarketValue(value);
+      setPnlHistory(history);
     } catch (error) {
       console.error('Error fetching data:', error);
       setItems([]);
       setPolymarketPnL(null);
       setPolymarketValue(null);
+      setPnlHistory([]);
     } finally {
       setIsLoadingMarkets(false);
     }
@@ -700,9 +730,16 @@ export function TradersDashboard({
               </div>
             </div>
             {isLoadingMarkets ? (
-              <div className="flex justify-center items-center h-64">
-                <Loader2 className="h-32 w-32 animate-spin text-blue-500" />
-              </div>
+              <>
+                <div className="flex justify-center items-center">
+                  <Loader2 className="h-32 w-32 animate-spin text-blue-500" />
+                </div>
+                <div className="flex justify-center items-center">
+                  <p className="text-md text-muted-foreground font-light my-4 text-black italic">
+                    Chill for ~10 seconds...
+                  </p>
+                </div>
+              </>
             ) : (
               <>
                 {/* Summary Numbers */}
@@ -805,6 +842,15 @@ export function TradersDashboard({
 
                 {/* Pie Charts */}
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
+                  {/* PnL History Chart */}
+                  <div className="col-span-2 mb-6">
+                    <LineChartCard
+                      title="Historical PnL"
+                      subtitle="Estimated profit and loss by day over time"
+                      data={pnlHistory}
+                    />
+                  </div>
+
                   <PieChartCard
                     title="Current Value by Position"
                     icon={DollarSign}
