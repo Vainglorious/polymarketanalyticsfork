@@ -83,6 +83,39 @@ export default function DataToolsPage() {
 
           <div className="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 border border-gray-100">
             <img
+              src="/screenshot_polytrader.jpeg"
+              alt="Polytrader"
+              className="w-full h-48 object-cover rounded-lg mb-4"
+            />
+            <h2 className="text-2xl font-semibold mb-2 text-gray-800">
+              Polytrader
+            </h2>
+            <div className="flex items-center space-x-2 mb-3">
+              <a
+                href="https://www.polytrader.ai/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-blue-600 transition-colors inline-flex items-center hover:underline"
+              >
+                <Link className="w-4 h-4" />
+              </a>
+              <a
+                href="https://twitter.com/polytraderAI"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-blue-600 transition-colors inline-flex items-center hover:underline"
+              >
+                <img src="/twitter.svg" alt="Twitter" className="w-4 h-4" />
+              </a>
+            </div>
+            <p className="text-gray-600 leading-relaxed">
+              AI-powered analytics platform that provides market sentiment
+              analysis and actionable insights for Polymarket traders.
+            </p>
+          </div>
+
+          <div className="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 border border-gray-100">
+            <img
               src="/screenshot_parsec.jpeg"
               alt="Parsec Dashboard"
               className="w-full h-48 object-cover rounded-lg mb-4"
@@ -386,39 +419,6 @@ export default function DataToolsPage() {
               optimal betting size calculations.
             </p>
           </div>
-
-          {/* <div className="bg-white p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 border border-gray-100">
-            <img
-              src="/screenshot_polytrader.jpeg"
-              alt="Polytrader"
-              className="w-full h-48 object-cover rounded-lg mb-4"
-            />
-            <h2 className="text-2xl font-semibold mb-2 text-gray-800">
-              Polytrader
-            </h2>
-            <div className="flex items-center space-x-2 mb-3">
-              <a
-                href="https://www.polytrader.ai/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-blue-600 transition-colors inline-flex items-center hover:underline"
-              >
-                <Link className="w-4 h-4" />
-              </a>
-              <a
-                href="https://twitter.com/polytraderAI"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-blue-600 transition-colors inline-flex items-center hover:underline"
-              >
-                <img src="/twitter.svg" alt="Twitter" className="w-4 h-4" />
-              </a>
-            </div>
-            <p className="text-gray-600 leading-relaxed">
-              AI-powered analytics platform that provides market sentiment
-              analysis and actionable insights for Polymarket traders.
-            </p>
-          </div> */}
         </div>
       </article>
     </div>
