@@ -1,5 +1,4 @@
 import { Suspense } from 'react';
-import Markets from '@/components/ui/Dashboard/Pages/Markets/Markets';
 import { createClient } from '@/utils/supabase/server';
 import {
   getProducts,
@@ -7,16 +6,12 @@ import {
   getUser
 } from '@/utils/supabase/queries';
 import { Loader2 } from 'lucide-react';
+import { Markets } from '@/components/ui/Dashboard/Pages/Markets/Markets';
 import { Metadata, ResolvingMetadata } from 'next';
 
 type Props = {
   params: { id: string };
   searchParams: { [key: string]: string | string[] | undefined };
-};
-
-type MarketData = {
-  event_title: string;
-  // Add other properties as needed
 };
 
 export async function generateMetadata(
@@ -31,7 +26,7 @@ export async function generateMetadata(
   };
 }
 
-async function fetchMarketData(id: string): Promise<MarketData> {
+async function fetchMarketData(id: string): Promise<{ event_title: string }> {
   // Implement this function to fetch real market data
   return {
     event_title: `Market ${id}`
@@ -53,9 +48,8 @@ export default async function MarketPage({
   return (
     <Suspense fallback={<Loader2 className="h-32 w-32 animate-spin" />}>
       <Markets
-        user={user}
-        products={products ?? []}
         subscription={subscription}
+        products={products ?? []}
         eventId={params.id}
       />
     </Suspense>

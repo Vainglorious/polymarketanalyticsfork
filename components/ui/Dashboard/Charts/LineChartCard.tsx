@@ -61,12 +61,30 @@ export function LineChartCard({ title, subtitle, data }: LineChartCardProps) {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  // Add this new function to handle responsive formatting
+  const getResponsiveFormatValue = (value: number) => {
+    if (width < 640) {
+      // Simplified format for mobile
+      const absValue = Math.abs(value);
+      if (absValue >= 1000000) {
+        return `$${(value / 1000000).toFixed(1)}M`;
+      } else if (absValue >= 1000) {
+        return `$${(value / 1000).toFixed(0)}k`;
+      }
+      return `$${value.toFixed(0)}`;
+    }
+    // Original formatting for desktop
+    return formatValue(value);
+  };
+
   // Adjust interval based on screen width
   const interval = React.useMemo(() => {
     if (width < 640) {
-      return Math.floor(data.length / 4); // Show fewer labels on mobile
+      return Math.floor(data.length / 3); // Show even fewer labels on mobile
+    } else if (width < 1024) {
+      return Math.floor(data.length / 6); // Medium screens
     }
-    return Math.floor(data.length / 10); // Show more labels on desktop
+    return Math.floor(data.length / 10); // Desktop
   }, [data.length, width]);
 
   // Find year boundaries
@@ -136,16 +154,21 @@ export function LineChartCard({ title, subtitle, data }: LineChartCardProps) {
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="pb-4 md:pb-6">
         <CardTitle>{title}</CardTitle>
         {subtitle && <CardDescription>{subtitle}</CardDescription>}
       </CardHeader>
       <CardContent>
-        <div className="h-[400px]">
+        <div className="h-[300px] sm:h-[400px]">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={formattedData}
-              margin={{ top: 5, right: 30, left: 30, bottom: 5 }}
+              margin={{
+                top: 5,
+                right: width < 640 ? 0 : 15,
+                left: width < 640 ? 0 : 0,
+                bottom: 5
+              }}
             >
               <CartesianGrid vertical={false} strokeDasharray="3 3" />
               {yearBoundaries.map((index) => (
@@ -159,27 +182,33 @@ export function LineChartCard({ title, subtitle, data }: LineChartCardProps) {
               <ReferenceLine y={0} stroke="#000" strokeWidth={2} />
               <XAxis
                 dataKey="date"
-                tick={{ fontSize: 12 }}
+                tick={{ fontSize: width < 640 ? 10 : 12 }}
                 interval={interval}
                 height={30}
               />
               <YAxis
-                tick={{ fontSize: 12 }}
-                tickFormatter={formatValue}
+                tick={{ fontSize: width < 640 ? 10 : 12 }}
+                tickFormatter={getResponsiveFormatValue}
                 domain={[yMin, yMax]}
                 ticks={yTicks}
                 padding={{ top: 15, bottom: 15 }}
-                width={90}
+                width={width < 640 ? 40 : 60}
               />
               <Tooltip
-                formatter={(value: number) => [formatValue(value), 'PnL']}
+                formatter={(value: number) => [
+                  getResponsiveFormatValue(value),
+                  'PnL'
+                ]}
                 labelFormatter={(label) => `Date: ${label}`}
+                contentStyle={{
+                  fontSize: width < 640 ? '12px' : '14px'
+                }}
               />
               <Line
                 type="monotone"
                 dataKey="daily_pnl_usd"
                 stroke="hsl(var(--primary))"
-                strokeWidth={2}
+                strokeWidth={width < 640 ? 1.5 : 2}
                 dot={false}
               />
             </LineChart>

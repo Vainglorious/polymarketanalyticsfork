@@ -17,9 +17,7 @@ import {
   columns as traderPnlColumns,
   TraderPnlItem
 } from '@/components/ui/Dashboard/Pages/Leaderboard/LeaderboardColumns';
-import TraderFilter from '@/components/ui/Dashboard/Filters/TraderFilter';
 import { Citations } from '@/components/ui/Dashboard/Common/Citations';
-import SearchBar from '@/components/ui/Dashboard/Filters/SearchBar';
 
 type Price = Tables<'prices'>;
 
@@ -46,24 +44,6 @@ type ExtendedTraderPnlItem = TraderPnlItem & {
   rank: number;
 };
 
-const getTraders = async (query: string) => {
-  const res = await fetch('/api/traders', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ query })
-  });
-  if (!res.ok) {
-    throw new Error(`Network response was not ok: ${res.statusText}`);
-  }
-  const data = await res.json();
-  return data.data.map((item: { trader_name: string; trader_id: string }) => ({
-    trader_name: item.trader_name,
-    trader_id: item.trader_id
-  }));
-};
-
 export function LeaderboardDashboard({
   subscription,
   products,
@@ -87,10 +67,8 @@ export function LeaderboardDashboard({
     () => searchParams.get('trader') || null
   );
 
-  const [traderNames, setTraderNames] = useState<
-    Array<{ trader_name: string; trader_id: string }>
-  >([]);
-  const [isLoadingTraders, setIsLoadingTraders] = useState(false);
+  // Replace with simple search query state
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     const fetchData = async () => {
@@ -143,45 +121,13 @@ export function LeaderboardDashboard({
     return Array.from(uniqueTraders);
   }, [traderPnlItems]);
 
-  const handleSearch = useCallback(async (query: string) => {
-    if (query.length >= 3) {
-      setIsLoadingTraders(true);
-      try {
-        const tradersData = await getTraders(query);
-        setTraderNames(tradersData);
-      } catch (error) {
-        console.error('Error fetching traders:', error);
-      } finally {
-        setIsLoadingTraders(false);
-      }
-    } else {
-      setTraderNames([]);
-    }
-  }, []);
-
-  const handleTraderSelect = useCallback(
-    (traderName: string, traderId: string) => {
-      setSelectedTrader(traderName);
-      const newSearchParams = new URLSearchParams(searchParams);
-      if (traderName) {
-        newSearchParams.set('trader', traderName);
-      } else {
-        newSearchParams.delete('trader');
-      }
-      router.push(`/leaderboard?${newSearchParams.toString()}`, {
-        scroll: false
-      });
-    },
-    [router, searchParams]
-  );
-
   const filteredTraderPnlItems = useMemo(() => {
-    return traderPnlItems.filter((item) => {
-      const traderMatch =
-        !selectedTrader || item.trader_name === selectedTrader;
-      return traderMatch;
-    });
-  }, [traderPnlItems, selectedTrader]);
+    if (!searchQuery) return traderPnlItems;
+
+    return traderPnlItems.filter((item) =>
+      item.trader_name.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+  }, [traderPnlItems, searchQuery]);
 
   return (
     <main>
@@ -208,26 +154,6 @@ export function LeaderboardDashboard({
       <div className="flex-grow bg-gray-100">
         <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0 ">
-            {/* Add Trader Filter */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-              <div>
-                <div className="flex items-center gap-2">
-                  <label className="text-sm font-medium text-gray-700 whitespace-nowrap">
-                    Traders:
-                  </label>
-                  <SearchBar
-                    onSearch={handleSearch}
-                    onSelect={handleTraderSelect}
-                    isLoading={isLoadingTraders}
-                    traders={traderNames}
-                    isSubscribed={true}
-                    selectedTraderName={selectedTrader || ''}
-                    isHomePage={false}
-                  />
-                </div>
-              </div>
-            </div>
-
             {isLoadingTraderPnl ? (
               <div className="flex justify-center items-center h-64">
                 <Loader2 className="h-32 w-32 animate-spin text-blue-500" />
@@ -236,11 +162,20 @@ export function LeaderboardDashboard({
               <Card>
                 <CardHeader>
                   <CardTitle>Traders by Overall PnL</CardTitle>
+                  <div className="mt-4 pt-4">
+                    <input
+                      type="search"
+                      placeholder="Search traders..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="w-full max-w-sm px-3 py-2 border rounded-md"
+                    />
+                  </div>
                 </CardHeader>
                 <CardContent>
                   <DataTable
                     columns={traderPnlColumns}
-                    data={filteredTraderPnlItems} // Use filtered items instead of all items
+                    data={filteredTraderPnlItems}
                     sorting={traderPnlSorting}
                     onSortingChange={setTraderPnlSorting}
                     tableType="traderPnl"

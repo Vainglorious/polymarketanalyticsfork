@@ -841,7 +841,7 @@ export function TradersDashboard({
                 </div>
 
                 {/* Pie Charts */}
-                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
+                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
                   {/* PnL History Chart */}
                   <div className="col-span-2 mb-6">
                     <LineChartCard
@@ -850,7 +850,9 @@ export function TradersDashboard({
                       data={pnlHistory}
                     />
                   </div>
+                </div>
 
+                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
                   <PieChartCard
                     title="Current Value by Position"
                     icon={DollarSign}

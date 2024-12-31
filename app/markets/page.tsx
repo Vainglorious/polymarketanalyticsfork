@@ -1,5 +1,4 @@
 import { Suspense } from 'react';
-import Markets from '@/components/ui/Dashboard/Pages/Markets/Markets';
 import { createClient } from '@/utils/supabase/server';
 import {
   getProducts,
@@ -7,6 +6,7 @@ import {
   getUser
 } from '@/utils/supabase/queries';
 import { Loader2 } from 'lucide-react';
+import { Markets } from '@/components/ui/Dashboard/Pages/Markets/Markets';
 
 export default async function MarketsPage() {
   const supabase = createClient();
@@ -18,11 +18,7 @@ export default async function MarketsPage() {
 
   return (
     <Suspense fallback={<Loader2 className="h-32 w-32 animate-spin" />}>
-      <Markets
-        user={user}
-        products={products ?? []}
-        subscription={subscription}
-      />
+      <Markets subscription={subscription} products={products ?? []} />
     </Suspense>
   );
 }

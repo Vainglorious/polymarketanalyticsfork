@@ -28,14 +28,14 @@ export async function POST(request: Request) {
     if (eventId) {
       // Fetch event details by event ID
       sqlQuery = `
-        SELECT DISTINCT event_id, event_title, event_slug
+        SELECT DISTINCT event_id, event_title, event_slug, description
         FROM polymarket_markets
         WHERE event_id = '${eventId}'
       `;
     } else {
       // Fetch events by title query
       sqlQuery = `
-        SELECT DISTINCT event_id, event_title, event_slug
+        SELECT DISTINCT event_id, event_title, event_slug, description
         FROM polymarket_markets
         WHERE event_title ILIKE '%${query}%'
         ORDER BY event_title ASC
