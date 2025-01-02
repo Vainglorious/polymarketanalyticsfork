@@ -123,8 +123,11 @@ export function Dashboard() {
               </CardHeader>
               <CardContent>
                 {isLoadingTraderPnl ? (
-                  <div className="flex justify-center items-center h-64">
+                  <div className="flex justify-center items-center h-64 flex-col">
                     <Loader2 className="h-32 w-32 animate-spin text-[#060759]" />
+                    <div className="text-[#060759] mt-4 italic">
+                      Takes ~10 seconds to load all 700k+ traders...
+                    </div>
                   </div>
                 ) : (
                   <>

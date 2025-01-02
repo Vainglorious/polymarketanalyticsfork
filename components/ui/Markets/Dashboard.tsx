@@ -70,7 +70,7 @@ export function Dashboard() {
 
       <div className="flex-grow bg-[#e5e5e5]">
         <div className="max-w-7xl mx-auto py-0 sm:px-6 lg:px-8">
-          <div className="px-4 py-0 sm:px-0">
+          <div className="px-4 pb-0 sm:px-0">
             {isLoadingStats ? (
               <div className="flex justify-center items-center h-64">
                 <Loader2 className="h-32 w-32 animate-spin text-[#060759]" />

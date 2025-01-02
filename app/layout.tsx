@@ -79,11 +79,11 @@ export default async function RootLayout({ children }: PropsWithChildren) {
           href="/apple-touch-icon.png"
         />
       </head>
-      <body className="">
+      <body>
         <Navbar />
         <main
           id="skip"
-          className="min-h-[calc(90dvh-4rem)] md:min-h[calc(90dvh-5rem)] bg-gray-100"
+          className="min-h-[calc(90dvh-4rem)] md:min-h[calc(90dvh-5rem)] bg-[#e5e5e5]"
         >
           {children}
           <Analytics />

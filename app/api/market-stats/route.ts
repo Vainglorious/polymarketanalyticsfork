@@ -26,19 +26,7 @@ export interface MarketStats {
 export async function POST(request: Request) {
   try {
     const sqlQuery = `
-      SELECT 
-          event_title as event
-          , event_id
-          , question
-          , icon
-          , case when closed = false then true else false end active 
-          , count(distinct trader_id) trader_ct
-          , max(volume) total_volume
-      FROM polymarket_trader_positions_latest t
-      INNER JOIN polymarket_markets m
-          ON t.token_id = m.token_id
-      GROUP BY 1,2,3,4,5
-      ORDER BY 6 DESC
+      select * from polymarket_markets_dashboard
     `;
 
     const result = await client.query({
