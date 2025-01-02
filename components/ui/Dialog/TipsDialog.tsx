@@ -47,7 +47,9 @@ export function TipsDialog({ open, onOpenChange }: TipsDialogProps) {
         </DialogHeader>
         <div className="space-y-4 py-4">
           <div className="space-y-2">
-            <label className="font-medium text-black">Ethereum</label>
+            <label className="font-medium text-black">
+              EVM (Ethereum, Polygon, Base, etc...)
+            </label>
             <div className="flex items-center gap-2">
               <code className="flex-1 rounded bg-gray-100 px-2 py-1 font-mono text-sm text-gray-700">
                 {truncateAddress(addresses.ethereum)}

@@ -7,13 +7,11 @@ Polymarket Analytics is a tool for analyzing and visualizing data from Polymarke
 * View market scoreboards
 
 ## Stack
-* db/Auth - Supabase
 * App - NextJS
 * Hosting - Vercel
 * UI - Shadcn
-* Email - Resend
-* Payments - Stripe
 * Domain - GoDaddy
 * Jobs - GCP
 * Data - Goldsky & Polymarket API
  
+* Color Pallete: e5e5e5, 060759, e2e3f6, 9495be, 3a396e

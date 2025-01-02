@@ -13,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date()
     },
     {
-      url: `${EXTERNAL_DATA_URL}/leaderboard`,
+      url: `${EXTERNAL_DATA_URL}/traders`,
       lastModified: new Date()
     },
     {

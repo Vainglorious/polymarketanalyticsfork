@@ -15,15 +15,20 @@ const client = createClient({
 
 export async function POST(request: Request) {
   try {
+    const { searchTerm } = await request.json();
+
     const query = `
-      SELECT 
-        trader_id trader,
-        trader_name,
-        overall_gain overall_gain_usd,
-        total_positions,
-        active_positions,
-        total_current_value
-      FROM polymarket_pnl_leaderboard_v
+      select 
+        trader_id trader
+        , trader_name
+        , count(1) total_positions
+        , sum(case when current_shares >= 1 then 1 else 0 end) active_positions
+        , sum(current_value) total_current_value
+        , sum(overall_gain_usd) overall_gain
+      from polymarket_trader_pnl_current_v
+      where overall_gain_usd is not null
+      group by 1,2
+      order by sum(overall_gain_usd) desc
     `;
 
     const result = await client.query({

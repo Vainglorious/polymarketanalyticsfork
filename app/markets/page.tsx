@@ -1,24 +1,34 @@
 import { Suspense } from 'react';
-import { createClient } from '@/utils/supabase/server';
-import {
-  getProducts,
-  getSubscription,
-  getUser
-} from '@/utils/supabase/queries';
-import { Loader2 } from 'lucide-react';
-import { Markets } from '@/components/ui/Dashboard/Pages/Markets/Markets';
+import Dashboard from '@/components/ui/Markets/Dashboard';
+import { Metadata } from 'next';
 
-export default async function MarketsPage() {
-  const supabase = createClient();
-  const [user, products, subscription] = await Promise.all([
-    getUser(supabase),
-    getProducts(supabase),
-    getSubscription(supabase)
-  ]);
+export const metadata: Metadata = {
+  title: 'Prediction Markets Analytics | Polymarket Analytics',
+  description:
+    'Explore active and historical Polymarket prediction markets, analyze market performance, liquidity, and trading volumes for better trading decisions.',
+  keywords:
+    'Polymarket markets, prediction markets, market analytics, trading opportunities, market performance',
+  openGraph: {
+    title: 'Prediction Markets Analytics | Polymarket Analytics',
+    description:
+      'Explore active and historical Polymarket prediction markets, analyze market performance and trading volumes.',
+    images: [
+      {
+        url: 'https://polymarketanalytics.com/opengraph-image.jpeg',
+        width: 1200,
+        height: 600,
+        alt: 'Polymarket Markets Analytics Dashboard'
+      }
+    ]
+  }
+};
 
+export default function MarketsPage() {
   return (
-    <Suspense fallback={<Loader2 className="h-32 w-32 animate-spin" />}>
-      <Markets subscription={subscription} products={products ?? []} />
-    </Suspense>
+    <div>
+      <Suspense>
+        <Dashboard />
+      </Suspense>
+    </div>
   );
 }

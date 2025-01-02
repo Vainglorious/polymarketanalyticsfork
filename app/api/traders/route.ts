@@ -1,5 +1,9 @@
 import { createClient } from '@clickhouse/client';
 
+interface Trader {
+  trader_name: string;
+}
+
 const clickhouseUrl = process.env.CLICKHOUSE_URL
   ? process.env.CLICKHOUSE_URL
   : (() => {
@@ -14,28 +18,33 @@ const client = createClient({
 });
 
 export async function POST(request: Request) {
-  const { query } = await request.json();
-  try {
-    const sqlQuery = `
-      SELECT trader_id, trader_name 
-      FROM polymarket_traders
-      WHERE trader_name ILIKE '${query}%'
-      and trader_name not like 'Anon (%'
-      ORDER BY trader_name ASC
-      LIMIT 25
-    `;
+  const { trader_id } = await request.json();
 
+  if (!trader_id) {
+    return Response.json({ error: 'trader_id is required' }, { status: 400 });
+  }
+
+  try {
     const result = await client.query({
-      query: sqlQuery,
+      query: `
+        SELECT trader_name 
+        FROM polymarket_traders
+        WHERE lower(trader_id) = lower('${trader_id}')
+        LIMIT 1
+      `,
       format: 'JSONEachRow'
     });
 
-    const traders = await result.json();
-    return Response.json({ data: traders });
+    const traders = (await result.json()) as Trader[];
+    const trader = traders[0];
+
+    return Response.json({
+      trader_name: trader?.trader_name || trader_id
+    });
   } catch (error) {
     console.error('Error running query:', error);
     return Response.json(
-      { error: 'An error occurred while fetching data' },
+      { error: 'An error occurred while fetching trader name' },
       { status: 500 }
     );
   }

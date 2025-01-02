@@ -11,14 +11,16 @@ export interface Item {
   trader: string;
   trader_name: string;
   event_title: string;
-  event_slug: string;
+  event_slug?: string;
+  event_id: string;
+  question: string;
   current_shares: number;
   current_value: number;
   invested_usd: number;
   realized_gain_usd: number;
   unrealized_gain_usd: number;
   overall_gain_usd: number;
-  question: string;
+  rank?: number;
 }
 
 export interface TopHolder {
@@ -32,4 +34,37 @@ export interface TopHolder {
     shares: number;
     percentage: number;
   }>;
+}
+
+export interface TraderPnlItem {
+  trader: string;
+  trader_name: string;
+  overall_gain: number;
+  rank: number;
+  total_positions: number;
+  active_positions: number;
+  total_current_value: number;
+}
+
+export interface ExtendedTraderPnlItem extends TraderPnlItem {
+  rank: number;
+}
+
+export interface PnLDataPoint {
+  dt: string;
+  daily_pnl_usd: number;
+}
+
+export interface MarketDetailProps {
+  eventId: string;
+}
+
+export interface MarketStats {
+  event: string;
+  event_id: string;
+  question: string;
+  active: boolean;
+  trader_ct: number;
+  total_volume: number;
+  icon?: string;
 }

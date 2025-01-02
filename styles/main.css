@@ -1,23 +1,28 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #e5e5e5;
+  --foreground: #060759;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #060759;
+    --foreground: #e5e5e5;
   }
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family:
+    'Inter',
+    system-ui,
+    -apple-system,
+    sans-serif;
 }
 
 @layer utilities {
@@ -28,68 +33,68 @@ body {
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 142 86% 28%;
-    --primary-foreground: 356 29% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 45%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
+    --background: 0 0% 90%;
+    --foreground: 240 89% 19%;
+    --card: 0 0% 90%;
+    --card-foreground: 240 89% 19%;
+    --popover: 0 0% 90%;
+    --popover-foreground: 240 89% 19%;
+    --primary: 240 89% 19%;
+    --primary-foreground: 0 0% 90%;
+    --secondary: 240 89% 19%;
+    --secondary-foreground: 0 0% 90%;
+    --muted: 240 89% 19%;
+    --muted-foreground: 240 89% 19%;
+    --accent: 240 89% 19%;
+    --accent-foreground: 0 0% 90%;
     --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 142 86% 28%;
-    --chart-gain-1: 139 65% 20%;
-    --chart-gain-2: 140 74% 44%;
-    --chart-gain-3: 142 88% 28%;
-    --chart-gain-4: 137 55% 15%;
-    --chart-gain-5: 141 40% 9%;
-    --chart-loss-1: 347 77% 50%;
-    --chart-loss-2: 352 83% 91%;
-    --chart-loss-3: 350 80% 72%;
-    --chart-loss-4: 351 83% 82%;
-    --chart-loss-5: 349 77% 62%;
+    --destructive-foreground: 0 0% 90%;
+    --border: 240 89% 19%;
+    --input: 240 89% 19%;
+    --ring: 240 89% 19%;
+    --chart-gain-1: 240 89% 19%;
+    --chart-gain-2: 240 89% 24%;
+    --chart-gain-3: 240 89% 29%;
+    --chart-gain-4: 240 89% 34%;
+    --chart-gain-5: 240 89% 39%;
+    --chart-loss-1: 0 72% 51%;
+    --chart-loss-2: 0 72% 56%;
+    --chart-loss-3: 0 72% 61%;
+    --chart-loss-4: 0 72% 66%;
+    --chart-loss-5: 0 72% 71%;
     --radius: 0.5rem;
   }
 
   .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 142 86% 28%;
-    --primary-foreground: 356 29% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
+    --background: 240 89% 19%;
+    --foreground: 0 0% 90%;
+    --card: 240 89% 19%;
+    --card-foreground: 0 0% 90%;
+    --popover: 240 89% 19%;
+    --popover-foreground: 0 0% 90%;
+    --primary: 0 0% 90%;
+    --primary-foreground: 240 89% 19%;
+    --secondary: 0 0% 90%;
+    --secondary-foreground: 240 89% 19%;
+    --muted: 240 89% 19%;
+    --muted-foreground: 0 0% 90%;
+    --accent: 0 0% 90%;
+    --accent-foreground: 240 89% 19%;
     --destructive: 0 72% 51%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 142 86% 28%;
-    --chart-gain-1: 142 88% 28%;
-    --chart-gain-2: 139 65% 20%;
-    --chart-gain-3: 140 74% 24%;
-    --chart-gain-4: 137 55% 15%;
-    --chart-gain-5: 141 40% 9%;
-    --chart-loss-1: 347 77% 50%;
-    --chart-loss-2: 349 77% 62%;
-    --chart-loss-3: 350 80% 72%;
-    --chart-loss-4: 351 83% 82%;
-    --chart-loss-5: 352 83% 91%;
+    --destructive-foreground: 0 0% 90%;
+    --border: 0 0% 90%;
+    --input: 0 0% 90%;
+    --ring: 0 0% 90%;
+    --chart-gain-1: 0 0% 90%;
+    --chart-gain-2: 0 0% 85%;
+    --chart-gain-3: 0 0% 80%;
+    --chart-gain-4: 0 0% 75%;
+    --chart-gain-5: 0 0% 70%;
+    --chart-loss-1: 0 72% 51%;
+    --chart-loss-2: 0 72% 56%;
+    --chart-loss-3: 0 72% 61%;
+    --chart-loss-4: 0 72% 66%;
+    --chart-loss-5: 0 72% 71%;
     --radius: 0.5rem;
   }
 }
