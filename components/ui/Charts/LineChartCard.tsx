@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Card,
   CardContent,
@@ -16,11 +16,15 @@ import {
   ResponsiveContainer,
   ReferenceLine
 } from 'recharts';
+import { Button } from '@/components/ui/Button/Button';
+import { Copy, Loader2, Check } from 'lucide-react';
+import html2canvas from 'html2canvas';
 
 interface LineChartCardProps {
   title: string;
   subtitle?: string;
   data: Array<{ dt: string; daily_pnl_usd: number }>;
+  selectedTraderName?: string;
 }
 
 const formatDate = (dateStr: string) => {
@@ -45,7 +49,129 @@ const formatValue = (value: number) => {
   })}`;
 };
 
-export function LineChartCard({ title, subtitle, data }: LineChartCardProps) {
+export function LineChartCard({
+  title,
+  subtitle,
+  data,
+  selectedTraderName
+}: LineChartCardProps) {
+  const chartRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [isCopying, setIsCopying] = useState(false);
+  const [showCheck, setShowCheck] = useState(false);
+
+  const copyChartToClipboard = async () => {
+    console.log('Starting copy process...');
+    if (!cardRef.current || isCopying) return;
+
+    console.log('Refs validated, starting copy...');
+    setIsCopying(true);
+    try {
+      const container = document.createElement('div');
+      container.style.backgroundColor = '#060759';
+      container.style.padding = '20px';
+      container.style.width = 'fit-content';
+
+      const header = document.createElement('div');
+      header.style.display = 'flex';
+      header.style.flexDirection = 'column';
+      header.style.gap = '8px';
+      header.style.marginBottom = '20px';
+
+      const logoContainer = document.createElement('div');
+      logoContainer.style.display = 'flex';
+      logoContainer.style.alignItems = 'center';
+      logoContainer.style.gap = '4px';
+      logoContainer.style.height = '16px';
+
+      const logo = document.createElement('img');
+      logo.src = '/polymarket.png';
+      logo.style.height = '18px';
+      logo.style.width = 'auto';
+      logo.style.display = 'block';
+      logo.style.marginTop = '0px';
+
+      const siteName = document.createElement('span');
+      siteName.textContent = 'PolymarketAnalytics.com';
+      siteName.style.fontSize = '18px';
+      siteName.style.fontWeight = 'bold';
+      siteName.style.color = 'white';
+      siteName.style.lineHeight = '24px';
+      siteName.style.display = 'block';
+      siteName.style.marginTop = '-15px';
+
+      logoContainer.appendChild(logo);
+      logoContainer.appendChild(siteName);
+      header.appendChild(logoContainer);
+
+      if (selectedTraderName) {
+        const subtitle = document.createElement('div');
+        subtitle.style.color = 'white';
+        subtitle.style.fontSize = '36px';
+        subtitle.style.fontWeight = 'bold';
+        subtitle.style.marginTop = '0px';
+        subtitle.style.marginBottom = '4px';
+        subtitle.style.textAlign = 'center';
+        subtitle.style.width = '100%';
+        subtitle.textContent = selectedTraderName;
+        header.appendChild(subtitle);
+      }
+
+      container.appendChild(header);
+
+      const clone = cardRef.current.cloneNode(true) as HTMLElement;
+
+      const copyButton = clone.querySelector('button');
+      if (copyButton) {
+        copyButton.remove();
+      }
+
+      clone.style.backgroundColor = 'white';
+      clone.style.borderRadius = '8px';
+      clone.style.padding = '8px';
+
+      const chartContainer = clone.querySelector('[data-chart]');
+      if (chartContainer) {
+        (chartContainer as HTMLElement).style.width = '500px';
+      }
+
+      container.appendChild(clone);
+      document.body.appendChild(container);
+
+      const canvas = await html2canvas(container, {
+        backgroundColor: '#060759',
+        scale: 2,
+        logging: false,
+        onclone: (clonedDoc, element) => {
+          element.style.width = 'fit-content';
+          element.style.height = 'fit-content';
+        }
+      });
+
+      document.body.removeChild(container);
+
+      canvas.toBlob(async (blob) => {
+        if (blob) {
+          try {
+            await navigator.clipboard.write([
+              new ClipboardItem({
+                'image/png': blob
+              })
+            ]);
+            setShowCheck(true);
+            setTimeout(() => setShowCheck(false), 2000);
+          } catch (err) {
+            console.error('Failed to copy chart:', err);
+          }
+        }
+      }, 'image/png');
+    } catch (err) {
+      console.error('Failed to generate chart image:', err);
+    } finally {
+      setIsCopying(false);
+    }
+  };
+
   const formattedData = data.map((point) => ({
     ...point,
     date: formatDate(point.dt),
@@ -153,13 +279,35 @@ export function LineChartCard({ title, subtitle, data }: LineChartCardProps) {
   } = getAxisConfig(minValue, maxValue);
 
   return (
-    <Card className="bg-[#f8fafc]">
-      <CardHeader className="pb-4 md:pb-6">
-        <CardTitle>{title}</CardTitle>
-        {subtitle && <CardDescription>{subtitle}</CardDescription>}
+    <Card className="bg-[#f8fafc]" ref={cardRef}>
+      <CardHeader className="flex flex-row items-center justify-between">
+        <div>
+          <CardTitle className="text-lg sm:text-xl">{title}</CardTitle>
+          {subtitle && (
+            <p className="text-sm text-muted-foreground">{subtitle}</p>
+          )}
+        </div>
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={() => {
+            console.log('Button clicked');
+            copyChartToClipboard();
+          }}
+          disabled={isCopying || showCheck}
+          title="Copy chart to clipboard"
+        >
+          {isCopying ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : showCheck ? (
+            <Check className="h-4 w-4 text-green-500" />
+          ) : (
+            <Copy className="h-4 w-4" />
+          )}
+        </Button>
       </CardHeader>
       <CardContent>
-        <div className="h-[300px] sm:h-[400px]">
+        <div className="h-[300px] sm:h-[400px]" ref={chartRef}>
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={formattedData}

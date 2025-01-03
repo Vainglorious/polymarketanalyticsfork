@@ -3,8 +3,11 @@
 Polymarket Analytics is a tool for analyzing and visualizing data from Polymarket.
 
 ## Features
-* View trader performance
-* View market scoreboards
+* Search all Traders (700k) and Markets, past & present, (10k)
+* View Trader performance with PnL over time and PnL for every positions
+* View biggest winners & losers for Markets
+* Filter & sort positions for Traders and Markets
+
 
 ## Stack
 * App - NextJS

@@ -394,6 +394,7 @@ const Detail = ({ traderId }: Props) => {
                     title="Historical PnL"
                     subtitle="Estimated profit and loss by day over time"
                     data={pnlHistory}
+                    selectedTraderName={selectedTraderName}
                   />
                 )}
               </div>
