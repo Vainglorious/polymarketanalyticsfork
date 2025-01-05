@@ -4,7 +4,6 @@ import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { CalculatorIcon, Loader2, DollarSign } from 'lucide-react';
 import { SortingState } from '@tanstack/react-table';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { DetailColumns } from './DetailColumns';
 import SummaryCard from '@/components/ui/Charts/SummaryCard';
@@ -212,22 +211,22 @@ const Detail = ({ traderId }: Props) => {
 
   return (
     <main>
-      <div className="flex-grow" style={{ backgroundColor: '#060759' }}>
+      <div className="flex-grow" style={{ backgroundColor: '#000000' }}>
         <div className="max-w-7xl mx-auto pt-6 sm:px-6 lg:px-8">
           <div className="px-4 pb-1 sm:px-0 ">
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-2">
               <div className="col-span-1 sm:col-span-8">
-                <h1 className="text-4xl font-display text-[#e5e5e5] mb-2">
+                <h1 className="text-4xl font-display text-white mb-2">
                   {selectedTraderName}
                 </h1>
               </div>
               <div className="col-span-1 sm:col-span-4 flex sm:justify-end items-start">
                 <a
                   href={`https://polymarket.com/profile/${traderId}`}
-                  className="px-4 py-2 text-[#e5e5e5] flex items-center whitespace-nowrap"
+                  className="px-4 py-2 text-white flex items-center whitespace-nowrap"
                   style={{
-                    backgroundColor: '#1652F0',
-                    border: '1px solid #e5e5e5'
+                    backgroundColor: '#f97316',
+                    border: '1px solid #f97316'
                   }}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -245,7 +244,7 @@ const Detail = ({ traderId }: Props) => {
         </div>
       </div>
 
-      <div className="flex-grow bg-[#e5e5e5]">
+      <div className="flex-grow bg-black">
         <div className="max-w-7xl mx-auto py-0 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0 ">
             {/* Filters Row */}
@@ -271,7 +270,7 @@ const Detail = ({ traderId }: Props) => {
               <div className="relative">
                 {isLoadingMarkets || isLoadingPnL ? (
                   <div className="flex justify-center items-center h-32">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#060759]" />
+                    <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
                   </div>
                 ) : (
                   <SummaryCard
@@ -285,13 +284,13 @@ const Detail = ({ traderId }: Props) => {
                   />
                 )}
                 {polymarketPnL !== null && !isLoadingPnL && (
-                  <div className="mt-2 text-sm text-[#060759]">
-                    <span className="text-[#060759] italic text-xs">
+                  <div className="mt-2 text-sm text-orange-500">
+                    <span className="text-gray-500 italic text-xs">
                       Official Polymarket PnL: $
                       {Math.round(polymarketPnL).toLocaleString()}
                     </span>
                     {polymarketPnL !== 0 && (
-                      <span className="ml-2 text-xs text-[#060759] italic">
+                      <span className="ml-2 text-xs text-gray-500 italic">
                         ({((totalGains / polymarketPnL - 1) * 100).toFixed(1)}%
                         diff)
                       </span>
@@ -302,7 +301,7 @@ const Detail = ({ traderId }: Props) => {
               <div className="relative">
                 {isLoadingMarkets || isLoadingValue ? (
                   <div className="flex justify-center items-center h-32">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#060759]" />
+                    <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
                   </div>
                 ) : (
                   <SummaryCard
@@ -322,13 +321,13 @@ const Detail = ({ traderId }: Props) => {
                   />
                 )}
                 {polymarketValue !== null && !isLoadingValue && (
-                  <div className="mt-2 text-sm text-[#060759]">
-                    <span className="text-[#060759] italic text-xs">
+                  <div className="mt-2 text-sm text-orange-500">
+                    <span className="text-gray-500 italic text-xs">
                       Official Polymarket Value: $
                       {Math.round(polymarketValue).toLocaleString()}
                     </span>
                     {polymarketValue !== 0 && (
-                      <span className="ml-2 text-xs text-[#060759] italic">
+                      <span className="ml-2 text-xs text-gray-500 italic">
                         (
                         {(
                           (filteredItems.reduce(
@@ -351,8 +350,8 @@ const Detail = ({ traderId }: Props) => {
               </div>
               <div className="relative">
                 {isLoadingMarkets ? (
-                  <div className="flex justify-center items-center h-32">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#060759]" />
+                  <div className="flex justify-center items-center">
+                    <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
                   </div>
                 ) : (
                   <SummaryCard
@@ -371,8 +370,8 @@ const Detail = ({ traderId }: Props) => {
                     })}
                   />
                 )}
-                <div className="mt-2 text-sm text-[#060759] invisible">
-                  <span className="text-[#060759] italic text-xs">
+                <div className="mt-2 text-sm text-orange-500 invisible">
+                  <span className="text-orange-500 italic text-xs">
                     Placeholder for alignment
                   </span>
                 </div>
@@ -384,8 +383,8 @@ const Detail = ({ traderId }: Props) => {
               <div className="col-span-2 mb-6">
                 {isLoadingHistory ? (
                   <div className="flex justify-center items-center h-64">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#060759]" />
-                    <span className="text-[#060759] text-sm italic ml-1">
+                    <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
+                    <span className="text-white text-sm italic ml-1">
                       Calculating Historical PnL...
                     </span>
                   </div>
@@ -405,10 +404,10 @@ const Detail = ({ traderId }: Props) => {
               {isLoadingMarkets ? (
                 <>
                   <div className="flex justify-center items-center h-64">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#060759]" />
+                    <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
                   </div>
                   <div className="flex justify-center items-center h-64">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#060759]" />
+                    <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
                   </div>
                 </>
               ) : (
@@ -436,10 +435,10 @@ const Detail = ({ traderId }: Props) => {
               {isLoadingMarkets ? (
                 <>
                   <div className="flex justify-center items-center h-64">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#060759]" />
+                    <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
                   </div>
                   <div className="flex justify-center items-center h-64">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#060759]" />
+                    <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
                   </div>
                 </>
               ) : (
@@ -463,14 +462,14 @@ const Detail = ({ traderId }: Props) => {
             </div>
 
             {/* Data Table */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-[#060759]">All Trades</CardTitle>
-              </CardHeader>
-              <CardContent>
+            <div>
+              <h2 className="text-white text-2xl font-semibold mb-4">
+                Positions
+              </h2>
+              <div>
                 {isLoadingMarkets ? (
                   <div className="flex justify-center items-center h-64">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#060759]" />
+                    <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
                   </div>
                 ) : (
                   <DataTable
@@ -480,8 +479,8 @@ const Detail = ({ traderId }: Props) => {
                     onSortingChange={setTradersSorting}
                   />
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
         </div>
       </div>

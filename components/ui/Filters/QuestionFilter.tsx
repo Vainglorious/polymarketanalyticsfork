@@ -65,45 +65,45 @@ const QuestionFilter: React.FC<QuestionFilterProps> = ({
     <div className="relative w-full bg-white">
       <button
         onClick={() => setShowDropdown(!showDropdown)}
-        className="w-full p-2 border border-gray-300 rounded text-sm text-black flex justify-between items-center"
+        className="w-full p-2 border border-orange-500 text-sm text-white bg-black flex justify-between items-center hover:bg-orange-950 transition-colors"
       >
         <span className="truncate">{getDisplayText()}</span>
         <div className="flex items-center gap-2">
           {selectedQuestions.length > 0 && (
             <X
-              className="h-4 w-4 opacity-50 hover:opacity-100 cursor-pointer"
+              className="h-4 w-4 text-orange-500 hover:text-orange-400 cursor-pointer"
               onClick={handleClear}
             />
           )}
-          <ChevronsUpDown className="h-4 w-4 opacity-50" />
+          <ChevronsUpDown className="h-4 w-4 text-orange-500" />
         </div>
       </button>
       {showDropdown && (
         <div
           ref={dropdownRef}
-          className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded shadow-lg max-h-60 overflow-y-auto"
+          className="absolute z-10 w-full mt-1 bg-black border border-orange-500 shadow-lg max-h-60 overflow-y-auto"
         >
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search positions..."
-            className="w-full p-2 border-b border-gray-300 text-sm text-black"
+            className="w-full p-2 border-b border-orange-500 text-sm text-white bg-black placeholder-gray-400"
           />
           {filteredQuestions.map((question, index) => (
             <div
               key={index}
-              className="p-2 hover:bg-gray-100 cursor-pointer text-sm text-black flex justify-between items-center"
+              className="p-2 hover:bg-orange-950 cursor-pointer text-sm text-white flex justify-between items-center"
               onClick={() => handleSelect(question)}
             >
               <span>{question}</span>
               {selectedQuestions.includes(question) && (
-                <Check className="h-4 w-4" />
+                <Check className="h-4 w-4 text-orange-500" />
               )}
             </div>
           ))}
           {filteredQuestions.length === 0 && (
-            <div className="p-2 text-sm text-gray-500">
+            <div className="p-2 text-sm text-gray-400">
               No matching positions
             </div>
           )}

@@ -19,21 +19,23 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
       ? parseFloat(value.replace(/[^0-9.-]+/g, ''))
       : value;
   const textColorClass =
-    isGain === null || numericValue === 0
-      ? 'text-gray-900'
-      : numericValue > 0
-        ? 'text-green-600'
-        : 'text-red-600';
+    isGain === undefined
+      ? 'text-white'
+      : isGain
+        ? 'text-white bg-green-900 px-4 py-2 rounded-full inline-block'
+        : 'text-white bg-red-900 px-4 py-2 rounded-full inline-block';
 
   return (
-    <Card className="bg-[#f8fafc]">
+    <Card className="bg-black border-orange-900/30">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
-        <Icon className="h-4 w-4 text-muted-foreground" />
+        <CardTitle className="text-sm font-medium text-white">
+          {title}
+        </CardTitle>
+        <Icon className="h-4 w-4 text-orange-500" />
       </CardHeader>
       <CardContent>
-        <div className={`text-2xl font-bold mb-4 ${textColorClass}`}>
-          {value}
+        <div className="min-h-[48px] flex items-center">
+          <div className={`text-2xl font-bold ${textColorClass}`}>{value}</div>
         </div>
       </CardContent>
     </Card>

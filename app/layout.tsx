@@ -45,14 +45,14 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: 'white' },
+    { media: '(prefers-color-scheme: light)', color: 'black' },
     { media: '(prefers-color-scheme: dark)', color: 'black' }
   ]
 };
 
 export default async function RootLayout({ children }: PropsWithChildren) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className="bg-black">
       <head>
         <link rel="icon" type="image/x-icon" href="/favicon.ico" />
         <link
@@ -79,11 +79,11 @@ export default async function RootLayout({ children }: PropsWithChildren) {
           href="/apple-touch-icon.png"
         />
       </head>
-      <body>
+      <body className="bg-black">
         <Navbar />
         <main
           id="skip"
-          className="min-h-[calc(90dvh-4rem)] md:min-h[calc(90dvh-5rem)] bg-[#e5e5e5]"
+          className="min-h-[calc(90dvh-4rem)] md:min-h[calc(90dvh-5rem)] bg-black overflow-x-hidden"
         >
           {children}
           <Analytics />

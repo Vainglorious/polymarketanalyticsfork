@@ -63,16 +63,19 @@ export function DataTable<TData, TValue>({
 
   return (
     <div>
-      <div className="border border-[#060759] bg-white">
+      <div className="border border-orange-900/30 bg-black">
         <Table>
-          <TableHeader className="bg-[#060759]">
+          <TableHeader className="bg-black border-b border-orange-900/30">
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
+              <TableRow
+                key={headerGroup.id}
+                className="border-b border-orange-900/30"
+              >
                 {headerGroup.headers.map((header) => {
                   return (
                     <TableHead
                       key={header.id}
-                      className="bg-[#060759] py-3 text-[#e5e5e5]"
+                      className="bg-black py-3 text-orange-500 font-semibold"
                     >
                       {header.isPlaceholder
                         ? null
@@ -92,10 +95,10 @@ export function DataTable<TData, TValue>({
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() && 'selected'}
-                  className="py-1 hover:bg-[#e5e5e5] transition-colors"
+                  className="border-b border-orange-900/30"
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="py-2 text-[#060759]">
+                    <TableCell key={cell.id} className="py-2 text-white">
                       {flexRender(
                         cell.column.columnDef.cell,
                         cell.getContext()
@@ -108,7 +111,7 @@ export function DataTable<TData, TValue>({
               <TableRow>
                 <TableCell
                   colSpan={columns.length}
-                  className="h-24 text-center text-[#060759]"
+                  className="h-24 text-center text-white"
                 >
                   No results.
                 </TableCell>
@@ -119,19 +122,23 @@ export function DataTable<TData, TValue>({
       </div>
       <div className="flex items-center justify-between space-x-2 py-4">
         <div className="flex items-center space-x-2">
-          <p className="text-sm font-medium text-[#060759]">Rows per page</p>
+          <p className="text-sm font-medium text-white">Rows per page</p>
           <Select
             value={`${table.getState().pagination.pageSize}`}
             onValueChange={(value) => {
               table.setPageSize(Number(value));
             }}
           >
-            <SelectTrigger className="h-8 w-[70px] border-[#060759] text-[#060759]">
+            <SelectTrigger className="h-8 w-[70px] border-orange-500 text-white bg-black">
               <SelectValue placeholder={table.getState().pagination.pageSize} />
             </SelectTrigger>
-            <SelectContent side="top">
+            <SelectContent side="top" className="bg-black border-orange-500">
               {[10, 50, 100].map((pageSize) => (
-                <SelectItem key={pageSize} value={`${pageSize}`}>
+                <SelectItem
+                  key={pageSize}
+                  value={`${pageSize}`}
+                  className="text-white hover:bg-neutral-900"
+                >
                   {pageSize}
                 </SelectItem>
               ))}
@@ -139,7 +146,7 @@ export function DataTable<TData, TValue>({
           </Select>
         </div>
         <div className="flex items-center space-x-2">
-          <div className="flex w-[100px] items-center justify-center text-sm font-medium text-[#060759]">
+          <div className="flex w-[100px] items-center justify-center text-sm font-medium text-white">
             Page{' '}
             {new Intl.NumberFormat('en-US').format(
               table.getState().pagination.pageIndex + 1
@@ -151,7 +158,7 @@ export function DataTable<TData, TValue>({
             size="sm"
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
-            className="border-[#060759] text-[#060759] hover:bg-[#e5e5e5]"
+            className="border-orange-500 text-white hover:bg-neutral-900 disabled:opacity-50"
           >
             Previous
           </Button>
@@ -160,7 +167,7 @@ export function DataTable<TData, TValue>({
             size="sm"
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
-            className="border-[#060759] text-[#060759] hover:bg-[#e5e5e5]"
+            className="border-orange-500 text-white hover:bg-neutral-900 disabled:opacity-50"
           >
             Next
           </Button>

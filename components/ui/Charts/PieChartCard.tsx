@@ -10,11 +10,11 @@ import {
 
 // Define the color palette
 const DISTINCT_COLORS = [
-  '#E6E6EA', // Light Gray
-  '#000066', // Navy Blue
-  '#F0F0FF', // Very Light Blue
-  '#9999B3', // Medium Gray-Blue
-  '#333366' // Dark Blue
+  '#f97316', // Orange (Primary)
+  '#fb923c', // Light Orange
+  '#fdba74', // Lighter Orange
+  '#fed7aa', // Very Light Orange
+  '#ffedd5' // Extremely Light Orange
 ];
 
 interface PieChartCardProps {
@@ -32,10 +32,10 @@ const PieChartCard: React.FC<PieChartCardProps> = ({
   pieChartConfig,
   isLoss
 }) => (
-  <Card className="bg-[#f8fafc]">
+  <Card className="bg-black border-orange-900/30">
     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-      <CardTitle className="text-lg sm:text-xl">{title}</CardTitle>
-      <Icon className="h-4 w-4 text-muted-foreground" />
+      <CardTitle className="text-lg sm:text-xl text-white">{title}</CardTitle>
+      <Icon className="h-4 w-4 text-orange-500" />
     </CardHeader>
     <CardContent className="flex-1 pb-0">
       {pieChartData.length === 0 ? (
@@ -50,8 +50,9 @@ const PieChartCard: React.FC<PieChartCardProps> = ({
               cursor={false}
               content={<ChartTooltipContent hideLabel />}
               wrapperStyle={{
-                backgroundColor: 'white',
-                border: 'none'
+                backgroundColor: 'black',
+                border: '1px solid #f97316',
+                borderRadius: '4px'
               }}
             />
             <Pie
@@ -82,7 +83,7 @@ const PieChartCard: React.FC<PieChartCardProps> = ({
                         <tspan
                           x={viewBox.cx}
                           y={viewBox.cy}
-                          className="fill-foreground text-2xl font-bold"
+                          className="fill-white text-2xl font-bold"
                         >
                           {title !== 'Current Shares by Position' && '$'}
                           {pieChartData
@@ -99,7 +100,7 @@ const PieChartCard: React.FC<PieChartCardProps> = ({
                         <tspan
                           x={viewBox.cx}
                           y={(viewBox.cy || 0) + 20}
-                          className="fill-muted-foreground"
+                          className="fill-orange-500"
                         >
                           Total
                         </tspan>

@@ -2,14 +2,14 @@ import React from 'react';
 
 export function Citations() {
   return (
-    <div className="flex-grow bg-white border-y border-gray-200">
+    <div className="flex-grow bg-black border-y border-orange-900/30">
       <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
         <div className="px-4 py-4 sm:px-0">
           {/* Updated mobile layout with tighter spacing and no text wrap */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-6">
             <div className="w-full sm:w-auto">
               <div className="flex items-center gap-4 whitespace-nowrap">
-                <span className="text-gray-600 text-sm font-medium">
+                <span className="text-orange-300/70 text-sm font-medium">
                   Cited by:
                 </span>
                 <div className="flex items-center gap-4">
@@ -21,7 +21,7 @@ export function Citations() {
                   >
                     <img
                       src="/WSJ_Logo.svg"
-                      className="h-5 w-auto"
+                      className="h-5 w-auto invert"
                       alt="Wall Street Journal"
                     />
                   </a>
@@ -32,8 +32,8 @@ export function Citations() {
                     rel="noopener noreferrer"
                   >
                     <img
-                      src="/coindesk.svg"
-                      className="h-5 w-auto"
+                      src="/coindesk.png"
+                      className="h-8 w-auto"
                       alt="CoinDesk"
                     />
                   </a>
@@ -43,7 +43,7 @@ export function Citations() {
 
             <div className="w-full sm:w-auto mt-2 sm:mt-0">
               <div className="flex items-center gap-4 whitespace-nowrap">
-                <span className="text-gray-600 text-sm font-medium">
+                <span className="text-orange-300/70 text-sm font-medium">
                   Powered by:
                 </span>
                 <a
@@ -57,7 +57,7 @@ export function Citations() {
                     className="h-4 w-4"
                     alt="Goldsky"
                   />
-                  <span className="text-gray-600 text-sm font-medium">
+                  <span className="text-orange-300/70 text-sm font-medium">
                     GOLDSKY
                   </span>
                 </a>

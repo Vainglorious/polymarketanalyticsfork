@@ -1,4 +1,6 @@
 import { Home } from '@/components/ui/Home/Home';
+import { Citations } from '@/components/ui/Citations';
+import { DashboardTabs } from '@/components/ui/Tabs/DashboardTabs';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -24,5 +26,11 @@ export const metadata: Metadata = {
 };
 
 export default function IndexPage() {
-  return <Home />;
+  return (
+    <main className="min-h-screen bg-black text-white w-full overflow-x-hidden">
+      <Home />
+      <Citations />
+      <DashboardTabs />
+    </main>
+  );
 }

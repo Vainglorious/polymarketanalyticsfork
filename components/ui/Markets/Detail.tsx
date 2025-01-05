@@ -13,9 +13,11 @@ import {
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { Button } from '@/components/ui/Button/Button';
 import TraderFilter from '@/components/ui/Filters/TraderFilter';
+import QuestionFilter from '@/components/ui/Filters/QuestionFilter';
 import { BarChartCard } from '@/components/ui/Charts/BarChartCard';
 import { Item, TopHolder, MarketDetailProps } from '@/lib/utils';
 import { DetailColumns } from './DetailColumns';
+import { TokenPriceLineChart } from '@/components/ui/Charts/TokenPriceLineChart';
 
 // Add API function imports
 const getData = async (
@@ -56,6 +58,21 @@ const getEvents = async (query: string = '', eventId?: string) => {
 
 const getTopHolders = async (eventId: string) => {
   const res = await fetch('/api/market-holders', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ event_id: eventId })
+  });
+  if (!res.ok) {
+    throw new Error(`Network response was not ok: ${res.statusText}`);
+  }
+  const data = await res.json();
+  return data.data;
+};
+
+const getMarketPrices = async (eventId: string) => {
+  const res = await fetch('/api/market-prices', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -163,13 +180,15 @@ export function Detail({ eventId }: MarketDetailProps) {
   const [selectedEventTitle, setSelectedEventTitle] = useState<string>('');
   const [isLoadingMarkets, setIsLoadingMarkets] = useState(true);
   const [selectedTrader, setSelectedTrader] = useState<string | null>(null);
+  const [selectedQuestions, setSelectedQuestions] = useState<string[]>([]);
   const [showAllCharts, setShowAllCharts] = useState(false);
   const [marketsSorting, setMarketsSorting] = useState<SortingState>([
     { id: 'overall_gain_usd', desc: true }
   ]);
   const [topHolders, setTopHolders] = useState<TopHolder[]>([]);
   const [selectedEventSlug, setSelectedEventSlug] = useState<string>('');
-  const [eventDescription, setEventDescription] = useState<string>('');
+  const [priceData, setPriceData] = useState([]);
+  const [isLoadingPrices, setIsLoadingPrices] = useState(true);
 
   // Fetch event details and data
   useEffect(() => {
@@ -179,7 +198,6 @@ export function Detail({ eventId }: MarketDetailProps) {
         if (eventDetails) {
           setSelectedEventTitle(eventDetails.event_title);
           setSelectedEventSlug(eventDetails.event_slug);
-          setEventDescription(eventDetails.description);
         }
       } catch (error) {
         console.error('Error fetching event details:', error);
@@ -218,20 +236,50 @@ export function Detail({ eventId }: MarketDetailProps) {
     fetchTopHolders();
   }, [eventId]);
 
+  useEffect(() => {
+    const fetchPriceData = async () => {
+      setIsLoadingPrices(true);
+      try {
+        const data = await getMarketPrices(eventId);
+        setPriceData(data);
+      } catch (error) {
+        console.error('Error fetching price data:', error);
+      } finally {
+        setIsLoadingPrices(false);
+      }
+    };
+
+    fetchPriceData();
+  }, [eventId]);
+
   const filteredItems = useMemo(() => {
     return items.filter((item) => {
-      if (!selectedTrader) return true;
-      return item.trader_name === selectedTrader;
+      if (!selectedTrader && selectedQuestions.length === 0) return true;
+      const traderMatch =
+        !selectedTrader || item.trader_name === selectedTrader;
+      const questionMatch =
+        selectedQuestions.length === 0 ||
+        selectedQuestions.includes(item.question);
+      return traderMatch && questionMatch;
     });
-  }, [items, selectedTrader]);
+  }, [items, selectedTrader, selectedQuestions]);
 
   const traders = useMemo(() => {
     const uniqueTraders = new Set(items.map((item) => item.trader_name));
     return Array.from(uniqueTraders);
   }, [items]);
 
+  const questions = useMemo(() => {
+    const uniqueQuestions = new Set(items.map((item) => item.question));
+    return Array.from(uniqueQuestions);
+  }, [items]);
+
   const handleTraderSelect = (trader: string | null) => {
     setSelectedTrader(trader);
+  };
+
+  const handleQuestionSelect = (questions: string[]) => {
+    setSelectedQuestions(questions);
   };
 
   // Add chart data calculations
@@ -240,26 +288,22 @@ export function Detail({ eventId }: MarketDetailProps) {
 
   return (
     <main>
-      <div className="flex-grow" style={{ backgroundColor: '#060759' }}>
+      <div className="flex-grow">
         <div className="max-w-7xl mx-auto pt-4 sm:px-6 lg:px-8">
           <div className="px-4 py-2 sm:px-0">
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-6">
               <div className="col-span-1 sm:col-span-8">
-                <h1 className="text-4xl font-display text-[#e5e5e5] mb-2">
+                <h1 className="text-4xl font-display text-white mb-2">
                   {selectedEventTitle}
                 </h1>
-                <p className="text-sm text-muted-foreground font-light text-white pt-4 italic">
-                  {eventDescription ||
-                    'Detailed market data and trader performance'}
-                </p>
               </div>
               <div className="col-span-1 sm:col-span-4 flex sm:justify-end items-start">
                 <a
                   href={`https://polymarket.com/event/${selectedEventSlug}`}
-                  className="px-4 py-2 text-[#e5e5e5] flex items-center whitespace-nowrap"
+                  className="px-4 py-2 text-white flex items-center whitespace-nowrap"
                   style={{
-                    backgroundColor: '#1652F0',
-                    border: '1px solid #e5e5e5'
+                    backgroundColor: '#f97316',
+                    border: '1px solid #f97316'
                   }}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -277,7 +321,7 @@ export function Detail({ eventId }: MarketDetailProps) {
         </div>
       </div>
 
-      <div className="flex-grow bg-[#e5e5e5]">
+      <div className="flex-grow bg-black">
         <div className="max-w-7xl mx-auto py-0 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0">
             {/* Add Trader Filter */}
@@ -289,16 +333,45 @@ export function Detail({ eventId }: MarketDetailProps) {
                   onSelect={handleTraderSelect}
                 />
               </div>
+              <div>
+                <QuestionFilter
+                  questions={questions}
+                  selectedQuestions={selectedQuestions}
+                  onSelect={handleQuestionSelect}
+                />
+              </div>
             </div>
+
+            {/* Add Price Chart Section */}
+            <h2 className="text-2xl font-bold mb-4 text-white">
+              Market Prices
+            </h2>
+            {isLoadingPrices ? (
+              <div className="flex justify-center items-center h-64">
+                <Loader2 className="h-32 w-32 animate-spin text-orange-500" />
+              </div>
+            ) : (
+              <div className="mb-6">
+                <TokenPriceLineChart
+                  title="Token Prices Over Time"
+                  subtitle="Historical prices for each outcome"
+                  data={priceData.filter(
+                    (point: any) =>
+                      selectedQuestions.length === 0 ||
+                      selectedQuestions.includes(point.question)
+                  )}
+                />
+              </div>
+            )}
 
             {isLoadingMarkets ? (
               <div className="flex justify-center items-center h-64">
-                <Loader2 className="h-32 w-32 animate-spin text-[#060759]" />
+                <Loader2 className="h-32 w-32 animate-spin text-orange-500" />
               </div>
             ) : (
               <>
                 {/* Add Winners & Losers Charts */}
-                <h2 className="text-2xl font-bold mb-4 text-[#060759]">
+                <h2 className="text-2xl font-bold mb-4 text-white">
                   Winners & Losers
                 </h2>
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
@@ -322,7 +395,7 @@ export function Detail({ eventId }: MarketDetailProps) {
 
                 {/* Top Holders Bar Charts */}
                 <div className="mt-6">
-                  <h2 className="text-2xl font-bold mb-4 text-[#060759]">
+                  <h2 className="text-2xl font-bold mb-4 text-white">
                     Largest Holders
                   </h2>
                   {topHolders && topHolders.length > 0 ? (
@@ -349,7 +422,7 @@ export function Detail({ eventId }: MarketDetailProps) {
                                 isLoss={false}
                                 isMarketDashboard={true}
                                 isPercentage={true}
-                                barColor="#060759"
+                                barColor="#f97316"
                               />
                             </div>
                           ))
@@ -359,7 +432,7 @@ export function Detail({ eventId }: MarketDetailProps) {
                         <div className="mt-4 text-center">
                           <Button
                             onClick={() => setShowAllCharts(!showAllCharts)}
-                            className="bg-[#060759] text-[#e5e5e5] hover:bg-[#050648] mb-6"
+                            className="bg-orange-500 text-white hover:bg-orange-600 mb-6"
                           >
                             {showAllCharts
                               ? '- Show Less Positions'
@@ -370,30 +443,26 @@ export function Detail({ eventId }: MarketDetailProps) {
                     </>
                   ) : (
                     <div className="flex justify-center items-center h-64">
-                      <Loader2 className="h-32 w-32 animate-spin text-[#060759]" />
+                      <Loader2 className="h-32 w-32 animate-spin text-orange-500" />
                     </div>
                   )}
                 </div>
 
                 {/* Trader Positions Table */}
-                <Card className="mt-6">
-                  <CardHeader>
-                    <CardTitle className="text-[#060759]">
-                      Trader Positions
-                    </CardTitle>
-                    <CardDescription className="text-[#060759]">
-                      Shows top 10,000 trader positions by absolute PnL value.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <DataTable
-                      columns={DetailColumns}
-                      data={filteredItems}
-                      sorting={marketsSorting}
-                      onSortingChange={setMarketsSorting}
-                    />
-                  </CardContent>
-                </Card>
+                <div className="mt-6">
+                  <h2 className="text-2xl font-bold mb-4 text-white">
+                    Positions
+                  </h2>
+                  <p className="text-white/60 mb-4">
+                    Shows top 10,000 positions by absolute PnL value.
+                  </p>
+                  <DataTable
+                    columns={DetailColumns}
+                    data={filteredItems}
+                    sorting={marketsSorting}
+                    onSortingChange={setMarketsSorting}
+                  />
+                </div>
               </>
             )}
           </div>

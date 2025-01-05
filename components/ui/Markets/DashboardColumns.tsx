@@ -3,11 +3,22 @@ import { MarketStats } from '@/lib/utils';
 import { formatNumber } from '@/lib/utils';
 import { Button } from '@/components/ui/Button/Button';
 import { ArrowUpDown } from 'lucide-react';
+import { tableStyles } from '@/lib/table-styles';
 
 export const DashboardColumns: ColumnDef<MarketStats>[] = [
   {
     accessorKey: 'event',
-    header: () => <span className="text-[#e5e5e5]">Event</span>,
+    header: ({ column }) => {
+      return (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className={tableStyles.headerButton}
+        >
+          Event
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    },
     cell: ({ row }) => {
       const event = row.original;
       return (
@@ -21,7 +32,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
           )}
           <a
             href={`/markets/${event.event_id}`}
-            className="text-blue-600 hover:text-blue-800 underline text-xs"
+            className={tableStyles.cell.link}
           >
             {event.event}
           </a>
@@ -35,7 +46,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs whitespace-normal text-[#e5e5e5] hover:bg-[#050648] w-full justify-start bg-[#060759]"
+          className={tableStyles.headerButton}
         >
           Question
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -44,7 +55,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
     },
     cell: ({ row }) => {
       return (
-        <div className="text-xs text-[#060759]">{row.getValue('question')}</div>
+        <div className={tableStyles.cell.base}>{row.getValue('question')}</div>
       );
     }
   },
@@ -54,7 +65,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs whitespace-normal text-[#e5e5e5] hover:bg-[#050648] w-full justify-start bg-[#060759]"
+          className={tableStyles.headerButton}
         >
           Status
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -62,13 +73,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
       );
     },
     cell: ({ row }) => (
-      <span
-        className={`px-2 py-1 rounded-full text-xs ${
-          row.original.active
-            ? 'bg-green-100 text-green-800'
-            : 'bg-red-100 text-red-800'
-        }`}
-      >
+      <span className={tableStyles.statusBadge(row.original.active)}>
         {row.original.active ? 'Active' : 'Closed'}
       </span>
     )
@@ -79,7 +84,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs whitespace-normal text-[#e5e5e5] hover:bg-[#050648] w-full justify-end bg-[#060759]"
+          className={tableStyles.headerButtonEnd}
         >
           Traders
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -87,7 +92,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
       );
     },
     cell: ({ row }) => (
-      <div className="text-xs text-right text-[#060759]">
+      <div className={tableStyles.cell.right}>
         {formatNumber(row.original.trader_ct)}
       </div>
     ),
@@ -103,7 +108,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs whitespace-normal text-[#e5e5e5] hover:bg-[#050648] w-full justify-end bg-[#060759]"
+          className={tableStyles.headerButtonEnd}
         >
           Volume
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -111,7 +116,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
       );
     },
     cell: ({ row }) => (
-      <div className="text-xs text-right text-[#060759]">
+      <div className={tableStyles.cell.right}>
         ${formatNumber(Math.round(row.original.total_volume))}
       </div>
     ),

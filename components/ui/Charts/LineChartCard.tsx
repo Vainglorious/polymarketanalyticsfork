@@ -68,7 +68,7 @@ export function LineChartCard({
     setIsCopying(true);
     try {
       const container = document.createElement('div');
-      container.style.backgroundColor = '#060759';
+      container.style.backgroundColor = '#000000';
       container.style.padding = '20px';
       container.style.width = 'fit-content';
 
@@ -78,38 +78,20 @@ export function LineChartCard({
       header.style.gap = '8px';
       header.style.marginBottom = '20px';
 
-      const logoContainer = document.createElement('div');
-      logoContainer.style.display = 'flex';
-      logoContainer.style.alignItems = 'center';
-      logoContainer.style.gap = '4px';
-      logoContainer.style.height = '16px';
-
-      const logo = document.createElement('img');
-      logo.src = '/polymarket.png';
-      logo.style.height = '18px';
-      logo.style.width = 'auto';
-      logo.style.display = 'block';
-      logo.style.marginTop = '0px';
-
-      const siteName = document.createElement('span');
-      siteName.textContent = 'PolymarketAnalytics.com';
-      siteName.style.fontSize = '18px';
-      siteName.style.fontWeight = 'bold';
-      siteName.style.color = 'white';
-      siteName.style.lineHeight = '24px';
-      siteName.style.display = 'block';
-      siteName.style.marginTop = '-15px';
-
-      logoContainer.appendChild(logo);
-      logoContainer.appendChild(siteName);
-      header.appendChild(logoContainer);
+      const sourceText = document.createElement('span');
+      sourceText.textContent = 'Source: PolymarketAnalytics.com';
+      sourceText.style.fontSize = '14px';
+      sourceText.style.color = '#f97316';
+      sourceText.style.fontStyle = 'italic';
+      sourceText.style.textAlign = 'right';
+      sourceText.style.marginTop = '8px';
 
       if (selectedTraderName) {
         const subtitle = document.createElement('div');
         subtitle.style.color = 'white';
         subtitle.style.fontSize = '36px';
         subtitle.style.fontWeight = 'bold';
-        subtitle.style.marginTop = '0px';
+        subtitle.style.marginTop = '-8px';
         subtitle.style.marginBottom = '4px';
         subtitle.style.textAlign = 'center';
         subtitle.style.width = '100%';
@@ -126,9 +108,10 @@ export function LineChartCard({
         copyButton.remove();
       }
 
-      clone.style.backgroundColor = 'white';
+      clone.style.backgroundColor = '#000000';
       clone.style.borderRadius = '8px';
       clone.style.padding = '8px';
+      clone.style.border = '1px solid #f97316';
 
       const chartContainer = clone.querySelector('[data-chart]');
       if (chartContainer) {
@@ -136,10 +119,12 @@ export function LineChartCard({
       }
 
       container.appendChild(clone);
+      container.appendChild(sourceText);
+
       document.body.appendChild(container);
 
       const canvas = await html2canvas(container, {
-        backgroundColor: '#060759',
+        backgroundColor: '#000000',
         scale: 2,
         logging: false,
         onclone: (clonedDoc, element) => {
@@ -279,13 +264,13 @@ export function LineChartCard({
   } = getAxisConfig(minValue, maxValue);
 
   return (
-    <Card className="bg-[#f8fafc]" ref={cardRef}>
+    <Card className="bg-black border-orange-900/30" ref={cardRef}>
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
-          <CardTitle className="text-lg sm:text-xl">{title}</CardTitle>
-          {subtitle && (
-            <p className="text-sm text-muted-foreground">{subtitle}</p>
-          )}
+          <CardTitle className="text-lg sm:text-xl text-white">
+            {title}
+          </CardTitle>
+          {subtitle && <p className="text-sm text-white">{subtitle}</p>}
         </div>
         <Button
           variant="outline"
@@ -296,6 +281,7 @@ export function LineChartCard({
           }}
           disabled={isCopying || showCheck}
           title="Copy chart to clipboard"
+          className="border-orange-500 text-orange-500 hover:bg-orange-500/10"
         >
           {isCopying ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -318,29 +304,44 @@ export function LineChartCard({
                 bottom: 5
               }}
             >
-              <CartesianGrid vertical={false} strokeDasharray="3 3" />
+              <CartesianGrid
+                vertical={false}
+                strokeDasharray="3 3"
+                stroke="#f97316"
+                opacity={0.1}
+              />
               {yearBoundaries.map((index) => (
                 <ReferenceLine
                   key={index}
                   x={formattedData[index].date}
-                  stroke="#666"
+                  stroke="#f97316"
                   strokeDasharray="3 3"
+                  opacity={0.3}
                 />
               ))}
-              <ReferenceLine y={0} stroke="#000" strokeWidth={2} />
+              <ReferenceLine
+                y={0}
+                stroke="#f97316"
+                strokeWidth={2}
+                opacity={0.5}
+              />
               <XAxis
                 dataKey="date"
-                tick={{ fontSize: width < 640 ? 10 : 12 }}
+                tick={{ fontSize: width < 640 ? 10 : 12, fill: '#fff' }}
                 interval={interval}
                 height={30}
+                stroke="#f97316"
+                opacity={0.5}
               />
               <YAxis
-                tick={{ fontSize: width < 640 ? 10 : 12 }}
+                tick={{ fontSize: width < 640 ? 10 : 12, fill: '#fff' }}
                 tickFormatter={getResponsiveFormatValue}
                 domain={[yMin, yMax]}
                 ticks={yTicks}
                 padding={{ top: 15, bottom: 15 }}
                 width={width < 640 ? 40 : 60}
+                stroke="#f97316"
+                opacity={0.5}
               />
               <Tooltip
                 formatter={(value: number) => [
@@ -349,13 +350,17 @@ export function LineChartCard({
                 ]}
                 labelFormatter={(label) => `Date: ${label}`}
                 contentStyle={{
-                  fontSize: width < 640 ? '12px' : '14px'
+                  fontSize: width < 640 ? '12px' : '14px',
+                  backgroundColor: 'black',
+                  border: '1px solid #f97316',
+                  borderRadius: '4px',
+                  color: '#f97316'
                 }}
               />
               <Line
                 type="monotone"
                 dataKey="daily_pnl_usd"
-                stroke="hsl(var(--primary))"
+                stroke="#f97316"
                 strokeWidth={width < 640 ? 1.5 : 2}
                 dot={false}
               />

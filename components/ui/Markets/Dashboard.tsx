@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react';
 import { SortingState } from '@tanstack/react-table';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { DataTable } from '@/components/ui/Charts/DataTable';
-import { Citations } from '@/components/ui/Citations';
 import { MarketStats } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
 import { DashboardColumns } from './DashboardColumns';
@@ -51,57 +50,31 @@ export function Dashboard() {
   }, [marketStats, searchQuery]);
 
   return (
-    <main>
-      <div className="flex-grow" style={{ backgroundColor: '#060759' }}>
-        <div className="max-w-7xl mx-auto pt-6 sm:px-6 lg:px-8">
-          <div className="px-4 pb-1 sm:px-0">
-            <div className="flex flex-col sm:flex-row justify-between sm:items-center mb-4">
-              <div className="flex flex-col">
-                <h1 className="text-4xl font-display text-[#e5e5e5] mb-2 sm:mb-0">
-                  Markets
-                </h1>
-              </div>
-            </div>
-          </div>
+    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {isLoadingStats ? (
+        <div className="flex justify-center items-center h-64">
+          <Loader2 className="h-32 w-32 animate-spin text-orange-500" />
         </div>
-      </div>
-
-      <Citations />
-
-      <div className="flex-grow bg-[#e5e5e5]">
-        <div className="max-w-7xl mx-auto py-0 sm:px-6 lg:px-8">
-          <div className="px-4 pb-0 sm:px-0">
-            {isLoadingStats ? (
-              <div className="flex justify-center items-center h-64">
-                <Loader2 className="h-32 w-32 animate-spin text-[#060759]" />
-              </div>
-            ) : (
-              <Card>
-                <CardHeader>
-                  <div className="mt-4 pt-0">
-                    <input
-                      type="search"
-                      placeholder="Search markets..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full max-w-sm px-3 py-2 border border-[#060759] focus:outline-none focus:ring-2 focus:ring-[#060759]"
-                    />
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <DataTable
-                    columns={DashboardColumns}
-                    data={filteredMarketStats}
-                    sorting={sorting}
-                    onSortingChange={setSorting}
-                  />
-                </CardContent>
-              </Card>
-            )}
+      ) : (
+        <div>
+          <div className="mb-6">
+            <input
+              type="search"
+              placeholder="Search markets..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full max-w-sm px-3 py-2 bg-black border border-orange-900/60 focus:border-orange-500/50 focus:outline-none text-white text-sm [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-cancel-button]:w-4 [&::-webkit-search-cancel-button]:h-4 [&::-webkit-search-cancel-button]:bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20fill%3D%22rgb(249%2C%20115%2C%2022)%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M19%206.41L17.59%205%2012%2010.59%206.41%205%205%206.41%2010.59%2012%205%2017.59%206.41%2019%2012%2013.41%2017.59%2019%2019%2017.59%2013.41%2012z%22%2F%3E%3C%2Fsvg%3E')] [&::-webkit-search-cancel-button]:bg-contain [&::-webkit-search-cancel-button]:cursor-pointer"
+            />
           </div>
+          <DataTable
+            columns={DashboardColumns}
+            data={filteredMarketStats}
+            sorting={sorting}
+            onSortingChange={setSorting}
+          />
         </div>
-      </div>
-    </main>
+      )}
+    </section>
   );
 }
 

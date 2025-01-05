@@ -4,6 +4,7 @@ import { ColumnDef } from '@tanstack/react-table';
 import { ArrowUpDown } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
 import { Item } from '@/lib/utils';
+import { tableStyles } from '@/lib/table-styles';
 
 export const DetailColumns: ColumnDef<Item>[] = [
   {
@@ -12,7 +13,7 @@ export const DetailColumns: ColumnDef<Item>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs whitespace-normal text-[#e5e5e5] hover:bg-[#050648] bg-[#060759]"
+          className={tableStyles.headerButton}
         >
           Trader
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -27,10 +28,7 @@ export const DetailColumns: ColumnDef<Item>[] = [
           ? `${traderName.slice(0, 3)}...${traderName.slice(-3)}`
           : traderName;
       return (
-        <a
-          href={`/traders/${traderId}`}
-          className="text-xs text-blue-600 hover:text-blue-800 underline"
-        >
+        <a href={`/traders/${traderId}`} className={tableStyles.cell.link}>
           {displayName}
         </a>
       );
@@ -42,7 +40,7 @@ export const DetailColumns: ColumnDef<Item>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs whitespace-normal text-[#e5e5e5] hover:bg-[#050648] bg-[#060759]"
+          className={tableStyles.headerButton}
         >
           Position
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -51,7 +49,7 @@ export const DetailColumns: ColumnDef<Item>[] = [
     },
     cell: ({ row }) => {
       return (
-        <div className="text-xs text-[#060759]">{row.getValue('question')}</div>
+        <div className={tableStyles.cell.base}>{row.getValue('question')}</div>
       );
     }
   },
@@ -61,7 +59,7 @@ export const DetailColumns: ColumnDef<Item>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs whitespace-normal text-[#e5e5e5] hover:bg-[#050648] bg-[#060759]"
+          className={tableStyles.headerButtonEnd}
         >
           Current Shares
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -71,9 +69,7 @@ export const DetailColumns: ColumnDef<Item>[] = [
     cell: ({ row }) => {
       const value = Math.round(parseFloat(row.getValue('current_shares')));
       const formatted = new Intl.NumberFormat('en-US').format(value);
-      return (
-        <div className="text-xs text-right text-[#060759]">{formatted}</div>
-      );
+      return <div className={tableStyles.cell.right}>{formatted}</div>;
     }
   },
   {
@@ -82,7 +78,7 @@ export const DetailColumns: ColumnDef<Item>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs whitespace-normal text-[#e5e5e5] hover:bg-[#050648] bg-[#060759]"
+          className={tableStyles.headerButtonEnd}
         >
           Current Value
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -96,9 +92,7 @@ export const DetailColumns: ColumnDef<Item>[] = [
         currency: 'USD',
         maximumFractionDigits: 0
       }).format(amount);
-      return (
-        <div className="text-xs text-right text-[#060759]">{formatted}</div>
-      );
+      return <div className={tableStyles.cell.right}>{formatted}</div>;
     }
   },
   {
@@ -107,7 +101,7 @@ export const DetailColumns: ColumnDef<Item>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs whitespace-normal text-[#e5e5e5] hover:bg-[#050648] bg-[#060759]"
+          className={tableStyles.headerButtonEnd}
         >
           Investment (USD)
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -121,9 +115,7 @@ export const DetailColumns: ColumnDef<Item>[] = [
         currency: 'USD',
         maximumFractionDigits: 0
       }).format(amount);
-      return (
-        <div className="text-xs text-right text-[#060759]">{formatted}</div>
-      );
+      return <div className={tableStyles.cell.right}>{formatted}</div>;
     }
   },
   {
@@ -132,7 +124,7 @@ export const DetailColumns: ColumnDef<Item>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs whitespace-normal text-[#e5e5e5] hover:bg-[#050648] bg-[#060759]"
+          className={tableStyles.headerButtonEnd}
         >
           Realized PnL (USD)
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -147,10 +139,8 @@ export const DetailColumns: ColumnDef<Item>[] = [
         maximumFractionDigits: 0
       }).format(amount);
       return (
-        <div
-          className={`text-xs text-right ${amount >= 0 ? 'text-green-600' : 'text-red-600'}`}
-        >
-          {formatted}
+        <div className="text-right">
+          <span className={tableStyles.pnlBadge(amount)}>{formatted}</span>
         </div>
       );
     },
@@ -166,7 +156,7 @@ export const DetailColumns: ColumnDef<Item>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs whitespace-normal text-[#e5e5e5] hover:bg-[#050648] bg-[#060759]"
+          className={tableStyles.headerButtonEnd}
         >
           Unrealized PnL (USD)
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -183,10 +173,8 @@ export const DetailColumns: ColumnDef<Item>[] = [
         maximumFractionDigits: 0
       }).format(amount);
       return (
-        <div
-          className={`text-xs text-right ${amount >= 0 ? 'text-green-600' : 'text-red-600'}`}
-        >
-          {formatted}
+        <div className="text-right">
+          <span className={tableStyles.pnlBadge(amount)}>{formatted}</span>
         </div>
       );
     }
@@ -197,7 +185,7 @@ export const DetailColumns: ColumnDef<Item>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="text-xs whitespace-normal text-[#e5e5e5] hover:bg-[#050648] bg-[#060759]"
+          className={tableStyles.headerButtonEnd}
         >
           Overall PnL (USD)
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -212,10 +200,8 @@ export const DetailColumns: ColumnDef<Item>[] = [
         maximumFractionDigits: 0
       }).format(amount);
       return (
-        <div
-          className={`text-xs text-right ${amount >= 0 ? 'text-green-600' : 'text-red-600'}`}
-        >
-          {formatted}
+        <div className="text-right">
+          <span className={tableStyles.pnlBadge(amount)}>{formatted}</span>
         </div>
       );
     }
