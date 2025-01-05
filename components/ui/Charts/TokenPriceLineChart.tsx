@@ -32,6 +32,7 @@ interface TokenPriceLineChartProps {
   title: string;
   subtitle?: string;
   data: PriceDataPoint[];
+  selectedEventTitle?: string;
 }
 
 const formatDate = (dateStr: string) => {
@@ -64,7 +65,8 @@ const COLORS = [
 export function TokenPriceLineChart({
   title,
   subtitle,
-  data
+  data,
+  selectedEventTitle
 }: TokenPriceLineChartProps) {
   const chartRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -134,14 +136,94 @@ export function TokenPriceLineChart({
   }, [data]);
 
   const copyChartToClipboard = async () => {
+    console.log('Starting copy process...');
     if (!cardRef.current || isCopying) return;
 
+    console.log('Refs validated, starting copy...');
     setIsCopying(true);
     try {
-      const canvas = await html2canvas(cardRef.current, {
-        backgroundColor: '#ffffff',
-        scale: 2
+      const container = document.createElement('div');
+      container.style.backgroundColor = '#000000';
+      container.style.padding = '20px';
+      container.style.width = 'fit-content';
+
+      const header = document.createElement('div');
+      header.style.display = 'flex';
+      header.style.flexDirection = 'column';
+      header.style.gap = '8px';
+      header.style.marginBottom = '20px';
+
+      const sourceText = document.createElement('span');
+      sourceText.textContent = 'Source: PolymarketAnalytics.com';
+      sourceText.style.fontSize = '14px';
+      sourceText.style.color = '#f97316';
+      sourceText.style.fontStyle = 'italic';
+      sourceText.style.textAlign = 'right';
+      sourceText.style.marginTop = '8px';
+
+      // Add the event title to the top if it exists
+      if (selectedEventTitle) {
+        const subtitle = document.createElement('div');
+        subtitle.style.color = 'white';
+        subtitle.style.fontSize = '24px';
+        subtitle.style.fontWeight = 'bold';
+        subtitle.style.marginTop = '-8px';
+        subtitle.style.marginBottom = '4px';
+        subtitle.style.textAlign = 'center';
+        subtitle.style.width = '100%';
+        subtitle.textContent = selectedEventTitle;
+        header.appendChild(subtitle);
+      }
+
+      container.appendChild(header);
+
+      const clone = cardRef.current.cloneNode(true) as HTMLElement;
+
+      // Remove the card header completely
+      const cardHeader = clone.querySelector('[data-card-header]');
+      if (cardHeader) {
+        cardHeader.remove();
+      }
+
+      const copyButton = clone.querySelector('button');
+      if (copyButton) {
+        copyButton.remove();
+      }
+
+      // Adjust the padding of the card content
+      const cardContent = clone.querySelector('[class*="CardContent"]');
+      if (cardContent) {
+        (cardContent as HTMLElement).style.paddingTop = '0px';
+      }
+
+      clone.style.backgroundColor = '#000000';
+      clone.style.borderRadius = '8px';
+      clone.style.padding = '0px';
+      clone.style.border = '1px solid #f97316';
+
+      const chartContainer = clone.querySelector('[data-chart]');
+      if (chartContainer) {
+        (chartContainer as HTMLElement).style.width = '700px';
+        (chartContainer as HTMLElement).style.padding = '0px';
+        (chartContainer as HTMLElement).style.marginTop = '-32px';
+      }
+
+      container.appendChild(clone);
+      container.appendChild(sourceText);
+
+      document.body.appendChild(container);
+
+      const canvas = await html2canvas(container, {
+        backgroundColor: '#000000',
+        scale: 2,
+        logging: false,
+        onclone: (clonedDoc, element) => {
+          element.style.width = 'fit-content';
+          element.style.height = 'fit-content';
+        }
       });
+
+      document.body.removeChild(container);
 
       canvas.toBlob(async (blob) => {
         if (blob) {
@@ -185,7 +267,10 @@ export function TokenPriceLineChart({
 
   return (
     <Card className="bg-black border-orange-900/30" ref={cardRef}>
-      <CardHeader className="flex flex-row items-center justify-between">
+      <CardHeader
+        className="flex flex-row items-center justify-between"
+        data-card-header
+      >
         <div>
           <CardTitle className="text-lg sm:text-xl text-white">
             {title}

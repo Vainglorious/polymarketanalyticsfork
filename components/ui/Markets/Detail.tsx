@@ -360,6 +360,7 @@ export function Detail({ eventId }: MarketDetailProps) {
                       selectedQuestions.length === 0 ||
                       selectedQuestions.includes(point.question)
                   )}
+                  selectedEventTitle={selectedEventTitle}
                 />
               </div>
             )}

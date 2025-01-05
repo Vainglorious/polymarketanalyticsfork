@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     const sqlQuery = `
       SELECT trader_id, trader_name 
       FROM polymarket_traders
-      WHERE trader_name ILIKE '${query}%'
+      WHERE trader_name ILIKE '%${query}%'
       and trader_name not like 'Anon (%'
       ORDER BY trader_name ASC
       LIMIT 25

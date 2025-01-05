@@ -79,13 +79,11 @@ export default function Navlinks() {
               href="/tools"
               className="block text-black/70 ml-4 hover:text-black transition-colors"
             >
-              <div className="flex items-center gap-1 my-2">
+              <div className="flex items-center gap-1 my-2 pb-2">
                 <Settings size={18} />
                 Tools
               </div>
             </Link>
-            <br />
-
             <div className="flex items-center gap-1 my-2 mx-2">
               <Button
                 onClick={() => {

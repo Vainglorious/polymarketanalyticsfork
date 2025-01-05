@@ -19,7 +19,7 @@ type SearchType = 'Traders' | 'Markets';
 
 export function Search() {
   const [query, setQuery] = useState('');
-  const [searchType, setSearchType] = useState<SearchType>('Traders');
+  const [searchType, setSearchType] = useState<SearchType>('Markets');
   const [results, setResults] = useState<(Trader | Market)[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isTypeMenuOpen, setIsTypeMenuOpen] = useState(false);
@@ -96,7 +96,7 @@ export function Search() {
   };
 
   return (
-    <div ref={wrapperRef} className="relative w-[400px]">
+    <div ref={wrapperRef} className="relative w-full sm:w-[400px]">
       <div className="relative flex">
         <div ref={menuRef} className="relative">
           <button
@@ -134,7 +134,7 @@ export function Search() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={`Search ${searchType}...`}
-          className="w-full px-4 py-2 text-base bg-orange-400 border-2 border-black focus:outline-none focus:ring-2 focus:ring-black text-black placeholder-black/70"
+          className="w-full px-4 py-2 text-base bg-orange-400 border border-black focus:outline-none focus:ring-1 focus:ring-black text-black placeholder-black/70"
         />
       </div>
 
