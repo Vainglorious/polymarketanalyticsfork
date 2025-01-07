@@ -8,6 +8,7 @@ import { Loader2 } from 'lucide-react';
 import { DashboardColumns } from './DashboardColumns';
 import StatusFilter from '@/components/ui/Filters/StatusFilter';
 import CategoryFilter from '@/components/ui/Filters/CategoryFilter';
+import CreatorFilter from '@/components/ui/Filters/CreatorFilter';
 
 export function Dashboard() {
   const [marketStats, setMarketStats] = useState<MarketStats[]>([]);
@@ -18,6 +19,7 @@ export function Dashboard() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [selectedCreator, setSelectedCreator] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchMarketStats = async () => {
@@ -52,6 +54,16 @@ export function Dashboard() {
     return Array.from(categorySet).sort();
   }, [marketStats]);
 
+  const allCreators = React.useMemo(() => {
+    const creatorSet = new Set<string>();
+    marketStats.forEach((market) => {
+      if (market.creator_name) {
+        creatorSet.add(market.creator_name);
+      }
+    });
+    return Array.from(creatorSet).sort();
+  }, [marketStats]);
+
   const filteredMarketStats = React.useMemo(() => {
     return marketStats.filter((market) => {
       // Text search filter
@@ -69,9 +81,21 @@ export function Dashboard() {
         selectedCategories.length === 0 ||
         selectedCategories.some((category) => market.tags?.includes(category));
 
-      return matchesSearch && matchesStatus && matchesCategory;
+      // Creator filter
+      const matchesCreator =
+        !selectedCreator || market.creator_name === selectedCreator;
+
+      return (
+        matchesSearch && matchesStatus && matchesCategory && matchesCreator
+      );
     });
-  }, [marketStats, searchQuery, selectedStatuses, selectedCategories]);
+  }, [
+    marketStats,
+    searchQuery,
+    selectedStatuses,
+    selectedCategories,
+    selectedCreator
+  ]);
 
   return (
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -101,6 +125,13 @@ export function Dashboard() {
                   categories={allCategories}
                   selectedCategories={selectedCategories}
                   onSelect={setSelectedCategories}
+                />
+              </div>
+              <div className="w-48">
+                <CreatorFilter
+                  creators={allCreators}
+                  selectedCreator={selectedCreator}
+                  onSelect={setSelectedCreator}
                 />
               </div>
             </div>

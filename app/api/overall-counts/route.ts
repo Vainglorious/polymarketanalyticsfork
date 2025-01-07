@@ -14,6 +14,8 @@ const client = createClient({
   database: process.env.CLICKHOUSE_DB
 });
 
+export const revalidate = 3600; // Cache for 1 hour
+
 export async function GET() {
   try {
     const result = await client.query({
@@ -28,6 +30,7 @@ export async function GET() {
       trader_ct: number;
       event_ct: number;
     }[];
+
     return NextResponse.json(
       {
         trader_count: counts[0].trader_ct,
@@ -35,10 +38,7 @@ export async function GET() {
       },
       {
         headers: {
-          'Cache-Control':
-            'no-store, no-cache, must-revalidate, proxy-revalidate',
-          Pragma: 'no-cache',
-          Expires: '0'
+          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200'
         }
       }
     );

@@ -15,6 +15,7 @@ export function formatNumber(value: number): string {
 }
 
 export interface Item {
+  trader_id: string;
   trader: string;
   trader_name: string;
   event_title: string;
@@ -28,6 +29,7 @@ export interface Item {
   unrealized_gain_usd: number;
   overall_gain_usd: number;
   rank?: number;
+  tags?: string;
 }
 
 export interface TopHolder {
@@ -75,4 +77,5 @@ export interface MarketStats {
   closed: boolean;
   volume: number;
   tags: string[];
+  creator_name: string;
 }

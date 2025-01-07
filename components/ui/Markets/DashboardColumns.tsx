@@ -154,5 +154,24 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
       const b = (rowB.getValue(columnId) as string[]) || [];
       return a.join(',').localeCompare(b.join(','));
     }
+  },
+  {
+    accessorKey: 'creator_name',
+    header: ({ column }) => {
+      return (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className={tableStyles.headerButton}
+        >
+          Creator
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    },
+    cell: ({ row }) => (
+      <div className={tableStyles.cell.base}>
+        {row.getValue('creator_name')}
+      </div>
+    )
   }
 ];

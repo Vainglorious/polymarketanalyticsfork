@@ -22,10 +22,14 @@ export interface MarketStats {
   closed: boolean;
   volume: number;
   tags: string[];
+  creator_name: string;
 }
 
 export async function POST(request: Request) {
   try {
+    const body = await request.json().catch(() => ({}));
+    const { tag } = body;
+
     const sqlQuery = `
       select 
         event_id
@@ -36,7 +40,9 @@ export async function POST(request: Request) {
         , closed
         , volume
         , tags
+        , creator_name
       from polymarket_events
+      ${tag ? `where tags like '%${tag}%'` : ''}
     `;
 
     const result = await client.query({

@@ -56,7 +56,7 @@ export function DataTable<TData, TValue>({
     getPaginationRowModel: getPaginationRowModel(),
     initialState: {
       pagination: {
-        pageSize: 100
+        pageSize: 10
       }
     }
   });

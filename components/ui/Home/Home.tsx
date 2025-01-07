@@ -20,11 +20,7 @@ export function Home() {
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_SITE_URL}/api/overall-counts`,
           {
-            cache: 'no-store',
-            headers: {
-              'Cache-Control': 'no-cache',
-              Pragma: 'no-cache'
-            }
+            next: { revalidate: 3600 }
           }
         );
         if (!res.ok)
