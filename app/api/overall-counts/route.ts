@@ -28,10 +28,20 @@ export async function GET() {
       trader_ct: number;
       event_ct: number;
     }[];
-    return NextResponse.json({
-      trader_count: counts[0].trader_ct,
-      market_count: counts[0].event_ct
-    });
+    return NextResponse.json(
+      {
+        trader_count: counts[0].trader_ct,
+        market_count: counts[0].event_ct
+      },
+      {
+        headers: {
+          'Cache-Control':
+            'no-store, no-cache, must-revalidate, proxy-revalidate',
+          Pragma: 'no-cache',
+          Expires: '0'
+        }
+      }
+    );
   } catch (error) {
     console.error('Error fetching counts:', error);
     return NextResponse.json(

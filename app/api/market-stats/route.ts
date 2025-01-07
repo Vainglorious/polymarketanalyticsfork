@@ -14,19 +14,29 @@ const client = createClient({
 });
 
 export interface MarketStats {
-  event: string;
   event_id: string;
-  question: string;
+  slug: string;
+  title: string;
+  enddate: string;
   icon: string;
-  active: boolean;
-  trader_ct: number;
-  total_volume: number;
+  closed: boolean;
+  volume: number;
+  tags: string[];
 }
 
 export async function POST(request: Request) {
   try {
     const sqlQuery = `
-      select * from polymarket_markets_dashboard
+      select 
+        event_id
+        , slug
+        , title
+        , enddate
+        , icon
+        , closed
+        , volume
+        , tags
+      from polymarket_events
     `;
 
     const result = await client.query({
@@ -34,7 +44,13 @@ export async function POST(request: Request) {
       format: 'JSONEachRow'
     });
 
-    const stats = (await result.json()) as MarketStats[];
+    const rawStats = await result.json();
+    const stats = rawStats.map((stat: any) => ({
+      ...stat,
+      tags: stat.tags
+        ? stat.tags.split(';').map((tag: string) => tag.trim())
+        : []
+    })) as MarketStats[];
 
     return Response.json({ data: stats });
   } catch (error) {

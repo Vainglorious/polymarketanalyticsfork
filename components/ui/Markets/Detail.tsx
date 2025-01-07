@@ -3,13 +3,6 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { Loader2 } from 'lucide-react';
 import { SortingState } from '@tanstack/react-table';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription
-} from '@/components/ui/Card';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { Button } from '@/components/ui/Button/Button';
 import TraderFilter from '@/components/ui/Filters/TraderFilter';

@@ -67,11 +67,12 @@ export interface MarketDetailProps {
 }
 
 export interface MarketStats {
-  event: string;
   event_id: string;
-  question: string;
-  active: boolean;
-  trader_ct: number;
-  total_volume: number;
-  icon?: string;
+  slug: string;
+  title: string;
+  enddate: string;
+  icon: string;
+  closed: boolean;
+  volume: number;
+  tags: string[];
 }

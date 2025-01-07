@@ -4,63 +4,67 @@ import { formatNumber } from '@/lib/utils';
 import { Button } from '@/components/ui/Button/Button';
 import { ArrowUpDown } from 'lucide-react';
 import { tableStyles } from '@/lib/table-styles';
+import React from 'react';
 
 export const DashboardColumns: ColumnDef<MarketStats>[] = [
   {
-    accessorKey: 'event',
+    accessorKey: 'title',
     header: ({ column }) => {
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
           className={tableStyles.headerButton}
         >
-          Event
+          Title
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
     },
     cell: ({ row }) => {
-      const event = row.original;
+      const market = row.original;
       return (
         <div className="flex items-center">
-          {event.icon && (
+          {market.icon && (
             <img
-              src={event.icon}
-              alt={event.event}
-              className="w-6 h-6 mr-2 rounded-full"
+              src={market.icon}
+              alt={market.title}
+              className="w-6 h-6 mr-2 rounded-full flex-shrink-0"
             />
           )}
           <a
-            href={`/markets/${event.event_id}`}
-            className={tableStyles.cell.link}
+            href={`/markets/${market.event_id}`}
+            className={`${tableStyles.cell.link} break-words whitespace-normal max-w-xl text-sm`}
           >
-            {event.event}
+            {market.title}
           </a>
         </div>
       );
     }
   },
   {
-    accessorKey: 'question',
+    accessorKey: 'enddate',
     header: ({ column }) => {
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
           className={tableStyles.headerButton}
         >
-          Question
+          End Date
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
     },
     cell: ({ row }) => {
+      const enddate = row.getValue('enddate') as string | null;
       return (
-        <div className={tableStyles.cell.base}>{row.getValue('question')}</div>
+        <div className={tableStyles.cell.base}>
+          {enddate ? new Date(enddate).toLocaleDateString() : ''}
+        </div>
       );
     }
   },
   {
-    accessorKey: 'active',
+    accessorKey: 'closed',
     header: ({ column }) => {
       return (
         <Button
@@ -73,27 +77,27 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
       );
     },
     cell: ({ row }) => (
-      <span className={tableStyles.statusBadge(row.original.active)}>
-        {row.original.active ? 'Active' : 'Closed'}
+      <span className={tableStyles.statusBadge(!row.original.closed)}>
+        {row.original.closed ? 'Closed' : 'Active'}
       </span>
     )
   },
   {
-    accessorKey: 'trader_ct',
+    accessorKey: 'volume',
     header: ({ column }) => {
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={tableStyles.headerButtonEnd}
+          className={tableStyles.headerButton}
         >
-          Traders
+          Volume
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
     },
     cell: ({ row }) => (
       <div className={tableStyles.cell.right}>
-        {formatNumber(row.original.trader_ct)}
+        ${formatNumber(Math.round(row.original.volume))}
       </div>
     ),
     sortingFn: (rowA, rowB, columnId) => {
@@ -103,27 +107,52 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
     }
   },
   {
-    accessorKey: 'total_volume',
+    accessorKey: 'tags',
     header: ({ column }) => {
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
           className={tableStyles.headerButtonEnd}
         >
-          Volume
+          Categories
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
     },
-    cell: ({ row }) => (
-      <div className={tableStyles.cell.right}>
-        ${formatNumber(Math.round(row.original.total_volume))}
-      </div>
-    ),
+    cell: ({ row }) => {
+      const tags = row.getValue('tags') as string[];
+      const [showAllTags, setShowAllTags] = React.useState(false);
+
+      if (!tags || tags.length === 0) return null;
+
+      const displayTags = showAllTags ? tags : tags.slice(0, 5);
+      const remainingCount = tags.length - 5;
+
+      return (
+        <div className="flex flex-wrap gap-1 items-center">
+          {displayTags.map((tag, index) => (
+            <span
+              key={index}
+              className="px-2 py-0.5 text-xs rounded-full bg-orange-500/10 text-orange-500 border border-orange-500/20"
+            >
+              {tag}
+            </span>
+          ))}
+          {remainingCount > 0 && (
+            <button
+              onClick={() => setShowAllTags(!showAllTags)}
+              className="px-2 py-0.5 text-xs rounded-full bg-orange-500/5 text-orange-500/90 hover:bg-orange-500/10 transition-colors"
+            >
+              {showAllTags ? '-' : `+${remainingCount}`}
+            </button>
+          )}
+        </div>
+      );
+    },
     sortingFn: (rowA, rowB, columnId) => {
-      const a = rowA.getValue(columnId) as number;
-      const b = rowB.getValue(columnId) as number;
-      return a - b;
+      const a = (rowA.getValue(columnId) as string[]) || [];
+      const b = (rowB.getValue(columnId) as string[]) || [];
+      return a.join(',').localeCompare(b.join(','));
     }
   }
 ];

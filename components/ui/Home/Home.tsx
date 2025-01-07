@@ -18,7 +18,14 @@ export function Home() {
     const fetchStats = async () => {
       try {
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_SITE_URL}/api/overall-counts`
+          `${process.env.NEXT_PUBLIC_SITE_URL}/api/overall-counts`,
+          {
+            cache: 'no-store',
+            headers: {
+              'Cache-Control': 'no-cache',
+              Pragma: 'no-cache'
+            }
+          }
         );
         if (!res.ok)
           throw new Error(`Network response was not ok: ${res.statusText}`);
