@@ -21,27 +21,17 @@ interface Market {
 
 export async function POST(request: Request) {
   try {
-    const { query, eventId } = await request.json();
+    const { eventId } = await request.json();
 
-    let sqlQuery;
-
-    if (eventId) {
-      // Fetch event details by event ID
-      sqlQuery = `
-        SELECT DISTINCT event_id, event_title, event_slug, description
-        FROM polymarket_markets
-        WHERE event_id = '${eventId}'
-      `;
-    } else {
-      // Fetch events by title query
-      sqlQuery = `
-        SELECT DISTINCT event_id, event_title, event_slug, description
-        FROM polymarket_markets
-        WHERE event_title ILIKE '%${query}%'
-        ORDER BY event_title ASC
-        LIMIT 100
-      `;
+    if (!eventId) {
+      return Response.json({ error: 'Event ID is required' }, { status: 400 });
     }
+
+    const sqlQuery = `
+      SELECT event_id, title as event_title, slug as event_slug, description
+      FROM polymarket_events
+      WHERE event_id = '${eventId}'
+    `;
 
     const result = await client.query({
       query: sqlQuery,

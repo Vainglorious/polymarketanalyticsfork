@@ -50,7 +50,7 @@ const getEvents = async (query: string = '', eventId?: string) => {
 };
 
 const getTopHolders = async (eventId: string) => {
-  const res = await fetch('/api/market-holders', {
+  const res = await fetch('/api/markets-holders', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -65,7 +65,7 @@ const getTopHolders = async (eventId: string) => {
 };
 
 const getMarketPrices = async (eventId: string) => {
-  const res = await fetch('/api/market-prices', {
+  const res = await fetch('/api/markets-prices', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
@@ -281,10 +281,10 @@ export function Detail({ eventId }: MarketDetailProps) {
 
   return (
     <main>
-      <div className="flex-grow">
-        <div className="max-w-7xl mx-auto pt-4 sm:px-6 lg:px-8">
-          <div className="px-4 py-2 sm:px-0">
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-6">
+      <div className="flex-grow bg-[#1652f0]">
+        <div className="max-w-7xl mx-auto pt-6 sm:px-6 lg:px-8">
+          <div className="px-4 pb-1 sm:px-0">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-2">
               <div className="col-span-1 sm:col-span-8">
                 <h1 className="text-4xl font-display text-white mb-2">
                   {selectedEventTitle}
@@ -293,20 +293,14 @@ export function Detail({ eventId }: MarketDetailProps) {
               <div className="col-span-1 sm:col-span-4 flex sm:justify-end items-start">
                 <a
                   href={`https://polymarket.com/event/${selectedEventSlug}`}
-                  className="px-4 py-2 text-white flex items-center whitespace-nowrap"
-                  style={{
-                    backgroundColor: '#f97316',
-                    border: '1px solid #f97316'
-                  }}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   <img
                     src="/polymarket.svg"
                     alt="Polymarket"
-                    className="h-6 w-6 mr-2"
+                    className="h-6 w-6 mr-2 border border-white drop-shadow-xl"
                   />
-                  View on Polymarket
                 </a>
               </div>
             </div>
@@ -314,7 +308,7 @@ export function Detail({ eventId }: MarketDetailProps) {
         </div>
       </div>
 
-      <div className="flex-grow bg-black">
+      <div className="flex-grow bg-gray-100">
         <div className="max-w-7xl mx-auto py-0 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0">
             {/* Add Trader Filter */}
@@ -336,12 +330,12 @@ export function Detail({ eventId }: MarketDetailProps) {
             </div>
 
             {/* Add Price Chart Section */}
-            <h2 className="text-2xl font-bold mb-4 text-white">
+            <h2 className="text-2xl font-bold mb-4 text-gray-900">
               Market Prices
             </h2>
             {isLoadingPrices ? (
               <div className="flex justify-center items-center h-64">
-                <Loader2 className="h-32 w-32 animate-spin text-orange-500" />
+                <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
               </div>
             ) : (
               <div className="mb-6">
@@ -360,12 +354,12 @@ export function Detail({ eventId }: MarketDetailProps) {
 
             {isLoadingMarkets ? (
               <div className="flex justify-center items-center h-64">
-                <Loader2 className="h-32 w-32 animate-spin text-orange-500" />
+                <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
               </div>
             ) : (
               <>
                 {/* Add Winners & Losers Charts */}
-                <h2 className="text-2xl font-bold mb-4 text-white">
+                <h2 className="text-2xl font-bold mb-4 text-gray-900">
                   Winners & Losers
                 </h2>
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
@@ -389,7 +383,7 @@ export function Detail({ eventId }: MarketDetailProps) {
 
                 {/* Top Holders Bar Charts */}
                 <div className="mt-6">
-                  <h2 className="text-2xl font-bold mb-4 text-white">
+                  <h2 className="text-2xl font-bold mb-4 text-gray-900">
                     Largest Holders
                   </h2>
                   {topHolders && topHolders.length > 0 ? (
@@ -416,7 +410,7 @@ export function Detail({ eventId }: MarketDetailProps) {
                                 isLoss={false}
                                 isMarketDashboard={true}
                                 isPercentage={true}
-                                barColor="#f97316"
+                                barColor="#1652f0"
                               />
                             </div>
                           ))
@@ -426,7 +420,7 @@ export function Detail({ eventId }: MarketDetailProps) {
                         <div className="mt-4 text-center">
                           <Button
                             onClick={() => setShowAllCharts(!showAllCharts)}
-                            className="bg-orange-500 text-white hover:bg-orange-600 mb-6"
+                            className="bg-[#1652f0] text-white hover:bg-[#1652f0]/90 mb-6"
                           >
                             {showAllCharts
                               ? '- Show Less Positions'
@@ -437,17 +431,17 @@ export function Detail({ eventId }: MarketDetailProps) {
                     </>
                   ) : (
                     <div className="flex justify-center items-center h-64">
-                      <Loader2 className="h-32 w-32 animate-spin text-orange-500" />
+                      <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
                     </div>
                   )}
                 </div>
 
                 {/* Trader Positions Table */}
                 <div className="mt-6">
-                  <h2 className="text-2xl font-bold mb-4 text-white">
+                  <h2 className="text-2xl font-bold mb-4 text-gray-900">
                     Positions
                   </h2>
-                  <p className="text-white/60 mb-4">
+                  <p className="text-gray-600 mb-4">
                     Shows top 10,000 positions by absolute PnL value.
                   </p>
                   <DataTable

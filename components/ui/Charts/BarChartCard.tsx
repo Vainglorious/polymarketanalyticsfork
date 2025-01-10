@@ -51,7 +51,7 @@ export function BarChartCard({
     setIsCopying(true);
     try {
       const container = document.createElement('div');
-      container.style.backgroundColor = '#000000';
+      container.style.backgroundColor = '#1652f0';
       container.style.padding = '20px';
       container.style.width = 'fit-content';
 
@@ -64,14 +64,14 @@ export function BarChartCard({
       const sourceText = document.createElement('span');
       sourceText.textContent = 'Source: PolymarketAnalytics.com';
       sourceText.style.fontSize = '14px';
-      sourceText.style.color = '#f97316';
+      sourceText.style.color = '#ffffff';
       sourceText.style.fontStyle = 'italic';
       sourceText.style.textAlign = 'right';
       sourceText.style.marginTop = '8px';
 
       if (selectedTraderName || selectedEventTitle) {
         const subtitle = document.createElement('div');
-        subtitle.style.color = 'white';
+        subtitle.style.color = '#ffffff';
         subtitle.style.fontSize = '24px';
         subtitle.style.fontWeight = 'bold';
         subtitle.style.marginTop = '-8px';
@@ -91,16 +91,32 @@ export function BarChartCard({
         copyButton.remove();
       }
 
-      clone.style.backgroundColor = '#000000';
+      clone.style.backgroundColor = '#ffffff';
       clone.style.borderRadius = '8px';
       clone.style.padding = '8px';
-      clone.style.border = '1px solid #f97316';
+      clone.style.border = '1px solid rgba(255, 255, 255, 0.2)';
+      clone.style.boxShadow = '0 1px 2px 0 rgba(0, 0, 0, 0.05)';
+
+      const textElements = clone.querySelectorAll('text');
+      textElements.forEach((text) => {
+        if (text.getAttribute('fill') === '#6b7280') {
+          text.setAttribute('fill', '#6b7280');
+        }
+      });
+
+      const gridElements = clone.querySelectorAll('line');
+      gridElements.forEach((line) => {
+        if (line.getAttribute('stroke') === '#e5e7eb') {
+          line.setAttribute('stroke', '#e5e7eb');
+        }
+      });
 
       const chartContainer = clone.querySelector('[data-chart]');
       if (chartContainer) {
         (chartContainer as HTMLElement).style.width = isMarketDashboard
           ? '500px'
           : '500px';
+        (chartContainer as HTMLElement).style.backgroundColor = '#ffffff';
       }
 
       container.appendChild(clone);
@@ -109,7 +125,7 @@ export function BarChartCard({
       document.body.appendChild(container);
 
       const canvas = await html2canvas(container, {
-        backgroundColor: '#000000',
+        backgroundColor: '#1652f0',
         scale: 2,
         logging: false,
         onclone: (clonedDoc, element) => {
@@ -168,13 +184,16 @@ export function BarChartCard({
   };
 
   return (
-    <Card className="w-full bg-black border-orange-900/30" ref={cardRef}>
+    <Card
+      className="w-full bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow"
+      ref={cardRef}
+    >
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
-          <CardTitle className="text-lg sm:text-xl text-white">
+          <CardTitle className="text-lg sm:text-xl text-gray-900">
             {title}
           </CardTitle>
-          {subtitle && <p className="text-sm text-white">{subtitle}</p>}
+          {subtitle && <p className="text-sm text-gray-600">{subtitle}</p>}
         </div>
         <Button
           variant="outline"
@@ -185,7 +204,7 @@ export function BarChartCard({
           }}
           disabled={isCopying || showCheck}
           title="Copy chart to clipboard"
-          className="border-orange-500 text-orange-500 hover:bg-orange-500/10"
+          className="border-gray-200 text-[#1652f0] hover:bg-gray-50"
         >
           {isCopying ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -235,9 +254,9 @@ export function BarChartCard({
                           y={0}
                           dy={4}
                           textAnchor="end"
-                          fill="#f97316"
+                          fill="#1652f0"
                           fontSize={12}
-                          className="hover:fill-orange-400 underline"
+                          className="hover:fill-[#1652f0]/80 underline"
                           data-title={item.trader}
                         >
                           {truncatedName}
@@ -253,13 +272,13 @@ export function BarChartCard({
                         {lines.map((line, i) => (
                           <text
                             key={i}
-                            x={-170}
-                            y={i * 14}
-                            dy={-10}
-                            textAnchor="start"
-                            fill="#f97316"
+                            x={-3}
+                            y={i * 12 - (lines.length - 1) * 6}
+                            dy={4}
+                            textAnchor="end"
+                            fill="#1652f0"
                             fontSize={12}
-                            className="hover:fill-orange-400 underline"
+                            className="hover:fill-[#1652f0]/80 underline"
                           >
                             {line}
                           </text>
@@ -272,20 +291,8 @@ export function BarChartCard({
             />
             <Bar
               dataKey="value"
-              fill={
-                barColor ||
-                (isLoss ? 'hsl(var(--destructive))' : 'rgb(22 163 74)')
-              }
+              fill={barColor || (isLoss ? '#ef4444' : '#22c55e')}
               radius={[0, 4, 4, 0]}
-              label={{
-                position: 'right',
-                fill: '#ffffff',
-                fontSize: isMarketDashboard ? 12 : 10,
-                formatter: (value: number) =>
-                  isPercentage
-                    ? `${value.toFixed(1)}%`
-                    : `$${Math.round(value).toLocaleString()}`
-              }}
             />
           </BarChart>
         </ChartContainer>

@@ -13,7 +13,7 @@ export default function Navlinks() {
   const [tipsDialogOpen, setTipsDialogOpen] = useState(false);
 
   return (
-    <header className="bg-orange-500">
+    <header className="bg-gray-200 border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
           <div className="flex items-center">
@@ -29,7 +29,7 @@ export default function Navlinks() {
                 height={64}
               />
             </Link>
-            <span className="text-lg font-bold ml-2 text-black">
+            <span className="text-lg font-bold ml-2 text-gray-800">
               Polymarket Analytics
             </span>
           </div>
@@ -39,17 +39,17 @@ export default function Navlinks() {
             </div>
             <Link
               href="/tools"
-              className="text-black/70 hidden sm:flex items-center gap-1 hover:text-black transition-colors"
+              className="text-gray-600 hidden sm:flex items-center gap-1 hover:text-[#1652f0] transition-colors"
             >
               <Settings size={18} />
-              Tools
+              <span className="font-medium">Tools</span>
             </Link>
             <Button
               onClick={() => setTipsDialogOpen(true)}
-              className="hidden sm:flex items-center gap-1 bg-black text-orange-500 hover:bg-black/90 active:bg-black/80 border-none transition-colors"
+              className="hidden sm:flex items-center gap-1.5 bg-[#1652f0] text-white hover:bg-[#1652f0]/90 active:bg-[#1652f0]/80 border-none transition-all shadow-md hover:shadow-lg"
             >
-              <Heart size={18} className="text-orange-500" />
-              Tips
+              <Heart size={18} className="text-white" />
+              <span className="font-medium">Tips</span>
             </Button>
             <TipsDialog
               open={tipsDialogOpen}
@@ -58,7 +58,7 @@ export default function Navlinks() {
             <div className="flex items-center md:hidden">
               <Button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2 bg-orange-500 text-black hover:text-black/70 active:text-black/80 transition-colors"
+                className="p-2 bg-white text-gray-600 hover:text-[#1652f0] active:text-[#1652f0]/80 transition-colors"
               >
                 <MenuIcon className="h-6 w-6" />
                 <span className="sr-only">Open main menu</span>
@@ -70,18 +70,18 @@ export default function Navlinks() {
 
       {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-orange-500 border-t border-black/10">
+        <div className="md:hidden bg-white border-t border-gray-200">
           <div className="pt-2 pb-3 space-y-1">
             <div className="px-4 mb-4">
               <Search />
             </div>
             <Link
               href="/tools"
-              className="block text-black/70 ml-4 hover:text-black transition-colors"
+              className="block text-gray-600 ml-4 hover:text-[#1652f0] transition-colors"
             >
               <div className="flex items-center gap-1 my-2 pb-2">
                 <Settings size={18} />
-                Tools
+                <span className="font-medium">Tools</span>
               </div>
             </Link>
             <div className="flex items-center gap-1 my-2 mx-2">
@@ -90,10 +90,10 @@ export default function Navlinks() {
                   setTipsDialogOpen(true);
                   setMobileMenuOpen(false);
                 }}
-                className="flex items-center gap-1 bg-black text-orange-500 hover:bg-black/90 active:bg-black/80 border-none transition-colors"
+                className="flex items-center gap-1.5 bg-[#1652f0] text-white hover:bg-[#1652f0]/90 active:bg-[#1652f0]/80 border-none transition-all shadow-md hover:shadow-lg w-full justify-center"
               >
-                <Heart size={18} className="text-orange-500" />
-                Tips
+                <Heart size={18} className="text-white" />
+                <span className="font-medium">Tips</span>
               </Button>
             </div>
           </div>

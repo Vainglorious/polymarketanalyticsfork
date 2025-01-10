@@ -133,7 +133,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
           {displayTags.map((tag, index) => (
             <span
               key={index}
-              className="px-2 py-0.5 text-xs rounded-full bg-orange-500/10 text-orange-500 border border-orange-500/20"
+              className="px-2 py-0.5 text-xs rounded-full bg-[#1652f0]/10 text-[#1652f0] border border-[#1652f0]/20"
             >
               {tag}
             </span>
@@ -141,7 +141,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
           {remainingCount > 0 && (
             <button
               onClick={() => setShowAllTags(!showAllTags)}
-              className="px-2 py-0.5 text-xs rounded-full bg-orange-500/5 text-orange-500/90 hover:bg-orange-500/10 transition-colors"
+              className="px-2 py-0.5 text-xs rounded-full bg-[#1652f0]/5 text-[#1652f0]/90 hover:bg-[#1652f0]/10 transition-colors"
             >
               {showAllTags ? '-' : `+${remainingCount}`}
             </button>

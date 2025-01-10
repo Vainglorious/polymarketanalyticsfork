@@ -19,6 +19,7 @@ import {
 import { Button } from '@/components/ui/Button/Button';
 import { Copy, Loader2, Check } from 'lucide-react';
 import html2canvas from 'html2canvas';
+import { ChartContainer } from '@/components/ui/Chart';
 
 interface LineChartCardProps {
   title: string;
@@ -61,97 +62,91 @@ export function LineChartCard({
   const [showCheck, setShowCheck] = useState(false);
 
   const copyChartToClipboard = async () => {
-    console.log('Starting copy process...');
     if (!cardRef.current || isCopying) return;
 
-    console.log('Refs validated, starting copy...');
     setIsCopying(true);
     try {
+      // Create container with blue background
       const container = document.createElement('div');
-      container.style.backgroundColor = '#000000';
-      container.style.padding = '20px';
-      container.style.width = 'fit-content';
+      container.style.backgroundColor = '#1652f0';
+      container.style.padding = '32px';
+      container.style.width = '1200px'; // Fixed width for consistent output
 
-      const header = document.createElement('div');
-      header.style.display = 'flex';
-      header.style.flexDirection = 'column';
-      header.style.gap = '8px';
-      header.style.marginBottom = '20px';
-
-      const sourceText = document.createElement('span');
-      sourceText.textContent = 'Source: PolymarketAnalytics.com';
-      sourceText.style.fontSize = '14px';
-      sourceText.style.color = '#f97316';
-      sourceText.style.fontStyle = 'italic';
-      sourceText.style.textAlign = 'right';
-      sourceText.style.marginTop = '8px';
-
+      // Add title if trader name exists
       if (selectedTraderName) {
-        const subtitle = document.createElement('div');
-        subtitle.style.color = 'white';
-        subtitle.style.fontSize = '36px';
-        subtitle.style.fontWeight = 'bold';
-        subtitle.style.marginTop = '-8px';
-        subtitle.style.marginBottom = '4px';
-        subtitle.style.textAlign = 'center';
-        subtitle.style.width = '100%';
-        subtitle.textContent = selectedTraderName;
-        header.appendChild(subtitle);
+        const titleDiv = document.createElement('div');
+        titleDiv.style.color = '#ffffff';
+        titleDiv.style.fontSize = '36px';
+        titleDiv.style.fontWeight = 'bold';
+        titleDiv.style.textAlign = 'center';
+        titleDiv.style.marginBottom = '24px';
+        titleDiv.textContent = selectedTraderName;
+        container.appendChild(titleDiv);
       }
 
-      container.appendChild(header);
-
+      // Clone the card and modify it
       const clone = cardRef.current.cloneNode(true) as HTMLElement;
 
+      // Remove copy button from clone
       const copyButton = clone.querySelector('button');
-      if (copyButton) {
-        copyButton.remove();
-      }
+      if (copyButton) copyButton.remove();
 
-      clone.style.backgroundColor = '#000000';
+      // Style the clone
+      clone.style.backgroundColor = '#ffffff';
       clone.style.borderRadius = '8px';
-      clone.style.padding = '8px';
-      clone.style.border = '1px solid #f97316';
+      clone.style.width = '1100px';
+      clone.style.margin = '0 auto';
 
-      const chartContainer = clone.querySelector('[data-chart]');
-      if (chartContainer) {
-        (chartContainer as HTMLElement).style.width = '500px';
+      // Adjust the chart size
+      const chartDiv = clone.querySelector('.h-\\[300px\\]');
+      if (chartDiv) {
+        (chartDiv as HTMLElement).style.height = '400px';
+        (chartDiv as HTMLElement).style.width = '100%';
       }
 
       container.appendChild(clone);
+
+      // Add source text
+      const sourceText = document.createElement('div');
+      sourceText.textContent = 'Source: PolymarketAnalytics.com';
+      sourceText.style.color = '#ffffff';
+      sourceText.style.fontSize = '14px';
+      sourceText.style.fontStyle = 'italic';
+      sourceText.style.textAlign = 'right';
+      sourceText.style.marginTop = '16px';
       container.appendChild(sourceText);
 
+      // Temporarily add to document
       document.body.appendChild(container);
 
+      // Generate canvas
       const canvas = await html2canvas(container, {
-        backgroundColor: '#000000',
+        backgroundColor: '#1652f0',
         scale: 2,
         logging: false,
-        onclone: (clonedDoc, element) => {
-          element.style.width = 'fit-content';
-          element.style.height = 'fit-content';
-        }
+        width: 1200,
+        height: container.offsetHeight
       });
 
+      // Remove temporary container
       document.body.removeChild(container);
 
+      // Convert to blob and copy
       canvas.toBlob(async (blob) => {
         if (blob) {
           try {
             await navigator.clipboard.write([
-              new ClipboardItem({
-                'image/png': blob
-              })
+              new ClipboardItem({ 'image/png': blob })
             ]);
             setShowCheck(true);
             setTimeout(() => setShowCheck(false), 2000);
           } catch (err) {
-            console.error('Failed to copy chart:', err);
+            console.error('Failed to copy:', err);
           }
         }
       }, 'image/png');
     } catch (err) {
-      console.error('Failed to generate chart image:', err);
+      console.error('Failed to generate image:', err);
     } finally {
       setIsCopying(false);
     }
@@ -264,24 +259,28 @@ export function LineChartCard({
   } = getAxisConfig(minValue, maxValue);
 
   return (
-    <Card className="bg-black border-orange-900/30" ref={cardRef}>
+    <Card
+      className="w-full bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow"
+      ref={cardRef}
+    >
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
-          <CardTitle className="text-lg sm:text-xl text-white">
+          <CardTitle className="text-lg sm:text-xl text-gray-900">
             {title}
           </CardTitle>
-          {subtitle && <p className="text-sm text-white">{subtitle}</p>}
+          {subtitle && (
+            <CardDescription className="text-sm text-gray-600">
+              {subtitle}
+            </CardDescription>
+          )}
         </div>
         <Button
           variant="outline"
           size="icon"
-          onClick={() => {
-            console.log('Button clicked');
-            copyChartToClipboard();
-          }}
+          onClick={copyChartToClipboard}
           disabled={isCopying || showCheck}
           title="Copy chart to clipboard"
-          className="border-orange-500 text-orange-500 hover:bg-orange-500/10"
+          className="border-gray-200 text-[#1652f0] hover:bg-gray-50"
         >
           {isCopying ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -293,77 +292,75 @@ export function LineChartCard({
         </Button>
       </CardHeader>
       <CardContent>
-        <div className="h-[300px] sm:h-[400px]" ref={chartRef}>
+        <div className="h-[300px] sm:h-[400px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={formattedData}
               margin={{
                 top: 5,
-                right: width < 640 ? 0 : 15,
-                left: width < 640 ? 0 : 0,
+                right: 25,
+                left: 10,
                 bottom: 5
               }}
             >
               <CartesianGrid
-                vertical={false}
                 strokeDasharray="3 3"
-                stroke="#f97316"
-                opacity={0.1}
-              />
-              {yearBoundaries.map((index) => (
-                <ReferenceLine
-                  key={index}
-                  x={formattedData[index].date}
-                  stroke="#f97316"
-                  strokeDasharray="3 3"
-                  opacity={0.3}
-                />
-              ))}
-              <ReferenceLine
-                y={0}
-                stroke="#f97316"
-                strokeWidth={2}
-                opacity={0.5}
+                stroke="#e5e7eb"
+                vertical={false}
               />
               <XAxis
                 dataKey="date"
-                tick={{ fontSize: width < 640 ? 10 : 12, fill: '#fff' }}
                 interval={interval}
-                height={30}
-                stroke="#f97316"
-                opacity={0.5}
+                tick={{
+                  fill: '#6b7280',
+                  fontSize: 12
+                }}
+                axisLine={{ stroke: '#e5e7eb' }}
+                tickLine={{ stroke: '#e5e7eb' }}
               />
               <YAxis
-                tick={{ fontSize: width < 640 ? 10 : 12, fill: '#fff' }}
                 tickFormatter={getResponsiveFormatValue}
-                domain={[yMin, yMax]}
-                ticks={yTicks}
-                padding={{ top: 15, bottom: 15 }}
-                width={width < 640 ? 40 : 60}
-                stroke="#f97316"
-                opacity={0.5}
+                tick={{
+                  fill: '#6b7280',
+                  fontSize: 12
+                }}
+                axisLine={{ stroke: '#e5e7eb' }}
+                tickLine={{ stroke: '#e5e7eb' }}
               />
               <Tooltip
+                contentStyle={{
+                  backgroundColor: 'white',
+                  border: '1px solid #e5e7eb',
+                  borderRadius: '4px',
+                  boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)'
+                }}
+                labelStyle={{ color: '#374151', marginBottom: '4px' }}
+                itemStyle={{ color: '#1652f0' }}
                 formatter={(value: number) => [
-                  getResponsiveFormatValue(value),
+                  `$${value.toLocaleString(undefined, {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0
+                  })}`,
                   'PnL'
                 ]}
-                labelFormatter={(label) => `Date: ${label}`}
-                contentStyle={{
-                  fontSize: width < 640 ? '12px' : '14px',
-                  backgroundColor: 'black',
-                  border: '1px solid #f97316',
-                  borderRadius: '4px',
-                  color: '#f97316'
-                }}
               />
               <Line
                 type="monotone"
                 dataKey="daily_pnl_usd"
-                stroke="#f97316"
-                strokeWidth={width < 640 ? 1.5 : 2}
+                stroke="#1652f0"
+                strokeWidth={2}
                 dot={false}
+                activeDot={{ r: 4, fill: '#1652f0' }}
               />
+              <ReferenceLine y={0} stroke="#e5e7eb" strokeWidth={1} />
+              {yearBoundaries.map((index) => (
+                <ReferenceLine
+                  key={index}
+                  x={formattedData[index].date}
+                  stroke="#e5e7eb"
+                  strokeDasharray="3 3"
+                />
+              ))}
             </LineChart>
           </ResponsiveContainer>
         </div>

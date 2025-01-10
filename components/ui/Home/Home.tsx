@@ -50,13 +50,13 @@ export function Home() {
   return (
     <>
       {/* Hero Section */}
-      <section className="w-full py-12 px-4 sm:px-6 lg:px-8">
+      <section className="w-full py-12 px-4 sm:px-6 lg:px-8 bg-[#1652f0]">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-8">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-4 sm:mb-6 text-orange-500">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-4 sm:mb-6 text-white">
               Track Every Trader & Market
             </h1>
-            <div className="flex flex-col sm:flex-row justify-center gap-2 sm:gap-8 text-xs sm:text-sm text-orange-300/70">
+            <div className="flex flex-col sm:flex-row justify-center gap-2 sm:gap-8 text-xs sm:text-sm text-white/80">
               <span>MONITOR PERFORMANCE</span>
               <span className="hidden sm:inline">•</span>
               <span>COMPLETE HISTORY</span>
@@ -67,18 +67,22 @@ export function Home() {
 
           {/* Stats Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8 max-w-2xl mx-auto">
-            <Card className="bg-[#111] py-3 px-4 border border-orange-900/30 hover:border-orange-500/50 transition-colors text-center w-full max-w-[280px] mx-auto">
-              <div className="text-3xl font-bold text-orange-500">
+            <Card className="bg-white/95 py-4 border-2 border-white/30 hover:border-white/60 transition-all text-center w-full max-w-[280px] mx-auto shadow-xl hover:shadow-2xl hover:-translate-y-0.5">
+              <div className="text-4xl font-bold text-[#1652f0] mb-2">
                 {stats.traderCount}
               </div>
-              <div className="text-xs text-orange-300/70">Traders Tracked</div>
+              <div className="text-sm font-medium text-gray-600">
+                Traders Tracked
+              </div>
             </Card>
 
-            <Card className="bg-[#111] py-3 px-4 border border-orange-900/30 hover:border-orange-500/50 transition-colors text-center w-full max-w-[280px] mx-auto">
-              <div className="text-3xl font-bold text-orange-500">
+            <Card className="bg-white/95 py-4 border-2 border-white/30 hover:border-white/60 transition-all text-center w-full max-w-[280px] mx-auto shadow-xl hover:shadow-2xl hover:-translate-y-0.5">
+              <div className="text-4xl font-bold text-[#1652f0] mb-2">
                 {stats.marketCount}
               </div>
-              <div className="text-xs text-orange-300/70">Markets Analyzed</div>
+              <div className="text-sm font-medium text-gray-600">
+                Markets Analyzed
+              </div>
             </Card>
           </div>
         </div>

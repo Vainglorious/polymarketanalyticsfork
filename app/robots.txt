@@ -1,7 +1,5 @@
 User-agent: *
 Allow: /
-Allow: /markets/
-Allow: /leaderboard/
 Allow: /tools/
 Allow: /privacy/
 Allow: /sitemap.xml

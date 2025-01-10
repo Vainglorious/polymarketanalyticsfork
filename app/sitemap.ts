@@ -9,14 +9,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date()
     },
     {
-      url: `${EXTERNAL_DATA_URL}/markets`,
-      lastModified: new Date()
-    },
-    {
-      url: `${EXTERNAL_DATA_URL}/traders`,
-      lastModified: new Date()
-    },
-    {
       url: `${EXTERNAL_DATA_URL}/privacy`,
       lastModified: new Date()
     },

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import {
   Card,
   CardContent,
@@ -16,9 +16,6 @@ import {
   ResponsiveContainer,
   Legend
 } from 'recharts';
-import { Button } from '@/components/ui/Button/Button';
-import { Copy, Loader2, Check } from 'lucide-react';
-import html2canvas from 'html2canvas';
 
 interface PriceDataPoint {
   dt: string;
@@ -50,16 +47,16 @@ const formatValue = (value: number) => {
 
 // Array of colors for different lines
 const COLORS = [
-  '#1f77b4',
-  '#ff7f0e',
-  '#2ca02c',
-  '#d62728',
-  '#9467bd',
-  '#8c564b',
-  '#e377c2',
-  '#7f7f7f',
-  '#bcbd22',
-  '#17becf'
+  '#1652f0', // Primary Blue
+  '#4c7bf7', // Light Blue
+  '#82a4ff', // Lighter Blue
+  '#22c55e', // Green
+  '#ef4444', // Red
+  '#6366f1', // Indigo
+  '#8b5cf6', // Purple
+  '#ec4899', // Pink
+  '#14b8a6', // Teal
+  '#f59e0b' // Amber
 ];
 
 export function TokenPriceLineChart({
@@ -69,9 +66,6 @@ export function TokenPriceLineChart({
   selectedEventTitle
 }: TokenPriceLineChartProps) {
   const chartRef = useRef<HTMLDivElement>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [isCopying, setIsCopying] = useState(false);
-  const [showCheck, setShowCheck] = useState(false);
 
   // Process data to group by date and include all token prices
   const processedData = React.useMemo(() => {
@@ -135,118 +129,6 @@ export function TokenPriceLineChart({
     };
   }, [data]);
 
-  const copyChartToClipboard = async () => {
-    console.log('Starting copy process...');
-    if (!cardRef.current || isCopying) return;
-
-    console.log('Refs validated, starting copy...');
-    setIsCopying(true);
-    try {
-      const container = document.createElement('div');
-      container.style.backgroundColor = '#000000';
-      container.style.padding = '20px';
-      container.style.width = 'fit-content';
-
-      const header = document.createElement('div');
-      header.style.display = 'flex';
-      header.style.flexDirection = 'column';
-      header.style.gap = '8px';
-      header.style.marginBottom = '20px';
-
-      const sourceText = document.createElement('span');
-      sourceText.textContent = 'Source: PolymarketAnalytics.com';
-      sourceText.style.fontSize = '14px';
-      sourceText.style.color = '#f97316';
-      sourceText.style.fontStyle = 'italic';
-      sourceText.style.textAlign = 'right';
-      sourceText.style.marginTop = '8px';
-
-      // Add the event title to the top if it exists
-      if (selectedEventTitle) {
-        const subtitle = document.createElement('div');
-        subtitle.style.color = 'white';
-        subtitle.style.fontSize = '24px';
-        subtitle.style.fontWeight = 'bold';
-        subtitle.style.marginTop = '-8px';
-        subtitle.style.marginBottom = '4px';
-        subtitle.style.textAlign = 'center';
-        subtitle.style.width = '100%';
-        subtitle.textContent = selectedEventTitle;
-        header.appendChild(subtitle);
-      }
-
-      container.appendChild(header);
-
-      const clone = cardRef.current.cloneNode(true) as HTMLElement;
-
-      // Remove the card header completely
-      const cardHeader = clone.querySelector('[data-card-header]');
-      if (cardHeader) {
-        cardHeader.remove();
-      }
-
-      const copyButton = clone.querySelector('button');
-      if (copyButton) {
-        copyButton.remove();
-      }
-
-      // Adjust the padding of the card content
-      const cardContent = clone.querySelector('[class*="CardContent"]');
-      if (cardContent) {
-        (cardContent as HTMLElement).style.paddingTop = '0px';
-      }
-
-      clone.style.backgroundColor = '#000000';
-      clone.style.borderRadius = '8px';
-      clone.style.padding = '0px';
-      clone.style.border = '1px solid #f97316';
-
-      const chartContainer = clone.querySelector('[data-chart]');
-      if (chartContainer) {
-        (chartContainer as HTMLElement).style.width = '700px';
-        (chartContainer as HTMLElement).style.padding = '0px';
-        (chartContainer as HTMLElement).style.marginTop = '-32px';
-      }
-
-      container.appendChild(clone);
-      container.appendChild(sourceText);
-
-      document.body.appendChild(container);
-
-      const canvas = await html2canvas(container, {
-        backgroundColor: '#000000',
-        scale: 2,
-        logging: false,
-        onclone: (clonedDoc, element) => {
-          element.style.width = 'fit-content';
-          element.style.height = 'fit-content';
-        }
-      });
-
-      document.body.removeChild(container);
-
-      canvas.toBlob(async (blob) => {
-        if (blob) {
-          try {
-            await navigator.clipboard.write([
-              new ClipboardItem({
-                'image/png': blob
-              })
-            ]);
-            setShowCheck(true);
-            setTimeout(() => setShowCheck(false), 2000);
-          } catch (err) {
-            console.error('Failed to copy chart:', err);
-          }
-        }
-      }, 'image/png');
-    } catch (err) {
-      console.error('Failed to generate chart image:', err);
-    } finally {
-      setIsCopying(false);
-    }
-  };
-
   // Calculate interval based on screen width
   const [width, setWidth] = React.useState(window.innerWidth);
 
@@ -266,50 +148,31 @@ export function TokenPriceLineChart({
   }, [processedData.data.length, width]);
 
   return (
-    <Card className="bg-black border-orange-900/30" ref={cardRef}>
-      <CardHeader
-        className="flex flex-row items-center justify-between"
-        data-card-header
-      >
+    <Card className="w-full bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+      <CardHeader>
         <div>
-          <CardTitle className="text-lg sm:text-xl text-white">
+          <CardTitle className="text-lg sm:text-xl text-gray-900">
             {title}
           </CardTitle>
           {subtitle && (
-            <CardDescription className="text-sm text-white">
+            <CardDescription className="text-sm text-gray-600">
               {subtitle}
             </CardDescription>
           )}
         </div>
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={copyChartToClipboard}
-          disabled={isCopying || showCheck}
-          title="Copy chart to clipboard"
-          className="border-orange-500 text-orange-500 hover:bg-orange-500/10"
-        >
-          {isCopying ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : showCheck ? (
-            <Check className="h-4 w-4 text-green-500" />
-          ) : (
-            <Copy className="h-4 w-4" />
-          )}
-        </Button>
       </CardHeader>
       <CardContent>
-        <div className="flex flex-col" ref={chartRef} data-chart>
+        <div className="flex flex-col" ref={chartRef}>
           <style>
             {`
               .legend-scroll::-webkit-scrollbar {
                 width: 4px;
               }
               .legend-scroll::-webkit-scrollbar-track {
-                background: #000;
+                background: #f9fafb;
               }
               .legend-scroll::-webkit-scrollbar-thumb {
-                background: #f97316;
+                background: #1652f0;
                 border-radius: 4px;
               }
             `}
@@ -319,7 +182,7 @@ export function TokenPriceLineChart({
               <LineChart
                 data={processedData.data}
                 margin={{
-                  top: 5,
+                  top: 0,
                   right: 10,
                   left: 0,
                   bottom: 5
@@ -328,24 +191,21 @@ export function TokenPriceLineChart({
                 <CartesianGrid
                   vertical={false}
                   strokeDasharray="3 3"
-                  stroke="#f97316"
-                  opacity={0.1}
+                  stroke="#e5e7eb"
                 />
                 <XAxis
                   dataKey="date"
-                  tick={{ fontSize: width < 640 ? 10 : 11, fill: '#fff' }}
+                  tick={{ fontSize: width < 640 ? 10 : 11, fill: '#6b7280' }}
                   interval={interval}
                   height={25}
-                  stroke="#f97316"
-                  opacity={0.5}
+                  stroke="#e5e7eb"
                 />
                 <YAxis
-                  tick={{ fontSize: width < 640 ? 10 : 11, fill: '#fff' }}
+                  tick={{ fontSize: width < 640 ? 10 : 11, fill: '#6b7280' }}
                   tickFormatter={(value) => `$${value.toFixed(2)}`}
                   domain={[processedData.minPrice, processedData.maxPrice]}
                   width={width < 640 ? 35 : 45}
-                  stroke="#f97316"
-                  opacity={0.5}
+                  stroke="#e5e7eb"
                 />
                 <Tooltip
                   formatter={(value: number, name: string) => {
@@ -358,10 +218,11 @@ export function TokenPriceLineChart({
                   }}
                   contentStyle={{
                     fontSize: width < 640 ? '12px' : '14px',
-                    backgroundColor: 'black',
-                    border: '1px solid #f97316',
+                    backgroundColor: 'white',
+                    border: '1px solid #e5e7eb',
                     borderRadius: '4px',
-                    color: '#f97316'
+                    boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+                    color: '#374151'
                   }}
                 />
                 <Legend
@@ -371,7 +232,7 @@ export function TokenPriceLineChart({
                     return info?.outcomes?.[0] || info?.question || value;
                   }}
                   wrapperStyle={{
-                    color: '#f97316',
+                    color: '#374151',
                     maxHeight: '100px',
                     overflowY: 'auto',
                     overflowX: 'hidden',

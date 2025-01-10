@@ -37,28 +37,30 @@ export function TipsDialog({ open, onOpenChange }: TipsDialogProps) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md bg-black text-orange-500 border-2 border-orange-500/50">
+      <DialogContent className="sm:max-w-md bg-white text-gray-900 border border-gray-200 shadow-lg">
         <DialogHeader>
-          <DialogTitle className="text-orange-500">Support Us</DialogTitle>
-          <DialogDescription className="text-orange-300/70">
+          <DialogTitle className="text-gray-900 font-semibold">
+            Support Us
+          </DialogTitle>
+          <DialogDescription className="text-gray-500">
             Send any cryptocurrencies (USDC, BTC, SOL, ETH, POL, etc...) to any
             of the following addresses to support this project.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-4">
           <div className="space-y-2">
-            <label className="font-medium text-orange-500">
+            <label className="font-medium text-gray-900">
               EVM (Ethereum, Polygon, Base, etc...)
             </label>
             <div className="flex items-center gap-2">
-              <code className="flex-1 rounded bg-[#111] px-2 py-1 font-mono text-sm text-orange-300/70">
+              <code className="flex-1 rounded bg-gray-50 px-2 py-1 font-mono text-sm text-gray-600">
                 {truncateAddress(addresses.ethereum)}
               </code>
               <Button
                 onClick={() => copyToClipboard(addresses.ethereum, 'eth')}
                 variant="outline"
                 size="icon"
-                className="border-orange-900/30 hover:bg-[#111] text-orange-500"
+                className="border-gray-200 hover:bg-gray-50 text-[#1652f0]"
               >
                 <Copy className="h-4 w-4" />
               </Button>
@@ -69,16 +71,16 @@ export function TipsDialog({ open, onOpenChange }: TipsDialogProps) {
           </div>
 
           <div className="space-y-2">
-            <label className="font-medium text-orange-500">Solana</label>
+            <label className="font-medium text-gray-900">Solana</label>
             <div className="flex items-center gap-2">
-              <code className="flex-1 rounded bg-[#111] px-2 py-1 font-mono text-sm text-orange-300/70">
+              <code className="flex-1 rounded bg-gray-50 px-2 py-1 font-mono text-sm text-gray-600">
                 {truncateAddress(addresses.solana)}
               </code>
               <Button
                 onClick={() => copyToClipboard(addresses.solana, 'sol')}
                 variant="outline"
                 size="icon"
-                className="border-orange-900/30 hover:bg-[#111] text-orange-500"
+                className="border-gray-200 hover:bg-gray-50 text-[#1652f0]"
               >
                 <Copy className="h-4 w-4" />
               </Button>
@@ -89,16 +91,16 @@ export function TipsDialog({ open, onOpenChange }: TipsDialogProps) {
           </div>
 
           <div className="space-y-2">
-            <label className="font-medium text-orange-500">Bitcoin</label>
+            <label className="font-medium text-gray-900">Bitcoin</label>
             <div className="flex items-center gap-2">
-              <code className="flex-1 rounded bg-[#111] px-2 py-1 font-mono text-sm text-orange-300/70">
+              <code className="flex-1 rounded bg-gray-50 px-2 py-1 font-mono text-sm text-gray-600">
                 {truncateAddress(addresses.bitcoin)}
               </code>
               <Button
                 onClick={() => copyToClipboard(addresses.bitcoin, 'btc')}
                 variant="outline"
                 size="icon"
-                className="border-orange-900/30 hover:bg-[#111] text-orange-500"
+                className="border-gray-200 hover:bg-gray-50 text-[#1652f0]"
               >
                 <Copy className="h-4 w-4" />
               </Button>

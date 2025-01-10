@@ -62,48 +62,48 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({
   };
 
   return (
-    <div className="relative w-full bg-white">
+    <div className="relative w-full">
       <button
         onClick={() => setShowDropdown(!showDropdown)}
-        className="w-full p-2 border border-orange-900/60 text-sm text-white bg-black flex justify-between items-center hover:bg-orange-950 transition-colors"
+        className="w-full p-2 border border-gray-200 text-sm text-gray-900 bg-white flex justify-between items-center hover:bg-gray-50 transition-colors"
       >
         <span className="truncate">{getDisplayText()}</span>
         <div className="flex items-center gap-2">
           {selectedCategories.length > 0 && (
             <X
-              className="h-4 w-4 text-orange-500 hover:text-orange-400 cursor-pointer"
+              className="h-4 w-4 text-[#1652f0] hover:text-[#1652f0]/80 cursor-pointer"
               onClick={handleClear}
             />
           )}
-          <ChevronsUpDown className="h-4 w-4 text-orange-500" />
+          <ChevronsUpDown className="h-4 w-4 text-[#1652f0]" />
         </div>
       </button>
       {showDropdown && (
         <div
           ref={dropdownRef}
-          className="absolute z-10 w-full mt-1 bg-black border border-orange-500 shadow-lg max-h-60 overflow-y-auto"
+          className="absolute z-10 w-full mt-1 bg-white border border-gray-200 shadow-lg max-h-60 overflow-y-auto"
         >
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search categories..."
-            className="w-full p-2 border-b border-orange-500 text-sm text-white bg-black placeholder-gray-400"
+            className="w-full p-2 border-b border-gray-200 text-sm text-gray-900 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#1652f0]"
           />
           {filteredCategories.map((category, index) => (
             <div
               key={index}
-              className="p-2 hover:bg-orange-950 cursor-pointer text-sm text-white flex justify-between items-center"
+              className="p-2 hover:bg-gray-50 cursor-pointer text-sm text-gray-900 flex justify-between items-center"
               onClick={() => handleSelect(category)}
             >
               <span>{category}</span>
               {selectedCategories.includes(category) && (
-                <Check className="h-4 w-4 text-orange-500" />
+                <Check className="h-4 w-4 text-[#1652f0]" />
               )}
             </div>
           ))}
           {filteredCategories.length === 0 && (
-            <div className="p-2 text-sm text-gray-400">
+            <div className="p-2 text-sm text-gray-500">
               No matching categories
             </div>
           )}

@@ -1,19 +1,19 @@
 export const tableStyles = {
   headerButton:
-    'text-sm whitespace-normal text-white w-full justify-start bg-black hover:bg-black',
+    'text-sm whitespace-normal text-gray-700 w-full justify-start bg-gray-50 hover:bg-gray-100',
   headerButtonEnd:
-    'text-sm whitespace-normal text-white w-full justify-end bg-black hover:bg-black',
+    'text-sm whitespace-normal text-gray-700 w-full justify-end bg-gray-50 hover:bg-gray-100',
   cell: {
-    base: 'text-xs text-white',
-    right: 'text-xs text-white text-right',
-    link: 'text-xs text-orange-500 hover:text-orange-400 underline'
+    base: 'text-xs text-gray-700',
+    right: 'text-xs text-gray-700 text-right',
+    link: 'text-xs text-[#1652f0] hover:text-[#1652f0]/80 underline'
   },
   pnlBadge: (amount: number) =>
     `text-xs font-medium inline-block ${
-      amount >= 0 ? 'text-green-300 bg-green-900' : 'text-red-300 bg-red-900'
+      amount >= 0 ? 'text-green-700 bg-green-50' : 'text-red-700 bg-red-50'
     } px-2 py-1 rounded-full`,
   statusBadge: (active: boolean) =>
     `px-2 py-1 rounded-full text-xs ${
-      active ? 'bg-green-900 text-green-300' : 'bg-red-900 text-red-300'
+      active ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'
     }`
 };

@@ -30,7 +30,7 @@ export default function TagPage({ params }: TagPageProps) {
     const fetchMarketStats = async () => {
       setIsLoadingStats(true);
       try {
-        const response = await fetch('/api/market-stats', {
+        const response = await fetch('/api/markets-dashboard', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'
@@ -77,7 +77,7 @@ export default function TagPage({ params }: TagPageProps) {
 
   return (
     <main>
-      <div className="flex-grow">
+      <div className="flex-grow bg-[#1652f0]">
         <div className="max-w-7xl mx-auto pt-4 sm:px-6 lg:px-8">
           <div className="px-4 py-2 sm:px-0">
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-6">
@@ -97,7 +97,7 @@ export default function TagPage({ params }: TagPageProps) {
         </div>
       </div>
 
-      <div className="flex-grow bg-black">
+      <div className="flex-grow bg-white">
         <div className="max-w-7xl mx-auto py-0 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0">
             <TagMarkets

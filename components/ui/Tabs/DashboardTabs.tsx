@@ -15,7 +15,7 @@ const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      'inline-flex h-14 items-center justify-center rounded-md p-0.5 backdrop-blur-sm border border-orange-500/10 bg-black/50',
+      'inline-flex h-14 items-center justify-center p-0.5 bg-white border border-gray-200 shadow-sm',
       className
     )}
     {...props}
@@ -30,11 +30,11 @@ const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      'inline-flex items-center justify-center whitespace-nowrap rounded-[4px] px-8 py-3 text-lg font-medium text-white/70 ring-offset-background transition-all',
-      'hover:text-orange-500/80 hover:bg-orange-500/5',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2',
+      'inline-flex items-center justify-center whitespace-nowrap px-8 py-3 text-lg font-medium text-gray-600 ring-offset-background transition-all',
+      'hover:text-[#1652f0] hover:bg-gray-50',
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1652f0] focus-visible:ring-offset-2',
       'disabled:pointer-events-none disabled:opacity-50',
-      'data-[state=active]:bg-orange-500/10 data-[state=active]:text-orange-500',
+      'data-[state=active]:bg-[#1652f0]/5 data-[state=active]:text-[#1652f0]',
       className
     )}
     {...props}
@@ -49,7 +49,7 @@ const TabsContent = React.forwardRef<
   <TabsPrimitive.Content
     ref={ref}
     className={cn(
-      'mt-6 ring-offset-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2',
+      'mt-6 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1652f0] focus-visible:ring-offset-2',
       'animate-in fade-in-50 slide-in-from-bottom-1 duration-200',
       className
     )}
@@ -62,7 +62,7 @@ export function DashboardTabs() {
   return (
     <Tabs defaultValue="markets" className="w-full">
       <div className="flex justify-center mt-8 mb-0">
-        <TabsList className="relative">
+        <TabsList className="relative bg-white border border-gray-200 font-thin">
           <TabsTrigger value="markets">Markets</TabsTrigger>
           <TabsTrigger value="traders">Traders</TabsTrigger>
         </TabsList>

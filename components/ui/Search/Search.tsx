@@ -54,7 +54,7 @@ export function Search() {
       setIsLoading(true);
       try {
         const response = await fetch(
-          `/api/search-${searchType.toLowerCase()}`,
+          `/api/${searchType.toLowerCase()}-search`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -101,25 +101,25 @@ export function Search() {
         <div ref={menuRef} className="relative">
           <button
             onClick={() => setIsTypeMenuOpen(!isTypeMenuOpen)}
-            className="h-full px-3 bg-black border-2 border-r-0 border-black text-orange-400 hover:bg-black/90 focus:outline-none focus:ring-2 focus:ring-black flex items-center gap-1"
+            className="h-full px-3 bg-white border border-gray-200 border-r-0 text-[#1652f0] hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#1652f0] flex items-center gap-1 peer-focus:border-[#1652f0]"
           >
             <SearchIcon className="h-5 w-5" />
             <ChevronDown className="h-4 w-4" />
           </button>
           {isTypeMenuOpen && (
-            <div className="absolute left-0 mt-1 w-32 bg-orange-400 rounded-lg shadow-lg border-2 border-black z-20">
+            <div className="absolute left-0 mt-1 w-32 bg-white shadow-lg border border-gray-200 z-20">
               <ul className="py-1">
                 <li
-                  className={`px-4 py-2 text-black cursor-pointer hover:bg-orange-500 ${
-                    searchType === 'Markets' ? 'bg-orange-500' : ''
+                  className={`px-4 py-2 text-gray-700 cursor-pointer hover:bg-gray-50 ${
+                    searchType === 'Markets' ? 'bg-gray-100' : ''
                   }`}
                   onClick={() => toggleSearchType('Markets')}
                 >
                   Markets
                 </li>
                 <li
-                  className={`px-4 py-2 text-black cursor-pointer hover:bg-orange-500 ${
-                    searchType === 'Traders' ? 'bg-orange-500' : ''
+                  className={`px-4 py-2 text-gray-700 cursor-pointer hover:bg-gray-50 ${
+                    searchType === 'Traders' ? 'bg-gray-100' : ''
                   }`}
                   onClick={() => toggleSearchType('Traders')}
                 >
@@ -134,18 +134,18 @@ export function Search() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={`Search ${searchType}...`}
-          className="w-full px-4 py-2 text-base bg-orange-400 border border-black focus:outline-none focus:ring-1 focus:ring-black text-black placeholder-black/70"
+          className="peer w-full px-4 py-2 text-base bg-white border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#1652f0] focus:border-[#1652f0] text-gray-900 placeholder-gray-500"
         />
       </div>
 
       {isOpen && results.length > 0 && (
-        <div className="absolute z-10 w-full mt-1 bg-orange-400 rounded-lg shadow-lg border-2 border-black">
+        <div className="absolute z-10 w-full mt-1 bg-white rounded-lg shadow-lg border border-gray-200">
           <ul className="py-1 max-h-[300px] overflow-auto">
             {results.map((item) => (
               <li
                 key={'trader_id' in item ? item.trader_id : item.event_id}
                 onClick={() => handleSelect(item)}
-                className="px-4 py-2.5 hover:bg-orange-500 cursor-pointer text-base text-black truncate"
+                className="px-4 py-2.5 hover:bg-gray-50 cursor-pointer text-base text-gray-900 truncate"
               >
                 {'trader_name' in item ? item.trader_name : item.event_title}
               </li>

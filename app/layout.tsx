@@ -52,7 +52,7 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: PropsWithChildren) {
   return (
-    <html lang="en" suppressHydrationWarning className="bg-black">
+    <html lang="en" suppressHydrationWarning className="bg-white">
       <head>
         <link rel="icon" type="image/x-icon" href="/favicon.ico" />
         <link
@@ -79,11 +79,11 @@ export default async function RootLayout({ children }: PropsWithChildren) {
           href="/apple-touch-icon.png"
         />
       </head>
-      <body className="bg-black">
+      <body className="bg-gray-100">
         <Navbar />
         <main
           id="skip"
-          className="min-h-[calc(90dvh-4rem)] md:min-h[calc(90dvh-5rem)] bg-black overflow-x-hidden"
+          className="min-h-[calc(90dvh-4rem)] md:min-h[calc(90dvh-5rem)] overflow-x-hidden"
         >
           {children}
           <Analytics />

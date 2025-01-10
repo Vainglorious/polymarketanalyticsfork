@@ -1,13 +1,13 @@
 export default function Footer() {
   return (
-    <footer className="mx-auto max-w-[1920px] px-6 bg-orange-500">
-      <div className="flex items-center justify-between py-6 text-black/70">
+    <footer className="mx-auto max-w-[1920px] px-6 bg-[#1652f0]">
+      <div className="flex items-center justify-between py-6 text-white/70">
         <div className="flex items-center text-sm">
           <span>
             Copyright &copy; {new Date().getFullYear()}{' '}
             <a
               href="https://primodata.org"
-              className="text-black underline hover:text-black/80 transition-colors"
+              className="text-white underline hover:text-white/80 transition-colors"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -26,7 +26,7 @@ export default function Footer() {
             <img
               src="/twitter.svg"
               alt="Twitter Logo"
-              className="inline-block h-6 ml-4 rounded-full p-1 hover:bg-white/80 transition-colors"
+              className="inline-block h-6 ml-4 rounded-full p-1 hover:bg-white/20 transition-colors"
             />
           </a>
         </div>

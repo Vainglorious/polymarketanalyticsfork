@@ -30,7 +30,6 @@ export async function POST(request: Request) {
         SELECT trader_name 
         FROM polymarket_traders
         WHERE lower(trader_id) = lower('${trader_id}')
-        LIMIT 1
       `,
       format: 'JSONEachRow'
     });

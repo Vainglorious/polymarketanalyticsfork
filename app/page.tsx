@@ -27,10 +27,14 @@ export const metadata: Metadata = {
 
 export default function IndexPage() {
   return (
-    <main className="min-h-screen bg-black text-white w-full overflow-x-hidden">
-      <Home />
-      <Citations />
-      <DashboardTabs />
+    <main className="min-h-screen w-full overflow-x-hidden">
+      <div className="bg-white">
+        <Home />
+        <Citations />
+      </div>
+      <div className="bg-gray-100">
+        <DashboardTabs />
+      </div>
     </main>
   );
 }

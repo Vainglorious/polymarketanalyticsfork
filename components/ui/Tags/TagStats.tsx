@@ -31,21 +31,21 @@ export function TagStats({
   const marketCount = marketStats.length;
 
   return (
-    <div className="flex flex-wrap gap-4 text-sm text-orange-300/70">
+    <div className="flex flex-wrap gap-4 text-sm text-gray-200">
       <div>
-        <span className="font-semibold">Total Volume:</span> $
+        <span className="font-semibold text-white">Total Volume:</span> $
         {formatNumber(totalVolume)}
       </div>
-      <span className="hidden sm:inline">•</span>
+      <span className="hidden sm:inline text-gray-400">•</span>
       <div>
-        <span className="font-semibold">Markets:</span>{' '}
+        <span className="font-semibold text-white">Markets:</span>{' '}
         {formatNumber(marketCount)}
       </div>
       {!isLoadingPositions && (
         <>
-          <span className="hidden sm:inline">•</span>
+          <span className="hidden sm:inline text-gray-400">•</span>
           <div>
-            <span className="font-semibold">Unique Traders:</span>{' '}
+            <span className="font-semibold text-white">Unique Traders:</span>{' '}
             {formatNumber(new Set(positions.map((p) => p.trader_id)).size)}
           </div>
         </>

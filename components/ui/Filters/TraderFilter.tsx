@@ -39,31 +39,31 @@ const TraderFilter: React.FC<TraderFilterProps> = ({
   }, []);
 
   return (
-    <div className="relative w-full bg-white">
+    <div className="relative w-full">
       <button
         onClick={() => setShowDropdown(!showDropdown)}
-        className="w-full p-2 border border-orange-500 text-sm text-white bg-black flex justify-between items-center hover:bg-orange-950 transition-colors"
+        className="w-full p-2 border border-gray-200 text-sm text-gray-900 bg-white flex justify-between items-center hover:bg-gray-50 transition-colors"
       >
-        {selectedTrader || 'All Traders'}
-        <ChevronsUpDown className="h-4 w-4 text-orange-500" />
+        <span className="truncate">{selectedTrader || 'All Traders'}</span>
+        <ChevronsUpDown className="h-4 w-4 text-[#1652f0]" />
       </button>
       {showDropdown && (
         <div
           ref={dropdownRef}
-          className="absolute z-10 w-full mt-1 bg-black border border-orange-500 shadow-lg max-h-60 overflow-y-auto"
+          className="absolute z-10 w-full mt-1 bg-white border border-gray-200 shadow-lg max-h-60 overflow-y-auto"
         >
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search traders..."
-            className="w-full p-2 border-b border-orange-500 text-sm text-white bg-black placeholder-gray-400"
+            className="w-full p-2 border-b border-gray-200 text-sm text-gray-900 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#1652f0]"
           />
           {filteredTraders.length > 0 ? (
             filteredTraders.map((trader, index) => (
               <div
                 key={index}
-                className="p-2 hover:bg-orange-950 cursor-pointer text-sm text-white"
+                className="p-2 hover:bg-gray-50 cursor-pointer text-sm text-gray-900"
                 onClick={() => {
                   onSelect(trader === 'All' ? null : trader);
                   setShowDropdown(false);
@@ -73,7 +73,7 @@ const TraderFilter: React.FC<TraderFilterProps> = ({
               </div>
             ))
           ) : (
-            <div className="p-2 text-sm text-gray-400">No traders found</div>
+            <div className="p-2 text-sm text-gray-500">No traders found</div>
           )}
         </div>
       )}
