@@ -51,9 +51,9 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({
   };
 
   const getDisplayText = () => {
-    if (selectedCategories.length === 0) return 'All Categories';
+    if (selectedCategories.length === 0) return 'All Tags';
     if (selectedCategories.length === 1) return selectedCategories[0];
-    return `${selectedCategories.length} Categories Selected`;
+    return `${selectedCategories.length} Tags Selected`;
   };
 
   const handleClear = (e: React.MouseEvent) => {

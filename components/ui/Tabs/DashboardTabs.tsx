@@ -5,6 +5,7 @@ import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { cn } from '@/lib/utils';
 import { Dashboard as MarketsDashboard } from '@/components/ui/Markets/Dashboard';
 import { Dashboard as TradersDashboard } from '@/components/ui/Traders/Dashboard';
+import { Dashboard as TagsDashboard } from '@/components/ui/Tags/Dashboard';
 
 const Tabs = TabsPrimitive.Root;
 
@@ -65,6 +66,7 @@ export function DashboardTabs() {
         <TabsList className="relative bg-white border border-gray-200 font-thin">
           <TabsTrigger value="markets">Markets</TabsTrigger>
           <TabsTrigger value="traders">Traders</TabsTrigger>
+          {/* <TabsTrigger value="tags">Tags</TabsTrigger> */}
         </TabsList>
       </div>
       <TabsContent value="markets" className="mt-0">
@@ -73,6 +75,9 @@ export function DashboardTabs() {
       <TabsContent value="traders" className="mt-0">
         <TradersDashboard />
       </TabsContent>
+      {/* <TabsContent value="tags" className="mt-0">
+        <TagsDashboard />
+      </TabsContent> */}
     </Tabs>
   );
 }

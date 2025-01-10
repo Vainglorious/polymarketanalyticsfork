@@ -114,7 +114,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
           className={tableStyles.headerButtonEnd}
         >
-          Categories
+          Tags
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );

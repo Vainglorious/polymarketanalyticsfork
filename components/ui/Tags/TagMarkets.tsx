@@ -23,7 +23,7 @@ export function TagMarkets({
       <h2 className="text-2xl font-bold mb-4 text-black">Markets</h2>
       {isLoadingStats ? (
         <div className="flex flex-col justify-center items-center h-64">
-          <Loader2 className="h-32 w-32 animate-spin text-orange-500" />
+          <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
         </div>
       ) : (
         <div className="mb-8">

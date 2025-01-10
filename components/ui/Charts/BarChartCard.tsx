@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Bar, BarChart, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, XAxis, YAxis, Label } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { ChartContainer } from '@/components/ui/Chart';
 import { Button } from '@/components/ui/Button/Button';
@@ -293,6 +293,15 @@ export function BarChartCard({
               dataKey="value"
               fill={barColor || (isLoss ? '#ef4444' : '#22c55e')}
               radius={[0, 4, 4, 0]}
+              label={{
+                position: 'right',
+                fill: '#000000',
+                fontSize: 12,
+                formatter: (value: number) =>
+                  isPercentage
+                    ? `${Math.round(value)}%`
+                    : `$${Math.round(value).toLocaleString()}`
+              }}
             />
           </BarChart>
         </ChartContainer>
