@@ -75,9 +75,9 @@ export function DashboardTabs() {
       <TabsContent value="traders" className="mt-0">
         <TradersDashboard />
       </TabsContent>
-      {/* <TabsContent value="tags" className="mt-0">
+      <TabsContent value="tags" className="mt-0">
         <TagsDashboard />
-      </TabsContent> */}
+      </TabsContent>
     </Tabs>
   );
 }
