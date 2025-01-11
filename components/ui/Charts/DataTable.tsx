@@ -129,18 +129,18 @@ export function DataTable<TData, TValue>({
               table.setPageSize(Number(value));
             }}
           >
-            <SelectTrigger className="h-8 w-[70px] border-gray-200 text-gray-900 bg-white rounded-none">
+            <SelectTrigger className="h-8 w-[70px] border-gray-200 text-[#1652f0] bg-white rounded-none focus:ring-[#1652f0] focus:ring-1 focus-visible:ring-[#1652f0] [&>*]:text-[#1652f0] [&_svg]:text-[#1652f0]">
               <SelectValue placeholder={table.getState().pagination.pageSize} />
             </SelectTrigger>
             <SelectContent
               side="top"
-              className="bg-white border-gray-200 rounded-none"
+              className="bg-white border-gray-200 rounded-none [&_svg]:text-[#1652f0] [&_.select-item]:text-[#1652f0]"
             >
               {[10, 50, 100].map((pageSize) => (
                 <SelectItem
                   key={pageSize}
                   value={`${pageSize}`}
-                  className="text-gray-900 hover:bg-gray-50"
+                  className="select-item cursor-pointer text-[#1652f0] hover:bg-gray-100 data-[highlighted]:bg-gray-100 data-[state=checked]:[&_svg]:text-[#1652f0]"
                 >
                   {pageSize}
                 </SelectItem>

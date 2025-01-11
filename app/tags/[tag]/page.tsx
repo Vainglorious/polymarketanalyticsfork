@@ -52,7 +52,7 @@ export default function TagPage({ params }: TagPageProps) {
     const fetchPositions = async () => {
       setIsLoadingPositions(true);
       try {
-        const response = await fetch('/api/tag-positions', {
+        const response = await fetch('/api/markets-positions', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json'

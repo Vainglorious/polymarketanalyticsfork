@@ -28,7 +28,7 @@ export interface MarketStats {
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
-    const { tag } = body;
+    const { tag, creator } = body;
 
     const sqlQuery = `
       select 
@@ -43,6 +43,7 @@ export async function POST(request: Request) {
         , creator_name
       from polymarket_events
       ${tag ? `where tags like '%${tag}%'` : ''}
+      ${creator ? `where creator_name = '${creator}'` : ''}
     `;
 
     const result = await client.query({

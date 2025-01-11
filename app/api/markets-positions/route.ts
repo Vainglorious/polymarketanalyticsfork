@@ -13,31 +13,56 @@ const client = createClient({
   database: process.env.CLICKHOUSE_DB
 });
 
-interface TraderPosition {
+interface Position {
+  trader_id: string;
   trader_name: string;
-  [key: string]: any;
+  event_id: string;
+  event_title: string;
+  question: string;
+  current_shares: number;
+  current_value: number;
+  invested_usd: number;
+  unrealized_gain_usd: number;
+  realized_gain_usd: number;
+  overall_gain_usd: number;
+  tags?: string;
+  creator_name?: string;
 }
 
 export async function POST(request: Request) {
   try {
-    const { event_id } = await request.json();
+    const { event_id, creator, tag } = await request.json();
+
+    // Build the WHERE clause based on the provided filters
+    let whereClause = '';
+    if (event_id) {
+      whereClause = `WHERE t.event_id = '${event_id}'`;
+    } else if (creator) {
+      whereClause = `WHERE e.creator_name = '${creator}'`;
+    } else if (tag) {
+      whereClause = `WHERE e.tags LIKE '%${tag}%'`;
+    }
 
     const sqlQuery = `
       SELECT 
-        trader_id trader,
-        trader_name,
-        event_id,
-        event_title,
-        question,
-        current_shares,
-        current_value,
-        invested_usd,
-        unrealized_gain_usd,
-        realized_gain_usd,
-        overall_gain_usd
-      FROM polymarket_trader_pnl_current_v
-      WHERE event_id = '${event_id}'
-      ORDER BY abs(overall_gain_usd) DESC
+        t.trader_id,
+        t.trader_name,
+        t.event_id,
+        t.event_title,
+        t.question,
+        t.current_shares,
+        t.current_value,
+        t.invested_usd,
+        t.unrealized_gain_usd,
+        t.realized_gain_usd,
+        t.overall_gain_usd,
+        e.tags,
+        e.creator_name
+      FROM polymarket_trader_pnl_current_v t
+      LEFT JOIN polymarket_events e
+        ON t.event_id = e.event_id
+      ${whereClause}
+      ORDER BY abs(t.overall_gain_usd) DESC
       LIMIT 10000
     `;
 
@@ -46,10 +71,9 @@ export async function POST(request: Request) {
       format: 'JSONEachRow'
     });
 
-    const data = (await result.json()) as TraderPosition[];
-    const trader_name = data.length > 0 ? data[0].trader_name : 'Unknown';
+    const data = (await result.json()) as Position[];
 
-    return Response.json({ data, trader_name });
+    return Response.json({ data });
   } catch (error) {
     console.error('Error running query:', error);
     return Response.json(
