@@ -66,7 +66,7 @@ export function DashboardTabs() {
         <TabsList className="relative bg-white border border-gray-200 font-thin">
           <TabsTrigger value="markets">Markets</TabsTrigger>
           <TabsTrigger value="traders">Traders</TabsTrigger>
-          {/* <TabsTrigger value="tags">Tags</TabsTrigger> */}
+          <TabsTrigger value="tags">Tags</TabsTrigger>
         </TabsList>
       </div>
       <TabsContent value="markets" className="mt-0">
