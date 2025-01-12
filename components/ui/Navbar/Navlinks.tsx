@@ -3,14 +3,12 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { MenuIcon, Settings, Heart } from 'lucide-react';
+import { MenuIcon, Settings } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
-import { TipsDialog } from '@/components/ui/Dialog/TipsDialog';
 import { Search } from '@/components/ui/Search/Search';
 
 export default function Navlinks() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [tipsDialogOpen, setTipsDialogOpen] = useState(false);
 
   return (
     <header className="bg-gray-200 border-b border-gray-200">
@@ -44,17 +42,6 @@ export default function Navlinks() {
               <Settings size={18} />
               <span className="font-medium">Tools</span>
             </Link>
-            <Button
-              onClick={() => setTipsDialogOpen(true)}
-              className="hidden sm:flex items-center gap-1.5 bg-[#1652f0] text-white hover:bg-[#1652f0]/90 active:bg-[#1652f0]/80 border-none transition-all shadow-md hover:shadow-lg"
-            >
-              <Heart size={18} className="text-white" />
-              <span className="font-medium">Tips</span>
-            </Button>
-            <TipsDialog
-              open={tipsDialogOpen}
-              onOpenChange={setTipsDialogOpen}
-            />
             <div className="flex items-center md:hidden">
               <Button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -84,18 +71,6 @@ export default function Navlinks() {
                 <span className="font-medium">Tools</span>
               </div>
             </Link>
-            <div className="flex items-center gap-1 my-2 mx-2">
-              <Button
-                onClick={() => {
-                  setTipsDialogOpen(true);
-                  setMobileMenuOpen(false);
-                }}
-                className="flex items-center gap-1.5 bg-[#1652f0] text-white hover:bg-[#1652f0]/90 active:bg-[#1652f0]/80 border-none transition-all shadow-md hover:shadow-lg w-full justify-center"
-              >
-                <Heart size={18} className="text-white" />
-                <span className="font-medium">Tips</span>
-              </Button>
-            </div>
           </div>
         </div>
       )}
