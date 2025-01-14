@@ -1,24 +1,28 @@
 import { Link } from 'lucide-react';
 import { Metadata } from 'next';
+import { getURL } from '@/utils/helpers';
 
 export const metadata: Metadata = {
-  title: 'Analytics Tools & Resources | Polymarket Analytics',
+  title: 'Data & Tools | Polymarket Analytics',
   description:
     'Access a curated collection of powerful analytics tools, data platforms, and research resources for analyzing Polymarket prediction markets and trading data.',
   keywords:
     'Polymarket tools, trading analytics, prediction market tools, data analysis, research platforms',
   openGraph: {
-    title: 'Analytics Tools & Resources | Polymarket Analytics',
+    title: 'Data & Tools | Polymarket Analytics',
     description:
       'Access a curated collection of powerful analytics tools and data platforms for Polymarket trading.',
     images: [
       {
-        url: 'https://polymarketanalytics.com/opengraph-image.jpeg',
+        url: getURL('opengraph-image.jpeg'),
         width: 1200,
         height: 600,
         alt: 'Polymarket Analytics Tools Dashboard'
       }
     ]
+  },
+  alternates: {
+    canonical: getURL('tools')
   }
 };
 

@@ -1,3 +1,15 @@
+import { Metadata } from 'next';
+import { getURL } from '@/utils/helpers';
+
+export const metadata: Metadata = {
+  title: 'Privacy Notice | Polymarket Analytics',
+  description:
+    'Privacy notice and data collection policies for Polymarket Analytics.',
+  alternates: {
+    canonical: getURL('privacy')
+  }
+};
+
 export default function PrivacyPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 text-black">

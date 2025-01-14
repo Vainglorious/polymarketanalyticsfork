@@ -5,26 +5,26 @@ import { Toaster } from '@/components/ui/Toasts/toaster';
 import { PropsWithChildren, Suspense } from 'react';
 import 'styles/main.css';
 import { Analytics } from '@vercel/analytics/react';
+import { getURL } from '@/utils/helpers';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://polymarketanalytics.com'),
-  title:
-    'Polymarket Analytics | Comprehensive Prediction Market Data and Insights',
+  title: 'Polymarket Analytics | Prediction Market Data and Insights',
   description:
     'Explore in-depth Polymarket data, interactive dashboards, and advanced analytics. Get insights for informed decision-making in prediction markets.',
   keywords:
     'Polymarket Analytics, Polymarket Data, Polymarket trading analytics, Political prediction market data, Political prediction market analytics',
   openGraph: {
     type: 'website',
-    url: 'https://polymarketanalytics.com',
+    url: getURL(),
     siteName: 'Polymarket Analytics',
-    title: 'Polymarket Analytics | Comprehensive Market Data and Insights',
+    title: 'Polymarket Analytics | Prediction Market Data and Insights',
     description:
       'Explore in-depth Polymarket data, interactive dashboards, and advanced analytics for prediction markets.',
     locale: 'en_US',
     images: [
       {
-        url: 'https://polymarketanalytics.com/opengraph-image.jpeg',
+        url: getURL('opengraph-image.jpeg'),
         width: 1200,
         height: 600,
         alt: 'Polymarket Analytics Dashboard'
@@ -34,13 +34,14 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     site: '@PolymarketAnalytics',
-    creator: '@Primo_Data'
+    creator: '@Primo_Data',
+    title: 'Polymarket Analytics | Prediction Market Data and Insights',
+    description:
+      'Explore in-depth Polymarket data, interactive dashboards, and advanced analytics for prediction markets.',
+    images: [getURL('opengraph-image.jpeg')]
   },
   authors: [{ name: 'Primo Data', url: 'https://primodata.com' }],
-  robots: 'index, follow',
-  alternates: {
-    canonical: 'https://polymarketanalytics.com'
-  }
+  robots: 'index, follow'
 };
 
 export const viewport: Viewport = {

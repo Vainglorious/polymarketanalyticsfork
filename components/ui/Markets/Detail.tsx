@@ -91,7 +91,7 @@ const useBarChartData = (
         item: Item
       ) => {
         if (!acc[item.trader_name]) {
-          acc[item.trader_name] = { value: 0, trader_id: item.trader };
+          acc[item.trader_name] = { value: 0, trader_id: item.trader_id };
         }
         acc[item.trader_name].value += Number(item[gainType]);
         return acc;
@@ -133,7 +133,7 @@ const useTotalGainsLossesBarChartData = (filteredItems: Item[]) => {
         item: Item
       ) => {
         if (!acc[item.trader_name]) {
-          acc[item.trader_name] = { value: 0, trader_id: item.trader };
+          acc[item.trader_name] = { value: 0, trader_id: item.trader_id };
         }
         acc[item.trader_name].value +=
           Number(item.realized_gain_usd) + Number(item.unrealized_gain_usd);

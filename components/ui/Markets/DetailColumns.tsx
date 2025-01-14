@@ -22,7 +22,7 @@ export const DetailColumns: ColumnDef<Item>[] = [
     },
     cell: ({ row }) => {
       const traderName = row.getValue('trader_name') as string;
-      const traderId = row.original.trader;
+      const traderId = row.original.trader_id;
       const displayName =
         traderName.length > 15
           ? `${traderName.slice(0, 3)}...${traderName.slice(-3)}`
