@@ -1,21 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // ... other configurations
-  async redirects() {
-    return [
-      {
-        source: '/:path*',
-        has: [
-          {
-            type: 'host',
-            value: 'www.polymarketanalytics.com'
-          }
-        ],
-        destination: 'https://polymarketanalytics.com/:path*',
-        permanent: true
-      }
-    ];
-  },
   async rewrites() {
     return [
       {
