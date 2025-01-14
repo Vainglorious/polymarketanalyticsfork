@@ -4,17 +4,6 @@ const nextConfig = {
   async redirects() {
     return [
       {
-        source: '/',
-        has: [
-          {
-            type: 'host',
-            value: 'www.polymarketanalytics.com'
-          }
-        ],
-        destination: 'https://polymarketanalytics.com',
-        permanent: true
-      },
-      {
         source: '/:path*',
         has: [
           {
