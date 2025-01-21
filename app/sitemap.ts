@@ -7,6 +7,16 @@ interface Market {
   timestamp: string;
 }
 
+interface Creator {
+  creator_name: string;
+  timestamp: string;
+}
+
+interface Tag {
+  tag_name: string;
+  timestamp: string;
+}
+
 async function getAllMarkets(): Promise<Market[]> {
   // During build time, use direct database connection
   if (process.env.CLICKHOUSE_URL) {
@@ -44,8 +54,93 @@ async function getAllMarkets(): Promise<Market[]> {
   return [];
 }
 
+async function getAllCreators(): Promise<Creator[]> {
+  if (process.env.CLICKHOUSE_URL) {
+    try {
+      const client = createClient({
+        url: process.env.CLICKHOUSE_URL,
+        username: process.env.CLICKHOUSE_USER,
+        password: process.env.CLICKHOUSE_PASSWORD,
+        database: process.env.CLICKHOUSE_DB
+      });
+
+      const sqlQuery = `
+          SELECT 
+            creator_name,
+            max(created_at) as timestamp
+          FROM polymarket_events
+          group by 1
+          order by 1 asc
+      `;
+
+      const result = await client.query({
+        query: sqlQuery,
+        format: 'JSONEachRow'
+      });
+
+      return result.json();
+    } catch (error) {
+      console.error('Error querying database:', error);
+      return [];
+    }
+  }
+  return [];
+}
+
+async function getAllTags(): Promise<Tag[]> {
+  if (process.env.CLICKHOUSE_URL) {
+    try {
+      const client = createClient({
+        url: process.env.CLICKHOUSE_URL,
+        username: process.env.CLICKHOUSE_USER,
+        password: process.env.CLICKHOUSE_PASSWORD,
+        database: process.env.CLICKHOUSE_DB
+      });
+
+      const sqlQuery = `
+          WITH split_tags AS (
+            SELECT 
+              splitByChar(';', tags) as tag_array,
+              created_at
+            FROM polymarket_events
+            WHERE tags != ''
+          ),
+          unnested_tags AS (
+            SELECT 
+              trim(tag) as tag_name,
+              created_at as timestamp
+            FROM split_tags
+            ARRAY JOIN tag_array as tag
+            WHERE tag != ''
+          )
+          SELECT 
+            tag_name,
+            max(timestamp) as timestamp
+          FROM unnested_tags
+          GROUP BY tag_name
+          ORDER BY tag_name ASC
+      `;
+
+      const result = await client.query({
+        query: sqlQuery,
+        format: 'JSONEachRow'
+      });
+
+      return result.json();
+    } catch (error) {
+      console.error('Error querying database:', error);
+      return [];
+    }
+  }
+  return [];
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const markets = await getAllMarkets();
+  const [markets, creators, tags] = await Promise.all([
+    getAllMarkets(),
+    getAllCreators(),
+    getAllTags()
+  ]);
 
   // Base URLs that are always included
   const routes = [
@@ -77,5 +172,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.9
   }));
 
-  return [...routes, ...marketRoutes];
+  // Add creator URLs
+  const creatorRoutes = creators.map((creator) => ({
+    url: getURL(`creators/${encodeURIComponent(creator.creator_name)}`),
+    lastModified: new Date(creator.timestamp),
+    changeFrequency: 'weekly' as const,
+    priority: 0.8
+  }));
+
+  // Add tag URLs
+  const tagRoutes = tags.map((tag) => ({
+    url: getURL(`tags/${encodeURIComponent(tag.tag_name)}`),
+    lastModified: new Date(tag.timestamp),
+    changeFrequency: 'weekly' as const,
+    priority: 0.7
+  }));
+
+  return [...routes, ...marketRoutes, ...creatorRoutes, ...tagRoutes];
 }
