@@ -33,14 +33,17 @@ export async function POST(request: Request) {
   try {
     const { event_id, creator, tag } = await request.json();
 
+    // Decode the tag parameter
+    const decodedTag = tag ? decodeURIComponent(tag) : null;
+
     // Build the WHERE clause based on the provided filters
     let whereClause = '';
     if (event_id) {
       whereClause = `WHERE t.event_id = '${event_id}'`;
     } else if (creator) {
       whereClause = `WHERE e.creator_name = '${creator}'`;
-    } else if (tag) {
-      whereClause = `WHERE e.tags LIKE '%${tag}%'`;
+    } else if (decodedTag) {
+      whereClause = `WHERE e.tags LIKE '%${decodedTag}%'`;
     }
 
     const sqlQuery = `

@@ -15,9 +15,6 @@ const TraderFilter: React.FC<TraderFilterProps> = ({
   const [query, setQuery] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-
-  console.log('TraderFilter received traders:', traders);
-
   const filteredTraders = ['All', ...(traders || [])].filter((trader) =>
     trader.toLowerCase().includes(query.toLowerCase())
   );

@@ -123,7 +123,8 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
       const tags = row.getValue('tags') as string[];
       const [showAllTags, setShowAllTags] = React.useState(false);
 
-      if (!tags || tags.length === 0) return null;
+      if (!tags || tags.length === 0)
+        return <div className={tableStyles.cell.base}></div>;
 
       const displayTags = showAllTags ? tags : tags.slice(0, 5);
       const remainingCount = tags.length - 5;
@@ -131,12 +132,13 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
       return (
         <div className="flex flex-wrap gap-1 items-center">
           {displayTags.map((tag, index) => (
-            <span
+            <a
               key={index}
-              className="px-2 py-0.5 text-xs rounded-full bg-[#1652f0]/10 text-[#1652f0] border border-[#1652f0]/20"
+              href={`/tags/${encodeURIComponent(tag)}`}
+              className="px-2 py-0.5 text-xs rounded-full bg-[#1652f0]/10 text-[#1652f0] border border-[#1652f0]/20 hover:bg-[#1652f0]/20 transition-colors"
             >
               {tag}
-            </span>
+            </a>
           ))}
           {remainingCount > 0 && (
             <button
@@ -168,10 +170,21 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
         </Button>
       );
     },
-    cell: ({ row }) => (
-      <div className={tableStyles.cell.base}>
-        {row.getValue('creator_name')}
-      </div>
-    )
+    cell: ({ row }) => {
+      const creatorName = row.getValue('creator_name') as string;
+      if (!creatorName || creatorName === 'None')
+        return <div className={tableStyles.cell.base}></div>;
+
+      return (
+        <div className={tableStyles.cell.base}>
+          <a
+            href={`/creators/${encodeURIComponent(creatorName)}`}
+            className={tableStyles.cell.link}
+          >
+            {creatorName}
+          </a>
+        </div>
+      );
+    }
   }
 ];

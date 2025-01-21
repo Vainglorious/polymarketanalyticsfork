@@ -91,12 +91,16 @@ export function Dashboard() {
         </div>
       ) : (
         <div>
-          <div className="mb-6 w-48">
-            <CategoryFilter
-              categories={allTags}
-              selectedCategories={selectedTags}
-              onSelect={setSelectedTags}
-            />
+          <div className="mb-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div>
+                <CategoryFilter
+                  categories={allTags}
+                  selectedCategories={selectedTags}
+                  onSelect={setSelectedTags}
+                />
+              </div>
+            </div>
           </div>
           <DataTable
             columns={DashboardColumns}

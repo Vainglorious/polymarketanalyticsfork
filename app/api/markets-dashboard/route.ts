@@ -30,6 +30,8 @@ export async function POST(request: Request) {
     const body = await request.json().catch(() => ({}));
     const { tag, creator } = body;
 
+    const decodedTag = tag ? decodeURIComponent(tag) : null;
+
     const sqlQuery = `
       select 
         event_id
@@ -42,7 +44,7 @@ export async function POST(request: Request) {
         , tags
         , creator_name
       from polymarket_events
-      ${tag ? `where tags like '%${tag}%'` : ''}
+      ${decodedTag ? `where tags like '%${decodedTag}%'` : ''}
       ${creator ? `where creator_name = '${creator}'` : ''}
     `;
 

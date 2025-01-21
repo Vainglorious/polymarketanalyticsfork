@@ -26,7 +26,7 @@ export default function Footer() {
             <img
               src="/twitter.svg"
               alt="Twitter Logo"
-              className="inline-block h-6 ml-4 rounded-full p-1 hover:bg-white/20 transition-colors"
+              className="inline-block h-6 ml-4 rounded-full p-1 hover:bg-white/20 transition-colors invert"
             />
           </a>
         </div>

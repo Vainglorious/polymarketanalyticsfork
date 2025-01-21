@@ -30,12 +30,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = eventTitle
     ? `${eventTitle} | Polymarket Analytics`
     : 'Market Details | Polymarket Analytics';
+  const canonicalUrl = getURL(`markets/${params.id}`);
 
   return {
     title,
     description: `Detailed analytics and trading data for ${eventTitle || 'Polymarket prediction market'} ${params.id}`,
     alternates: {
-      canonical: getURL(`markets/${params.id}`)
+      canonical: canonicalUrl
+    },
+    openGraph: {
+      title,
+      description: `Detailed analytics and trading data for ${eventTitle || 'Polymarket prediction market'} ${params.id}`,
+      url: canonicalUrl,
+      images: [
+        {
+          url: getURL('opengraph-image.jpeg'),
+          width: 1200,
+          height: 600,
+          alt: 'Polymarket Analytics Dashboard'
+        }
+      ]
     }
   };
 }

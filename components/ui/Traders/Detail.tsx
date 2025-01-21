@@ -212,25 +212,89 @@ const Detail = ({ traderId }: Props) => {
   return (
     <main>
       <div className="flex-grow bg-[#1652f0]">
-        <div className="max-w-7xl mx-auto pt-6 sm:px-6 lg:px-8">
-          <div className="px-4 pb-1 sm:px-0">
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-2">
-              <div className="col-span-1 sm:col-span-8">
-                <h1 className="text-4xl font-display text-white mb-2">
-                  {selectedTraderName}
-                </h1>
-              </div>
-              <div className="col-span-1 sm:col-span-4 flex sm:justify-end items-start">
+        <div className="max-w-7xl mx-auto pt-2 sm:px-6 lg:px-8">
+          <div className="px-4 pb-4 sm:px-0">
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+                  <h1 className="text-5xl font-display text-white my-0 py-0 mr-4">
+                    {selectedTraderName}
+                  </h1>
+
+                  {!isLoadingMarkets && !isLoadingPnL && !isLoadingValue && (
+                    <div className="flex flex-wrap gap-3 items-start md:mt-8">
+                      <div className="flex flex-col items-start">
+                        <div
+                          className={`${totalGains > 0 ? 'bg-green-500/90' : totalGains < 0 ? 'bg-red-500/90' : 'bg-white/10'} px-3 py-1 rounded-full min-w-[100px]`}
+                        >
+                          <span className="text-white/90 text-sm">
+                            <b>Overall PnL:</b> $
+                            {totalGains.toLocaleString(undefined, {
+                              minimumFractionDigits: 0,
+                              maximumFractionDigits: 0
+                            })}
+                          </span>
+                        </div>
+                        {polymarketPnL !== null && polymarketPnL !== 0 && (
+                          <span className="text-white/70 text-xs italic mt-1 ml-1">
+                            (
+                            {((totalGains / polymarketPnL - 1) * 100).toFixed(
+                              1
+                            )}
+                            % diff from Polymarket)
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-col items-start">
+                        <div className="bg-white/10 px-3 py-1 rounded-full min-w-[100px]">
+                          <span className="text-white/90 text-sm">
+                            <b>Current Value:</b> $
+                            {Math.round(
+                              filteredItems.reduce((sum, item) => {
+                                const value = parseFloat(
+                                  (item.current_value ?? 0).toString()
+                                );
+                                return sum + (isNaN(value) ? 0 : value);
+                              }, 0)
+                            ).toLocaleString()}
+                          </span>
+                        </div>
+                        {polymarketValue !== null && polymarketValue !== 0 && (
+                          <span className="text-white/70 text-xs italic mt-1 ml-1">
+                            (
+                            {(
+                              (filteredItems.reduce(
+                                (sum, item) =>
+                                  sum +
+                                  (parseFloat(
+                                    (item.current_value ?? 0).toString()
+                                  ) || 0),
+                                0
+                              ) /
+                                polymarketValue -
+                                1) *
+                              100
+                            ).toFixed(1)}
+                            % diff from Polymarket)
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
                 <a
                   href={`https://polymarket.com/profile/${traderId}`}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="flex items-center gap-2 border border-white/20 px-2 py-1 rounded-lg hover:bg-white/20 transition-colors w-fit"
                 >
                   <img
                     src="/polymarket.svg"
                     alt="Polymarket"
-                    className="h-6 w-6 mr-2 border border-white drop-shadow-xl"
+                    className="h-5 w-5 drop-shadow-xl"
                   />
+                  <span className="text-white text-xs">View on Polymarket</span>
                 </a>
               </div>
             </div>
@@ -241,137 +305,6 @@ const Detail = ({ traderId }: Props) => {
       <div className="flex-grow bg-gray-100">
         <div className="max-w-7xl mx-auto py-0 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0">
-            {/* Filters Row */}
-            <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mb-6">
-              <div>
-                <EventTitleFilter
-                  eventTitles={getUniqueEventTitles}
-                  selectedEventTitles={selectedEventTitles}
-                  onSelect={handleEventTitleSelect}
-                />
-              </div>
-              <div>
-                <QuestionFilter
-                  questions={getUniqueQuestions}
-                  selectedQuestions={selectedQuestion}
-                  onSelect={handleQuestionSelect}
-                />
-              </div>
-            </div>
-
-            {/* Summary Numbers */}
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mb-6">
-              <div className="relative">
-                {isLoadingMarkets || isLoadingPnL ? (
-                  <div className="flex justify-center items-center h-32">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
-                  </div>
-                ) : (
-                  <SummaryCard
-                    title="Overall PnL"
-                    icon={DollarSign}
-                    value={`$${totalGains.toLocaleString(undefined, {
-                      minimumFractionDigits: 0,
-                      maximumFractionDigits: 0
-                    })}`}
-                    isGain={totalGains > 0}
-                  />
-                )}
-                {polymarketPnL !== null && !isLoadingPnL && (
-                  <div className="mt-2 text-sm text-[#1652f0]">
-                    <span className="text-gray-500 italic text-xs">
-                      Official Polymarket PnL: $
-                      {Math.round(polymarketPnL).toLocaleString()}
-                    </span>
-                    {polymarketPnL !== 0 && (
-                      <span className="ml-2 text-xs text-gray-500 italic">
-                        ({((totalGains / polymarketPnL - 1) * 100).toFixed(1)}%
-                        diff)
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
-              <div className="relative">
-                {isLoadingMarkets || isLoadingValue ? (
-                  <div className="flex justify-center items-center h-32">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
-                  </div>
-                ) : (
-                  <SummaryCard
-                    title="Total Current Value"
-                    icon={DollarSign}
-                    value={`$${Math.round(
-                      filteredItems.reduce((sum, item) => {
-                        const value = parseFloat(
-                          (item.current_value ?? 0).toString()
-                        );
-                        return sum + (isNaN(value) ? 0 : value);
-                      }, 0)
-                    ).toLocaleString(undefined, {
-                      minimumFractionDigits: 0,
-                      maximumFractionDigits: 0
-                    })}`}
-                  />
-                )}
-                {polymarketValue !== null && !isLoadingValue && (
-                  <div className="mt-2 text-sm text-[#1652f0]">
-                    <span className="text-gray-500 italic text-xs">
-                      Official Polymarket Value: $
-                      {Math.round(polymarketValue).toLocaleString()}
-                    </span>
-                    {polymarketValue !== 0 && (
-                      <span className="ml-2 text-xs text-gray-500 italic">
-                        (
-                        {(
-                          (filteredItems.reduce(
-                            (sum, item) =>
-                              sum +
-                              (parseFloat(
-                                (item.current_value ?? 0).toString()
-                              ) || 0),
-                            0
-                          ) /
-                            polymarketValue -
-                            1) *
-                          100
-                        ).toFixed(1)}
-                        % diff)
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
-              <div className="relative">
-                {isLoadingMarkets ? (
-                  <div className="flex justify-center items-center">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
-                  </div>
-                ) : (
-                  <SummaryCard
-                    title="Total Current Shares"
-                    icon={CalculatorIcon}
-                    value={Math.round(
-                      filteredItems.reduce((sum, item) => {
-                        const shares = parseFloat(
-                          (item.current_shares ?? 0).toString()
-                        );
-                        return sum + (isNaN(shares) ? 0 : shares);
-                      }, 0)
-                    ).toLocaleString(undefined, {
-                      minimumFractionDigits: 0,
-                      maximumFractionDigits: 0
-                    })}
-                  />
-                )}
-                <div className="mt-2 text-sm text-[#1652f0] invisible">
-                  <span className="text-[#1652f0] italic text-xs">
-                    Placeholder for alignment
-                  </span>
-                </div>
-              </div>
-            </div>
-
             {/* PnL History Chart */}
             <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
               <div className="col-span-2 mb-6">
@@ -460,6 +393,23 @@ const Detail = ({ traderId }: Props) => {
               <h2 className="text-gray-900 text-2xl font-semibold mb-4">
                 Positions
               </h2>
+              {/* Filters Row */}
+              <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mb-6">
+                <div>
+                  <EventTitleFilter
+                    eventTitles={getUniqueEventTitles}
+                    selectedEventTitles={selectedEventTitles}
+                    onSelect={handleEventTitleSelect}
+                  />
+                </div>
+                <div>
+                  <QuestionFilter
+                    questions={getUniqueQuestions}
+                    selectedQuestions={selectedQuestion}
+                    onSelect={handleQuestionSelect}
+                  />
+                </div>
+              </div>
               <div>
                 {isLoadingMarkets ? (
                   <div className="flex justify-center items-center h-64">

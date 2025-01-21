@@ -17,6 +17,13 @@ interface Market {
   event_id: string;
   event_title: string;
   event_slug: string;
+  description: string;
+  volume: number;
+  enddate: string;
+  icon: string;
+  tags: string;
+  creator_name: string;
+  closed: boolean;
 }
 
 export async function POST(request: Request) {
@@ -28,7 +35,7 @@ export async function POST(request: Request) {
     }
 
     const sqlQuery = `
-      SELECT event_id, title as event_title, slug as event_slug, description
+      SELECT event_id, title as event_title, slug as event_slug, description, volume, enddate, icon, tags, creator_name, closed
       FROM polymarket_events
       WHERE event_id = '${eventId}'
     `;

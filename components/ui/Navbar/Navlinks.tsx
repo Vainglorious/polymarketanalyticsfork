@@ -45,7 +45,7 @@ export default function Navlinks() {
             <div className="flex items-center md:hidden">
               <Button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2 bg-white text-gray-600 hover:text-[#1652f0] active:text-[#1652f0]/80 transition-colors"
+                className="p-2 bg-gray-200 text-gray-600 hover:text-[#1652f0] active:text-[#1652f0]/80 transition-colors"
               >
                 <MenuIcon className="h-6 w-6" />
                 <span className="sr-only">Open main menu</span>
