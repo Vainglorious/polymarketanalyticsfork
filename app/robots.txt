@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /
 Allow: /markets/
+Allow: /tags/
+Allow: /creators/
 Allow: /tools/
 Allow: /privacy/
 Allow: /sitemap.xml
