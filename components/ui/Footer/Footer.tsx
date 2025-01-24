@@ -6,7 +6,7 @@ export default function Footer() {
           <span>
             Copyright &copy; {new Date().getFullYear()}{' '}
             <a
-              href="https://primodata.org"
+              href="https://x.com/primo_data"
               className="text-white underline hover:text-white/80 transition-colors"
               target="_blank"
               rel="noopener noreferrer"
@@ -18,7 +18,7 @@ export default function Footer() {
         </div>
         <div className="flex items-center">
           <a
-            href="https://x.com/primo_data"
+            href="https://x.com/poly_data"
             aria-label="Primo Data Link"
             target="_blank"
             rel="noopener noreferrer"
