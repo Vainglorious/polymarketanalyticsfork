@@ -31,51 +31,11 @@ export async function POST(request: Request) {
 
     // Query to get totals and top holders in one go
     const sqlQuery = `
-      WITH total_stats AS (
-        SELECT 
-          event_id,
-          event_title,
-          question,
-          sum(current_shares) as total_current_shares,
-          count(DISTINCT trader_id) as total_traders
-        FROM polymarket_trader_pnl_current_v
-        WHERE current_shares > 0
-        AND event_id = '${event_id}'
-        GROUP BY event_id, event_title, question
-      ),
-      holder_stats AS (
-        SELECT 
-          event_id,
-          event_title,
-          question,
-          trader_id,
-          trader_name,
-          sum(current_shares) as total_current_shares
-        FROM polymarket_trader_pnl_current_v
-        WHERE current_shares > 0
-        AND event_id = '${event_id}'
-        GROUP BY event_id, event_title, question, trader_id, trader_name
-      ),
-      ranked_holders AS (
-        SELECT 
-          *,
-          ROW_NUMBER() OVER (PARTITION BY question ORDER BY total_current_shares DESC) as rank
-        FROM holder_stats
-      )
-      SELECT 
-        t.event_id,
-        t.event_title,
-        t.question,
-        t.total_current_shares,
-        t.total_traders,
-        r.trader_id,
-        r.trader_name,
-        r.total_current_shares as holder_shares,
-        r.rank
-      FROM total_stats t
-      LEFT JOIN ranked_holders r ON t.question = r.question
-      WHERE r.rank <= 10
-      ORDER BY t.question, r.rank
+      select *
+      from polymarket_markets_top_holders
+      where 1=1
+      AND event_id = '${event_id}'
+      order by question, rank
     `;
 
     const result = await client.query({

@@ -17,10 +17,10 @@ export async function POST(request: Request) {
   const { query } = await request.json();
   try {
     const sqlQuery = `
-        SELECT DISTINCT event_id, event_title, event_slug
-        FROM polymarket_markets
-        WHERE event_title ILIKE '%${query}%'
-        ORDER BY event_title ASC
+        SELECT event_id, title event_title, slug event_slug, enddate, closed
+        FROM polymarket_events
+        WHERE title ILIKE '%${query}%'
+        ORDER BY title ASC
         LIMIT 25
     `;
 

@@ -9,8 +9,16 @@ import { tableStyles } from '@/lib/table-styles';
 export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
   {
     id: 'rank',
-    header: () => {
-      return <div className="text-sm text-white">Rank</div>;
+    header: ({ column }) => {
+      return (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className={tableStyles.headerButton}
+        >
+          Rank
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
     },
     cell: ({ row }) => {
       const rank = row.original.rank;

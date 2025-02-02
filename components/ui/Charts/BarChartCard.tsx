@@ -229,7 +229,7 @@ export function BarChartCard({
             margin={{
               top: 5,
               right: isMarketDashboard ? 60 : 50,
-              left: isMarketDashboard ? 25 : 10,
+              left: isMarketDashboard ? 30 : 30,
               bottom: 5
             }}
             width={isMarketDashboard ? 500 : 700}

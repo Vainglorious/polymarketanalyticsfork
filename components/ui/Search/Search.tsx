@@ -13,6 +13,8 @@ interface Market {
   event_id: string;
   event_title: string;
   event_slug: string;
+  enddate: string;
+  closed: boolean;
 }
 
 type SearchType = 'Traders' | 'Markets';
@@ -134,7 +136,7 @@ export function Search() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={`Search ${searchType}...`}
-          className="peer w-full px-4 py-2 text-base bg-white border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#1652f0] focus:border-[#1652f0] text-gray-900 placeholder-gray-500"
+          className="peer w-full px-4 py-2 text-sm text-base bg-white border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#1652f0] focus:border-[#1652f0] text-gray-900 placeholder-gray-500"
         />
       </div>
 
@@ -145,9 +147,26 @@ export function Search() {
               <li
                 key={'trader_id' in item ? item.trader_id : item.event_id}
                 onClick={() => handleSelect(item)}
-                className="px-4 py-2.5 hover:bg-gray-50 cursor-pointer text-base text-gray-900 truncate"
+                className="px-4 py-2.5 hover:bg-gray-50 cursor-pointer text-base text-gray-900 text-sm"
               >
-                {'trader_name' in item ? item.trader_name : item.event_title}
+                {'trader_name' in item ? (
+                  item.trader_name
+                ) : (
+                  <div className="flex items-center justify-between">
+                    <span className="truncate">{item.event_title}</span>
+                    {'enddate' in item && (
+                      <span
+                        className={`text-xs ml-2 whitespace-nowrap px-2 py-0.5 rounded-full ${
+                          item.closed
+                            ? 'bg-red-50 text-red-700'
+                            : 'bg-green-50 text-green-700'
+                        }`}
+                      >
+                        Ends: {new Date(item.enddate).toLocaleDateString()}
+                      </span>
+                    )}
+                  </div>
+                )}
               </li>
             ))}
           </ul>

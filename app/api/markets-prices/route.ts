@@ -30,12 +30,12 @@ export async function POST(request: Request) {
     }
 
     const sqlQuery = `
-      SELECT dt, token_id, price, (m.question || ' - ' || m.outcomes) question
+      SELECT dt, token_id, price, (m.question || ' - ' || m.outcome) question
       FROM polymarket_market_prices_timeseries p
-      LEFT JOIN polymarket_markets m
+      LEFT JOIN polymarket_markets_all m
           ON p.token_id = m.token_id
       WHERE event_id = '${event_id}'
-      and m.outcomes != 'No'
+      and m.outcome != 'No'
       ORDER BY dt, token_id
     `;
 

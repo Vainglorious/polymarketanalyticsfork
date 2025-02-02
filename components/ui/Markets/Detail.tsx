@@ -197,7 +197,7 @@ export function Detail({ eventId }: MarketDetailProps) {
     const fetchEventDetails = async () => {
       try {
         const [eventDetails] = await getEvents('', eventId);
-        console.log('Event Details:', eventDetails); // Debug log
+
         if (eventDetails) {
           setSelectedEventTitle(eventDetails.event_title);
           setSelectedEventSlug(eventDetails.event_slug);

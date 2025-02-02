@@ -21,7 +21,7 @@ export async function GET() {
     const result = await client.query({
       query: `
       SELECT count(distinct trader_id) trader_ct, count(distinct event_id) event_ct
-      FROM polymarket_trader_pnl_current_v
+      FROM polymarket_trader_positions_pnl_latest
       `,
       format: 'JSONEachRow'
     });

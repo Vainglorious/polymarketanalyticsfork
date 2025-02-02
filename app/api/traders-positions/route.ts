@@ -36,7 +36,7 @@ export async function POST(request: Request) {
         unrealized_gain_usd,
         realized_gain_usd,
         overall_gain_usd
-      FROM polymarket_trader_pnl_current_v
+      FROM polymarket_trader_positions_pnl_latest
       WHERE lower(trader_id) = lower('${trader_id}')
     `;
 

@@ -61,7 +61,7 @@ export async function POST(request: Request) {
         t.overall_gain_usd,
         e.tags,
         e.creator_name
-      FROM polymarket_trader_pnl_current_v t
+      FROM polymarket_trader_positions_pnl_latest t
       LEFT JOIN polymarket_events e
         ON t.event_id = e.event_id
       ${whereClause}

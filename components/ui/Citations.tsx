@@ -54,15 +54,31 @@ export function Citations() {
                 >
                   <img
                     src="https://goldsky.com/images/favicon.svg"
-                    className="h-6 w-6"
+                    className="h-7 w-7"
                     alt="Goldsky"
                   />
-                  <span className="text-gray-500 text-md font-medium">
+                  <span className="text-gray-500 text-lg font-medium">
                     GOLDSKY
                   </span>
                 </a>
               </div>
             </div>
+
+            {/* <div className="w-full sm:w-auto mt-2 sm:mt-0">
+              <div className="flex items-center gap-4 whitespace-nowrap">
+                <span className="text-gray-500 text-sm font-medium">
+                  Supported by:
+                </span>
+                <a
+                  href="https://polymarket.com"
+                  className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <img src="poly.png" className="h-10" alt="Polymarket" />
+                </a>
+              </div>
+            </div> */}
           </div>
         </div>
       </div>

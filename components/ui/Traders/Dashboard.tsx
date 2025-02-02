@@ -12,28 +12,21 @@ export function Dashboard() {
     []
   );
   const [isLoadingTraderPnl, setIsLoadingTraderPnl] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const [traderPnlSorting, setTraderPnlSorting] = useState<SortingState>([
     { id: 'overall_gain', desc: true }
   ]);
 
-  const [searchQuery, setSearchQuery] = useState('');
-
   useEffect(() => {
     const fetchData = async () => {
       setIsLoadingTraderPnl(true);
       try {
-        const traderPnlData = await getTraderPnlData();
-        const rankedData = traderPnlData.data
-          .sort(
-            (a: TraderPnlItem, b: TraderPnlItem) =>
-              b.overall_gain - a.overall_gain
-          )
-          .map((item: TraderPnlItem, index: number) => ({
-            ...item,
-            rank: index + 1
-          }));
-        setTraderPnlItems(rankedData);
+        const traderPnlData = await getTraderPnlData(
+          searchQuery,
+          traderPnlSorting[0]
+        );
+        setTraderPnlItems(traderPnlData.data);
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
@@ -41,16 +34,28 @@ export function Dashboard() {
       }
     };
 
-    fetchData();
-  }, []);
+    // Add debounce for search
+    const timeoutId = setTimeout(() => {
+      fetchData();
+    }, 300);
 
-  const getTraderPnlData = async () => {
+    return () => clearTimeout(timeoutId);
+  }, [searchQuery, traderPnlSorting]);
+
+  const getTraderPnlData = async (
+    search: string,
+    sorting?: { id: string; desc: boolean }
+  ) => {
     const res = await fetch('/api/traders-dashboard', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({})
+      body: JSON.stringify({
+        searchQuery: search,
+        sortColumn: sorting?.id || 'overall_gain',
+        sortDirection: sorting?.desc ? 'DESC' : 'ASC'
+      })
     });
     if (!res.ok) {
       throw new Error(`Network response was not ok: ${res.statusText}`);
@@ -59,41 +64,11 @@ export function Dashboard() {
     return data;
   };
 
-  const processedTraderPnlItems = React.useMemo(() => {
-    let filtered = traderPnlItems;
-    if (searchQuery) {
-      filtered = traderPnlItems.filter((trader) =>
-        trader.trader_name.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
-
-    if (traderPnlSorting.length > 0) {
-      const { id, desc } = traderPnlSorting[0];
-      filtered = [...filtered].sort((a, b) => {
-        const aValue = a[id as keyof ExtendedTraderPnlItem];
-        const bValue = b[id as keyof ExtendedTraderPnlItem];
-
-        if (typeof aValue === 'number' && typeof bValue === 'number') {
-          return desc ? bValue - aValue : aValue - bValue;
-        }
-
-        const aStr = String(aValue).toLowerCase();
-        const bStr = String(bValue).toLowerCase();
-        return desc ? bStr.localeCompare(aStr) : aStr.localeCompare(bStr);
-      });
-    }
-
-    return filtered.slice(0, 1000);
-  }, [traderPnlItems, searchQuery, traderPnlSorting]);
-
   return (
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {isLoadingTraderPnl ? (
         <div className="flex flex-col justify-center items-center h-64">
           <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
-          <div className="text-gray-500 mt-4 italic">
-            Takes ~10 seconds to load all 700k+ traders...
-          </div>
         </div>
       ) : (
         <div>
@@ -112,13 +87,14 @@ export function Dashboard() {
           </div>
           <DataTable
             columns={DashboardColumns}
-            data={processedTraderPnlItems}
+            data={traderPnlItems}
             sorting={traderPnlSorting}
             onSortingChange={setTraderPnlSorting}
             tableType="traderPnl"
           />
           <div className="text-xs italic text-gray-500 mt-4">
-            Showing first 1,000 results {searchQuery && 'matching your search'}
+            Showing {traderPnlItems.length} results{' '}
+            {searchQuery && 'matching your search'}
           </div>
         </div>
       )}

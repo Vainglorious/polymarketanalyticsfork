@@ -15,8 +15,30 @@ const client = createClient({
 
 export async function POST(request: Request) {
   try {
+    const {
+      searchQuery,
+      sortColumn = 'overall_gain',
+      sortDirection = 'DESC'
+    } = await request.json();
+
+    // Map frontend column IDs to database column names if needed
+    const columnMap: { [key: string]: string } = {
+      rank: 'rank',
+      trader_name: 'trader_name',
+      total_positions: 'total_positions',
+      active_positions: 'active_positions',
+      total_current_value: 'total_current_value',
+      overall_gain: 'overall_gain'
+    };
+
+    const dbColumn = columnMap[sortColumn] || 'overall_gain';
+
     const query = `
-      select * from polymarket_traders_dashboard
+        SELECT *
+        FROM polymarket_trader_leaderboard
+        ${searchQuery ? `WHERE trader_name ILIKE '%${searchQuery}%'` : ''}
+      ORDER BY ${dbColumn} ${sortDirection}
+      LIMIT 1000
     `;
 
     const result = await client.query({
