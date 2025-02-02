@@ -152,11 +152,11 @@ export function Search() {
                 {'trader_name' in item ? (
                   item.trader_name
                 ) : (
-                  <div className="flex items-center justify-between">
-                    <span className="truncate">{item.event_title}</span>
+                  <div className="flex flex-col gap-1">
+                    <span className="break-words">{item.event_title}</span>
                     {'enddate' in item && (
                       <span
-                        className={`text-xs ml-2 whitespace-nowrap px-2 py-0.5 rounded-full ${
+                        className={`text-xs whitespace-nowrap px-2 py-0.5 rounded-full w-fit ${
                           item.closed
                             ? 'bg-red-50 text-red-700'
                             : 'bg-green-50 text-green-700'
