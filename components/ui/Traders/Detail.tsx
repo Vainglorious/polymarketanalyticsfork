@@ -4,16 +4,21 @@ import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { CalculatorIcon, Loader2, DollarSign } from 'lucide-react';
 import { SortingState } from '@tanstack/react-table';
+import * as TabsPrimitive from '@radix-ui/react-tabs';
+import { cn } from '@/lib/utils';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { DetailColumns } from './DetailColumns';
 import SummaryCard from '@/components/ui/Charts/SummaryCard';
 import EventTitleFilter from '@/components/ui/Filters/EventTitleFilter';
 import QuestionFilter from '@/components/ui/Filters/QuestionFilter';
+import DateRangeFilter from '@/components/ui/Filters/DateRangeFilter';
 import PieChartCard from '@/components/ui/Charts/PieChartCard';
 import { ChartConfig } from '@/components/ui/Chart';
 import { BarChartCard } from '@/components/ui/Charts/BarChartCard';
 import { LineChartCard } from '@/components/ui/Charts/LineChartCard';
 import { Item, PnLDataPoint } from '@/lib/utils';
+import { HistoryColumns } from './HistoryColumns';
+import type { HistoryItem } from './HistoryColumns';
 
 interface Props {
   traderId: string;
@@ -30,6 +35,59 @@ const pieChartConfigShares = {
     label: 'Current Shares'
   }
 } satisfies ChartConfig;
+
+const Tabs = TabsPrimitive.Root;
+
+const TabsList = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.List>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
+>(({ className, ...props }, ref) => (
+  <TabsPrimitive.List
+    ref={ref}
+    className={cn(
+      'inline-flex h-12 md:h-14 items-center justify-center p-0.5 bg-white border border-gray-200 shadow-sm w-[95%] md:w-auto overflow-x-auto md:overflow-x-visible',
+      className
+    )}
+    {...props}
+  />
+));
+TabsList.displayName = TabsPrimitive.List.displayName;
+
+const TabsTrigger = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.Trigger>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
+>(({ className, ...props }, ref) => (
+  <TabsPrimitive.Trigger
+    ref={ref}
+    className={cn(
+      'inline-flex items-center justify-center whitespace-nowrap px-3 md:px-8 py-2 md:py-3 text-sm md:text-lg font-medium text-gray-600 ring-offset-background transition-all',
+      'hover:text-[#1652f0] hover:bg-gray-50',
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1652f0] focus-visible:ring-offset-2',
+      'disabled:pointer-events-none disabled:opacity-50',
+      'data-[state=active]:bg-[#1652f0]/5 data-[state=active]:text-[#1652f0]',
+      'flex-shrink-0',
+      className
+    )}
+    {...props}
+  />
+));
+TabsTrigger.displayName = TabsPrimitive.Trigger.displayName;
+
+const TabsContent = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
+>(({ className, ...props }, ref) => (
+  <TabsPrimitive.Content
+    ref={ref}
+    className={cn(
+      'mt-6 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1652f0] focus-visible:ring-offset-2',
+      'animate-in fade-in-50 slide-in-from-bottom-1 duration-200',
+      className
+    )}
+    {...props}
+  />
+));
+TabsContent.displayName = TabsPrimitive.Content.displayName;
 
 const Detail = ({ traderId }: Props) => {
   const searchParams = useSearchParams();
@@ -49,6 +107,10 @@ const Detail = ({ traderId }: Props) => {
     const questionParam = searchParams.get('question');
     return questionParam ? questionParam.split(',') : [];
   });
+  const [startDate, setStartDate] = useState<Date | null>(null);
+  const [endDate, setEndDate] = useState<Date | null>(null);
+  const [selectedHistoricalEventTitle, setSelectedHistoricalEventTitle] =
+    useState<string | null>(null);
 
   const [tradersSorting, setTradersSorting] = useState<SortingState>([
     { id: 'overall_gain_usd', desc: true }
@@ -57,6 +119,10 @@ const Detail = ({ traderId }: Props) => {
   const [polymarketPnL, setPolymarketPnL] = useState<number | null>(null);
   const [polymarketValue, setPolymarketValue] = useState<number | null>(null);
   const [pnlHistory, setPnlHistory] = useState<PnLDataPoint[]>([]);
+  const [historyItems, setHistoryItems] = useState<HistoryItem[]>([]);
+  const [historySorting, setHistorySorting] = useState<SortingState>([
+    { id: 'dt', desc: true }
+  ]);
 
   const getUniqueEventTitles = useMemo(() => {
     return Array.from(new Set(items.map((item) => item.event_title))).sort();
@@ -111,6 +177,32 @@ const Detail = ({ traderId }: Props) => {
     'current_shares',
     false
   )();
+
+  const filteredPnlHistory = useMemo(() => {
+    return pnlHistory.filter((item) => {
+      const itemDate = new Date(item.dt);
+      if (startDate && itemDate < startDate) return false;
+      if (endDate) {
+        const endOfDay = new Date(endDate);
+        endOfDay.setHours(23, 59, 59, 999);
+        if (itemDate > endOfDay) return false;
+      }
+      return true;
+    });
+  }, [pnlHistory, startDate, endDate]);
+
+  const filteredHistoryItems = useMemo(() => {
+    return historyItems.filter((item) => {
+      const itemDate = new Date(item.dt);
+      if (startDate && itemDate < startDate) return false;
+      if (endDate) {
+        const endOfDay = new Date(endDate);
+        endOfDay.setHours(23, 59, 59, 999);
+        if (itemDate > endOfDay) return false;
+      }
+      return true;
+    });
+  }, [historyItems, startDate, endDate]);
 
   useEffect(() => {
     const fetchTraderName = async () => {
@@ -188,7 +280,10 @@ const Detail = ({ traderId }: Props) => {
           headers: {
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({ trader_id: traderId })
+          body: JSON.stringify({
+            trader_id: traderId,
+            event_title: selectedHistoricalEventTitle
+          })
         });
         const data = await response.json();
         setPnlHistory(data.data || []);
@@ -200,14 +295,38 @@ const Detail = ({ traderId }: Props) => {
       }
     };
 
+    const fetchPositionHistory = async () => {
+      try {
+        setIsLoadingHistory(true);
+        const response = await fetch('/api/traders-positions-history', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            trader_id: traderId,
+            event_title: selectedHistoricalEventTitle
+          })
+        });
+        const data = await response.json();
+        setHistoryItems(data.data || []);
+      } catch (error) {
+        console.error('Error fetching position history:', error);
+        setHistoryItems([]);
+      } finally {
+        setIsLoadingHistory(false);
+      }
+    };
+
     if (traderId) {
       fetchTraderName();
       fetchPositions();
       fetchPnL();
       fetchValue();
       fetchHistory();
+      fetchPositionHistory();
     }
-  }, [traderId]);
+  }, [traderId, selectedHistoricalEventTitle]);
 
   return (
     <main>
@@ -305,126 +424,193 @@ const Detail = ({ traderId }: Props) => {
       <div className="flex-grow bg-gray-100">
         <div className="max-w-7xl mx-auto py-0 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0">
-            {/* PnL History Chart */}
-            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
-              <div className="col-span-2 mb-6">
-                {isLoadingHistory ? (
-                  <div className="flex justify-center items-center h-64">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
-                    <span className="text-gray-500 text-sm italic ml-1">
-                      Calculating Historical PnL...
-                    </span>
-                  </div>
-                ) : (
-                  <LineChartCard
-                    title="Historical PnL"
-                    subtitle="Estimated profit and loss by day over time"
-                    data={pnlHistory}
-                    selectedTraderName={selectedTraderName}
-                  />
-                )}
+            <Tabs defaultValue="current" className="w-full">
+              <div className="flex justify-center mb-6">
+                <TabsList className="relative bg-white border border-gray-200">
+                  <TabsTrigger value="current">Current Positions</TabsTrigger>
+                  <TabsTrigger value="historical">Historical PnL</TabsTrigger>
+                </TabsList>
               </div>
-            </div>
 
-            {/* Pie Charts */}
-            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
-              {isLoadingMarkets ? (
-                <>
-                  <div className="flex justify-center items-center h-64">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
-                  </div>
-                  <div className="flex justify-center items-center h-64">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
-                  </div>
-                </>
-              ) : (
-                <>
-                  <PieChartCard
-                    title="Current Value by Position"
-                    icon={DollarSign}
-                    pieChartData={currentValuePieChartData}
-                    pieChartConfig={pieChartConfigGains}
-                    isLoss={false}
-                  />
-                  <PieChartCard
-                    title="Current Shares by Position"
-                    icon={CalculatorIcon}
-                    pieChartData={currentSharesPieChartData}
-                    pieChartConfig={pieChartConfigShares}
-                    isLoss={false}
-                  />
-                </>
-              )}
-            </div>
-
-            {/* Bar Charts */}
-            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
-              {isLoadingMarkets ? (
-                <>
-                  <div className="flex justify-center items-center h-64">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
-                  </div>
-                  <div className="flex justify-center items-center h-64">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
-                  </div>
-                </>
-              ) : (
-                <>
-                  <BarChartCard
-                    title="Top 10 Wins"
-                    subtitle="Largest total realized and unrealized gains by market"
-                    data={totalGainsBarChartData}
-                    isLoss={false}
-                    selectedTraderName={selectedTraderName}
-                  />
-                  <BarChartCard
-                    title="Top 10 Losses"
-                    subtitle="Largest total realized and unrealized losses by market"
-                    data={totalLossesBarChartData}
-                    isLoss={true}
-                    selectedTraderName={selectedTraderName}
-                  />
-                </>
-              )}
-            </div>
-
-            {/* Data Table */}
-            <div>
-              <h2 className="text-gray-900 text-2xl font-semibold mb-4">
-                Positions
-              </h2>
-              {/* Filters Row */}
-              <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mb-6">
-                <div>
-                  <EventTitleFilter
-                    eventTitles={getUniqueEventTitles}
-                    selectedEventTitles={selectedEventTitles}
-                    onSelect={handleEventTitleSelect}
-                  />
+              <TabsContent value="current">
+                {/* Pie Charts */}
+                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
+                  {isLoadingMarkets ? (
+                    <>
+                      <div className="flex justify-center items-center h-64">
+                        <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+                      </div>
+                      <div className="flex justify-center items-center h-64">
+                        <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <PieChartCard
+                        title="Current Value by Position"
+                        icon={DollarSign}
+                        pieChartData={currentValuePieChartData}
+                        pieChartConfig={pieChartConfigGains}
+                        isLoss={false}
+                      />
+                      <PieChartCard
+                        title="Current Shares by Position"
+                        icon={CalculatorIcon}
+                        pieChartData={currentSharesPieChartData}
+                        pieChartConfig={pieChartConfigShares}
+                        isLoss={false}
+                      />
+                    </>
+                  )}
                 </div>
-                <div>
-                  <QuestionFilter
-                    questions={getUniqueQuestions}
-                    selectedQuestions={selectedQuestion}
-                    onSelect={handleQuestionSelect}
-                  />
+
+                {/* Bar Charts */}
+                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
+                  {isLoadingMarkets ? (
+                    <>
+                      <div className="flex justify-center items-center h-64">
+                        <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+                      </div>
+                      <div className="flex justify-center items-center h-64">
+                        <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <BarChartCard
+                        title="Top 10 Wins"
+                        subtitle="Largest total realized and unrealized gains by market"
+                        data={totalGainsBarChartData}
+                        isLoss={false}
+                        selectedTraderName={selectedTraderName}
+                      />
+                      <BarChartCard
+                        title="Top 10 Losses"
+                        subtitle="Largest total realized and unrealized losses by market"
+                        data={totalLossesBarChartData}
+                        isLoss={true}
+                        selectedTraderName={selectedTraderName}
+                      />
+                    </>
+                  )}
                 </div>
-              </div>
-              <div>
-                {isLoadingMarkets ? (
-                  <div className="flex justify-center items-center h-64">
-                    <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+
+                {/* Current Positions Data Table */}
+                <div>
+                  <h2 className="text-gray-900 text-2xl font-semibold mb-4">
+                    Current Positions
+                  </h2>
+                  {/* Filters Row */}
+                  <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mb-6">
+                    <div>
+                      <EventTitleFilter
+                        eventTitles={getUniqueEventTitles}
+                        selectedEventTitles={selectedEventTitles}
+                        onSelect={handleEventTitleSelect}
+                      />
+                    </div>
+                    <div>
+                      <QuestionFilter
+                        questions={getUniqueQuestions}
+                        selectedQuestions={selectedQuestion}
+                        onSelect={handleQuestionSelect}
+                      />
+                    </div>
                   </div>
-                ) : (
-                  <DataTable
-                    columns={DetailColumns}
-                    data={filteredItems}
-                    sorting={tradersSorting}
-                    onSortingChange={setTradersSorting}
-                  />
-                )}
-              </div>
-            </div>
+                  <div>
+                    {isLoadingMarkets ? (
+                      <div className="flex justify-center items-center h-64">
+                        <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+                      </div>
+                    ) : (
+                      <DataTable
+                        columns={DetailColumns}
+                        data={filteredItems}
+                        sorting={tradersSorting}
+                        onSortingChange={setTradersSorting}
+                      />
+                    )}
+                  </div>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="historical">
+                {/* Filters */}
+                <div className="grid gap-4 grid-cols-1 md:grid-cols-2 mb-6">
+                  <div>
+                    <h2 className="text-gray-900 text-lg font-semibold mb-2">
+                      Date Range
+                    </h2>
+                    <DateRangeFilter
+                      startDate={startDate}
+                      endDate={endDate}
+                      onSelect={(start, end) => {
+                        setStartDate(start);
+                        setEndDate(end);
+                      }}
+                    />
+                  </div>
+                  <div>
+                    <h2 className="text-gray-900 text-lg font-semibold mb-2">
+                      Event
+                    </h2>
+                    <EventTitleFilter
+                      eventTitles={getUniqueEventTitles}
+                      selectedEventTitles={
+                        selectedHistoricalEventTitle
+                          ? [selectedHistoricalEventTitle]
+                          : []
+                      }
+                      onSelect={(titles) =>
+                        setSelectedHistoricalEventTitle(titles[0] || null)
+                      }
+                    />
+                  </div>
+                </div>
+
+                {/* PnL History Chart */}
+                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
+                  <div className="col-span-2 mb-6">
+                    {isLoadingHistory ? (
+                      <div className="flex justify-center items-center h-64">
+                        <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+                        <span className="text-gray-500 text-sm italic ml-1">
+                          Calculating Historical PnL...
+                        </span>
+                      </div>
+                    ) : (
+                      <LineChartCard
+                        title="Historical PnL"
+                        subtitle="Estimated profit and loss by day over time"
+                        data={filteredPnlHistory}
+                        selectedTraderName={selectedTraderName}
+                      />
+                    )}
+                  </div>
+                </div>
+
+                {/* Position History Table */}
+                <div className="mt-8">
+                  <h2 className="text-gray-900 text-2xl font-semibold mb-4">
+                    Position History
+                  </h2>
+                  <div>
+                    {isLoadingHistory ? (
+                      <div className="flex justify-center items-center h-64">
+                        <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+                      </div>
+                    ) : (
+                      <DataTable
+                        columns={HistoryColumns}
+                        data={filteredHistoryItems}
+                        sorting={historySorting}
+                        onSortingChange={setHistorySorting}
+                      />
+                    )}
+                  </div>
+                </div>
+              </TabsContent>
+            </Tabs>
           </div>
         </div>
       </div>

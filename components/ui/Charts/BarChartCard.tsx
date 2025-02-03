@@ -273,7 +273,7 @@ export function BarChartCard({
                           <text
                             key={i}
                             x={-3}
-                            y={i * 12 - (lines.length - 1) * 6}
+                            y={i * 16 - (lines.length - 1) * 8}
                             dy={4}
                             textAnchor="end"
                             fill="#1652f0"
