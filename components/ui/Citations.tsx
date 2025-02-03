@@ -64,7 +64,7 @@ export function Citations() {
               </div>
             </div>
 
-            {/* <div className="w-full sm:w-auto mt-2 sm:mt-0">
+            <div className="w-full sm:w-auto mt-2 sm:mt-0">
               <div className="flex items-center gap-4 whitespace-nowrap">
                 <span className="text-gray-500 text-sm font-medium">
                   Supported by:
@@ -78,7 +78,7 @@ export function Citations() {
                   <img src="poly.png" className="h-10" alt="Polymarket" />
                 </a>
               </div>
-            </div> */}
+            </div>
           </div>
         </div>
       </div>
