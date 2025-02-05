@@ -144,6 +144,40 @@ export default function DataToolsPage() {
             </p>
           </div>
 
+          {/* Polytrader */}
+          <div className="bg-white/95 p-6 border-2 border-white/20  transition-all shadow-xl hover:shadow-2xl hover:-translate-y-0.5">
+            <img
+              src="/screenshot_polytrader.jpeg"
+              alt="Polytrader"
+              className="w-full h-48 object-cover mb-4"
+            />
+            <h2 className="text-2xl font-semibold mb-2 text-black">
+              Polytrader
+            </h2>
+            <div className="flex items-center space-x-2 mb-3">
+              <a
+                href="https://www.polytrader.ai/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#1652f0] transition-colors inline-flex items-center"
+              >
+                <Link className="w-4 h-4 text-black" />
+              </a>
+              <a
+                href="https://twitter.com/polytraderAI"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#1652f0] transition-colors inline-flex items-center"
+              >
+                <img src="/twitter.svg" alt="Twitter" className="w-4 h-4" />
+              </a>
+            </div>
+            <p className="text-gray-600 leading-relaxed">
+              AI-powered analytics platform that provides market sentiment
+              analysis and actionable insights for Polymarket traders.
+            </p>
+          </div>
+
           {/* Parsec */}
           <div className="bg-white/95 p-6 border-2 border-white/20  transition-all shadow-xl hover:shadow-2xl hover:-translate-y-0.5">
             <img
