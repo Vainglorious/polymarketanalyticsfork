@@ -268,7 +268,9 @@ export function BarChartCard({
                   const lines = wrapText(item.event_title || '', 30);
                   return (
                     <g transform={`translate(${x},${y})`}>
-                      <a href={`/${item.event_id}`}>
+                      <a
+                        href={`${item.event_id?.startsWith('tags/') ? '/' : '/markets/'}${item.event_id}`}
+                      >
                         {lines.map((line, i) => (
                           <text
                             key={i}
