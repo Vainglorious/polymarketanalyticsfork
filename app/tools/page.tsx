@@ -78,17 +78,17 @@ export default function DataToolsPage() {
             </p>
           </div>
 
-          {/* Parsec */}
+          {/* Goldsky */}
           <div className="bg-white/95 p-6 border-2 border-white/20  transition-all shadow-xl hover:shadow-2xl hover:-translate-y-0.5">
             <img
-              src="/screenshot_parsec.jpeg"
-              alt="Parsec Dashboard"
+              src="/screenshot_goldsky.jpeg"
+              alt=""
               className="w-full h-48 object-cover mb-4"
             />
-            <h2 className="text-2xl font-semibold mb-2 text-black">Parsec</h2>
+            <h2 className="text-2xl font-semibold mb-2 text-black">Goldsky</h2>
             <div className="flex items-center space-x-2 mb-3">
               <a
-                href="https://parsec.fi/polymarket"
+                href="https://goldsky.com/blog/polymarket-dataset"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-[#1652f0] transition-colors inline-flex items-center"
@@ -96,7 +96,7 @@ export default function DataToolsPage() {
                 <Link className="w-4 h-4 text-black" />
               </a>
               <a
-                href="https://twitter.com/parsec_finance"
+                href="https://twitter.com/goldskyio"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-[#1652f0] transition-colors inline-flex items-center"
@@ -105,8 +105,8 @@ export default function DataToolsPage() {
               </a>
             </div>
             <p className="text-gray-600 leading-relaxed">
-              Parsec provides real-time data analytics and insights for
-              Polymarkets, helping users make informed decisions.
+              Comprehensive datasets and tools for Polymarket researchers and
+              analysts.{' '}
             </p>
           </div>
 
@@ -141,6 +141,38 @@ export default function DataToolsPage() {
             <p className="text-gray-600 leading-relaxed">
               Community-driven analytics platform with several Polymarket
               dashboards.
+            </p>
+          </div>
+
+          {/* Parsec */}
+          <div className="bg-white/95 p-6 border-2 border-white/20  transition-all shadow-xl hover:shadow-2xl hover:-translate-y-0.5">
+            <img
+              src="/screenshot_parsec.jpeg"
+              alt="Parsec Dashboard"
+              className="w-full h-48 object-cover mb-4"
+            />
+            <h2 className="text-2xl font-semibold mb-2 text-black">Parsec</h2>
+            <div className="flex items-center space-x-2 mb-3">
+              <a
+                href="https://parsec.fi/polymarket"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#1652f0] transition-colors inline-flex items-center"
+              >
+                <Link className="w-4 h-4 text-black" />
+              </a>
+              <a
+                href="https://twitter.com/parsec_finance"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#1652f0] transition-colors inline-flex items-center"
+              >
+                <img src="/twitter.svg" alt="Twitter" className="w-4 h-4" />
+              </a>
+            </div>
+            <p className="text-gray-600 leading-relaxed">
+              Parsec provides real-time data analytics and insights for
+              Polymarkets, helping users make informed decisions.
             </p>
           </div>
 
@@ -282,7 +314,7 @@ export default function DataToolsPage() {
             </h2>
             <div className="flex items-center space-x-2 mb-3">
               <a
-                href="https://www.future.news/"
+                href="https://future.news/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-[#1652f0] transition-colors inline-flex items-center"

@@ -16,6 +16,7 @@ const client = createClient({
 // Add interface at the top
 interface TraderPosition {
   trader_name: string;
+  tags: string[];
   [key: string]: any; // for other fields
 }
 
@@ -30,6 +31,7 @@ export async function POST(request: Request) {
         event_id,
         event_title,
         question,
+        tags,
         current_shares,
         current_value,
         invested_usd,

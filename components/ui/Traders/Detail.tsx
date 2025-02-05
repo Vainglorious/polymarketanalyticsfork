@@ -11,6 +11,7 @@ import { DetailColumns } from './DetailColumns';
 import SummaryCard from '@/components/ui/Charts/SummaryCard';
 import EventTitleFilter from '@/components/ui/Filters/EventTitleFilter';
 import QuestionFilter from '@/components/ui/Filters/QuestionFilter';
+import TagFilter from '@/components/ui/Filters/TagFilter';
 import DateRangeFilter from '@/components/ui/Filters/DateRangeFilter';
 import PieChartCard from '@/components/ui/Charts/PieChartCard';
 import { ChartConfig } from '@/components/ui/Chart';
@@ -24,6 +25,56 @@ interface Props {
   traderId: string;
 }
 
+const useTagBarData = (
+  filteredItems: Item[],
+  isWinning: boolean,
+  selectedTags: string[]
+) => {
+  return useMemo(() => {
+    const tagValueMap = new Map<string, number>();
+
+    filteredItems.forEach((item) => {
+      const totalGain = Number(item.overall_gain_usd || 0);
+      if ((isWinning && totalGain > 0) || (!isWinning && totalGain < 0)) {
+        const tags = item.tags?.split(';').map((tag) => tag.trim()) || [];
+        // If we have selected tags, use those, otherwise use all tags
+        if (selectedTags.length > 0) {
+          const relevantTag =
+            tags.find((tag) => selectedTags.includes(tag)) ||
+            tags[1] ||
+            tags[0] ||
+            'Unknown';
+          if (relevantTag && relevantTag !== 'All') {
+            tagValueMap.set(
+              relevantTag,
+              (tagValueMap.get(relevantTag) || 0) + Math.abs(totalGain)
+            );
+          }
+        } else {
+          // When no tags selected, aggregate gains/losses for all tags
+          tags.forEach((tag) => {
+            if (tag && tag !== 'All') {
+              tagValueMap.set(
+                tag,
+                (tagValueMap.get(tag) || 0) + Math.abs(totalGain)
+              );
+            }
+          });
+        }
+      }
+    });
+
+    return Array.from(tagValueMap.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 10)
+      .map(([event_title, value]) => ({
+        event_title,
+        value: Number(value.toFixed(2)),
+        event_id: `tags/${encodeURIComponent(event_title)}` // Using tags/ prefix for proper linking
+      }));
+  }, [filteredItems, isWinning, selectedTags]);
+};
+
 const pieChartConfigGains = {
   value: {
     label: 'Current Value'
@@ -35,6 +86,28 @@ const pieChartConfigShares = {
     label: 'Current Shares'
   }
 } satisfies ChartConfig;
+
+const pieChartConfigTags = {
+  value: {
+    label: 'Total Value'
+  }
+} satisfies ChartConfig;
+
+const useTotalGainsLosses = (filteredItems: Item[]) => {
+  return useMemo(() => {
+    const totalGains = filteredItems.reduce((sum, item) => {
+      const gain = Number(item.overall_gain_usd || 0);
+      return gain > 0 ? sum + gain : sum;
+    }, 0);
+
+    const totalLosses = filteredItems.reduce((sum, item) => {
+      const gain = Number(item.overall_gain_usd || 0);
+      return gain < 0 ? sum + Math.abs(gain) : sum;
+    }, 0);
+
+    return { totalGains, totalLosses };
+  }, [filteredItems]);
+};
 
 const Tabs = TabsPrimitive.Root;
 
@@ -111,6 +184,10 @@ const Detail = ({ traderId }: Props) => {
   const [endDate, setEndDate] = useState<Date | null>(null);
   const [selectedHistoricalEventTitle, setSelectedHistoricalEventTitle] =
     useState<string | null>(null);
+  const [selectedTags, setSelectedTags] = useState<string[]>(() => {
+    const tagsParam = searchParams.get('tags');
+    return tagsParam ? tagsParam.split(',') : [];
+  });
 
   const [tradersSorting, setTradersSorting] = useState<SortingState>([
     { id: 'overall_gain_usd', desc: true }
@@ -141,6 +218,13 @@ const Detail = ({ traderId }: Props) => {
     ).sort();
   }, [items, selectedEventTitles]);
 
+  const getUniqueTags = useMemo(() => {
+    const allTags = items
+      .flatMap((item) => item.tags?.split(';').map((tag) => tag.trim()) || [])
+      .filter((tag) => tag && tag !== 'All');
+    return Array.from(new Set(allTags)).sort();
+  }, [items]);
+
   const handleEventTitleSelect = (eventTitles: string[]) => {
     setSelectedEventTitles(eventTitles);
   };
@@ -149,14 +233,24 @@ const Detail = ({ traderId }: Props) => {
     setSelectedQuestion(questions);
   };
 
+  const handleTagSelect = (tags: string[]) => {
+    setSelectedTags(tags);
+  };
+
   const filteredItems = useFilteredItems(
     items,
     selectedQuestion,
-    selectedEventTitles
+    selectedEventTitles,
+    selectedTags
   );
 
   const { gains: totalGainsBarChartData, losses: totalLossesBarChartData } =
-    useTotalGainsLossesBarChartData(filteredItems)();
+    useTotalGainsLossesBarChartData(
+      items,
+      selectedQuestion,
+      selectedEventTitles,
+      selectedTags
+    )();
 
   const totalRealizedGains = useTotalGains(filteredItems, 'realized_gain_usd');
   const totalUnrealizedGains = useTotalGains(
@@ -203,6 +297,12 @@ const Detail = ({ traderId }: Props) => {
       return true;
     });
   }, [historyItems, startDate, endDate]);
+
+  const winningTagsData = useTagBarData(filteredItems, true, selectedTags);
+  const losingTagsData = useTagBarData(filteredItems, false, selectedTags);
+
+  const { totalGains: allPositionsGains, totalLosses: allPositionsLosses } =
+    useTotalGainsLosses(filteredItems);
 
   useEffect(() => {
     const fetchTraderName = async () => {
@@ -335,72 +435,9 @@ const Detail = ({ traderId }: Props) => {
           <div className="px-4 pb-4 sm:px-0">
             <div className="flex flex-col gap-4">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                  <h1 className="text-5xl font-display text-white my-0 py-0 mr-4">
-                    {selectedTraderName}
-                  </h1>
-
-                  {!isLoadingMarkets && !isLoadingPnL && !isLoadingValue && (
-                    <div className="flex flex-wrap gap-3 items-start md:mt-8">
-                      <div className="flex flex-col items-start">
-                        <div
-                          className={`${totalGains > 0 ? 'bg-green-500/90' : totalGains < 0 ? 'bg-red-500/90' : 'bg-white/10'} px-3 py-1 rounded-full min-w-[100px]`}
-                        >
-                          <span className="text-white/90 text-sm">
-                            <b>Overall PnL:</b> $
-                            {totalGains.toLocaleString(undefined, {
-                              minimumFractionDigits: 0,
-                              maximumFractionDigits: 0
-                            })}
-                          </span>
-                        </div>
-                        {polymarketPnL !== null && polymarketPnL !== 0 && (
-                          <span className="text-white/70 text-xs italic mt-1 ml-1">
-                            (
-                            {((totalGains / polymarketPnL - 1) * 100).toFixed(
-                              1
-                            )}
-                            % diff from Polymarket)
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex flex-col items-start">
-                        <div className="bg-white/10 px-3 py-1 rounded-full min-w-[100px]">
-                          <span className="text-white/90 text-sm">
-                            <b>Current Value:</b> $
-                            {Math.round(
-                              filteredItems.reduce((sum, item) => {
-                                const value = parseFloat(
-                                  (item.current_value ?? 0).toString()
-                                );
-                                return sum + (isNaN(value) ? 0 : value);
-                              }, 0)
-                            ).toLocaleString()}
-                          </span>
-                        </div>
-                        {polymarketValue !== null && polymarketValue !== 0 && (
-                          <span className="text-white/70 text-xs italic mt-1 ml-1">
-                            (
-                            {(
-                              (filteredItems.reduce(
-                                (sum, item) =>
-                                  sum +
-                                  (parseFloat(
-                                    (item.current_value ?? 0).toString()
-                                  ) || 0),
-                                0
-                              ) /
-                                polymarketValue -
-                                1) *
-                              100
-                            ).toFixed(1)}
-                            % diff from Polymarket)
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </div>
+                <h1 className="text-5xl font-display text-white my-0 py-0 pt-2">
+                  {selectedTraderName}
+                </h1>
 
                 <a
                   href={`https://polymarket.com/profile/${traderId}`}
@@ -416,6 +453,80 @@ const Detail = ({ traderId }: Props) => {
                   <span className="text-white text-xs">View on Polymarket</span>
                 </a>
               </div>
+
+              {!isLoadingMarkets && !isLoadingPnL && !isLoadingValue && (
+                <div className="flex flex-wrap gap-3 items-start">
+                  <div className="flex flex-col items-start">
+                    <div
+                      className={`${totalGains > 0 ? 'bg-green-500/90' : totalGains < 0 ? 'bg-red-500/90' : 'bg-white/10'} px-3 py-1 rounded-full min-w-[100px]`}
+                    >
+                      <span className="text-white/90 text-sm">
+                        <b>Overall PnL:</b> $
+                        {totalGains.toLocaleString(undefined, {
+                          minimumFractionDigits: 0,
+                          maximumFractionDigits: 0
+                        })}
+                      </span>
+                    </div>
+                    {polymarketPnL !== null && polymarketPnL !== 0 && (
+                      <span className="text-white/70 text-xs italic mt-1 ml-1">
+                        ({((totalGains / polymarketPnL - 1) * 100).toFixed(1)}%
+                        diff from Polymarket)
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-col items-start">
+                    <div className="bg-green-500/90 px-3 py-1 rounded-full min-w-[100px]">
+                      <span className="text-white/90 text-sm">
+                        <b>Total Gains:</b> $
+                        {Math.round(allPositionsGains).toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-start">
+                    <div className="bg-red-500/90 px-3 py-1 rounded-full min-w-[100px]">
+                      <span className="text-white/90 text-sm">
+                        <b>Total Losses:</b> $
+                        {Math.round(allPositionsLosses).toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-start">
+                    <div className="bg-white/10 px-3 py-1 rounded-full min-w-[100px]">
+                      <span className="text-white/90 text-sm">
+                        <b>Current Value:</b> $
+                        {Math.round(
+                          filteredItems.reduce((sum, item) => {
+                            const value = parseFloat(
+                              (item.current_value ?? 0).toString()
+                            );
+                            return sum + (isNaN(value) ? 0 : value);
+                          }, 0)
+                        ).toLocaleString()}
+                      </span>
+                    </div>
+                    {polymarketValue !== null && polymarketValue !== 0 && (
+                      <span className="text-white/70 text-xs italic mt-1 ml-1">
+                        (
+                        {(
+                          (filteredItems.reduce(
+                            (sum, item) =>
+                              sum +
+                              (parseFloat(
+                                (item.current_value ?? 0).toString()
+                              ) || 0),
+                            0
+                          ) /
+                            polymarketValue -
+                            1) *
+                          100
+                        ).toFixed(1)}
+                        % diff from Polymarket)
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -464,7 +575,7 @@ const Detail = ({ traderId }: Props) => {
                   )}
                 </div>
 
-                {/* Bar Charts */}
+                {/* Bar Charts - Positions */}
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
                   {isLoadingMarkets ? (
                     <>
@@ -479,15 +590,84 @@ const Detail = ({ traderId }: Props) => {
                     <>
                       <BarChartCard
                         title="Top 10 Wins"
-                        subtitle="Largest total realized and unrealized gains by market"
+                        subtitle={
+                          <div className="text-sm text-gray-600">
+                            <div>
+                              Largest total realized and unrealized gains by
+                              market
+                            </div>
+                            <div className="mt-1 font-medium">
+                              Total Gains: $
+                              {Math.round(allPositionsGains).toLocaleString()}
+                            </div>
+                          </div>
+                        }
                         data={totalGainsBarChartData}
                         isLoss={false}
                         selectedTraderName={selectedTraderName}
                       />
                       <BarChartCard
                         title="Top 10 Losses"
-                        subtitle="Largest total realized and unrealized losses by market"
+                        subtitle={
+                          <div className="text-sm text-gray-600">
+                            <div>
+                              Largest total realized and unrealized losses by
+                              market
+                            </div>
+                            <div className="mt-1 font-medium">
+                              Total Losses: $
+                              {Math.round(allPositionsLosses).toLocaleString()}
+                            </div>
+                          </div>
+                        }
                         data={totalLossesBarChartData}
+                        isLoss={true}
+                        selectedTraderName={selectedTraderName}
+                      />
+                    </>
+                  )}
+                </div>
+
+                {/* Bar Charts - Categories */}
+                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
+                  {isLoadingMarkets ? (
+                    <>
+                      <div className="flex justify-center items-center h-64">
+                        <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+                      </div>
+                      <div className="flex justify-center items-center h-64">
+                        <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <BarChartCard
+                        title="Top Winning Categories"
+                        subtitle={
+                          <div className="text-sm text-gray-600">
+                            <div>Largest total gains by market category</div>
+                            <div className="mt-1 font-medium">
+                              Total Gains: $
+                              {Math.round(allPositionsGains).toLocaleString()}
+                            </div>
+                          </div>
+                        }
+                        data={winningTagsData}
+                        isLoss={false}
+                        selectedTraderName={selectedTraderName}
+                      />
+                      <BarChartCard
+                        title="Top Losing Categories"
+                        subtitle={
+                          <div className="text-sm text-gray-600">
+                            <div>Largest total losses by market category</div>
+                            <div className="mt-1 font-medium">
+                              Total Losses: $
+                              {Math.round(allPositionsLosses).toLocaleString()}
+                            </div>
+                          </div>
+                        }
+                        data={losingTagsData}
                         isLoss={true}
                         selectedTraderName={selectedTraderName}
                       />
@@ -514,6 +694,13 @@ const Detail = ({ traderId }: Props) => {
                         questions={getUniqueQuestions}
                         selectedQuestions={selectedQuestion}
                         onSelect={handleQuestionSelect}
+                      />
+                    </div>
+                    <div>
+                      <TagFilter
+                        tags={getUniqueTags}
+                        selectedTags={selectedTags}
+                        onSelect={handleTagSelect}
                       />
                     </div>
                   </div>
@@ -621,7 +808,8 @@ const Detail = ({ traderId }: Props) => {
 const useFilteredItems = (
   items: Item[] | undefined,
   selectedQuestions: string[],
-  selectedEventTitles: string[]
+  selectedEventTitles: string[],
+  selectedTags: string[]
 ) => {
   return useMemo(() => {
     if (!items) return [];
@@ -632,12 +820,32 @@ const useFilteredItems = (
       const eventTitleMatch =
         selectedEventTitles.length === 0 ||
         selectedEventTitles.includes(item.event_title);
-      return questionMatch && eventTitleMatch;
+      const tagMatch =
+        selectedTags.length === 0 ||
+        selectedTags.some((tag) =>
+          item.tags
+            ?.split(';')
+            .map((t) => t.trim())
+            .includes(tag)
+        );
+      return questionMatch && eventTitleMatch && tagMatch;
     });
-  }, [items, selectedQuestions, selectedEventTitles]);
+  }, [items, selectedQuestions, selectedEventTitles, selectedTags]);
 };
 
-const useTotalGainsLossesBarChartData = (filteredItems: Item[]) => {
+const useTotalGainsLossesBarChartData = (
+  items: Item[],
+  selectedQuestions: string[],
+  selectedEventTitles: string[],
+  selectedTags: string[]
+) => {
+  const filteredItems = useFilteredItems(
+    items,
+    selectedQuestions,
+    selectedEventTitles,
+    selectedTags
+  );
+
   return useCallback(() => {
     const netByEventTitle = filteredItems.reduce(
       (

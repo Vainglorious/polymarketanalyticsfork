@@ -17,7 +17,7 @@ interface BarChartData {
 
 interface BarChartCardProps {
   title: string;
-  subtitle?: string;
+  subtitle?: React.ReactNode;
   data: BarChartData[];
   isLoss: boolean;
   isMarketDashboard?: boolean;
@@ -228,7 +228,7 @@ export function BarChartCard({
             layout="vertical"
             margin={{
               top: 5,
-              right: isMarketDashboard ? 60 : 50,
+              right: isMarketDashboard ? 60 : 60,
               left: isMarketDashboard ? 30 : 30,
               bottom: 5
             }}
@@ -268,7 +268,7 @@ export function BarChartCard({
                   const lines = wrapText(item.event_title || '', 30);
                   return (
                     <g transform={`translate(${x},${y})`}>
-                      <a href={`/markets/${item.event_id}`}>
+                      <a href={`/${item.event_id}`}>
                         {lines.map((line, i) => (
                           <text
                             key={i}
