@@ -51,56 +51,6 @@ export const DetailColumns: ColumnDef<Item>[] = [
     }
   },
   {
-    accessorKey: 'tags',
-    header: ({ column }) => {
-      return (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={tableStyles.headerButton}
-        >
-          Tags
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const [showAllTags, setShowAllTags] = React.useState(false);
-      const tags =
-        (row.getValue('tags') as string)?.split(';').map((tag) => tag.trim()) ||
-        [];
-
-      if (!tags || tags.length === 0) return null;
-
-      const displayTags = showAllTags ? tags : tags.slice(0, 5);
-      const remainingCount = tags.length - 5;
-
-      return (
-        <div className="flex flex-wrap gap-1 items-center">
-          {displayTags.map(
-            (tag, index) =>
-              tag !== 'All' && (
-                <a
-                  key={index}
-                  href={`/tags/${encodeURIComponent(tag)}`}
-                  className="inline-flex items-center rounded-full bg-[#1652f0]/5 px-2 py-1 text-xs font-medium text-[#1652f0] hover:bg-[#1652f0]/10 transition-colors"
-                >
-                  {tag}
-                </a>
-              )
-          )}
-          {remainingCount > 0 && (
-            <button
-              onClick={() => setShowAllTags(!showAllTags)}
-              className="px-2 py-1 text-xs rounded-full bg-[#1652f0]/5 text-[#1652f0]/90 hover:bg-[#1652f0]/10 transition-colors"
-            >
-              {showAllTags ? '- Show Less' : `+${remainingCount}`}
-            </button>
-          )}
-        </div>
-      );
-    }
-  },
-  {
     accessorKey: 'current_shares',
     header: ({ column }) => {
       return (

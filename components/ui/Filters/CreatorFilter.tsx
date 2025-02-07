@@ -5,12 +5,14 @@ interface CreatorFilterProps {
   creators: string[];
   selectedCreator: string | null;
   onSelect: (creator: string | null) => void;
+  label?: string;
 }
 
 const CreatorFilter: React.FC<CreatorFilterProps> = ({
   creators,
   selectedCreator,
-  onSelect
+  onSelect,
+  label = 'Creator'
 }) => {
   const [query, setQuery] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
@@ -42,7 +44,7 @@ const CreatorFilter: React.FC<CreatorFilterProps> = ({
   };
 
   const getDisplayText = () => {
-    if (!selectedCreator) return 'All Creators';
+    if (!selectedCreator) return `All ${label}s`;
     return selectedCreator;
   };
 
@@ -72,7 +74,7 @@ const CreatorFilter: React.FC<CreatorFilterProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search creators..."
+            placeholder={`Search ${label.toLowerCase()}s...`}
             className="w-full p-2 border-b border-gray-200 text-sm text-gray-900 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#1652f0]"
           />
           {filteredCreators.map((creator, index) => (
@@ -92,7 +94,7 @@ const CreatorFilter: React.FC<CreatorFilterProps> = ({
           ))}
           {filteredCreators.length === 0 && (
             <div className="p-2 text-sm text-gray-500">
-              No matching creators
+              No matching {label.toLowerCase()}s
             </div>
           )}
         </div>

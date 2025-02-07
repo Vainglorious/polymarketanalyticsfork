@@ -14,11 +14,13 @@ const client = createClient({
 });
 
 interface PriceData {
-  dt: string;
+  trade_dt: string;
   token_id: string;
-  price: number;
+  open_price: number;
+  high_price: number;
+  low_price: number;
+  close_price: number;
   question: string;
-  outcomes: string[];
 }
 
 export async function POST(request: Request) {
@@ -30,13 +32,10 @@ export async function POST(request: Request) {
     }
 
     const sqlQuery = `
-      SELECT dt, token_id, price, (m.question || ' - ' || m.outcome) question
-      FROM polymarket_market_prices_timeseries p
-      LEFT JOIN polymarket_markets_all m
-          ON p.token_id = m.token_id
-      WHERE event_id = '${event_id}'
-      and m.outcome != 'No'
-      ORDER BY dt, token_id
+        select *
+        from polymarket_market_prices_daily
+        WHERE event_id = '${event_id}'
+        ORDER BY trade_dt ASC
     `;
 
     const result = await client.query({

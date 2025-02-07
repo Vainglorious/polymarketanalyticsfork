@@ -7,6 +7,7 @@ import { Dashboard as MarketsDashboard } from '@/components/ui/Markets/Dashboard
 import { Dashboard as TradersDashboard } from '@/components/ui/Traders/Dashboard';
 import { Dashboard as TagsDashboard } from '@/components/ui/Tags/Dashboard';
 import { Dashboard as CreatorsDashboard } from '@/components/ui/Creators/Dashboard';
+import { Dashboard as PricesDashboard } from '@/components/ui/Prices/Dashboard';
 
 const Tabs = TabsPrimitive.Root;
 
@@ -63,15 +64,19 @@ TabsContent.displayName = TabsPrimitive.Content.displayName;
 
 export function DashboardTabs() {
   return (
-    <Tabs defaultValue="markets" className="w-full">
+    <Tabs defaultValue="prices" className="w-full">
       <div className="flex justify-center mt-8 mb-0">
         <TabsList className="relative bg-white border border-gray-200">
+          <TabsTrigger value="prices">Prices</TabsTrigger>
           <TabsTrigger value="markets">Markets</TabsTrigger>
           <TabsTrigger value="traders">Traders</TabsTrigger>
           <TabsTrigger value="creators">Creators</TabsTrigger>
           <TabsTrigger value="tags">Tags</TabsTrigger>
         </TabsList>
       </div>
+      <TabsContent value="prices" className="mt-0">
+        <PricesDashboard />
+      </TabsContent>
       <TabsContent value="markets" className="mt-0">
         <MarketsDashboard />
       </TabsContent>

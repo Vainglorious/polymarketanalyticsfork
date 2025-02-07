@@ -1,4 +1,5 @@
-import React, { useRef } from 'react';
+import React, { useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   Card,
   CardContent,
@@ -6,23 +7,26 @@ import {
   CardHeader,
   CardTitle
 } from '@/components/ui/Card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '../Tabs';
 import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Legend
-} from 'recharts';
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/Select';
+
+// Dynamically import ApexCharts to avoid SSR issues
+const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
 
 interface PriceDataPoint {
-  dt: string;
+  trade_dt: string;
   token_id: string;
-  price: number;
+  open_price: number;
+  high_price: number;
+  low_price: number;
+  close_price: number;
   question: string;
-  outcomes: string[];
 }
 
 interface TokenPriceLineChartProps {
@@ -31,19 +35,6 @@ interface TokenPriceLineChartProps {
   data: PriceDataPoint[];
   selectedEventTitle?: string;
 }
-
-const formatDate = (dateStr: string) => {
-  const date = new Date(dateStr);
-  return date.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: '2-digit'
-  });
-};
-
-const formatValue = (value: number) => {
-  return `$${value.toFixed(3)}`;
-};
 
 // Array of colors for different lines
 const COLORS = [
@@ -65,87 +56,203 @@ export function TokenPriceLineChart({
   data,
   selectedEventTitle
 }: TokenPriceLineChartProps) {
-  const chartRef = useRef<HTMLDivElement>(null);
+  const [selectedQuestion, setSelectedQuestion] = useState<string>('');
 
-  // Process data to group by date and include all token prices
-  const processedData = React.useMemo(() => {
-    const dateMap = new Map();
-    const tokenSet = new Set<string>();
-    const tokenInfo = new Map<
-      string,
-      {
-        question: string;
-        outcomes: string[];
-        lastValue: number;
-        lastDate: string;
-      }
-    >();
-    let maxPrice = 0;
-    let minPrice = 1;
-
-    data.forEach((point) => {
-      const date = formatDate(point.dt);
-      tokenSet.add(point.token_id);
-      maxPrice = Math.max(maxPrice, point.price);
-      minPrice = Math.min(minPrice, point.price);
-
-      // Update or set token info with the latest value
-      if (
-        !tokenInfo.has(point.token_id) ||
-        new Date(point.dt) > new Date(tokenInfo.get(point.token_id)!.lastDate)
-      ) {
-        tokenInfo.set(point.token_id, {
-          question: point.question,
-          outcomes: point.outcomes,
-          lastValue: point.price,
-          lastDate: point.dt
-        });
-      }
-
-      if (!dateMap.has(date)) {
-        dateMap.set(date, { date });
-      }
-      dateMap.get(date)[`price_${point.token_id}`] = point.price;
-    });
-
-    // Sort tokens by their last value
-    const sortedTokens = Array.from(tokenSet).sort((a, b) => {
-      const aLastValue = tokenInfo.get(a)!.lastValue;
-      const bLastValue = tokenInfo.get(b)!.lastValue;
-      return bLastValue - aLastValue;
-    });
-
-    // Add a small buffer to the max price for better visualization
-    maxPrice = Math.min(1, maxPrice + maxPrice * 0.1);
-    // Ensure min price doesn't go below 0
-    minPrice = Math.max(0, minPrice - minPrice * 0.1);
-
-    return {
-      data: Array.from(dateMap.values()),
-      tokens: sortedTokens,
-      tokenInfo,
-      maxPrice,
-      minPrice
-    };
+  // Get unique questions
+  const questions = React.useMemo(() => {
+    const uniqueQuestions = new Set<string>();
+    data.forEach((point) => uniqueQuestions.add(point.question));
+    return Array.from(uniqueQuestions).sort((a, b) => a.localeCompare(b));
   }, [data]);
 
-  // Calculate interval based on screen width
-  const [width, setWidth] = React.useState(window.innerWidth);
+  // Process data to group by token for line chart
+  const processedLineData = React.useMemo(() => {
+    const tokenData = new Map<
+      string,
+      { question: string; data: { x: string; y: number }[] }
+    >();
+
+    // First, group by token and sort by time
+    const groupedData = new Map<string, PriceDataPoint[]>();
+    data.forEach((point) => {
+      if (!groupedData.has(point.token_id)) {
+        groupedData.set(point.token_id, []);
+      }
+      groupedData.get(point.token_id)!.push(point);
+    });
+
+    // Process each token's data
+    groupedData.forEach((points, tokenId) => {
+      // Sort by time
+      points.sort(
+        (a, b) =>
+          new Date(a.trade_dt).getTime() - new Date(b.trade_dt).getTime()
+      );
+
+      // Initialize the series
+      tokenData.set(tokenId, {
+        question: points[0].question,
+        data: []
+      });
+
+      const series = tokenData.get(tokenId)!;
+
+      // Add each point, using close price
+      points.forEach((point) => {
+        series.data.push({
+          x: point.trade_dt,
+          y: Number(point.close_price.toFixed(3)) // Fix floating point precision
+        });
+      });
+    });
+
+    return Array.from(tokenData.entries()).map(([_, { question, data }]) => ({
+      name: question,
+      data: data
+    }));
+  }, [data]);
+
+  // Process data for candle chart
+  const processedCandleData = React.useMemo(() => {
+    if (!selectedQuestion) return [];
+
+    // Filter data for selected question and sort by time
+    return data
+      .filter((point) => point.question === selectedQuestion)
+      .sort(
+        (a, b) =>
+          new Date(a.trade_dt).getTime() - new Date(b.trade_dt).getTime()
+      )
+      .map((point) => ({
+        x: point.trade_dt,
+        y: [
+          point.open_price,
+          point.high_price,
+          point.low_price,
+          point.close_price
+        ]
+      }));
+  }, [data, selectedQuestion]);
+
+  // Line chart options
+  const lineChartOptions = {
+    chart: {
+      type: 'line' as const,
+      animations: {
+        enabled: true,
+        speed: 300,
+        animateGradually: {
+          enabled: true,
+          delay: 50
+        },
+        dynamicAnimation: {
+          enabled: true,
+          speed: 350
+        }
+      },
+      toolbar: {
+        show: true,
+        tools: {
+          download: true,
+          selection: true,
+          zoom: true,
+          zoomin: true,
+          zoomout: true,
+          pan: true,
+          reset: true
+        }
+      },
+      zoom: {
+        enabled: true
+      }
+    },
+    colors: COLORS,
+    stroke: {
+      width: 2,
+      curve: 'smooth' as const
+    },
+    xaxis: {
+      type: 'datetime' as const,
+      labels: {
+        datetimeUTC: false,
+        format: 'MMM dd'
+      },
+      tickAmount: 10
+    },
+    yaxis: {
+      labels: {
+        formatter: (value: number) => `$${value.toFixed(3)}`
+      },
+      tickAmount: 5,
+      forceNiceScale: true,
+      decimalsInFloat: 3
+    },
+    tooltip: {
+      shared: true,
+      x: {
+        format: 'MMM dd'
+      },
+      y: {
+        formatter: (value: number) => `$${value.toFixed(3)}`
+      }
+    },
+    legend: {
+      position: 'top' as const,
+      horizontalAlign: 'left' as const,
+      fontSize: '12px',
+      fontFamily: 'inherit',
+      labels: {
+        colors: '#374151'
+      },
+      offsetY: 20,
+      itemMargin: {
+        horizontal: 8,
+        vertical: 4
+      }
+    },
+    grid: {
+      borderColor: '#e5e7eb',
+      strokeDashArray: 4,
+      padding: {
+        top: 20
+      },
+      xaxis: {
+        lines: {
+          show: true
+        }
+      }
+    },
+    theme: {
+      mode: 'light' as const
+    }
+  };
+
+  // Candle chart options
+  const candleChartOptions = {
+    ...lineChartOptions,
+    chart: {
+      ...lineChartOptions.chart,
+      type: 'candlestick' as const
+    },
+    colors: ['#22c55e', '#ef4444'],
+    stroke: {
+      width: 1
+    },
+    plotOptions: {
+      candlestick: {
+        colors: {
+          upward: '#22c55e',
+          downward: '#ef4444'
+        }
+      }
+    }
+  };
 
   React.useEffect(() => {
-    const handleResize = () => setWidth(window.innerWidth);
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  const interval = React.useMemo(() => {
-    if (width < 640) {
-      return Math.floor(processedData.data.length / 3);
-    } else if (width < 1024) {
-      return Math.floor(processedData.data.length / 6);
+    if (questions.length > 0 && !selectedQuestion) {
+      setSelectedQuestion(questions[0]);
     }
-    return Math.floor(processedData.data.length / 10);
-  }, [processedData.data.length, width]);
+  }, [questions, selectedQuestion]);
 
   return (
     <Card className="w-full bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
@@ -162,105 +269,53 @@ export function TokenPriceLineChart({
         </div>
       </CardHeader>
       <CardContent>
-        <div className="flex flex-col" ref={chartRef}>
-          <style>
-            {`
-              .legend-scroll::-webkit-scrollbar {
-                width: 4px;
-              }
-              .legend-scroll::-webkit-scrollbar-track {
-                background: #f9fafb;
-              }
-              .legend-scroll::-webkit-scrollbar-thumb {
-                background: #1652f0;
-                border-radius: 4px;
-              }
-            `}
-          </style>
-          <div className="h-[250px] sm:h-[350px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart
-                data={processedData.data}
-                margin={{
-                  top: 0,
-                  right: 10,
-                  left: 0,
-                  bottom: 5
-                }}
-              >
-                <CartesianGrid
-                  vertical={false}
-                  strokeDasharray="3 3"
-                  stroke="#e5e7eb"
-                />
-                <XAxis
-                  dataKey="date"
-                  tick={{ fontSize: width < 640 ? 10 : 11, fill: '#6b7280' }}
-                  interval={interval}
-                  height={25}
-                  stroke="#e5e7eb"
-                />
-                <YAxis
-                  tick={{ fontSize: width < 640 ? 10 : 11, fill: '#6b7280' }}
-                  tickFormatter={(value) => `$${value.toFixed(2)}`}
-                  domain={[processedData.minPrice, processedData.maxPrice]}
-                  width={width < 640 ? 35 : 45}
-                  stroke="#e5e7eb"
-                />
-                <Tooltip
-                  formatter={(value: number, name: string) => {
-                    const tokenId = name.replace('price_', '');
-                    const info = processedData.tokenInfo.get(tokenId);
-                    return [
-                      formatValue(value),
-                      info?.outcomes?.[0] || info?.question || name
-                    ];
-                  }}
-                  contentStyle={{
-                    fontSize: width < 640 ? '12px' : '14px',
-                    backgroundColor: 'white',
-                    border: '1px solid #e5e7eb',
-                    borderRadius: '4px',
-                    boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
-                    color: '#374151'
-                  }}
-                />
-                <Legend
-                  formatter={(value: string) => {
-                    const tokenId = value.replace('price_', '');
-                    const info = processedData.tokenInfo.get(tokenId);
-                    return info?.outcomes?.[0] || info?.question || value;
-                  }}
-                  wrapperStyle={{
-                    color: '#374151',
-                    maxHeight: '100px',
-                    overflowY: 'auto',
-                    overflowX: 'hidden',
-                    paddingTop: '10px',
-                    fontSize: '0.7rem',
-                    lineHeight: '1.1',
-                    width: '100%'
-                  }}
-                  className="legend-scroll"
-                  iconSize={6}
-                  layout="horizontal"
-                  align="center"
-                  verticalAlign="bottom"
-                />
-                {processedData.tokens.map((tokenId, index) => (
-                  <Line
-                    key={tokenId}
-                    type="monotone"
-                    dataKey={`price_${tokenId}`}
-                    stroke={COLORS[index % COLORS.length]}
-                    strokeWidth={width < 640 ? 1.5 : 2}
-                    dot={false}
-                  />
-                ))}
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
+        <Tabs defaultValue="line" className="w-full">
+          <TabsList className="mb-4">
+            <TabsTrigger value="line">Line Chart</TabsTrigger>
+            <TabsTrigger value="candle">Candle Chart</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="line">
+            <div className="h-[500px] w-full">
+              <Chart
+                options={lineChartOptions}
+                series={processedLineData}
+                type="line"
+                height="100%"
+              />
+            </div>
+          </TabsContent>
+
+          <TabsContent value="candle">
+            <div className="flex gap-4 mb-4">
+              <div className="w-1/3">
+                <Select
+                  value={selectedQuestion}
+                  onValueChange={setSelectedQuestion}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a question" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {questions.map((question) => (
+                      <SelectItem key={question} value={question}>
+                        {question}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="h-[500px] w-full">
+              <Chart
+                options={candleChartOptions}
+                series={[{ data: processedCandleData }]}
+                type="candlestick"
+                height="100%"
+              />
+            </div>
+          </TabsContent>
+        </Tabs>
       </CardContent>
     </Card>
   );
