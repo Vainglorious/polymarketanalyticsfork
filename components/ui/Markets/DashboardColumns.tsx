@@ -23,7 +23,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
     cell: ({ row }) => {
       const market = row.original;
       return (
-        <div className="flex items-center">
+        <div className="flex items-center min-w-[200px]">
           {market.icon && (
             <img
               src={market.icon}
@@ -37,6 +37,43 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
           >
             {market.title}
           </a>
+        </div>
+      );
+    }
+  },
+  {
+    accessorKey: 'startdate',
+    header: ({ column }) => {
+      return (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className={tableStyles.headerButton}
+        >
+          Start Date
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    },
+    cell: ({ row }) => {
+      const startdate = row.getValue('startdate') as string;
+      return (
+        <div className={`${tableStyles.cell.base} min-w-[125px]`}>
+          {startdate
+            ? (() => {
+                const utcDate = new Date(startdate);
+                const localDate = new Date(
+                  utcDate.getTime() - utcDate.getTimezoneOffset() * 60000
+                );
+                return localDate.toLocaleString('en-US', {
+                  hour12: false,
+                  year: 'numeric',
+                  month: '2-digit',
+                  day: '2-digit',
+                  hour: '2-digit',
+                  minute: '2-digit'
+                });
+              })()
+            : ''}
         </div>
       );
     }
@@ -57,8 +94,23 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
     cell: ({ row }) => {
       const enddate = row.getValue('enddate') as string | null;
       return (
-        <div className={tableStyles.cell.base}>
-          {enddate ? new Date(enddate).toLocaleDateString() : ''}
+        <div className={`${tableStyles.cell.base} min-w-[120px]`}>
+          {enddate
+            ? (() => {
+                const utcDate = new Date(enddate);
+                const localDate = new Date(
+                  utcDate.getTime() - utcDate.getTimezoneOffset() * 60000
+                );
+                return localDate.toLocaleString('en-US', {
+                  hour12: false,
+                  year: 'numeric',
+                  month: '2-digit',
+                  day: '2-digit',
+                  hour: '2-digit',
+                  minute: '2-digit'
+                });
+              })()
+            : ''}
         </div>
       );
     }
@@ -155,36 +207,6 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
       const a = (rowA.getValue(columnId) as string[]) || [];
       const b = (rowB.getValue(columnId) as string[]) || [];
       return a.join(',').localeCompare(b.join(','));
-    }
-  },
-  {
-    accessorKey: 'creator_name',
-    header: ({ column }) => {
-      return (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={tableStyles.headerButton}
-        >
-          Creator
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const creatorName = row.getValue('creator_name') as string;
-      if (!creatorName || creatorName === 'None')
-        return <div className={tableStyles.cell.base}></div>;
-
-      return (
-        <div className={tableStyles.cell.base}>
-          <a
-            href={`/creators/${encodeURIComponent(creatorName)}`}
-            className={tableStyles.cell.link}
-          >
-            {creatorName}
-          </a>
-        </div>
-      );
     }
   }
 ];

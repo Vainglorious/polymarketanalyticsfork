@@ -17,6 +17,7 @@ export async function POST(request: Request) {
   try {
     const {
       searchQuery,
+      trader_id,
       sortColumn = 'overall_gain',
       sortDirection = 'DESC'
     } = await request.json();
@@ -36,7 +37,13 @@ export async function POST(request: Request) {
     const query = `
         SELECT *
         FROM polymarket_trader_leaderboard
-        ${searchQuery ? `WHERE trader_name ILIKE '%${searchQuery}%'` : ''}
+        ${
+          trader_id
+            ? `WHERE trader = '${trader_id}'`
+            : searchQuery
+              ? `WHERE trader_name ILIKE '%${searchQuery}%'`
+              : ''
+        }
       ORDER BY ${dbColumn} ${sortDirection}
       LIMIT 1000
     `;

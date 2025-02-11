@@ -26,6 +26,8 @@ export default function CreatorPageClient({ params }: Props) {
     { id: 'overall_gain_usd', desc: true }
   ]);
 
+  const decodedCreator = decodeURIComponent(params.creator);
+
   useEffect(() => {
     const fetchMarketStats = async () => {
       setIsLoadingStats(true);
@@ -35,7 +37,7 @@ export default function CreatorPageClient({ params }: Props) {
           headers: {
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({ creator: decodeURIComponent(params.creator) })
+          body: JSON.stringify({ creator: decodedCreator })
         });
         if (!response.ok) {
           throw new Error('Failed to fetch market stats');
@@ -57,7 +59,7 @@ export default function CreatorPageClient({ params }: Props) {
           headers: {
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({ creator: decodeURIComponent(params.creator) })
+          body: JSON.stringify({ creator: decodedCreator })
         });
         if (!response.ok) {
           throw new Error('Failed to fetch positions');
@@ -73,7 +75,7 @@ export default function CreatorPageClient({ params }: Props) {
 
     fetchMarketStats();
     fetchPositions();
-  }, [params.creator]);
+  }, [decodedCreator]);
 
   return (
     <main>
@@ -82,9 +84,11 @@ export default function CreatorPageClient({ params }: Props) {
           <div className="px-4 py-2 sm:px-0">
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-6">
               <div className="col-span-1 sm:col-span-8">
-                <h1 className="text-4xl font-display text-white mb-2">
-                  {decodeURIComponent(params.creator)}
-                </h1>
+                <div className="flex items-center gap-4">
+                  <h1 className="text-4xl font-display text-white mb-2">
+                    {decodedCreator}
+                  </h1>
+                </div>
                 <TagStats
                   marketStats={marketStats}
                   positions={positions}
@@ -109,7 +113,7 @@ export default function CreatorPageClient({ params }: Props) {
             <TagWinnersLosers
               positions={positions}
               isLoading={isLoadingPositions}
-              tag={decodeURIComponent(params.creator)}
+              tag={decodedCreator}
             />
             <TagPositions
               positions={positions}

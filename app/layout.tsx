@@ -1,6 +1,6 @@
 import { Metadata, Viewport } from 'next';
 import Footer from '@/components/ui/Footer';
-import Navbar from '@/components/ui/Navbar';
+import Navbar from '@/components/ui/Navbar/Navbar';
 import { Toaster } from '@/components/ui/Toasts/toaster';
 import { PropsWithChildren, Suspense } from 'react';
 import 'styles/main.css';
@@ -87,7 +87,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
           className="min-h-[calc(90dvh-4rem)] md:min-h[calc(90dvh-5rem)] overflow-x-hidden"
         >
           {children}
-          <Analytics />
+          {process.env.NODE_ENV === 'production' && <Analytics />}
         </main>
         <Footer />
         <Suspense>

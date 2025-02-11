@@ -89,7 +89,14 @@ export const DetailColumns: ColumnDef<Item>[] = [
         currency: 'USD',
         maximumFractionDigits: 0
       }).format(amount);
-      return <div className={tableStyles.cell.right}>{formatted}</div>;
+      return (
+        <div
+          className={`${tableStyles.cell.right} tabular-nums flex justify-end`}
+        >
+          <span className="mr-auto">$</span>
+          <span>{formatted.replace('$', '')}</span>
+        </div>
+      );
     }
   },
   {
@@ -113,8 +120,13 @@ export const DetailColumns: ColumnDef<Item>[] = [
         maximumFractionDigits: 0
       }).format(amount);
       return (
-        <div className="text-right">
-          <span className={tableStyles.pnlBadge(amount)}>{formatted}</span>
+        <div className="text-right flex justify-end">
+          <span
+            className={`${tableStyles.pnlBadge(amount)} tabular-nums flex justify-end w-full`}
+          >
+            <span className="mr-auto">$</span>
+            <span>{formatted.replace('$', '')}</span>
+          </span>
         </div>
       );
     },
@@ -147,8 +159,13 @@ export const DetailColumns: ColumnDef<Item>[] = [
         maximumFractionDigits: 0
       }).format(amount);
       return (
-        <div className="text-right">
-          <span className={tableStyles.pnlBadge(amount)}>{formatted}</span>
+        <div className="text-right flex justify-end">
+          <span
+            className={`${tableStyles.pnlBadge(amount)} tabular-nums flex justify-end w-full`}
+          >
+            <span className="mr-auto">$</span>
+            <span>{formatted.replace('$', '')}</span>
+          </span>
         </div>
       );
     }
@@ -174,8 +191,13 @@ export const DetailColumns: ColumnDef<Item>[] = [
         maximumFractionDigits: 0
       }).format(amount);
       return (
-        <div className="text-right">
-          <span className={tableStyles.pnlBadge(amount)}>{formatted}</span>
+        <div className="text-right flex justify-end">
+          <span
+            className={`${tableStyles.pnlBadge(amount)} tabular-nums flex justify-end w-full`}
+          >
+            <span className="mr-auto">$</span>
+            <span>{formatted.replace('$', '')}</span>
+          </span>
         </div>
       );
     }

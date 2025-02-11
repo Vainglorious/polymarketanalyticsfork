@@ -72,6 +72,7 @@ export interface MarketStats {
   event_id: string;
   slug: string;
   title: string;
+  startdate: string;
   enddate: string;
   icon: string;
   closed: boolean;

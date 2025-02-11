@@ -94,52 +94,6 @@ const getCurrentPrices = async (eventId: string) => {
   return data.data;
 };
 
-// Add the hooks for chart data
-const useBarChartData = (
-  filteredItems: Item[],
-  gainType: 'realized_gain_usd' | 'unrealized_gain_usd'
-) => {
-  return useCallback(() => {
-    const netByTrader = filteredItems.reduce(
-      (
-        acc: Record<string, { value: number; trader_id: string }>,
-        item: Item
-      ) => {
-        if (!acc[item.trader_name]) {
-          acc[item.trader_name] = { value: 0, trader_id: item.trader_id };
-        }
-        acc[item.trader_name].value += Number(item[gainType]);
-        return acc;
-      },
-      {} as Record<string, { value: number; trader_id: string }>
-    );
-
-    const sortedData = Object.entries(netByTrader).sort(
-      (a, b) => Math.abs(b[1].value) - Math.abs(a[1].value)
-    );
-
-    const gains = sortedData
-      .filter(([_, { value }]) => value > 0)
-      .slice(0, 10)
-      .map(([trader_name, { value, trader_id }]) => ({
-        trader: trader_name,
-        value: Number(value.toFixed(2)),
-        trader_id: trader_id
-      }));
-
-    const losses = sortedData
-      .filter(([_, { value }]) => value < 0)
-      .slice(0, 10)
-      .map(([trader_name, { value, trader_id }]) => ({
-        trader: trader_name,
-        value: Number(Math.abs(value).toFixed(2)),
-        trader_id: trader_id
-      }));
-
-    return { gains, losses };
-  }, [filteredItems, gainType]);
-};
-
 const useTotalGainsLossesBarChartData = (filteredItems: Item[]) => {
   return useCallback(() => {
     const totalByTrader = filteredItems.reduce(
@@ -209,9 +163,6 @@ export function Detail({ eventId }: MarketDetailProps) {
   const [currentPrices, setCurrentPrices] = useState<any[]>([]);
   const [isLoadingCurrentPrices, setIsLoadingCurrentPrices] = useState(true);
   const [showAllMarkets, setShowAllMarkets] = useState(false);
-  const [marketSort, setMarketSort] = useState<'asc' | 'desc' | null>('asc');
-  const [priceSort, setPriceSort] = useState<'asc' | 'desc' | null>(null);
-  const [changeSort, setChangeSort] = useState<'asc' | 'desc' | null>(null);
 
   // Fetch event details and data
   useEffect(() => {
@@ -313,6 +264,14 @@ export function Detail({ eventId }: MarketDetailProps) {
     fetchCurrentPrices();
   }, [eventId]);
 
+  const handleTraderSelect = (trader: string | null) => {
+    setSelectedTrader(trader);
+  };
+
+  const handleQuestionSelect = (questions: string[]) => {
+    setSelectedQuestions(questions);
+  };
+
   const filteredItems = useMemo(() => {
     return items.filter((item) => {
       if (!selectedTrader && selectedQuestions.length === 0) return true;
@@ -335,14 +294,6 @@ export function Detail({ eventId }: MarketDetailProps) {
     return Array.from(uniqueQuestions);
   }, [items]);
 
-  const handleTraderSelect = (trader: string | null) => {
-    setSelectedTrader(trader);
-  };
-
-  const handleQuestionSelect = (questions: string[]) => {
-    setSelectedQuestions(questions);
-  };
-
   // Add chart data calculations
   const { gains: totalGainsBarChartData, losses: totalLossesBarChartData } =
     useTotalGainsLossesBarChartData(filteredItems)();
@@ -363,9 +314,11 @@ export function Detail({ eventId }: MarketDetailProps) {
                     />
                   )}
                   <div className="flex-1">
-                    <h1 className="text-4xl font-display text-white">
-                      {selectedEventTitle}
-                    </h1>
+                    <div className="flex items-center gap-4">
+                      <h1 className="text-4xl font-display text-white">
+                        {selectedEventTitle}
+                      </h1>
+                    </div>
                     <div className="flex items-center gap-2 mt-1">
                       <span
                         className={`${eventClosed ? 'bg-red-500/90' : 'bg-green-500/90'} text-white text-xs px-2 py-0.5 rounded-full`}
@@ -435,15 +388,15 @@ export function Detail({ eventId }: MarketDetailProps) {
                 )}
 
                 {eventDescription && (
-                  <div className="text-white/80 text-base my-2 max-w-full text-xs">
-                    <p>
+                  <div className="text-white/80 text-base my-4 max-w-full">
+                    <p className="whitespace-pre-wrap text-sm">
                       {showFullDescription
                         ? eventDescription
-                        : `${eventDescription.slice(0, 200)}${
-                            eventDescription.length > 200 ? '...' : ''
+                        : `${eventDescription.slice(0, 100)}${
+                            eventDescription.length > 100 ? '...' : ''
                           }`}
                     </p>
-                    {eventDescription.length > 200 && (
+                    {eventDescription.length > 100 && (
                       <button
                         onClick={() =>
                           setShowFullDescription(!showFullDescription)
@@ -482,11 +435,7 @@ export function Detail({ eventId }: MarketDetailProps) {
         <div className="max-w-7xl mx-auto py-0 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0">
             {/* Add Price Cards Section */}
-            {isLoadingCurrentPrices ? (
-              <div className="flex justify-center items-center h-16">
-                <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
-              </div>
-            ) : currentPrices.length > 0 ? (
+            {!isLoadingCurrentPrices && currentPrices.length > 0 && (
               <>
                 <h2 className="text-2xl font-bold mb-4 text-gray-900">
                   Current Prices
@@ -502,22 +451,6 @@ export function Detail({ eventId }: MarketDetailProps) {
                           >
                             <div className="flex items-center gap-2">
                               <span>Market</span>
-                              <button
-                                onClick={() => {
-                                  setMarketSort((current) => {
-                                    if (current === 'asc') return 'desc';
-                                    if (current === 'desc') return null;
-                                    return 'asc';
-                                  });
-                                  setPriceSort(null);
-                                  setChangeSort(null);
-                                }}
-                                className="rounded hover:bg-gray-200 p-1"
-                              >
-                                {marketSort === 'asc' && '↑'}
-                                {marketSort === 'desc' && '↓'}
-                                {marketSort === null && '↕'}
-                              </button>
                             </div>
                           </th>
                           <th
@@ -528,104 +461,18 @@ export function Detail({ eventId }: MarketDetailProps) {
                           </th>
                           <th
                             scope="col"
-                            className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"
                           >
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center justify-end gap-2">
                               <span>Price</span>
-                              <button
-                                onClick={() => {
-                                  setPriceSort((current) => {
-                                    if (current === 'asc') return 'desc';
-                                    if (current === 'desc') return null;
-                                    return 'asc';
-                                  });
-                                  setMarketSort(null);
-                                  setChangeSort(null);
-                                }}
-                                className="rounded hover:bg-gray-200 p-1"
-                              >
-                                {priceSort === 'asc' && '↑'}
-                                {priceSort === 'desc' && '↓'}
-                                {priceSort === null && '↕'}
-                              </button>
                             </div>
                           </th>
                           <th
                             scope="col"
-                            className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                            className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider"
                           >
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center justify-end gap-2">
                               <span>24h Change</span>
-                              <button
-                                onClick={() => {
-                                  setChangeSort((current) => {
-                                    if (current === 'asc') return 'desc';
-                                    if (current === 'desc') return null;
-                                    return 'asc';
-                                  });
-                                  setMarketSort(null);
-                                  setPriceSort(null);
-                                }}
-                                className="rounded hover:bg-gray-200 p-1"
-                              >
-                                {changeSort === 'asc' && '↑'}
-                                {changeSort === 'desc' && '↓'}
-                                {changeSort === null && '↕'}
-                              </button>
-                            </div>
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-l border-gray-200"
-                          >
-                            Outcome
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                          >
-                            <div className="flex items-center gap-2">
-                              <span>Price</span>
-                              <button
-                                onClick={() => {
-                                  setPriceSort((current) => {
-                                    if (current === 'asc') return 'desc';
-                                    if (current === 'desc') return null;
-                                    return 'asc';
-                                  });
-                                  setMarketSort(null);
-                                  setChangeSort(null);
-                                }}
-                                className="rounded hover:bg-gray-200 p-1"
-                              >
-                                {priceSort === 'asc' && '↑'}
-                                {priceSort === 'desc' && '↓'}
-                                {priceSort === null && '↕'}
-                              </button>
-                            </div>
-                          </th>
-                          <th
-                            scope="col"
-                            className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
-                          >
-                            <div className="flex items-center gap-2">
-                              <span>24h Change</span>
-                              <button
-                                onClick={() => {
-                                  setChangeSort((current) => {
-                                    if (current === 'asc') return 'desc';
-                                    if (current === 'desc') return null;
-                                    return 'asc';
-                                  });
-                                  setMarketSort(null);
-                                  setPriceSort(null);
-                                }}
-                                className="rounded hover:bg-gray-200 p-1"
-                              >
-                                {changeSort === 'asc' && '↑'}
-                                {changeSort === 'desc' && '↓'}
-                                {changeSort === null && '↕'}
-                              </button>
                             </div>
                           </th>
                         </tr>
@@ -643,85 +490,38 @@ export function Detail({ eventId }: MarketDetailProps) {
                             {}
                           )
                         )
-                          .slice(0, showAllMarkets ? undefined : 5)
                           .sort((a, b) => {
-                            // Sort by market name
-                            if (marketSort === 'asc') {
-                              return a[0].localeCompare(b[0]);
-                            }
-                            if (marketSort === 'desc') {
-                              return b[0].localeCompare(a[0]);
-                            }
-                            // Sort by price
-                            if (priceSort) {
-                              const aPrices = [...a[1]].sort((p1, p2) => {
-                                const p1Lower = p1.outcome.toLowerCase();
-                                const p2Lower = p2.outcome.toLowerCase();
-                                const yesPatterns = ['yes', 'true', '1'];
-                                const p1IsYes = yesPatterns.some((pattern) =>
-                                  p1Lower.includes(pattern)
-                                );
-                                const p2IsYes = yesPatterns.some((pattern) =>
-                                  p2Lower.includes(pattern)
-                                );
-                                return p1IsYes ? -1 : 1;
-                              });
-                              const bPrices = [...b[1]].sort((p1, p2) => {
-                                const p1Lower = p1.outcome.toLowerCase();
-                                const p2Lower = p2.outcome.toLowerCase();
-                                const yesPatterns = ['yes', 'true', '1'];
-                                const p1IsYes = yesPatterns.some((pattern) =>
-                                  p1Lower.includes(pattern)
-                                );
-                                const p2IsYes = yesPatterns.some((pattern) =>
-                                  p2Lower.includes(pattern)
-                                );
-                                return p1IsYes ? -1 : 1;
-                              });
+                            const aPrices = [...a[1]].sort((p1, p2) => {
+                              const p1Lower = p1.outcome.toLowerCase();
+                              const p2Lower = p2.outcome.toLowerCase();
+                              const yesPatterns = ['yes', 'true', '1'];
+                              const p1IsYes = yesPatterns.some((pattern) =>
+                                p1Lower.includes(pattern)
+                              );
+                              const p2IsYes = yesPatterns.some((pattern) =>
+                                p2Lower.includes(pattern)
+                              );
+                              return p1IsYes ? -1 : 1;
+                            });
+                            const bPrices = [...b[1]].sort((p1, p2) => {
+                              const p1Lower = p1.outcome.toLowerCase();
+                              const p2Lower = p2.outcome.toLowerCase();
+                              const yesPatterns = ['yes', 'true', '1'];
+                              const p1IsYes = yesPatterns.some((pattern) =>
+                                p1Lower.includes(pattern)
+                              );
+                              const p2IsYes = yesPatterns.some((pattern) =>
+                                p2Lower.includes(pattern)
+                              );
+                              return p1IsYes ? -1 : 1;
+                            });
 
-                              const priceA = aPrices[0]?.latest_price || 0;
-                              const priceB = bPrices[0]?.latest_price || 0;
-
-                              return priceSort === 'asc'
-                                ? priceA - priceB
-                                : priceB - priceA;
-                            }
-                            // Sort by change
-                            if (changeSort) {
-                              const aPrices = [...a[1]].sort((p1, p2) => {
-                                const p1Lower = p1.outcome.toLowerCase();
-                                const p2Lower = p2.outcome.toLowerCase();
-                                const yesPatterns = ['yes', 'true', '1'];
-                                const p1IsYes = yesPatterns.some((pattern) =>
-                                  p1Lower.includes(pattern)
-                                );
-                                const p2IsYes = yesPatterns.some((pattern) =>
-                                  p2Lower.includes(pattern)
-                                );
-                                return p1IsYes ? -1 : 1;
-                              });
-                              const bPrices = [...b[1]].sort((p1, p2) => {
-                                const p1Lower = p1.outcome.toLowerCase();
-                                const p2Lower = p2.outcome.toLowerCase();
-                                const yesPatterns = ['yes', 'true', '1'];
-                                const p1IsYes = yesPatterns.some((pattern) =>
-                                  p1Lower.includes(pattern)
-                                );
-                                const p2IsYes = yesPatterns.some((pattern) =>
-                                  p2Lower.includes(pattern)
-                                );
-                                return p1IsYes ? -1 : 1;
-                              });
-
-                              const changeA = aPrices[0]?.pct_change_24h || 0;
-                              const changeB = bPrices[0]?.pct_change_24h || 0;
-
-                              return changeSort === 'asc'
-                                ? changeA - changeB
-                                : changeB - changeA;
-                            }
-                            return 0;
+                            return (
+                              (bPrices[0]?.latest_price || 0) -
+                              (aPrices[0]?.latest_price || 0)
+                            );
                           })
+                          .slice(0, showAllMarkets ? undefined : 5)
                           .map(([subMarket, prices]) => {
                             // Sort outcomes so similar outcomes appear on the same side
                             const sortedPrices = [...prices].sort((a, b) => {
@@ -777,7 +577,7 @@ export function Detail({ eventId }: MarketDetailProps) {
                                 <td className="px-4 py-4 text-sm text-gray-600 border-l border-gray-200">
                                   {sortedPrices[0]?.outcome}
                                 </td>
-                                <td className="px-4 py-4 text-sm relative overflow-hidden">
+                                <td className="px-4 py-4 text-sm relative overflow-hidden text-right">
                                   <div
                                     className="absolute inset-0 transition-colors"
                                     style={{
@@ -787,58 +587,35 @@ export function Detail({ eventId }: MarketDetailProps) {
                                         0.15
                                     }}
                                   />
-                                  <span className="relative font-semibold text-gray-900">
-                                    ${sortedPrices[0]?.latest_price.toFixed(3)}
+                                  <span className="relative font-semibold text-gray-900 tabular-nums">
+                                    {sortedPrices[0]?.latest_price < 1
+                                      ? (
+                                          sortedPrices[0]?.latest_price * 100
+                                        ).toFixed(1) + '¢'
+                                      : '$' +
+                                        sortedPrices[0]?.latest_price.toFixed(
+                                          3
+                                        )}
                                   </span>
                                 </td>
-                                <td className="px-4 py-4 text-sm">
+                                <td className="px-4 py-4 text-sm text-right">
                                   <div
-                                    className={`text-xs font-medium px-2 py-0.5 rounded-full w-fit ${
+                                    className={`text-xs font-medium px-2 py-0.5 rounded-full w-fit tabular-nums ml-auto ${
                                       sortedPrices[0]?.pct_change_24h >= 0
                                         ? 'text-green-700 bg-green-50'
                                         : 'text-red-700 bg-red-50'
                                     }`}
                                   >
                                     {sortedPrices[0]?.pct_change_24h >= 0
-                                      ? '↑'
-                                      : '↓'}{' '}
-                                    {Math.abs(
-                                      sortedPrices[0]?.pct_change_24h
-                                    ).toFixed(1)}
-                                    %
-                                  </div>
-                                </td>
-                                <td className="px-4 py-4 text-sm text-gray-600 border-l border-gray-200">
-                                  {sortedPrices[1]?.outcome}
-                                </td>
-                                <td className="px-4 py-4 text-sm relative overflow-hidden">
-                                  <div
-                                    className="absolute inset-0 transition-colors"
-                                    style={{
-                                      backgroundColor: `#1652f0`,
-                                      opacity:
-                                        (sortedPrices[1]?.latest_price || 0) *
-                                        0.15
-                                    }}
-                                  />
-                                  <span className="relative font-semibold text-gray-900">
-                                    ${sortedPrices[1]?.latest_price.toFixed(3)}
-                                  </span>
-                                </td>
-                                <td className="px-4 py-4 text-sm">
-                                  <div
-                                    className={`text-xs font-medium px-2 py-0.5 rounded-full w-fit ${
-                                      sortedPrices[1]?.pct_change_24h >= 0
-                                        ? 'text-green-700 bg-green-50'
-                                        : 'text-red-700 bg-red-50'
-                                    }`}
-                                  >
-                                    {sortedPrices[1]?.pct_change_24h >= 0
-                                      ? '↑'
-                                      : '↓'}{' '}
-                                    {Math.abs(
-                                      sortedPrices[1]?.pct_change_24h
-                                    ).toFixed(1)}
+                                      ? '+'
+                                      : ''}
+                                    {sortedPrices[0]?.pct_change_24h.toLocaleString(
+                                      'en-US',
+                                      {
+                                        minimumFractionDigits: 1,
+                                        maximumFractionDigits: 1
+                                      }
+                                    )}
                                     %
                                   </div>
                                 </td>
@@ -873,7 +650,7 @@ export function Detail({ eventId }: MarketDetailProps) {
                   )}
                 </div>
               </>
-            ) : null}
+            )}
 
             <h2 className="text-2xl font-bold mb-4 text-gray-900">
               Price History
@@ -990,7 +767,7 @@ export function Detail({ eventId }: MarketDetailProps) {
                 </div>
 
                 {/* Trader Positions Table */}
-                <div className="mt-6">
+                <div>
                   <h2 className="text-2xl font-bold mb-4 text-gray-900">
                     Positions
                   </h2>

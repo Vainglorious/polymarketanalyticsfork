@@ -21,13 +21,9 @@ export function TagPositions({
   return (
     <>
       <h2 className="text-2xl font-bold mb-4 text-black">Positions</h2>
-      <p className="text-gray-500 mb-4">
-        Shows top 10,000 positions by absolute PnL value.
-      </p>
       {isLoadingPositions ? (
         <div className="flex flex-col justify-center items-center h-64">
           <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
-          <p className="text-gray-500 mt-4">Give me 5 seconds...</p>
         </div>
       ) : (
         <div>
@@ -37,6 +33,9 @@ export function TagPositions({
             sorting={positionsSorting}
             onSortingChange={setPositionsSorting}
           />
+          <p className="text-xs italic text-gray-500 mt-2">
+            Note: Shows top 10,000 positions by absolute PnL value.
+          </p>
         </div>
       )}
     </>

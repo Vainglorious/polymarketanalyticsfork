@@ -5,7 +5,7 @@ import { Loader2 } from 'lucide-react';
 import { SortingState } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { DashboardColumns } from './DashboardColumns';
-import { TraderPnlItem, ExtendedTraderPnlItem } from '@/lib/utils';
+import { ExtendedTraderPnlItem } from '@/lib/utils';
 
 export function Dashboard() {
   const [traderPnlItems, setTraderPnlItems] = useState<ExtendedTraderPnlItem[]>(

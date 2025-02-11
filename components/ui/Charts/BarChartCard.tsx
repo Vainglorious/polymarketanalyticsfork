@@ -193,7 +193,7 @@ export function BarChartCard({
           <CardTitle className="text-lg sm:text-xl text-gray-900">
             {title}
           </CardTitle>
-          {subtitle && <p className="text-sm text-gray-600">{subtitle}</p>}
+          {subtitle && <div className="text-sm text-gray-600">{subtitle}</div>}
         </div>
         <Button
           variant="outline"

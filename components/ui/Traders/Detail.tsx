@@ -8,7 +8,6 @@ import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { cn } from '@/lib/utils';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { DetailColumns } from './DetailColumns';
-import SummaryCard from '@/components/ui/Charts/SummaryCard';
 import EventTitleFilter from '@/components/ui/Filters/EventTitleFilter';
 import QuestionFilter from '@/components/ui/Filters/QuestionFilter';
 import TagFilter from '@/components/ui/Filters/TagFilter';
@@ -87,12 +86,6 @@ const pieChartConfigShares = {
   }
 } satisfies ChartConfig;
 
-const pieChartConfigTags = {
-  value: {
-    label: 'Total Value'
-  }
-} satisfies ChartConfig;
-
 const useTotalGainsLosses = (filteredItems: Item[]) => {
   return useMemo(() => {
     const totalGains = filteredItems.reduce((sum, item) => {
@@ -124,7 +117,6 @@ const TabsList = React.forwardRef<
     {...props}
   />
 ));
-TabsList.displayName = TabsPrimitive.List.displayName;
 
 const TabsTrigger = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Trigger>,
@@ -144,7 +136,6 @@ const TabsTrigger = React.forwardRef<
     {...props}
   />
 ));
-TabsTrigger.displayName = TabsPrimitive.Trigger.displayName;
 
 const TabsContent = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.Content>,
@@ -164,39 +155,57 @@ TabsContent.displayName = TabsPrimitive.Content.displayName;
 
 const Detail = ({ traderId }: Props) => {
   const searchParams = useSearchParams();
-  const [items, setItems] = useState<Item[]>([]);
-  const [selectedTraderName, setSelectedTraderName] = useState<string>('');
-  const [isLoadingMarkets, setIsLoadingMarkets] = useState(true);
-  const [isLoadingPnL, setIsLoadingPnL] = useState(true);
-  const [isLoadingValue, setIsLoadingValue] = useState(true);
-  const [isLoadingHistory, setIsLoadingHistory] = useState(true);
-  const [selectedEventTitles, setSelectedEventTitles] = useState<string[]>(
-    () => {
-      const eventsParam = searchParams.get('events');
-      return eventsParam ? eventsParam.split(',') : [];
-    }
-  );
-  const [selectedQuestion, setSelectedQuestion] = useState<string[]>(() => {
+
+  // Memoize URL param parsing
+  const initialEventTitles = useMemo(() => {
+    const eventsParam = searchParams.get('events');
+    return eventsParam ? eventsParam.split(',') : [];
+  }, [searchParams]);
+
+  const initialQuestions = useMemo(() => {
     const questionParam = searchParams.get('question');
     return questionParam ? questionParam.split(',') : [];
-  });
-  const [startDate, setStartDate] = useState<Date | null>(null);
-  const [endDate, setEndDate] = useState<Date | null>(null);
-  const [selectedHistoricalEventTitle, setSelectedHistoricalEventTitle] =
-    useState<string | null>(null);
-  const [selectedTags, setSelectedTags] = useState<string[]>(() => {
+  }, [searchParams]);
+
+  const initialTags = useMemo(() => {
     const tagsParam = searchParams.get('tags');
     return tagsParam ? tagsParam.split(',') : [];
+  }, [searchParams]);
+
+  // Group related state
+  const [items, setItems] = useState<Item[]>([]);
+  const [selectedTraderName, setSelectedTraderName] = useState<string>('');
+  const [traderRank, setTraderRank] = useState<number | null>(null);
+
+  // Group loading states
+  const [loadingStates, setLoadingStates] = useState({
+    markets: true,
+    pnl: true,
+    value: true,
+    history: true
+  });
+
+  // Group filter states
+  const [filterStates, setFilterStates] = useState({
+    eventTitles: initialEventTitles,
+    questions: initialQuestions,
+    tags: initialTags,
+    historicalEventTitle: null as string | null,
+    startDate: null as Date | null,
+    endDate: null as Date | null
+  });
+
+  // Group data states
+  const [dataStates, setDataStates] = useState({
+    polymarketPnL: null as number | null,
+    polymarketValue: null as number | null,
+    pnlHistory: [] as PnLDataPoint[],
+    historyItems: [] as HistoryItem[]
   });
 
   const [tradersSorting, setTradersSorting] = useState<SortingState>([
     { id: 'overall_gain_usd', desc: true }
   ]);
-
-  const [polymarketPnL, setPolymarketPnL] = useState<number | null>(null);
-  const [polymarketValue, setPolymarketValue] = useState<number | null>(null);
-  const [pnlHistory, setPnlHistory] = useState<PnLDataPoint[]>([]);
-  const [historyItems, setHistoryItems] = useState<HistoryItem[]>([]);
   const [historySorting, setHistorySorting] = useState<SortingState>([
     { id: 'dt', desc: true }
   ]);
@@ -206,17 +215,17 @@ const Detail = ({ traderId }: Props) => {
   }, [items]);
 
   const getUniqueQuestions = useMemo(() => {
-    if (selectedEventTitles.length === 0) {
+    if (filterStates.eventTitles.length === 0) {
       return Array.from(new Set(items.map((item) => item.question))).sort();
     }
     return Array.from(
       new Set(
         items
-          .filter((item) => selectedEventTitles.includes(item.event_title))
+          .filter((item) => filterStates.eventTitles.includes(item.event_title))
           .map((item) => item.question)
       )
     ).sort();
-  }, [items, selectedEventTitles]);
+  }, [items, filterStates.eventTitles]);
 
   const getUniqueTags = useMemo(() => {
     const allTags = items
@@ -226,30 +235,30 @@ const Detail = ({ traderId }: Props) => {
   }, [items]);
 
   const handleEventTitleSelect = (eventTitles: string[]) => {
-    setSelectedEventTitles(eventTitles);
+    setFilterStates({ ...filterStates, eventTitles });
   };
 
   const handleQuestionSelect = (questions: string[]) => {
-    setSelectedQuestion(questions);
+    setFilterStates({ ...filterStates, questions });
   };
 
   const handleTagSelect = (tags: string[]) => {
-    setSelectedTags(tags);
+    setFilterStates({ ...filterStates, tags });
   };
 
   const filteredItems = useFilteredItems(
     items,
-    selectedQuestion,
-    selectedEventTitles,
-    selectedTags
+    filterStates.questions,
+    filterStates.eventTitles,
+    filterStates.tags
   );
 
   const { gains: totalGainsBarChartData, losses: totalLossesBarChartData } =
     useTotalGainsLossesBarChartData(
       items,
-      selectedQuestion,
-      selectedEventTitles,
-      selectedTags
+      filterStates.questions,
+      filterStates.eventTitles,
+      filterStates.tags
     )();
 
   const totalRealizedGains = useTotalGains(filteredItems, 'realized_gain_usd');
@@ -273,160 +282,131 @@ const Detail = ({ traderId }: Props) => {
   )();
 
   const filteredPnlHistory = useMemo(() => {
-    return pnlHistory.filter((item) => {
+    return dataStates.pnlHistory.filter((item) => {
       const itemDate = new Date(item.dt);
-      if (startDate && itemDate < startDate) return false;
-      if (endDate) {
-        const endOfDay = new Date(endDate);
+      if (filterStates.startDate && itemDate < filterStates.startDate)
+        return false;
+      if (filterStates.endDate) {
+        const endOfDay = new Date(filterStates.endDate);
         endOfDay.setHours(23, 59, 59, 999);
         if (itemDate > endOfDay) return false;
       }
       return true;
     });
-  }, [pnlHistory, startDate, endDate]);
+  }, [dataStates.pnlHistory, filterStates.startDate, filterStates.endDate]);
 
   const filteredHistoryItems = useMemo(() => {
-    return historyItems.filter((item) => {
+    return dataStates.historyItems.filter((item) => {
       const itemDate = new Date(item.dt);
-      if (startDate && itemDate < startDate) return false;
-      if (endDate) {
-        const endOfDay = new Date(endDate);
+      if (filterStates.startDate && itemDate < filterStates.startDate)
+        return false;
+      if (filterStates.endDate) {
+        const endOfDay = new Date(filterStates.endDate);
         endOfDay.setHours(23, 59, 59, 999);
         if (itemDate > endOfDay) return false;
       }
       return true;
     });
-  }, [historyItems, startDate, endDate]);
+  }, [dataStates.historyItems, filterStates.startDate, filterStates.endDate]);
 
-  const winningTagsData = useTagBarData(filteredItems, true, selectedTags);
-  const losingTagsData = useTagBarData(filteredItems, false, selectedTags);
+  const winningTagsData = useTagBarData(filteredItems, true, filterStates.tags);
+  const losingTagsData = useTagBarData(filteredItems, false, filterStates.tags);
 
   const { totalGains: allPositionsGains, totalLosses: allPositionsLosses } =
     useTotalGainsLosses(filteredItems);
 
   useEffect(() => {
-    const fetchTraderName = async () => {
+    const fetchData = async () => {
+      if (!traderId) return;
+
       try {
-        const response = await fetch(`/api/traders`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ trader_id: traderId })
+        setLoadingStates({
+          markets: true,
+          pnl: true,
+          value: true,
+          history: true
         });
-        const data = await response.json();
-        setSelectedTraderName(data.trader_name || traderId);
-      } catch (error) {
-        console.error('Error fetching trader name:', error);
-        setSelectedTraderName(traderId);
-      }
-    };
 
-    const fetchPositions = async () => {
-      try {
-        setIsLoadingMarkets(true);
-        const response = await fetch(`/api/traders-positions`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ trader_id: traderId })
-        });
-        const data = await response.json();
-        setItems(data.data || []);
-      } catch (error) {
-        console.error('Error fetching positions:', error);
-        setItems([]);
-      } finally {
-        setIsLoadingMarkets(false);
-      }
-    };
-
-    const fetchPnL = async () => {
-      try {
-        setIsLoadingPnL(true);
-        const response = await fetch(`/api/polymarket-pnl?address=${traderId}`);
-        const data = await response.json();
-        setPolymarketPnL(data.amount);
-      } catch (error) {
-        console.error('Error fetching PnL:', error);
-        setPolymarketPnL(null);
-      } finally {
-        setIsLoadingPnL(false);
-      }
-    };
-
-    const fetchValue = async () => {
-      try {
-        setIsLoadingValue(true);
-        const response = await fetch(
-          `/api/polymarket-value?address=${traderId}`
-        );
-        const data = await response.json();
-        setPolymarketValue(data.amount);
-      } catch (error) {
-        console.error('Error fetching value:', error);
-        setPolymarketValue(null);
-      } finally {
-        setIsLoadingValue(false);
-      }
-    };
-
-    const fetchHistory = async () => {
-      try {
-        setIsLoadingHistory(true);
-        const response = await fetch('/api/traders-pnl-history', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            trader_id: traderId,
-            event_title: selectedHistoricalEventTitle
+        // Fetch all data in parallel
+        const [
+          traderNameResponse,
+          positionsResponse,
+          pnlResponse,
+          valueResponse,
+          historyResponse,
+          positionHistoryResponse
+        ] = await Promise.all([
+          fetch('/api/traders-dashboard', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ trader_id: traderId })
+          }),
+          fetch('/api/traders-positions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ trader_id: traderId })
+          }),
+          fetch(`/api/polymarket-pnl?address=${traderId}`),
+          fetch(`/api/polymarket-value?address=${traderId}`),
+          fetch('/api/traders-pnl-history', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              trader_id: traderId,
+              event_title: filterStates.historicalEventTitle
+            })
+          }),
+          fetch('/api/traders-positions-history', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              trader_id: traderId,
+              event_title: filterStates.historicalEventTitle
+            })
           })
+        ]);
+
+        const [
+          traderInfoResponse,
+          positionsData,
+          pnlData,
+          valueData,
+          historyData,
+          positionHistoryData
+        ] = await Promise.all([
+          traderNameResponse.json(),
+          positionsResponse.json(),
+          pnlResponse.json(),
+          valueResponse.json(),
+          historyResponse.json(),
+          positionHistoryResponse.json()
+        ]);
+
+        const traderInfo = traderInfoResponse.data?.[0] || {};
+        setSelectedTraderName(traderInfo.trader_name || traderId);
+        setTraderRank(traderInfo.rank || null);
+        setItems(positionsData.data || []);
+        setDataStates({
+          ...dataStates,
+          polymarketPnL: pnlData.amount,
+          polymarketValue: valueData.amount,
+          pnlHistory: historyData.data || [],
+          historyItems: positionHistoryData.data || []
         });
-        const data = await response.json();
-        setPnlHistory(data.data || []);
       } catch (error) {
-        console.error('Error fetching history:', error);
-        setPnlHistory([]);
+        console.error('Error fetching data:', error);
       } finally {
-        setIsLoadingHistory(false);
+        setLoadingStates({
+          markets: false,
+          pnl: false,
+          value: false,
+          history: false
+        });
       }
     };
 
-    const fetchPositionHistory = async () => {
-      try {
-        setIsLoadingHistory(true);
-        const response = await fetch('/api/traders-positions-history', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            trader_id: traderId,
-            event_title: selectedHistoricalEventTitle
-          })
-        });
-        const data = await response.json();
-        setHistoryItems(data.data || []);
-      } catch (error) {
-        console.error('Error fetching position history:', error);
-        setHistoryItems([]);
-      } finally {
-        setIsLoadingHistory(false);
-      }
-    };
-
-    if (traderId) {
-      fetchTraderName();
-      fetchPositions();
-      fetchPnL();
-      fetchValue();
-      fetchHistory();
-      fetchPositionHistory();
-    }
-  }, [traderId, selectedHistoricalEventTitle]);
+    fetchData();
+  }, [traderId, filterStates.historicalEventTitle]);
 
   return (
     <main>
@@ -435,9 +415,11 @@ const Detail = ({ traderId }: Props) => {
           <div className="px-4 pb-4 sm:px-0">
             <div className="flex flex-col gap-4">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <h1 className="text-5xl font-display text-white my-0 py-0 pt-2">
-                  {selectedTraderName}
-                </h1>
+                <div className="flex items-center gap-4">
+                  <h1 className="text-5xl font-display text-white my-0 py-0 pt-2">
+                    {selectedTraderName}
+                  </h1>
+                </div>
 
                 <a
                   href={`https://polymarket.com/profile/${traderId}`}
@@ -454,79 +436,94 @@ const Detail = ({ traderId }: Props) => {
                 </a>
               </div>
 
-              {!isLoadingMarkets && !isLoadingPnL && !isLoadingValue && (
-                <div className="flex flex-wrap gap-3 items-start">
-                  <div className="flex flex-col items-start">
-                    <div
-                      className={`${totalGains > 0 ? 'bg-green-500/90' : totalGains < 0 ? 'bg-red-500/90' : 'bg-white/10'} px-3 py-1 rounded-full min-w-[100px]`}
-                    >
-                      <span className="text-white/90 text-sm">
-                        <b>Overall PnL:</b> $
-                        {totalGains.toLocaleString(undefined, {
-                          minimumFractionDigits: 0,
-                          maximumFractionDigits: 0
-                        })}
-                      </span>
-                    </div>
-                    {polymarketPnL !== null && polymarketPnL !== 0 && (
-                      <span className="text-white/70 text-xs italic mt-1 ml-1">
-                        ({((totalGains / polymarketPnL - 1) * 100).toFixed(1)}%
-                        diff from Polymarket)
-                      </span>
+              {!loadingStates.markets &&
+                !loadingStates.pnl &&
+                !loadingStates.value && (
+                  <div className="flex flex-wrap gap-3 items-start">
+                    {traderRank !== null && (
+                      <div className="bg-amber-500 px-3 py-1 rounded-full border border-amber-400 shadow-sm">
+                        <span className="text-white text-sm font-medium">
+                          <b>Rank:</b> #{traderRank.toLocaleString()}
+                        </span>
+                      </div>
                     )}
-                  </div>
-                  <div className="flex flex-col items-start">
-                    <div className="bg-green-500/90 px-3 py-1 rounded-full min-w-[100px]">
-                      <span className="text-white/90 text-sm">
-                        <b>Total Gains:</b> $
-                        {Math.round(allPositionsGains).toLocaleString()}
-                      </span>
+                    <div className="flex flex-col items-start">
+                      <div
+                        className={`${totalGains > 0 ? 'bg-green-500/90' : totalGains < 0 ? 'bg-red-500/90' : 'bg-white/10'} px-3 py-1 rounded-full min-w-[100px]`}
+                      >
+                        <span className="text-white/90 text-sm">
+                          <b>Overall PnL:</b> $
+                          {totalGains.toLocaleString(undefined, {
+                            minimumFractionDigits: 0,
+                            maximumFractionDigits: 0
+                          })}
+                        </span>
+                      </div>
+                      {dataStates.polymarketPnL !== null &&
+                        dataStates.polymarketPnL !== 0 && (
+                          <span className="text-white/70 text-xs italic mt-1 ml-1">
+                            (
+                            {(
+                              (totalGains / dataStates.polymarketPnL - 1) *
+                              100
+                            ).toFixed(1)}
+                            % diff from Polymarket)
+                          </span>
+                        )}
                     </div>
-                  </div>
-                  <div className="flex flex-col items-start">
-                    <div className="bg-red-500/90 px-3 py-1 rounded-full min-w-[100px]">
-                      <span className="text-white/90 text-sm">
-                        <b>Total Losses:</b> $
-                        {Math.round(allPositionsLosses).toLocaleString()}
-                      </span>
+                    <div className="flex flex-col items-start">
+                      <div className="bg-green-500/90 px-3 py-1 rounded-full min-w-[100px]">
+                        <span className="text-white/90 text-sm">
+                          <b>Total Gains:</b> $
+                          {Math.round(allPositionsGains).toLocaleString()}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex flex-col items-start">
-                    <div className="bg-white/10 px-3 py-1 rounded-full min-w-[100px]">
-                      <span className="text-white/90 text-sm">
-                        <b>Current Value:</b> $
-                        {Math.round(
-                          filteredItems.reduce((sum, item) => {
-                            const value = parseFloat(
-                              (item.current_value ?? 0).toString()
-                            );
-                            return sum + (isNaN(value) ? 0 : value);
-                          }, 0)
-                        ).toLocaleString()}
-                      </span>
+                    <div className="flex flex-col items-start">
+                      <div className="bg-red-500/90 px-3 py-1 rounded-full min-w-[100px]">
+                        <span className="text-white/90 text-sm">
+                          <b>Total Losses:</b> $
+                          {Math.round(allPositionsLosses).toLocaleString()}
+                        </span>
+                      </div>
                     </div>
-                    {polymarketValue !== null && polymarketValue !== 0 && (
-                      <span className="text-white/70 text-xs italic mt-1 ml-1">
-                        (
-                        {(
-                          (filteredItems.reduce(
-                            (sum, item) =>
-                              sum +
-                              (parseFloat(
+                    <div className="flex flex-col items-start">
+                      <div className="bg-white/10 px-3 py-1 rounded-full min-w-[100px]">
+                        <span className="text-white/90 text-sm">
+                          <b>Current Value:</b> $
+                          {Math.round(
+                            filteredItems.reduce((sum, item) => {
+                              const value = parseFloat(
                                 (item.current_value ?? 0).toString()
-                              ) || 0),
-                            0
-                          ) /
-                            polymarketValue -
-                            1) *
-                          100
-                        ).toFixed(1)}
-                        % diff from Polymarket)
-                      </span>
-                    )}
+                              );
+                              return sum + (isNaN(value) ? 0 : value);
+                            }, 0)
+                          ).toLocaleString()}
+                        </span>
+                      </div>
+                      {dataStates.polymarketValue !== null &&
+                        dataStates.polymarketValue !== 0 && (
+                          <span className="text-white/70 text-xs italic mt-1 ml-1">
+                            (
+                            {(
+                              (filteredItems.reduce(
+                                (sum, item) =>
+                                  sum +
+                                  (parseFloat(
+                                    (item.current_value ?? 0).toString()
+                                  ) || 0),
+                                0
+                              ) /
+                                dataStates.polymarketValue -
+                                1) *
+                              100
+                            ).toFixed(1)}
+                            % diff from Polymarket)
+                          </span>
+                        )}
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
             </div>
           </div>
         </div>
@@ -546,7 +543,7 @@ const Detail = ({ traderId }: Props) => {
               <TabsContent value="current">
                 {/* Pie Charts */}
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
-                  {isLoadingMarkets ? (
+                  {loadingStates.markets ? (
                     <>
                       <div className="flex justify-center items-center h-64">
                         <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
@@ -577,7 +574,7 @@ const Detail = ({ traderId }: Props) => {
 
                 {/* Bar Charts - Positions */}
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
-                  {isLoadingMarkets ? (
+                  {loadingStates.markets ? (
                     <>
                       <div className="flex justify-center items-center h-64">
                         <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
@@ -630,7 +627,7 @@ const Detail = ({ traderId }: Props) => {
 
                 {/* Bar Charts - Categories */}
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
-                  {isLoadingMarkets ? (
+                  {loadingStates.markets ? (
                     <>
                       <div className="flex justify-center items-center h-64">
                         <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
@@ -678,34 +675,34 @@ const Detail = ({ traderId }: Props) => {
                 {/* Current Positions Data Table */}
                 <div>
                   <h2 className="text-gray-900 text-2xl font-semibold mb-4">
-                    Current Positions
+                    Positions
                   </h2>
                   {/* Filters Row */}
                   <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mb-6">
                     <div>
                       <EventTitleFilter
                         eventTitles={getUniqueEventTitles}
-                        selectedEventTitles={selectedEventTitles}
+                        selectedEventTitles={filterStates.eventTitles}
                         onSelect={handleEventTitleSelect}
                       />
                     </div>
                     <div>
                       <QuestionFilter
                         questions={getUniqueQuestions}
-                        selectedQuestions={selectedQuestion}
+                        selectedQuestions={filterStates.questions}
                         onSelect={handleQuestionSelect}
                       />
                     </div>
                     <div>
                       <TagFilter
                         tags={getUniqueTags}
-                        selectedTags={selectedTags}
+                        selectedTags={filterStates.tags}
                         onSelect={handleTagSelect}
                       />
                     </div>
                   </div>
                   <div>
-                    {isLoadingMarkets ? (
+                    {loadingStates.markets ? (
                       <div className="flex justify-center items-center h-64">
                         <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
                       </div>
@@ -729,11 +726,14 @@ const Detail = ({ traderId }: Props) => {
                       Date Range
                     </h2>
                     <DateRangeFilter
-                      startDate={startDate}
-                      endDate={endDate}
+                      startDate={filterStates.startDate}
+                      endDate={filterStates.endDate}
                       onSelect={(start, end) => {
-                        setStartDate(start);
-                        setEndDate(end);
+                        setFilterStates({
+                          ...filterStates,
+                          startDate: start,
+                          endDate: end
+                        });
                       }}
                     />
                   </div>
@@ -744,12 +744,15 @@ const Detail = ({ traderId }: Props) => {
                     <EventTitleFilter
                       eventTitles={getUniqueEventTitles}
                       selectedEventTitles={
-                        selectedHistoricalEventTitle
-                          ? [selectedHistoricalEventTitle]
+                        filterStates.historicalEventTitle
+                          ? [filterStates.historicalEventTitle]
                           : []
                       }
                       onSelect={(titles) =>
-                        setSelectedHistoricalEventTitle(titles[0] || null)
+                        setFilterStates({
+                          ...filterStates,
+                          historicalEventTitle: titles[0] || null
+                        })
                       }
                     />
                   </div>
@@ -758,7 +761,7 @@ const Detail = ({ traderId }: Props) => {
                 {/* PnL History Chart */}
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
                   <div className="col-span-2 mb-6">
-                    {isLoadingHistory ? (
+                    {loadingStates.history ? (
                       <div className="flex justify-center items-center h-64">
                         <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
                         <span className="text-gray-500 text-sm italic ml-1">
@@ -782,7 +785,7 @@ const Detail = ({ traderId }: Props) => {
                     Position History
                   </h2>
                   <div>
-                    {isLoadingHistory ? (
+                    {loadingStates.history ? (
                       <div className="flex justify-center items-center h-64">
                         <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
                       </div>

@@ -26,6 +26,8 @@ export default function TagPageClient({ params }: Props) {
     { id: 'overall_gain_usd', desc: true }
   ]);
 
+  const decodedTag = decodeURIComponent(params.tag);
+
   useEffect(() => {
     const fetchMarketStats = async () => {
       setIsLoadingStats(true);
@@ -82,9 +84,11 @@ export default function TagPageClient({ params }: Props) {
           <div className="px-4 py-2 sm:px-0">
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-6">
               <div className="col-span-1 sm:col-span-8">
-                <h1 className="text-4xl font-display text-white mb-2">
-                  {decodeURIComponent(params.tag)} Markets
-                </h1>
+                <div className="flex items-center gap-4">
+                  <h1 className="text-4xl font-display text-white mb-2">
+                    {decodedTag} Markets
+                  </h1>
+                </div>
                 <TagStats
                   marketStats={marketStats}
                   positions={positions}
@@ -109,7 +113,7 @@ export default function TagPageClient({ params }: Props) {
             <TagWinnersLosers
               positions={positions}
               isLoading={isLoadingPositions}
-              tag={decodeURIComponent(params.tag)}
+              tag={decodedTag}
             />
             <TagPositions
               positions={positions}

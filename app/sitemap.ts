@@ -31,7 +31,7 @@ async function getAllMarkets(): Promise<Market[]> {
       const sqlQuery = `
           SELECT 
             event_id,
-            created_at as timestamp
+            insert_time as timestamp
           FROM polymarket_events
           order by volume desc
       `;
@@ -67,7 +67,7 @@ async function getAllCreators(): Promise<Creator[]> {
       const sqlQuery = `
           SELECT 
             creator_name,
-            max(created_at) as timestamp
+            max(insert_time) as timestamp
           FROM polymarket_events
           group by 1
           order by 1 asc
@@ -101,14 +101,14 @@ async function getAllTags(): Promise<Tag[]> {
           WITH split_tags AS (
             SELECT 
               splitByChar(';', tags) as tag_array,
-              created_at
+              insert_time
             FROM polymarket_events
             WHERE tags != ''
           ),
           unnested_tags AS (
             SELECT 
               trim(tag) as tag_name,
-              created_at as timestamp
+              insert_time as timestamp
             FROM split_tags
             ARRAY JOIN tag_array as tag
             WHERE tag != ''

@@ -14,7 +14,6 @@ interface PriceData {
   latest_price: number;
   pct_change_1h: number;
   pct_change_24h: number;
-  enddate: string;
   tags: string[];
   icon: string;
 }
@@ -111,11 +110,16 @@ export const PricesColumns: ColumnDef<PriceData>[] = [
         </Button>
       );
     },
-    cell: ({ row }) => (
-      <div className={tableStyles.cell.right}>
-        ${formatPrice(row.original.latest_price)}
-      </div>
-    )
+    cell: ({ row }) => {
+      const price = row.original.latest_price;
+      return (
+        <div className={`${tableStyles.cell.right} tabular-nums`}>
+          {price < 1
+            ? (price * 100).toFixed(1) + '¢'
+            : '$' + formatPrice(price)}
+        </div>
+      );
+    }
   },
   {
     accessorKey: 'pct_change_1h',
@@ -135,7 +139,7 @@ export const PricesColumns: ColumnDef<PriceData>[] = [
       const color =
         change > 0 ? 'text-green-600' : change < 0 ? 'text-red-600' : '';
       return (
-        <div className={`${tableStyles.cell.right} ${color}`}>
+        <div className={`${tableStyles.cell.right} ${color} tabular-nums`}>
           {change > 0 ? '+' : ''}
           {formatPercentage(change)}%
         </div>
@@ -160,31 +164,9 @@ export const PricesColumns: ColumnDef<PriceData>[] = [
       const color =
         change > 0 ? 'text-green-600' : change < 0 ? 'text-red-600' : '';
       return (
-        <div className={`${tableStyles.cell.right} ${color}`}>
+        <div className={`${tableStyles.cell.right} ${color} tabular-nums`}>
           {change > 0 ? '+' : ''}
           {formatPercentage(change)}%
-        </div>
-      );
-    }
-  },
-  {
-    accessorKey: 'enddate',
-    header: ({ column }) => {
-      return (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={tableStyles.headerButton}
-        >
-          End Date
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const enddate = row.getValue('enddate') as string | null;
-      return (
-        <div className={tableStyles.cell.base}>
-          {enddate ? new Date(enddate).toLocaleDateString() : ''}
         </div>
       );
     }

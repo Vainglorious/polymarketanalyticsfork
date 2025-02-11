@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Allow: /markets/
+Allow: /traders/
 Allow: /tags/
 Allow: /creators/
 Allow: /tools/
