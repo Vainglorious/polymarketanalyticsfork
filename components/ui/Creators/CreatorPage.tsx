@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { SortingState } from '@tanstack/react-table';
+import { SortingState, OnChangeFn } from '@tanstack/react-table';
 import { MarketStats, Item } from '@/lib/utils';
 import { TagMarkets } from '@/components/ui/Tags/TagMarkets';
 import { TagPositions } from '@/components/ui/Tags/TagPositions';
@@ -15,67 +15,94 @@ type Props = {
 };
 
 export default function CreatorPageClient({ params }: Props) {
-  const [marketStats, setMarketStats] = useState<MarketStats[]>([]);
-  const [positions, setPositions] = useState<Item[]>([]);
-  const [isLoadingStats, setIsLoadingStats] = useState(true);
-  const [isLoadingPositions, setIsLoadingPositions] = useState(true);
-  const [marketsSorting, setMarketsSorting] = useState<SortingState>([
-    { id: 'volume', desc: true }
-  ]);
-  const [positionsSorting, setPositionsSorting] = useState<SortingState>([
-    { id: 'overall_gain_usd', desc: true }
-  ]);
+  // Group data-related states
+  const [dataStates, setDataStates] = useState({
+    marketStats: [] as MarketStats[],
+    positions: [] as Item[]
+  });
+
+  // Group loading states
+  const [loadingStates, setLoadingStates] = useState({
+    stats: true,
+    positions: true
+  });
+
+  // Group sorting states
+  const [sortingStates, setSortingStates] = useState({
+    markets: [{ id: 'volume', desc: true }] as SortingState,
+    positions: [{ id: 'overall_gain_usd', desc: true }] as SortingState
+  });
 
   const decodedCreator = decodeURIComponent(params.creator);
 
   useEffect(() => {
-    const fetchMarketStats = async () => {
-      setIsLoadingStats(true);
+    const fetchAllData = async () => {
+      setLoadingStates({
+        stats: true,
+        positions: true
+      });
+
       try {
-        const response = await fetch('/api/markets-dashboard', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ creator: decodedCreator })
-        });
-        if (!response.ok) {
-          throw new Error('Failed to fetch market stats');
+        // Fetch all data in parallel
+        const [marketStatsResponse, positionsResponse] = await Promise.all([
+          fetch('/api/markets-dashboard', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ creator: decodedCreator })
+          }),
+          fetch('/api/markets-positions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ creator: decodedCreator })
+          })
+        ]);
+
+        if (!marketStatsResponse.ok || !positionsResponse.ok) {
+          throw new Error('Failed to fetch data');
         }
-        const data = await response.json();
-        setMarketStats(data.data);
+
+        // Process all responses in parallel
+        const [marketStatsData, positionsData] = await Promise.all([
+          marketStatsResponse.json(),
+          positionsResponse.json()
+        ]);
+
+        // Update data states in a single call
+        setDataStates({
+          marketStats: marketStatsData.data || [],
+          positions: positionsData.data || []
+        });
       } catch (error) {
-        console.error('Error fetching market stats:', error);
+        console.error('Error fetching data:', error);
       } finally {
-        setIsLoadingStats(false);
+        setLoadingStates({
+          stats: false,
+          positions: false
+        });
       }
     };
 
-    const fetchPositions = async () => {
-      setIsLoadingPositions(true);
-      try {
-        const response = await fetch('/api/markets-positions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({ creator: decodedCreator })
-        });
-        if (!response.ok) {
-          throw new Error('Failed to fetch positions');
-        }
-        const data = await response.json();
-        setPositions(data.data);
-      } catch (error) {
-        console.error('Error fetching positions:', error);
-      } finally {
-        setIsLoadingPositions(false);
-      }
-    };
-
-    fetchMarketStats();
-    fetchPositions();
+    fetchAllData();
   }, [decodedCreator]);
+
+  const handleMarketsSortingChange: OnChangeFn<SortingState> = (updater) => {
+    setSortingStates((prev) => ({
+      ...prev,
+      markets: typeof updater === 'function' ? updater(prev.markets) : updater
+    }));
+  };
+
+  const handlePositionsSortingChange: OnChangeFn<SortingState> = (updater) => {
+    setSortingStates((prev) => ({
+      ...prev,
+      positions:
+        typeof updater === 'function' ? updater(prev.positions) : updater
+    }));
+  };
 
   return (
     <main>
@@ -90,10 +117,10 @@ export default function CreatorPageClient({ params }: Props) {
                   </h1>
                 </div>
                 <TagStats
-                  marketStats={marketStats}
-                  positions={positions}
-                  isLoadingStats={isLoadingStats}
-                  isLoadingPositions={isLoadingPositions}
+                  marketStats={dataStates.marketStats}
+                  positions={dataStates.positions}
+                  isLoadingStats={loadingStates.stats}
+                  isLoadingPositions={loadingStates.positions}
                 />
               </div>
             </div>
@@ -105,21 +132,21 @@ export default function CreatorPageClient({ params }: Props) {
         <div className="max-w-7xl mx-auto py-0 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0">
             <TagMarkets
-              marketStats={marketStats}
-              isLoadingStats={isLoadingStats}
-              marketsSorting={marketsSorting}
-              setMarketsSorting={setMarketsSorting}
+              marketStats={dataStates.marketStats}
+              isLoadingStats={loadingStates.stats}
+              marketsSorting={sortingStates.markets}
+              setMarketsSorting={handleMarketsSortingChange}
             />
             <TagWinnersLosers
-              positions={positions}
-              isLoading={isLoadingPositions}
+              positions={dataStates.positions}
+              isLoading={loadingStates.positions}
               tag={decodedCreator}
             />
             <TagPositions
-              positions={positions}
-              isLoadingPositions={isLoadingPositions}
-              positionsSorting={positionsSorting}
-              setPositionsSorting={setPositionsSorting}
+              positions={dataStates.positions}
+              isLoadingPositions={loadingStates.positions}
+              positionsSorting={sortingStates.positions}
+              setPositionsSorting={handlePositionsSortingChange}
             />
           </div>
         </div>
