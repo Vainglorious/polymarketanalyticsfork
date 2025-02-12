@@ -61,7 +61,7 @@ export function Home() {
               <span className="hidden sm:inline">•</span>
               <span>COMPLETE HISTORY</span>
               <span className="hidden sm:inline">•</span>
-              <span>UPDATED HOURLY</span>
+              <span>UPDATED EVERY 5 MINUTES</span>
             </div>
           </div>
 
