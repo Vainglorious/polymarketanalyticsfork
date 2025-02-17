@@ -23,7 +23,11 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
     cell: ({ row }) => {
       const rank = row.original.rank;
       const formatted = new Intl.NumberFormat('en-US').format(rank);
-      return <div className={tableStyles.cell.base}>{formatted}</div>;
+      return (
+        <div className={`${tableStyles.cell.base} tabular-nums`}>
+          {formatted}
+        </div>
+      );
     }
   },
   {
@@ -69,7 +73,11 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
     cell: ({ row }) => {
       const value = row.getValue('total_positions') as number;
       const formatted = new Intl.NumberFormat('en-US').format(value);
-      return <div className={tableStyles.cell.right}>{formatted}</div>;
+      return (
+        <div className={`${tableStyles.cell.right} tabular-nums`}>
+          {formatted}
+        </div>
+      );
     }
   },
   {
@@ -88,7 +96,11 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
     cell: ({ row }) => {
       const value = row.getValue('active_positions') as number;
       const formatted = new Intl.NumberFormat('en-US').format(value);
-      return <div className={tableStyles.cell.right}>{formatted}</div>;
+      return (
+        <div className={`${tableStyles.cell.right} tabular-nums`}>
+          {formatted}
+        </div>
+      );
     }
   },
   {
@@ -113,7 +125,16 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
         currency: 'USD',
         maximumFractionDigits: 0
       }).format(amount);
-      return <div className={tableStyles.cell.right}>{formatted}</div>;
+      return (
+        <div className="text-right flex justify-end">
+          <span
+            className={`${tableStyles.cell.right} tabular-nums flex justify-end w-full`}
+          >
+            <span className="mr-auto">$</span>
+            <span>{formatted.replace('$', '')}</span>
+          </span>
+        </div>
+      );
     },
     sortingFn: (rowA, rowB, columnId) => {
       const a = parseFloat(rowA.getValue(columnId));
@@ -142,8 +163,13 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
         maximumFractionDigits: 0
       }).format(amount);
       return (
-        <div className="text-right">
-          <span className={tableStyles.pnlBadge(amount)}>{formatted}</span>
+        <div className="text-right flex justify-end">
+          <span
+            className={`${tableStyles.pnlBadge(amount)} tabular-nums flex justify-end w-full`}
+          >
+            <span className="mr-auto">$</span>
+            <span>{formatted.replace('$', '')}</span>
+          </span>
         </div>
       );
     },

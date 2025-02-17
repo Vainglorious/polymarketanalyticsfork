@@ -56,6 +56,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       name: 'Polymarket Analytics',
       url: 'https://polymarketanalytics.com'
     },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Polymarket Analytics',
+      url: 'https://polymarketanalytics.com',
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://polymarketanalytics.com/apple-touch-icon.png',
+        width: 180,
+        height: 180
+      }
+    },
     image: {
       '@type': 'ImageObject',
       url: getURL('opengraph-image.jpeg'),

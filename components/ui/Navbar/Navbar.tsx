@@ -32,6 +32,32 @@ export default function Navbar() {
             </span>
           </div>
           <div className="flex items-center gap-4">
+            <nav className="hidden md:flex items-center space-x-6 mr-6">
+              <Link
+                href="/markets"
+                className="text-gray-600 hover:text-[#1652f0] font-medium"
+              >
+                Markets
+              </Link>
+              <Link
+                href="/traders"
+                className="text-gray-600 hover:text-[#1652f0] font-medium"
+              >
+                Traders
+              </Link>
+              <Link
+                href="/creators"
+                className="text-gray-600 hover:text-[#1652f0] font-medium"
+              >
+                Creators
+              </Link>
+              <Link
+                href="/tags"
+                className="text-gray-600 hover:text-[#1652f0] font-medium"
+              >
+                Tags
+              </Link>
+            </nav>
             <div className="hidden sm:block">
               <Search />
             </div>
@@ -55,6 +81,30 @@ export default function Navbar() {
             <div className="px-4 mb-4">
               <Search />
             </div>
+            <Link
+              href="/markets"
+              className="block px-4 py-2 text-base font-medium text-gray-600 hover:text-[#1652f0] hover:bg-gray-50"
+            >
+              Markets
+            </Link>
+            <Link
+              href="/traders"
+              className="block px-4 py-2 text-base font-medium text-gray-600 hover:text-[#1652f0] hover:bg-gray-50"
+            >
+              Traders
+            </Link>
+            <Link
+              href="/creators"
+              className="block px-4 py-2 text-base font-medium text-gray-600 hover:text-[#1652f0] hover:bg-gray-50"
+            >
+              Creators
+            </Link>
+            <Link
+              href="/tags"
+              className="block px-4 py-2 text-base font-medium text-gray-600 hover:text-[#1652f0] hover:bg-gray-50"
+            >
+              Tags
+            </Link>
           </div>
         </div>
       )}

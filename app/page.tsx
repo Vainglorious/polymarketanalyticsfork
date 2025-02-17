@@ -1,6 +1,6 @@
 import { Home } from '@/components/ui/Home/Home';
 import { Citations } from '@/components/ui/Citations';
-import { DashboardTabs } from '@/components/ui/Tabs/DashboardTabs';
+import { Dashboard as PricesDashboard } from '@/components/ui/Prices/Dashboard';
 import { Metadata } from 'next';
 import { getURL } from '@/utils/helpers';
 
@@ -70,7 +70,9 @@ export default function IndexPage() {
         <Citations />
       </div>
       <div className="bg-gray-100">
-        <DashboardTabs />
+        <div className="mt-4">
+          <PricesDashboard />
+        </div>
       </div>
     </main>
   );

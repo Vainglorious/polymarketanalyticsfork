@@ -53,11 +53,15 @@ export const CreatorColumns: ColumnDef<CreatorStats>[] = [
         </Button>
       );
     },
-    cell: ({ row }) => (
-      <div className={tableStyles.cell.right}>
-        {formatNumber(row.getValue('market_count'))}
-      </div>
-    )
+    cell: ({ row }) => {
+      const value = row.getValue('market_count') as number;
+      const formatted = new Intl.NumberFormat('en-US').format(value);
+      return (
+        <div className={`${tableStyles.cell.right} tabular-nums`}>
+          {formatted}
+        </div>
+      );
+    }
   },
   {
     accessorKey: 'total_volume',
@@ -74,10 +78,18 @@ export const CreatorColumns: ColumnDef<CreatorStats>[] = [
         </Button>
       );
     },
-    cell: ({ row }) => (
-      <div className={tableStyles.cell.right}>
-        ${formatNumber(row.getValue('total_volume'))}
-      </div>
-    )
+    cell: ({ row }) => {
+      const amount = row.getValue('total_volume') as number;
+      const formatted = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0
+      }).format(amount);
+      return (
+        <div className={`${tableStyles.cell.right} tabular-nums`}>
+          {formatted}
+        </div>
+      );
+    }
   }
 ];

@@ -151,6 +151,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1
     },
     {
+      url: getURL('markets'),
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 0.9
+    },
+    {
+      url: getURL('tags'),
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 0.9
+    },
+    {
+      url: getURL('creators'),
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 0.9
+    },
+    {
+      url: getURL('traders'),
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 0.9
+    },
+    {
       url: getURL('privacy'),
       lastModified: new Date(),
       changeFrequency: 'monthly',
@@ -177,7 +201,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: getURL(`creators/${encodeURIComponent(creator.creator_name)}`),
     lastModified: new Date(creator.timestamp),
     changeFrequency: 'weekly' as const,
-    priority: 0.8
+    priority: 0.7
   }));
 
   // Add tag URLs
@@ -185,7 +209,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: getURL(`tags/${encodeURIComponent(tag.tag_name)}`),
     lastModified: new Date(tag.timestamp),
     changeFrequency: 'weekly' as const,
-    priority: 0.7
+    priority: 0.8
   }));
 
   return [...routes, ...marketRoutes, ...creatorRoutes, ...tagRoutes];

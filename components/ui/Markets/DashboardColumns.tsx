@@ -147,11 +147,19 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
         </Button>
       );
     },
-    cell: ({ row }) => (
-      <div className={tableStyles.cell.right}>
-        ${formatNumber(Math.round(row.original.volume))}
-      </div>
-    ),
+    cell: ({ row }) => {
+      const amount = Math.round(row.original.volume);
+      const formatted = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0
+      }).format(amount);
+      return (
+        <div className={`${tableStyles.cell.right} tabular-nums`}>
+          {formatted}
+        </div>
+      );
+    },
     sortingFn: (rowA, rowB, columnId) => {
       const a = rowA.getValue(columnId) as number;
       const b = rowB.getValue(columnId) as number;
