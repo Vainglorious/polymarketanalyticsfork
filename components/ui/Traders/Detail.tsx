@@ -466,7 +466,12 @@ const Detail = ({ traderId }: Props) => {
                             {(
                               (totalGains / dataStates.polymarketPnL - 1) *
                               100
-                            ).toFixed(1)}
+                            ).toFixed(1) === '-0.0'
+                              ? '0.0'
+                              : (
+                                  (totalGains / dataStates.polymarketPnL - 1) *
+                                  100
+                                ).toFixed(1)}
                             % diff from Polymarket)
                           </span>
                         )}
@@ -517,7 +522,21 @@ const Detail = ({ traderId }: Props) => {
                                 dataStates.polymarketValue -
                                 1) *
                               100
-                            ).toFixed(1)}
+                            ).toFixed(1) === '-0.0'
+                              ? '0.0'
+                              : (
+                                  (filteredItems.reduce(
+                                    (sum, item) =>
+                                      sum +
+                                      (parseFloat(
+                                        (item.current_value ?? 0).toString()
+                                      ) || 0),
+                                    0
+                                  ) /
+                                    dataStates.polymarketValue -
+                                    1) *
+                                  100
+                                ).toFixed(1)}
                             % diff from Polymarket)
                           </span>
                         )}

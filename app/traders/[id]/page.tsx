@@ -8,21 +8,25 @@ type Props = {
 };
 
 async function getTraderName(traderId: string) {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/traders`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ trader_id: traderId }),
-    next: { revalidate: 3600 }
-  });
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_SITE_URL}/api/traders-dashboard`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ trader_id: traderId }),
+      next: { revalidate: 3600 }
+    }
+  );
 
   if (!res.ok) {
     return null;
   }
 
   const data = await res.json();
-  return data.trader_name || traderId;
+  const traderData = data.data[0];
+  return traderData?.trader_name || traderId;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
