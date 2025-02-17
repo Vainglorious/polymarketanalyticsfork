@@ -312,9 +312,9 @@ export function Detail({ eventId }: MarketDetailProps) {
                   )}
                   <div className="flex-1">
                     <div className="flex items-center gap-4">
-                      <h1 className="text-4xl font-display text-white">
-                        {eventStates.title}
-                      </h1>
+                      <h2 className="text-4xl font-display text-white">
+                        {eventStates.title || 'Market Details'}
+                      </h2>
                     </div>
                     <div className="flex items-center gap-2 mt-1">
                       <span

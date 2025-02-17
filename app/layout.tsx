@@ -7,6 +7,26 @@ import 'styles/main.css';
 import { Analytics } from '@vercel/analytics/react';
 import { getURL } from '@/utils/helpers';
 
+const organizationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Polymarket Analytics',
+  url: 'https://polymarketanalytics.com',
+  logo: {
+    '@type': 'ImageObject',
+    url: 'https://polymarketanalytics.com/apple-touch-icon.png',
+    width: 180,
+    height: 180
+  },
+  description:
+    'Comprehensive analytics and insights platform for Polymarket prediction markets',
+  sameAs: ['https://x.com/poly_data'],
+  address: {
+    '@type': 'PostalAddress',
+    addressCountry: 'US'
+  }
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://polymarketanalytics.com'),
   title: 'Polymarket Analytics | Prediction Market Data and Insights',
@@ -39,6 +59,9 @@ export const metadata: Metadata = {
     description:
       'Explore in-depth Polymarket data, interactive dashboards, and advanced analytics for prediction markets.',
     images: [getURL('opengraph-image.jpeg')]
+  },
+  alternates: {
+    canonical: getURL()
   },
   authors: [{ name: 'Primo Data', url: 'https://primodata.com' }],
   robots: 'index, follow'
@@ -79,6 +102,12 @@ export default async function RootLayout({ children }: PropsWithChildren) {
           sizes="180x180"
           href="/apple-touch-icon.png"
         />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationSchema)
+          }}
+        />
       </head>
       <body className="bg-gray-100">
         <Navbar />
@@ -87,7 +116,18 @@ export default async function RootLayout({ children }: PropsWithChildren) {
           className="min-h-[calc(90dvh-4rem)] md:min-h[calc(90dvh-5rem)] overflow-x-hidden"
         >
           {children}
-          {process.env.NODE_ENV === 'production' && <Analytics />}
+          {process.env.NODE_ENV === 'production' && (
+            <Analytics
+              beforeSend={(event) => {
+                // Check if the user agent contains Ahrefs
+                const userAgent = window.navigator.userAgent.toLowerCase();
+                if (userAgent.includes('ahref')) {
+                  return null; // Don't send the event
+                }
+                return event;
+              }}
+            />
+          )}
         </main>
         <Footer />
         <Suspense>

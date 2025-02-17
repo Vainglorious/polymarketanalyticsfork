@@ -30,18 +30,51 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = eventTitle
     ? `${eventTitle} | Polymarket Analytics`
     : 'Market Details | Polymarket Analytics';
+  const description = `Detailed analytics and trading data for ${eventTitle || 'Polymarket prediction market'} ${params.id}`;
   const canonicalUrl = getURL(`markets/${params.id}`);
+
+  const marketSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FinancialProduct',
+    name: eventTitle || `Market ${params.id}`,
+    description: description,
+    url: canonicalUrl,
+    provider: {
+      '@type': 'Organization',
+      name: 'Polymarket Analytics',
+      url: 'https://polymarketanalytics.com',
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://polymarketanalytics.com/apple-touch-icon.png',
+        width: 180,
+        height: 180
+      }
+    },
+    category: 'Prediction Market',
+    isPartOf: {
+      '@type': 'WebSite',
+      name: 'Polymarket Analytics',
+      url: 'https://polymarketanalytics.com'
+    },
+    image: {
+      '@type': 'ImageObject',
+      url: getURL('opengraph-image.jpeg'),
+      width: 1200,
+      height: 600
+    }
+  };
 
   return {
     title,
-    description: `Detailed analytics and trading data for ${eventTitle || 'Polymarket prediction market'} ${params.id}`,
+    description,
     alternates: {
       canonical: canonicalUrl
     },
     openGraph: {
       title,
-      description: `Detailed analytics and trading data for ${eventTitle || 'Polymarket prediction market'} ${params.id}`,
+      description,
       url: canonicalUrl,
+      type: 'website',
       images: [
         {
           url: getURL('opengraph-image.jpeg'),
@@ -50,13 +83,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
           alt: 'Polymarket Analytics Dashboard'
         }
       ]
+    },
+    other: {
+      'script:ld+json': JSON.stringify(marketSchema)
     }
   };
 }
 
-export default function MarketPage({ params }: Props) {
+export default async function MarketPage({ params }: Props) {
+  const eventTitle = await getEventTitle(params.id);
+
   return (
     <div>
+      <h1 className="sr-only">{eventTitle}</h1>
       <Suspense>
         <Detail eventId={params.id} />
       </Suspense>

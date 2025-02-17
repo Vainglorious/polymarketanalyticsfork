@@ -32,12 +32,59 @@ async function getTraderName(traderId: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const traderName = await getTraderName(params.id);
   const title = `${traderName} | Polymarket Analytics`;
+  const description = `Detailed trading history and performance analytics for Polymarket trader ${traderName}`;
+  const canonicalUrl = getURL(`traders/${params.id}`);
+
+  const traderSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: traderName,
+    description: description,
+    url: canonicalUrl,
+    memberOf: {
+      '@type': 'Organization',
+      name: 'Polymarket',
+      url: 'https://polymarket.com'
+    },
+    image: {
+      '@type': 'ImageObject',
+      url: getURL('opengraph-image.jpeg'),
+      width: 1200,
+      height: 600
+    },
+    mainEntityOfPage: {
+      '@type': 'ProfilePage',
+      '@id': canonicalUrl,
+      isPartOf: {
+        '@type': 'WebSite',
+        name: 'Polymarket Analytics',
+        url: 'https://polymarketanalytics.com'
+      }
+    }
+  };
 
   return {
     title,
-    description: `Detailed trading history and performance analytics for Polymarket trader ${traderName}`,
+    description,
     alternates: {
-      canonical: getURL(`traders/${params.id}`)
+      canonical: canonicalUrl
+    },
+    openGraph: {
+      title,
+      description,
+      url: canonicalUrl,
+      type: 'website',
+      images: [
+        {
+          url: getURL('opengraph-image.jpeg'),
+          width: 1200,
+          height: 600,
+          alt: 'Polymarket Analytics Dashboard'
+        }
+      ]
+    },
+    other: {
+      'script:ld+json': JSON.stringify(traderSchema)
     }
   };
 }

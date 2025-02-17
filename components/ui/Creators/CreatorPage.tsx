@@ -112,9 +112,9 @@ export default function CreatorPageClient({ params }: Props) {
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-6">
               <div className="col-span-1 sm:col-span-8">
                 <div className="flex items-center gap-4">
-                  <h1 className="text-4xl font-display text-white mb-2">
+                  <h2 className="text-4xl font-display text-white mb-2">
                     {decodedCreator}
-                  </h1>
+                  </h2>
                 </div>
                 <TagStats
                   marketStats={dataStates.marketStats}
