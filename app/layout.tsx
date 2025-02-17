@@ -116,18 +116,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
           className="min-h-[calc(90dvh-4rem)] md:min-h[calc(90dvh-5rem)] overflow-x-hidden"
         >
           {children}
-          {process.env.NODE_ENV === 'production' && (
-            <Analytics
-              beforeSend={(event) => {
-                // Check if the user agent contains Ahrefs
-                const userAgent = window.navigator.userAgent.toLowerCase();
-                if (userAgent.includes('ahref')) {
-                  return null; // Don't send the event
-                }
-                return event;
-              }}
-            />
-          )}
+          {process.env.NODE_ENV === 'production' && <Analytics />}
         </main>
         <Footer />
         <Suspense>
