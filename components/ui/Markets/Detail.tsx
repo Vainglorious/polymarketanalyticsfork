@@ -903,7 +903,7 @@ export function Detail({ eventId }: MarketDetailProps) {
             )}
             {loadingStates.markets ? (
               <div className="flex justify-center items-center h-64">
-                <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                {/* <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" /> */}
               </div>
             ) : (
               <>

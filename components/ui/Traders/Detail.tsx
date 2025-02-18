@@ -155,6 +155,7 @@ TabsContent.displayName = TabsPrimitive.Content.displayName;
 
 const Detail = ({ traderId }: Props) => {
   const searchParams = useSearchParams();
+  const [activeTab, setActiveTab] = useState<string>('current');
 
   // Memoize URL param parsing
   const initialEventTitles = useMemo(() => {
@@ -316,38 +317,99 @@ const Detail = ({ traderId }: Props) => {
     useTotalGainsLosses(filteredItems);
 
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchBasicData = async () => {
       if (!traderId) return;
 
       try {
-        setLoadingStates({
+        setLoadingStates((prev) => ({
+          ...prev,
           markets: true,
           pnl: true,
-          value: true,
-          history: true
+          value: true
+        }));
+
+        // Fetch basic trader data that's needed for both tabs
+        const [traderNameResponse, pnlResponse, valueResponse] =
+          await Promise.all([
+            fetch('/api/traders-dashboard', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ trader_id: traderId })
+            }),
+            fetch(`/api/polymarket-pnl?address=${traderId}`),
+            fetch(`/api/polymarket-value?address=${traderId}`)
+          ]);
+
+        const [traderInfoResponse, pnlData, valueData] = await Promise.all([
+          traderNameResponse.json(),
+          pnlResponse.json(),
+          valueResponse.json()
+        ]);
+
+        const traderInfo = traderInfoResponse.data?.[0] || {};
+        setSelectedTraderName(traderInfo.trader_name || traderId);
+        setTraderRank(traderInfo.rank || null);
+        setDataStates((prev) => ({
+          ...prev,
+          polymarketPnL: pnlData.amount,
+          polymarketValue: valueData.amount
+        }));
+      } catch (error) {
+        console.error('Error fetching basic data:', error);
+      } finally {
+        setLoadingStates((prev) => ({
+          ...prev,
+          pnl: false,
+          value: false
+        }));
+      }
+    };
+
+    fetchBasicData();
+  }, [traderId]);
+
+  useEffect(() => {
+    const fetchCurrentTabData = async () => {
+      if (!traderId || activeTab !== 'current') return;
+
+      try {
+        setLoadingStates((prev) => ({
+          ...prev,
+          markets: true
+        }));
+
+        const positionsResponse = await fetch('/api/traders-positions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ trader_id: traderId })
         });
 
-        // Fetch all data in parallel
-        const [
-          traderNameResponse,
-          positionsResponse,
-          pnlResponse,
-          valueResponse,
-          historyResponse,
-          positionHistoryResponse
-        ] = await Promise.all([
-          fetch('/api/traders-dashboard', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ trader_id: traderId })
-          }),
-          fetch('/api/traders-positions', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ trader_id: traderId })
-          }),
-          fetch(`/api/polymarket-pnl?address=${traderId}`),
-          fetch(`/api/polymarket-value?address=${traderId}`),
+        const positionsData = await positionsResponse.json();
+        setItems(positionsData.data || []);
+      } catch (error) {
+        console.error('Error fetching current positions:', error);
+      } finally {
+        setLoadingStates((prev) => ({
+          ...prev,
+          markets: false
+        }));
+      }
+    };
+
+    fetchCurrentTabData();
+  }, [traderId, activeTab]);
+
+  useEffect(() => {
+    const fetchHistoricalTabData = async () => {
+      if (!traderId || activeTab !== 'historical') return;
+
+      try {
+        setLoadingStates((prev) => ({
+          ...prev,
+          history: true
+        }));
+
+        const [historyResponse, positionHistoryResponse] = await Promise.all([
           fetch('/api/traders-pnl-history', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -366,47 +428,28 @@ const Detail = ({ traderId }: Props) => {
           })
         ]);
 
-        const [
-          traderInfoResponse,
-          positionsData,
-          pnlData,
-          valueData,
-          historyData,
-          positionHistoryData
-        ] = await Promise.all([
-          traderNameResponse.json(),
-          positionsResponse.json(),
-          pnlResponse.json(),
-          valueResponse.json(),
+        const [historyData, positionHistoryData] = await Promise.all([
           historyResponse.json(),
           positionHistoryResponse.json()
         ]);
 
-        const traderInfo = traderInfoResponse.data?.[0] || {};
-        setSelectedTraderName(traderInfo.trader_name || traderId);
-        setTraderRank(traderInfo.rank || null);
-        setItems(positionsData.data || []);
-        setDataStates({
-          ...dataStates,
-          polymarketPnL: pnlData.amount,
-          polymarketValue: valueData.amount,
+        setDataStates((prev) => ({
+          ...prev,
           pnlHistory: historyData.data || [],
           historyItems: positionHistoryData.data || []
-        });
+        }));
       } catch (error) {
-        console.error('Error fetching data:', error);
+        console.error('Error fetching historical data:', error);
       } finally {
-        setLoadingStates({
-          markets: false,
-          pnl: false,
-          value: false,
+        setLoadingStates((prev) => ({
+          ...prev,
           history: false
-        });
+        }));
       }
     };
 
-    fetchData();
-  }, [traderId, filterStates.historicalEventTitle]);
+    fetchHistoricalTabData();
+  }, [traderId, activeTab, filterStates.historicalEventTitle]);
 
   return (
     <main>
@@ -551,7 +594,11 @@ const Detail = ({ traderId }: Props) => {
       <div className="flex-grow bg-gray-100">
         <div className="max-w-7xl mx-auto py-0 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0">
-            <Tabs defaultValue="current" className="w-full">
+            <Tabs
+              defaultValue="current"
+              className="w-full"
+              onValueChange={(value) => setActiveTab(value)}
+            >
               <div className="flex justify-center mb-6">
                 <TabsList className="relative bg-white border border-gray-200">
                   <TabsTrigger value="current">Current Positions</TabsTrigger>

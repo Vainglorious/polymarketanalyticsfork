@@ -27,10 +27,15 @@ export const HistoryColumns: ColumnDef<HistoryItem>[] = [
       );
     },
     cell: ({ row }) => {
-      const date = new Date(row.getValue('dt'));
+      const date = new Date(row.getValue('dt') + 'T00:00:00Z');
       return (
         <div className={tableStyles.cell.base}>
-          {format(date, 'MMM d, yyyy')}
+          {date.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric',
+            timeZone: 'UTC'
+          })}
         </div>
       );
     }

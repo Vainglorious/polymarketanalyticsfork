@@ -40,7 +40,7 @@ export async function POST(request: Request) {
       FROM polymarket_trader_positions_pnl_timeseries_v(trader_id = '${lowercaseId}')
       where 1=1
       ${event_title ? 'and event_title = {event_title: String}' : ''}
-      qualify abs(day_change) >= 1
+      and abs(day_change) >= 1
     `;
 
     const result = await client.query({
