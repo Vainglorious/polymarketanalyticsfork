@@ -4,6 +4,14 @@ import { Button } from '@/components/ui/Button/Button';
 import { ArrowUpDown, StarIcon } from 'lucide-react';
 import { tableStyles } from '@/lib/table-styles';
 import React from 'react';
+import { usePrivy } from '@privy-io/react-auth';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 
 interface PriceData {
   event_id: string;
@@ -36,23 +44,54 @@ export const PricesColumns: ColumnDef<PriceData>[] = [
     header: '',
     cell: ({ row }) => {
       const [isFavorite, setIsFavorite] = React.useState(row.original.isFavorite || false);
+      const [showDialog, setShowDialog] = React.useState(false);
+      const { authenticated, login } = usePrivy();
       
       const handleFavoriteClick = () => {
+        if (!authenticated) {
+          setShowDialog(true);
+          return;
+        }
+        
         setIsFavorite(!isFavorite);
         // TODO: Add API Call here
       };
 
       return (
-        <button 
-          onClick={handleFavoriteClick}
-          className="p-1 hover:bg-gray-100 rounded-full"
-        >
-          {isFavorite ? (
-            <StarIcon className="h-5 w-5 text-yellow-400" />
-          ) : (
-            <StarIcon className="h-5 w-5 text-gray-300" />
-          )}
-        </button>
+        <>
+          <button 
+            onClick={handleFavoriteClick}
+            className="p-1 hover:bg-gray-100 rounded-full"
+          >
+            {isFavorite ? (
+              <StarIcon className="h-5 w-5 text-yellow-400" />
+            ) : (
+              <StarIcon className="h-5 w-5 text-gray-300" />
+            )}
+          </button>
+
+          <Dialog open={showDialog} onOpenChange={setShowDialog}>
+            <DialogContent className="sm:max-w-[425px] rounded-xl border-2 border-card-foreground/8">
+              <DialogHeader>
+                <DialogTitle>Wanna keep this Watchlist?</DialogTitle>
+                <DialogDescription>
+                  Just sign up in a few easy steps!
+                </DialogDescription>
+              </DialogHeader>
+              <div className="mt-4">
+                <Button 
+                  onClick={() => {
+                    setShowDialog(false);
+                    login();
+                  }} 
+                  className="w-full border-border text-card rounded-xl bg-primary hover:bg-primary/90"
+                >
+                  Create an account
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </>
       );
     }
   },

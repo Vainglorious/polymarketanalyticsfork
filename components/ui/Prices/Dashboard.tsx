@@ -19,7 +19,7 @@ interface PriceData {
   enddate: string;
   tags: string[];
   icon: string;
-  isFavorite?: boolean; // Added favorite state
+  isFavorite?: boolean;
 }
 
 const parseTags = (tags: any): string[] => {
