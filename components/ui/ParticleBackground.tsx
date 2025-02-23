@@ -16,7 +16,7 @@ export function ParticleBackground() {
     canvas.height = window.innerHeight
 
     const particles: Particle[] = []
-    const particleCount = 50
+    const particleCount = 200
 
     class Particle {
       x: number
@@ -31,7 +31,7 @@ export function ParticleBackground() {
         this.y = Math.random() * canvas.height
         this.x = Math.random() * canvas.width
         this.y = Math.random() * canvas.height
-        this.size = Math.random() * 2
+        this.size = Math.random() * 8
         this.speedX = Math.random() * 0.5 - 0.25
         this.speedY = Math.random() * 0.5 - 0.25
         this.opacity = Math.random() * 0.5

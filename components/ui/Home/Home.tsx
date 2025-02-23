@@ -140,7 +140,6 @@ export function Home() {
             <CardHeader>
               <CardTitle className="text-5xl font-bold text-center bg-gradient-to-b from-foreground to-foreground/80 bg-clip-text text-primary flex justify-center items-baseline gap-2">
                 <CountUpAnimation end={Number(stats.marketCount)} />
-                <span className="text-lg text-primary">↑</span>
               </CardTitle>
             </CardHeader>
             <CardContent className="text-center">

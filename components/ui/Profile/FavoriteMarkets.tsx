@@ -10,7 +10,6 @@ export interface FavoriteMarket {
   id: string;
   name: string;
   volume: number;
-  liquidity: number;
   startDate: string;
   endDate: string;
   status: 'active' | 'closed';
@@ -98,32 +97,6 @@ const FavoriteMarketColumns: ColumnDef<FavoriteMarket>[] = [
         style: 'currency',
         currency: 'USD'
       }).format(volume);
-      return (
-        <div className={`${tableStyles.cell.base} tabular-nums`}>
-          {formatted}
-        </div>
-      );
-    }
-  },
-  {
-    accessorKey: 'liquidity',
-    header: ({ column }) => {
-      return (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={tableStyles.headerButton}
-        >
-          Liquidity
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const liquidity = row.getValue('liquidity') as number;
-      const formatted = new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD'
-      }).format(liquidity);
       return (
         <div className={`${tableStyles.cell.base} tabular-nums`}>
           {formatted}
