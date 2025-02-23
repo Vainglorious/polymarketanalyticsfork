@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Bar, BarChart, XAxis, YAxis, Label } from 'recharts';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer } from '@/components/ui/Chart';
 import { Button } from '@/components/ui/Button/Button';
 import { Copy, Loader2, Check } from 'lucide-react';

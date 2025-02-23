@@ -1,85 +1,67 @@
+import { NewspaperIcon } from 'lucide-react';
 import React from 'react';
 
 export function Citations() {
   return (
-    <div className="flex-grow bg-gray-50 border-y border-white">
-      <div className="max-w-7xl mx-auto sm:px-6 lg:px-8">
-        <div className="px-4 py-4 sm:px-0">
-          {/* Updated mobile layout with tighter spacing and no text wrap */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-6">
-            <div className="w-full sm:w-auto">
-              <div className="flex items-center gap-4 whitespace-nowrap">
-                <span className="text-gray-500 text-sm font-medium">
-                  Cited by:
-                </span>
-                <div className="flex items-center gap-4">
-                  <a
-                    href="https://www.wsj.com/finance/trump-odds-polymarket-election-betting-whale-3d94bed3"
-                    className="hover:opacity-80 transition-opacity"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <img
-                      src="/WSJ_Logo.svg"
-                      className="h-5 w-auto"
-                      alt="Wall Street Journal"
-                    />
-                  </a>
-                  <a
-                    href="https://www.coindesk.com/markets/2024/11/06/polymarket-resolves-presidential-election-contract/"
-                    className="hover:opacity-80 transition-opacity"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <img
-                      src="/coindesk.png"
-                      className="h-6 w-auto"
-                      alt="CoinDesk"
-                    />
-                  </a>
-                </div>
-              </div>
-            </div>
 
-            <div className="w-full sm:w-auto mt-2 sm:mt-0">
-              <div className="flex items-center gap-4 whitespace-nowrap">
-                <span className="text-gray-500 text-sm font-medium">
-                  Powered by:
-                </span>
-                <a
-                  href="https://goldsky.com"
-                  className="flex items-center gap-2 hover:opacity-80 transition-opacity"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <img
-                    src="https://goldsky.com/images/favicon.svg"
-                    className="h-7 w-7"
-                    alt="Goldsky"
-                  />
-                  <span className="text-gray-500 text-lg font-medium">
-                    GOLDSKY
-                  </span>
-                </a>
-              </div>
-            </div>
-
-            <div className="w-full sm:w-auto mt-2 sm:mt-0">
-              <div className="flex items-center gap-4 whitespace-nowrap">
-                <span className="text-gray-500 text-sm font-medium">
-                  Supported by:
-                </span>
-                <a
-                  href="https://polymarket.com"
-                  className="flex items-center gap-2 hover:opacity-80 transition-opacity"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <img src="poly.png" className="h-10" alt="Polymarket" />
-                </a>
-              </div>
-            </div>
+    <div className="container py-8">
+      <div className="flex flex-col md:flex-row items-center justify-center gap-8 md:gap-16">
+        <div className="flex items-center gap-4">
+          <span className="text-sm text-muted-foreground">Cited by:</span>
+          <div className="flex items-center gap-6">
+            <a
+              href="https://www.wsj.com/finance/trump-odds-polymarket-election-betting-whale-3d94bed3"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-foreground/80 hover:text-foreground transition-colors"
+            >
+              <img src="/WSJ_Logo.svg" className="h-5 w-auto" alt="Wall Street Journal" />
+              <span className="sr-only">Wall Street Journal</span>
+            </a>
+            <a href="https://www.coindesk.com/markets/2024/11/06/polymarket-resolves-presidential-election-contract/" target="_blank" rel="noopener noreferrer" className="relative group">
+              <div className="absolute inset-0 bg-primary/10 blur-lg opacity-0 group-hover:opacity-100 transition-opacity" />
+              <img src="/coindesk.png" className="w-auto h-6 relative text-foreground/80 group-hover:text-foreground transition-colors" alt="CoinDesk" />
+              <span className="sr-only">CoinDesk</span>
+            </a>
           </div>
+        </div>
+
+        <div className="h-4 w-px bg-border/5 hidden md:block" />
+
+        <div className="flex items-center gap-4">
+          <span className="text-sm text-muted-foreground">Powered by:</span>
+          <a
+            href="https://goldsky.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="relative group flex items-center gap-2"
+          >
+            <img
+              src="https://goldsky.com/images/favicon.svg"
+              className="h-6 w-6"
+              alt="Goldsky"
+            />
+            <p className="font-mono text-xl font-bold uppercase text-black">Goldsky</p>
+          </a>
+        </div>
+
+        <div className="h-4 w-px bg-border/5 hidden md:block" />
+
+        <div className="flex items-center gap-4">
+          <span className="text-sm text-muted-foreground">Supported by:</span>
+          <a
+            href="https://polymarket.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="relative group flex items-center gap-2"
+          >
+            <div className="absolute inset-0 bg-primary/10 blur-lg opacity-0 group-hover:opacity-100 transition-opacity" />
+            <img
+              src="poly.png"
+              className="h-9 w-auto"
+              alt="polymarket"
+            />
+          </a>
         </div>
       </div>
     </div>

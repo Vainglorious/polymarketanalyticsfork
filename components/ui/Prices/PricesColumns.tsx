@@ -1,7 +1,7 @@
 import { ColumnDef } from '@tanstack/react-table';
 import { formatNumber } from '@/lib/utils';
 import { Button } from '@/components/ui/Button/Button';
-import { ArrowUpDown } from 'lucide-react';
+import { ArrowUpDown, StarIcon } from 'lucide-react';
 import { tableStyles } from '@/lib/table-styles';
 import React from 'react';
 
@@ -16,6 +16,7 @@ interface PriceData {
   pct_change_24h: number;
   tags: string[];
   icon: string;
+  isFavorite: boolean;
 }
 
 const formatPrice = (value: number): string => {
@@ -30,6 +31,31 @@ const formatPercentage = (value: number): string => {
 };
 
 export const PricesColumns: ColumnDef<PriceData>[] = [
+  {
+    id: 'favorite',
+    header: '',
+    cell: ({ row }) => {
+      const [isFavorite, setIsFavorite] = React.useState(row.original.isFavorite || false);
+      
+      const handleFavoriteClick = () => {
+        setIsFavorite(!isFavorite);
+        // TODO: Add API Call here
+      };
+
+      return (
+        <button 
+          onClick={handleFavoriteClick}
+          className="p-1 hover:bg-gray-100 rounded-full"
+        >
+          {isFavorite ? (
+            <StarIcon className="h-5 w-5 text-yellow-400" />
+          ) : (
+            <StarIcon className="h-5 w-5 text-gray-300" />
+          )}
+        </button>
+      );
+    }
+  },
   {
     accessorKey: 'market',
     header: ({ column }) => {
@@ -113,7 +139,7 @@ export const PricesColumns: ColumnDef<PriceData>[] = [
     cell: ({ row }) => {
       const price = row.original.latest_price;
       return (
-        <div className={`${tableStyles.cell.right} tabular-nums`}>
+        <div className={`${tableStyles.cell.base}`}>
           {price < 1
             ? (price * 100).toFixed(1) + '¢'
             : '$' + formatPrice(price)}
@@ -139,7 +165,7 @@ export const PricesColumns: ColumnDef<PriceData>[] = [
       const color =
         change > 0 ? 'text-green-600' : change < 0 ? 'text-red-600' : '';
       return (
-        <div className={`${tableStyles.cell.right} ${color} tabular-nums`}>
+        <div className={`${tableStyles.cell.base} ${color} tabular-nums`}>
           {change > 0 ? '+' : ''}
           {formatPercentage(change)}%
         </div>
@@ -164,7 +190,7 @@ export const PricesColumns: ColumnDef<PriceData>[] = [
       const color =
         change > 0 ? 'text-green-600' : change < 0 ? 'text-red-600' : '';
       return (
-        <div className={`${tableStyles.cell.right} ${color} tabular-nums`}>
+        <div className={`${tableStyles.cell.base} ${color} tabular-nums`}>
           {change > 0 ? '+' : ''}
           {formatPercentage(change)}%
         </div>

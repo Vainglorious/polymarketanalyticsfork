@@ -52,35 +52,35 @@ const CreatorFilter: React.FC<CreatorFilterProps> = ({
     <div className="relative w-full">
       <button
         onClick={() => setShowDropdown(!showDropdown)}
-        className="w-full p-2 border border-gray-200 text-sm text-gray-900 bg-white flex justify-between items-center hover:bg-gray-50 transition-colors"
+        className="w-full p-2 bg-card/50 border border-border rounded-xl text-sm text-foreground flex justify-between items-center hover:border-primary/50 transition-colors"
       >
         <span className="truncate">{getDisplayText()}</span>
         <div className="flex items-center gap-2">
           {selectedCreator && (
             <X
-              className="h-4 w-4 text-[#1652f0] hover:text-[#1652f0]/80 cursor-pointer"
+              className="h-4 w-4 text-primary hover:text-primary/80 cursor-pointer"
               onClick={handleClear}
             />
           )}
-          <ChevronsUpDown className="h-4 w-4 text-[#1652f0]" />
+          <ChevronsUpDown className="h-4 w-4 text-primary" />
         </div>
       </button>
       {showDropdown && (
         <div
           ref={dropdownRef}
-          className="absolute z-10 w-full mt-1 bg-white border border-gray-200 shadow-lg max-h-60 overflow-y-auto"
+          className="absolute z-10 w-full mt-1 bg-popover border border-border/5 rounded-xl shadow-lg max-h-60 overflow-y-auto"
         >
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`Search ${label.toLowerCase()}s...`}
-            className="w-full p-2 border-b border-gray-200 text-sm text-gray-900 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#1652f0]"
+            className="w-full p-2 border-b border-border/5 text-sm text-foreground bg-popover placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
           />
           {filteredCreators.map((creator, index) => (
             <div
               key={index}
-              className="p-2 hover:bg-gray-50 cursor-pointer text-sm text-gray-900 flex justify-between items-center"
+              className="p-2 hover:bg-muted cursor-pointer text-sm text-foreground flex justify-between items-center"
               onClick={() => {
                 onSelect(creator === 'All' ? null : creator);
                 setShowDropdown(false);
@@ -88,12 +88,12 @@ const CreatorFilter: React.FC<CreatorFilterProps> = ({
             >
               <span>{creator}</span>
               {creator === (selectedCreator || 'All') && (
-                <Check className="h-4 w-4 text-[#1652f0]" />
+                <Check className="h-4 w-4 text-primary" />
               )}
             </div>
           ))}
           {filteredCreators.length === 0 && (
-            <div className="p-2 text-sm text-gray-500">
+            <div className="p-2 text-sm text-muted-foreground">
               No matching {label.toLowerCase()}s
             </div>
           )}

@@ -28,13 +28,13 @@ import {
   SelectValue
 } from '@/components/ui/Select';
 import { Button } from '@/components/ui/Button/Button';
+import { motion } from "framer-motion";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
   sorting?: SortingState;
   onSortingChange?: OnChangeFn<SortingState>;
-  tableType?: string;
 }
 
 export function DataTable<TData, TValue>({
@@ -42,7 +42,6 @@ export function DataTable<TData, TValue>({
   data,
   sorting,
   onSortingChange,
-  tableType
 }: DataTableProps<TData, TValue>) {
   const table = useReactTable({
     data,
@@ -62,85 +61,69 @@ export function DataTable<TData, TValue>({
   });
 
   return (
-    <div>
-      <div className="border border-gray-200 bg-white">
-        <Table>
-          <TableHeader className="bg-gray-50 border-b border-gray-200">
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow
-                key={headerGroup.id}
-                className="border-b border-gray-200"
+    <div className="rounded-xl overflow-hidden w-full max-w-[95vw]">
+      <Table className="border-b-2 border-card-foreground/8">
+        <TableHeader>
+          {table.getHeaderGroups().map((headerGroup) => (
+            <TableRow key={headerGroup.id} className="hover:bg-muted/10 dark:hover:bg-muted/20 border-b-2 border-card-foreground/10">
+              {headerGroup.headers.map((header) => {
+                return (
+                  <TableHead
+                    key={header.id}
+                    className="font-bold h-12 px-6 text-left"
+                  >
+                    <div className="flex items-center h-full whitespace-nowrap">
+                      {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                    </div>
+                  </TableHead>
+                )
+              })}
+            </TableRow>
+          ))}
+        </TableHeader>
+        <TableBody>
+          {table.getRowModel().rows?.length ? (
+            table.getRowModel().rows.map((row, i) => (
+              <motion.tr
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.05 }}
+                key={row.id}
+                data-state={row.getIsSelected() && "selected"}
+                className="hover:bg-muted dark:hover:bg-muted border-b-2 border-card-foreground/8"
               >
-                {headerGroup.headers.map((header) => {
-                  return (
-                    <TableHead
-                      key={header.id}
-                      className="bg-gray-50 py-3 text-[#1652f0] font-semibold"
-                    >
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
-                    </TableHead>
-                  );
-                })}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && 'selected'}
-                  className="border-b border-gray-200"
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="py-2 text-gray-900">
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="h-24 text-center text-gray-500"
-                >
-                  No results.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
-      <div className="flex items-center justify-between space-x-2 py-4">
-        <div className="flex items-center space-x-2">
-          <p className="text-sm font-medium text-gray-700">Rows per page</p>
-          <Select
-            value={`${table.getState().pagination.pageSize}`}
-            onValueChange={(value) => {
-              table.setPageSize(Number(value));
-            }}
-          >
-            <SelectTrigger className="h-8 w-[70px] border-gray-200 text-[#1652f0] bg-white rounded-none focus:ring-[#1652f0] focus:ring-1 focus-visible:ring-[#1652f0] [&>*]:text-[#1652f0] [&_svg]:text-[#1652f0]">
+                {row.getVisibleCells().map((cell) => (
+                  <TableCell
+                    key={cell.id}
+                    className="text-foreground/80 dark:text-foreground/90 group-hover:text-foreground transition-colors h-12 px-6"
+                  >
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </TableCell>
+                ))}
+              </motion.tr>
+            ))
+          ) : (
+            <TableRow>
+              <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
+                No results.
+              </TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
+      <div className="flex items-center justify-between space-x-2 py-4 px-4 border-t border-muted/20">
+        <div className="flex items-center space-x-2 px-4">
+          <p className="text-sm font-medium text-muted-foreground">Rows per page</p>
+          <Select>
+            <SelectTrigger className="h-8 w-[70px] border-border rounded-xl text-muted-foreground bg-background hover:bg-muted dark:hover:bg-muted">
               <SelectValue placeholder={table.getState().pagination.pageSize} />
             </SelectTrigger>
-            <SelectContent
-              side="top"
-              className="bg-white border-gray-200 rounded-none [&_svg]:text-[#1652f0] [&_.select-item]:text-[#1652f0]"
-            >
+            <SelectContent className="bg-card border-muted">
               {[10, 50, 100].map((pageSize) => (
                 <SelectItem
                   key={pageSize}
                   value={`${pageSize}`}
-                  className="select-item cursor-pointer text-[#1652f0] hover:bg-gray-100 data-[highlighted]:bg-gray-100 data-[state=checked]:[&_svg]:text-[#1652f0]"
+                  className="text-muted-foreground hover:bg-muted/10 dark:hover:bg-muted/20"
                 >
                   {pageSize}
                 </SelectItem>
@@ -148,20 +131,20 @@ export function DataTable<TData, TValue>({
             </SelectContent>
           </Select>
         </div>
+        <div className="flex items-center justify-center text-sm font-medium text-muted-foreground">
+          Page{' '}
+          {new Intl.NumberFormat('en-US').format(
+            table.getState().pagination.pageIndex + 1
+          )}{' '}
+          of {new Intl.NumberFormat('en-US').format(table.getPageCount())}
+        </div>
         <div className="flex items-center space-x-2">
-          <div className="flex w-[180px] items-center justify-center text-sm font-medium text-gray-700">
-            Page{' '}
-            {new Intl.NumberFormat('en-US').format(
-              table.getState().pagination.pageIndex + 1
-            )}{' '}
-            of {new Intl.NumberFormat('en-US').format(table.getPageCount())}
-          </div>
           <Button
             variant="outline"
             size="sm"
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage()}
-            className="border-gray-200 text-gray-900 bg-white hover:bg-gray-50 disabled:opacity-50 rounded-none"
+            className="border-border text-muted-foreground rounded-xl bg-card-foreground/10 hover:bg-muted/10 dark:hover:bg-muted/20"
           >
             Previous
           </Button>
@@ -170,7 +153,7 @@ export function DataTable<TData, TValue>({
             size="sm"
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage()}
-            className="border-gray-200 text-gray-900 bg-white hover:bg-gray-50 disabled:opacity-50 rounded-none"
+            className="border-borer text-muted-foreground rounded-xl bg-card-foreground/20 hover:bg-muted/10 dark:hover:bg-muted/20"
           >
             Next
           </Button>
