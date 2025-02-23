@@ -1,18 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createClient } from '@clickhouse/client';
-
-const clickhouseUrl = process.env.CLICKHOUSE_URL
-  ? process.env.CLICKHOUSE_URL
-  : (() => {
-      throw new Error('CLICKHOUSE_URL is not defined');
-    })();
-
-const client = createClient({
-  url: clickhouseUrl,
-  username: process.env.CLICKHOUSE_USER,
-  password: process.env.CLICKHOUSE_PASSWORD,
-  database: process.env.CLICKHOUSE_DB
-});
+import { clickhouseClient } from "@/lib/clickhouse";
 
 interface PnLDataPoint {
   dt: string;
@@ -36,7 +23,7 @@ export async function POST(request: Request) {
       order by 1 asc
     `;
 
-    const result = await client.query({
+    const result = await clickhouseClient.query({
       query,
       query_params: {
         event_title: event_title || ''

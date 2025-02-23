@@ -6,7 +6,6 @@ import { CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { TrendingUp, BarChart3, Users } from 'lucide-react';
 import CountUpAnimation from '@/components/ui/CountUpAnimation';
 import { ParticleBackground } from '@/components/ui/ParticleBackground';
-import { BorderTrail } from '../border-trail';
 import { TextEffect } from '../text-effect';
 import { TextLoop } from '@/components/ui/text-loop';
 
@@ -67,20 +66,26 @@ export function Home() {
                   y: 20,
                   rotateX: 90,
                   opacity: 0,
-                  filter: 'blur(4px)',
-                  willChange: 'transform',
+                  filter: 'blur(8px)',
+                  willChange: 'transform, opacity, filter',
                 },
                 animate: {
                   y: 0,
                   rotateX: 0,
                   opacity: 1,
                   filter: 'blur(0px)',
+                  transition: {
+                    filter: { duration: 0.2 }
+                  }
                 },
                 exit: {
                   y: -20,
                   rotateX: -90,
                   opacity: 0,
-                  filter: 'blur(4px)',
+                  filter: 'blur(8px)',
+                  transition: {
+                    filter: { duration: 0.1 }
+                  }
                 },
               }}
             >
@@ -91,7 +96,7 @@ export function Home() {
 
           <div className="flex justify-center gap-6 text-sm font-medium text-muted">
             <span className="flex items-center gap-2">
-            <TextEffect preset='fade-in-blur' speedReveal={0.9} speedSegment={0.3} asChild>
+            <TextEffect preset='fade-in-blur' speedReveal={0.9} speedSegment={0.3}>
               <TrendingUp className="h-4 w-4 text-muted" />
             </TextEffect>
             <TextEffect preset='fade-in-blur' speedReveal={1.1} speedSegment={0.3}>

@@ -1,6 +1,6 @@
 import { MetadataRoute } from 'next';
 import { getURL } from '@/utils/helpers';
-import { createClient } from '@clickhouse/client';
+import { clickhouseClient } from "@/lib/clickhouse";
 
 interface Market {
   event_id: string;
@@ -21,13 +21,6 @@ async function getAllMarkets(): Promise<Market[]> {
   // During build time, use direct database connection
   if (process.env.CLICKHOUSE_URL) {
     try {
-      const client = createClient({
-        url: process.env.CLICKHOUSE_URL,
-        username: process.env.CLICKHOUSE_USER,
-        password: process.env.CLICKHOUSE_PASSWORD,
-        database: process.env.CLICKHOUSE_DB
-      });
-
       const sqlQuery = `
           SELECT 
             event_id,
@@ -36,7 +29,7 @@ async function getAllMarkets(): Promise<Market[]> {
           order by volume desc
       `;
 
-      const result = await client.query({
+      const result = await clickhouseClient.query({
         query: sqlQuery,
         format: 'JSONEachRow'
       });
@@ -57,13 +50,6 @@ async function getAllMarkets(): Promise<Market[]> {
 async function getAllCreators(): Promise<Creator[]> {
   if (process.env.CLICKHOUSE_URL) {
     try {
-      const client = createClient({
-        url: process.env.CLICKHOUSE_URL,
-        username: process.env.CLICKHOUSE_USER,
-        password: process.env.CLICKHOUSE_PASSWORD,
-        database: process.env.CLICKHOUSE_DB
-      });
-
       const sqlQuery = `
           SELECT 
             creator_name,
@@ -73,7 +59,7 @@ async function getAllCreators(): Promise<Creator[]> {
           order by 1 asc
       `;
 
-      const result = await client.query({
+      const result = await clickhouseClient.query({
         query: sqlQuery,
         format: 'JSONEachRow'
       });
@@ -90,13 +76,6 @@ async function getAllCreators(): Promise<Creator[]> {
 async function getAllTags(): Promise<Tag[]> {
   if (process.env.CLICKHOUSE_URL) {
     try {
-      const client = createClient({
-        url: process.env.CLICKHOUSE_URL,
-        username: process.env.CLICKHOUSE_USER,
-        password: process.env.CLICKHOUSE_PASSWORD,
-        database: process.env.CLICKHOUSE_DB
-      });
-
       const sqlQuery = `
           WITH split_tags AS (
             SELECT 
@@ -121,7 +100,7 @@ async function getAllTags(): Promise<Tag[]> {
           ORDER BY tag_name ASC
       `;
 
-      const result = await client.query({
+      const result = await clickhouseClient.query({
         query: sqlQuery,
         format: 'JSONEachRow'
       });

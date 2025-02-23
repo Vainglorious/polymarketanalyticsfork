@@ -1,17 +1,21 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { MenuIcon } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
 import { Search } from '@/components/ui/Search/Search';
 import { usePrivy } from '@privy-io/react-auth';
 
 
 export default function Navbar() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { login, logout, authenticated } = usePrivy();
+  const { login, logout, authenticated, user } = usePrivy();
+
+  React.useEffect(() => {
+    if (authenticated && user) {
+      console.log("User object:", user);
+    }
+  }, [authenticated, user]);
 
   return (
     <header className="sticky top-0 z-50 backdrop-blur-xl bg-background/80 border-b border-border/5">

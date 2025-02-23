@@ -1,17 +1,4 @@
-import { createClient } from '@clickhouse/client';
-
-const clickhouseUrl = process.env.CLICKHOUSE_URL
-  ? process.env.CLICKHOUSE_URL
-  : (() => {
-      throw new Error('CLICKHOUSE_URL is not defined');
-    })();
-
-const client = createClient({
-  url: clickhouseUrl,
-  username: process.env.CLICKHOUSE_USER,
-  password: process.env.CLICKHOUSE_PASSWORD,
-  database: process.env.CLICKHOUSE_DB
-});
+import { clickhouseClient } from "@/lib/clickhouse";
 
 // Add interface at the top
 interface TraderPosition {
@@ -42,7 +29,7 @@ export async function POST(request: Request) {
       WHERE lower(trader_id) = lower('${trader_id}')
     `;
 
-    const result = await client.query({
+    const result = await clickhouseClient.query({
       query: sqlQuery,
       format: 'JSONEachRow'
     });

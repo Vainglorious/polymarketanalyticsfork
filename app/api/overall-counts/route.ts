@@ -1,24 +1,11 @@
-import { createClient } from '@clickhouse/client';
 import { NextResponse } from 'next/server';
-
-const clickhouseUrl = process.env.CLICKHOUSE_URL
-  ? process.env.CLICKHOUSE_URL
-  : (() => {
-      throw new Error('CLICKHOUSE_URL is not defined');
-    })();
-
-const client = createClient({
-  url: clickhouseUrl,
-  username: process.env.CLICKHOUSE_USER,
-  password: process.env.CLICKHOUSE_PASSWORD,
-  database: process.env.CLICKHOUSE_DB
-});
+import { clickhouseClient } from "@/lib/clickhouse";
 
 export const revalidate = 3600; // Cache for 1 hour
 
 export async function GET() {
   try {
-    const result = await client.query({
+    const result = await clickhouseClient.query({
       query: `
       SELECT count(distinct trader_id) trader_ct, count(distinct event_id) event_ct
       FROM polymarket_trader_positions_pnl_latest

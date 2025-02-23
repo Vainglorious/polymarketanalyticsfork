@@ -1,17 +1,5 @@
-import { createClient } from '@clickhouse/client';
-
-const clickhouseUrl = process.env.CLICKHOUSE_URL
-  ? process.env.CLICKHOUSE_URL
-  : (() => {
-      throw new Error('CLICKHOUSE_URL is not defined');
-    })();
-
-const client = createClient({
-  url: clickhouseUrl,
-  username: process.env.CLICKHOUSE_USER,
-  password: process.env.CLICKHOUSE_PASSWORD,
-  database: process.env.CLICKHOUSE_DB
-});
+import { NextResponse } from 'next/server';
+import { clickhouseClient } from "@/lib/clickhouse";
 
 export async function POST(request: Request) {
   try {
@@ -48,17 +36,17 @@ export async function POST(request: Request) {
       LIMIT 1000
     `;
 
-    const result = await client.query({
+    const result = await clickhouseClient.query({
       query,
       format: 'JSONEachRow'
     });
 
     const trader_pnl_data = await result.json();
 
-    return Response.json({ data: trader_pnl_data });
+    return NextResponse.json({ data: trader_pnl_data });
   } catch (error) {
     console.error('Error running query:', error);
-    return Response.json(
+    return NextResponse.json(
       { error: 'An error occurred while fetching data' },
       { status: 500 }
     );
