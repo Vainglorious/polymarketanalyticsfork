@@ -1,141 +1,82 @@
 'use client';
 
-import { ColumnDef } from '@tanstack/react-table';
-import { ArrowUpDown } from 'lucide-react';
-import { Button } from '@/components/ui/Button/Button';
-import { tableStyles } from '@/lib/table-styles';
 import { DataTable } from '@/components/ui/Charts/DataTable';
+import { DashboardColumns } from '../Markets/DashboardColumns';
+import { useMarketData } from '@/context/MarketDataContext';
+import { Loader2 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { usePrivy } from '@privy-io/react-auth';
+import { toast } from '@/components/ui/Toasts/use-toast';
 
-export interface FavoriteMarket {
-  id: string;
-  name: string;
-  volume: number;
-  startDate: string;
-  endDate: string;
-  status: 'active' | 'closed';
-  tags: string[];
-}
+export default function FavoritesMarkets() {
+  const { marketData, isLoading, updateFavorite } = useMarketData();
+  const { user } = usePrivy();
+  const [localFavorites, setLocalFavorites] = useState(marketData.filter(m => m.isFavorite));
 
-const FavoriteMarketColumns: ColumnDef<FavoriteMarket>[] = [
-  {
-    accessorKey: 'name',
-    header: ({ column }) => {
-      return (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={tableStyles.headerButton}
-        >
-          Market
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
+  // Update local state when context data changes
+  useEffect(() => {
+    setLocalFavorites(marketData.filter(m => m.isFavorite));
+  }, [marketData]);
+
+  const handleFavoriteUpdate = async (eventId: string, isFavorite: boolean, row: any) => {
+    try {
+      if (!user?.id) {
+        toast({ title: 'Authentication Required', description: 'Please sign in to update favorites', variant: 'destructive' });
+        return;
+      }
+
+      // Optimistic update
+      setLocalFavorites(prev => 
+        isFavorite 
+          ? [...prev, { ...marketData.find(m => m.event_id === eventId), isFavorite: true }]
+          : prev.filter(m => m.event_id !== eventId)
       );
-    },
-    cell: ({ row }) => {
-      const marketId = row.original.id;
-      const marketName = row.original.name;
-      return (
-        <a href={`/markets/${marketId}`} className={tableStyles.cell.link}>
-          {marketName}
-        </a>
-      );
+
+      await updateFavorite({
+        marketId: eventId,
+        isFavorite
+      });
+
+      // toast({
+      //   title: isFavorite ? 'Added to favorites' : 'Removed from favorites',
+      //   description: row.original.title,
+      //   variant: 'default',
+      //   duration: 3000
+      // });
+
+    } catch (error) {
+      console.error('Error updating favorite:', error);
+      // Revert on error
+      setLocalFavorites(marketData.filter(m => m.isFavorite));
+      toast({ 
+        title: 'Update Failed', 
+        description: 'Could not update favorite status', 
+        variant: 'destructive',
+        duration: 3000
+      });
     }
-  },
-  {
-    accessorKey: 'startDate',
-    header: 'Start Date',
-    cell: ({ row }) => {
-      const date = new Date(row.getValue('startDate'));
-      return (
-        <div className={tableStyles.cell.base}>
-          {date.toLocaleDateString()}
-        </div>
-      );
-    }
-  },
-  {
-    accessorKey: 'endDate',
-    header: 'End Date',
-    cell: ({ row }) => {
-      const date = new Date(row.getValue('endDate'));
-      return (
-        <div className={tableStyles.cell.base}>
-          {date.toLocaleDateString()}
-        </div>
-      );
-    }
-  },
-  {
-    accessorKey: 'status',
-    header: 'Status',
-    cell: ({ row }) => {
-      const status = row.getValue('status');
-      return (
-        <div className={`${tableStyles.cell.base} ${
-          status === 'active' ? 'text-green-600' : 'text-red-600'
-        }`}>
-          {status as string}
-        </div>
-      );
-    }
-  },
-  {
-    accessorKey: 'volume',
-    header: ({ column }) => {
-      return (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={tableStyles.headerButton}
-        >
-          Volume
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const volume = row.getValue('volume') as number;
-      const formatted = new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD'
-      }).format(volume);
-      return (
-        <div className={`${tableStyles.cell.base} tabular-nums`}>
-          {formatted}
-        </div>
-      );
-    }
-  },
-  {
-    accessorKey: 'tags',
-    header: 'Tags',
-    cell: ({ row }) => {
-      const tags = row.getValue('tags') as string[];
-      return (
-        <div className={tableStyles.cell.base}>
-          {tags.slice(0, 3).map((tag, index) => (
-            <span
-              key={index}
-              className="bg-gray-100 text-gray-800 text-xs font-medium mr-1 px-2.5 py-0.5 rounded"
-            >
-              {tag}
-            </span>
-          ))}
-          {tags.length > 3 && (
-            <span className="text-gray-500 text-xs">+{tags.length - 3}</span>
-          )}
-        </div>
-      );
-    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+      </div>
+    );
   }
-];
 
-export default function FavoriteMarkets({ markets }: { markets: FavoriteMarket[] }) {
   return (
-    <div>
-      <h2 className="text-2xl font-bold mb-4">Favorite Markets</h2>
-      <DataTable
-        columns={FavoriteMarketColumns}
-        data={markets}
-      />
+    <div className="p-6 rounded-lg">
+      {localFavorites.length > 0 ? (
+        <DataTable
+          columns={DashboardColumns(handleFavoriteUpdate)}
+          data={localFavorites}
+          sorting={[]}
+          onSortingChange={() => {}}
+        />
+      ) : (
+        <p className="text-gray-500">You haven't favorited any markets yet.</p>
+      )}
     </div>
   );
 } 

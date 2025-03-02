@@ -11,12 +11,6 @@ import { usePrivy } from '@privy-io/react-auth';
 export default function Navbar() {
   const { login, logout, authenticated, user } = usePrivy();
 
-  React.useEffect(() => {
-    if (authenticated && user) {
-      console.log("User object:", user);
-    }
-  }, [authenticated, user]);
-
   return (
     <header className="sticky top-0 z-50 backdrop-blur-xl bg-background/80 border-b border-border/5">
       <div className="container flex h-16 items-center justify-between">

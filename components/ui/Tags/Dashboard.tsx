@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { SortingState } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { Loader2 } from 'lucide-react';
 import { DashboardColumns } from './DashboardColumns';
 import CategoryFilter from '@/components/ui/Filters/CategoryFilter';
-import { MarketStats } from '@/lib/utils';
+import { useMarketData } from '@/context/MarketDataContext';
 
 interface TagStats {
   tag: string;
@@ -15,41 +15,15 @@ interface TagStats {
 }
 
 export function Dashboard() {
-  const [marketStats, setMarketStats] = useState<MarketStats[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { marketData, isLoading } = useMarketData();
   const [sorting, setSorting] = useState<SortingState>([
     { id: 'total_volume', desc: true }
   ]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
-  useEffect(() => {
-    const fetchMarketStats = async () => {
-      setIsLoading(true);
-      try {
-        const response = await fetch('/api/markets-dashboard', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        });
-        if (!response.ok) {
-          throw new Error('Failed to fetch market stats');
-        }
-        const data = await response.json();
-        setMarketStats(data.data);
-      } catch (error) {
-        console.error('Error fetching market stats:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchMarketStats();
-  }, []);
-
   // Process market stats to get tag stats
   const tagStats = React.useMemo(() => {
-    const statsByTag = marketStats.reduce(
+    const statsByTag = marketData.reduce(
       (acc, market) => {
         market.tags?.forEach((tag) => {
           if (!tag || tag === 'All') return;
@@ -72,7 +46,7 @@ export function Dashboard() {
     );
 
     return Object.values(statsByTag);
-  }, [marketStats]);
+  }, [marketData]);
 
   const allTags = React.useMemo(() => {
     return tagStats.map((stat) => stat.tag).sort();

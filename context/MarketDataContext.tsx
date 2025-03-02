@@ -1,0 +1,195 @@
+'use client';
+
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { usePrivy } from '@privy-io/react-auth';
+import { MarketStats, PriceData } from '@/utils/types';
+import { toast } from '@/components/ui/Toasts/use-toast';
+
+export function useMarketData() {
+  const { user } = usePrivy();
+  const queryClient = useQueryClient();
+
+  const { mutateAsync: updateFavorite, isPending: isUpdatingFavorite } = useMutation({
+    mutationFn: async ({ marketId, priceId, isFavorite }: { 
+      marketId?: string, 
+      priceId?: string, 
+      isFavorite: boolean 
+    }) => {
+      const endpoint = marketId ? '/api/favorites/markets' : '/api/favorites/prices';
+      const id = marketId || priceId;
+      
+      const response = await fetch(endpoint, {
+        method: isFavorite ? 'POST' : 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: user?.id,
+          [marketId ? 'marketId' : 'priceId']: id
+        })
+      });
+      if (!response.ok) throw new Error('Failed to update favorite');
+      return response.json();
+    },
+    onMutate: async (variables) => {
+      // Cancel any outgoing refetches
+      await queryClient.cancelQueries({ queryKey: ['marketData', user?.id] });
+      await queryClient.cancelQueries({ queryKey: ['priceData', user?.id] });
+
+      // Snapshot the previous value
+      const previousMarkets = queryClient.getQueryData<MarketStats[]>(['marketData', user?.id]);
+      const previousPrices = queryClient.getQueryData<PriceData[]>(['priceData', user?.id]);
+
+      // Optimistically update the data
+      if (variables.marketId && previousMarkets) {
+        queryClient.setQueryData<MarketStats[]>(['marketData', user?.id], (old) => 
+          old?.map(market => 
+            market.event_id === variables.marketId 
+              ? { ...market, isFavorite: variables.isFavorite } 
+              : market
+          )
+        );
+      }
+
+      if (variables.priceId && previousPrices) {
+        queryClient.setQueryData<PriceData[]>(['priceData', user?.id], (old) => 
+          old?.map(price => 
+            price.event_id === variables.priceId 
+              ? { ...price, isFavorite: variables.isFavorite } 
+              : price
+          )
+        );
+      }
+
+      return { previousMarkets, previousPrices };
+    },
+    onError: (error, variables, context) => {
+      // Rollback to previous state on error
+      if (context?.previousMarkets) {
+        queryClient.setQueryData(['marketData', user?.id], context.previousMarkets);
+      }
+      if (context?.previousPrices) {
+        queryClient.setQueryData(['priceData', user?.id], context.previousPrices);
+      }
+      
+      console.error('Error updating favorite:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to update favorite',
+        variant: 'destructive',
+        duration: 3000
+      });
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['favorites'] });
+      toast({
+        title: variables.isFavorite ? 'Added to favorites' : 'Removed from favorites',
+        description: variables.marketId ? 'Market updated' : 'Price updated',
+        variant: 'default',
+        duration: 3000
+      });
+    },
+    onSettled: () => {
+      // Always refetch after error or success
+      queryClient.invalidateQueries({ queryKey: ['marketData', user?.id] });
+      queryClient.invalidateQueries({ queryKey: ['priceData', user?.id] });
+    }
+  });
+
+  const fetchMarketData = async () => {
+    try {
+      const [marketsRes, favoritesRes] = await Promise.all([
+        fetch('/api/markets-dashboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        }),
+        user?.id ? fetch(`/api/favorites/markets?userId=${user.id}`, {
+          method: 'GET',
+          headers: { 'Content-Type': 'application/json' }
+        }) : null
+      ]);
+
+      if (!marketsRes.ok) throw new Error('Failed to fetch market data');
+      
+      const marketData = await marketsRes.json();
+      const favorites = favoritesRes ? await favoritesRes.json() : [];
+      
+      return marketData.data?.map((market: MarketStats) => ({
+        ...market,
+        isFavorite: favorites.some(fav => fav.marketId.toString() === String(market.event_id))
+      })) || [];
+    } catch (error) {
+      console.error('Error fetching market data:', error);
+      return [];
+    }
+  };
+
+  const fetchPriceData = async () => {
+    try {
+      const [pricesRes, favoritesRes] = await Promise.all([
+        fetch('/api/prices', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        }),
+        user?.id ? fetch(`/api/favorites/prices?userId=${user.id}`, {
+          method: 'GET',
+          headers: { 'Content-Type': 'application/json' }
+        }) : null
+      ]);
+
+      if (!pricesRes.ok) throw new Error('Failed to fetch price data');
+      
+      const priceData = await pricesRes.json();
+      const favorites = favoritesRes ? await favoritesRes.json() : [];
+      const uniqueMarkets = new Map<string, PriceData>();
+      
+      priceData.data?.forEach((price: PriceData) => {
+        const isFav = favorites.some(fav => fav.marketId.toString() === String(price.event_id));
+        const processedPrice = {
+          ...price,
+          event_id: String(price.event_id),
+          isFavorite: isFav
+        };
+        
+        if (!uniqueMarkets.has(price.market)) {
+          uniqueMarkets.set(price.market, processedPrice);
+        }
+      });
+
+      return Array.from(uniqueMarkets.values());
+    } catch (error) {
+      console.error('Error fetching price data:', error);
+      return [];
+    }
+  };
+
+  const marketQuery = useQuery({
+    queryKey: ['marketData', user?.id],
+    queryFn: fetchMarketData,
+    staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+    retry: 1 // Only retry once on failure
+  });
+
+  const priceQuery = useQuery({
+    queryKey: ['priceData', user?.id],
+    queryFn: fetchPriceData,
+    staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+    retry: 1 // Only retry once on failure
+  });
+
+  const refreshData = () => {
+    return Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['marketData', user?.id] }),
+      queryClient.invalidateQueries({ queryKey: ['priceData', user?.id] })
+    ]);
+  };
+
+
+  return {
+    marketData: marketQuery.data || [],
+    priceData: priceQuery.data || [],
+    isLoading: marketQuery.isLoading || priceQuery.isLoading,
+    refreshData,
+    isUpdatingFavorite,
+    updateFavorite
+    
+  };
+} 

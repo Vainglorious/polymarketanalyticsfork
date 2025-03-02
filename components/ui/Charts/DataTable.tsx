@@ -43,11 +43,17 @@ export function DataTable<TData, TValue>({
   sorting,
   onSortingChange,
 }: DataTableProps<TData, TValue>) {
+  // Validate columns prop
+  if (!Array.isArray(columns)) {
+    console.error('DataTable: columns prop must be an array');
+    columns = [];
+  }
+
   const table = useReactTable({
     data,
     columns,
     state: {
-      sorting: sorting || [{ id: 'overall_gain_usd', desc: true }]
+      // sorting: sorting || [{ id: 'overall_gain_usd', desc: true }]
     },
     onSortingChange: onSortingChange as OnChangeFn<SortingState>,
     getCoreRowModel: getCoreRowModel(),
@@ -59,6 +65,12 @@ export function DataTable<TData, TValue>({
       }
     }
   });
+
+  // Calculate available page sizes based on data length
+  const dataLength = data.length;
+  const pageSizes = [10, 50, 100].filter(size => size <= dataLength || size === 10);
+  const maxPageSize = Math.max(...pageSizes);
+  const isPaginationDisabled = dataLength <= 10;
 
   return (
     <div className="rounded-xl overflow-hidden w-full max-w-[95vw]">
@@ -114,12 +126,12 @@ export function DataTable<TData, TValue>({
       <div className="flex items-center justify-between space-x-2 py-4 px-4 border-t border-muted/20">
         <div className="flex items-center space-x-2 px-4">
           <p className="text-sm font-medium text-muted-foreground">Rows per page</p>
-          <Select>
+          <Select disabled={isPaginationDisabled}>
             <SelectTrigger className="h-8 w-[70px] border-border rounded-xl text-muted-foreground bg-background hover:bg-muted dark:hover:bg-muted">
-              <SelectValue placeholder={table.getState().pagination.pageSize} />
+              <SelectValue placeholder={Math.min(table.getState().pagination.pageSize, maxPageSize)} />
             </SelectTrigger>
             <SelectContent className="bg-card border-muted">
-              {[10, 50, 100].map((pageSize) => (
+              {pageSizes.map((pageSize) => (
                 <SelectItem
                   key={pageSize}
                   value={`${pageSize}`}
@@ -143,7 +155,7 @@ export function DataTable<TData, TValue>({
             variant="outline"
             size="sm"
             onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
+            disabled={!table.getCanPreviousPage() || isPaginationDisabled}
             className="border-border text-muted-foreground rounded-xl bg-card-foreground/10 hover:bg-muted/10 dark:hover:bg-muted/20"
           >
             Previous
@@ -152,7 +164,7 @@ export function DataTable<TData, TValue>({
             variant="outline"
             size="sm"
             onClick={() => table.nextPage()}
-            disabled={!table.getCanNextPage()}
+            disabled={!table.getCanNextPage() || isPaginationDisabled}
             className="border-borer text-muted-foreground rounded-xl bg-card-foreground/20 hover:bg-muted/10 dark:hover:bg-muted/20"
           >
             Next

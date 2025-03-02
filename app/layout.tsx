@@ -111,20 +111,22 @@ export default async function RootLayout({ children }: PropsWithChildren) {
         />
       </head>
       <body className="bg-gray-100">
-        <Providers>
-          <Navbar />
-          <main
-            id="skip"
-            className="min-h-[calc(90dvh-4rem)] md:min-h[calc(90dvh-5rem)] overflow-x-hidden"
-          >
-            {children}
-            {process.env.NODE_ENV === 'production' && <Analytics />}
-          </main>
-          <Footer />
-          <Suspense>
-            <Toaster />
-          </Suspense>
-        </Providers>
+
+          <Providers>
+            <Navbar />
+            <main
+              id="skip"
+              className="min-h-[calc(90dvh-4rem)] md:min-h[calc(90dvh-5rem)] overflow-x-hidden"
+            >
+              {children}
+              {process.env.NODE_ENV === 'production' && <Analytics />}
+            </main>
+            <Footer />
+            <Suspense>
+              <Toaster />
+            </Suspense>
+          </Providers>
+
       </body>
     </html>
   );

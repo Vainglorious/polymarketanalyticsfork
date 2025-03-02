@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { SortingState, OnChangeFn } from '@tanstack/react-table';
-import { MarketStats, Item } from '@/lib/utils';
 import { TagMarkets } from '@/components/ui/Tags/TagMarkets';
 import { TagPositions } from '@/components/ui/Tags/TagPositions';
 import { TagWinnersLosers } from '@/components/ui/Tags/TagWinnersLosers';
 import { TagStats } from '@/components/ui/Tags/TagStats';
+import { useQuery } from '@tanstack/react-query';
+import { useMarketData } from '@/context/MarketDataContext';
 
 type Props = {
   params: {
@@ -15,79 +16,38 @@ type Props = {
 };
 
 export default function TagPageClient({ params }: Props) {
-  // Group data-related states
-  const [dataStates, setDataStates] = useState({
-    marketStats: [] as MarketStats[],
-    positions: [] as Item[]
-  });
-
-  // Group loading states
-  const [loadingStates, setLoadingStates] = useState({
-    stats: true,
-    positions: true
-  });
-
-  // Group sorting states
   const [sortingStates, setSortingStates] = useState({
     markets: [{ id: 'volume', desc: true }] as SortingState,
     positions: [{ id: 'overall_gain_usd', desc: true }] as SortingState
   });
 
   const decodedTag = decodeURIComponent(params.tag);
+  const { marketData, isLoading: isLoadingStats, isError: isMarketDataError, updateFavorite, isUpdatingFavorite } = useMarketData();
 
-  useEffect(() => {
-    const fetchAllData = async () => {
-      setLoadingStates({
-        stats: true,
-        positions: true
+  // Fetch positions with stable query key
+  const { 
+    data: positions = [], 
+    isLoading: isLoadingPositions,
+    isError: isPositionsError 
+  } = useQuery({
+    queryKey: ['positions', decodedTag],
+    queryFn: async () => {
+      const response = await fetch('/api/markets-positions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tag: decodedTag })
       });
+      if (!response.ok) throw new Error('Failed to fetch positions');
+      const data = await response.json();
+      return data.data || [];
+    },
+    staleTime: 1000 * 60 * 5,
+    enabled: !!decodedTag,
+    retry: 1
+  });
 
-      try {
-        // Fetch all data in parallel
-        const [marketStatsResponse, positionsResponse] = await Promise.all([
-          fetch('/api/markets-dashboard', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ tag: params.tag })
-          }),
-          fetch('/api/markets-positions', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ tag: params.tag })
-          })
-        ]);
-
-        if (!marketStatsResponse.ok || !positionsResponse.ok) {
-          throw new Error('Failed to fetch data');
-        }
-
-        // Process all responses in parallel
-        const [marketStatsData, positionsData] = await Promise.all([
-          marketStatsResponse.json(),
-          positionsResponse.json()
-        ]);
-
-        // Update data states in a single call
-        setDataStates({
-          marketStats: marketStatsData.data || [],
-          positions: positionsData.data || []
-        });
-      } catch (error) {
-        console.error('Error fetching data:', error);
-      } finally {
-        setLoadingStates({
-          stats: false,
-          positions: false
-        });
-      }
-    };
-
-    fetchAllData();
-  }, [params.tag]);
+  // Show error state if any of the queries fail
+  const showError = isMarketDataError || isPositionsError;
 
   const handleMarketsSortingChange: OnChangeFn<SortingState> = (updater) => {
     setSortingStates((prev) => ({
@@ -99,10 +59,16 @@ export default function TagPageClient({ params }: Props) {
   const handlePositionsSortingChange: OnChangeFn<SortingState> = (updater) => {
     setSortingStates((prev) => ({
       ...prev,
-      positions:
-        typeof updater === 'function' ? updater(prev.positions) : updater
+      positions: typeof updater === 'function' ? updater(prev.positions) : updater
     }));
   };
+
+  const handleFavoriteUpdate = async (eventId: string, isFavorite: boolean) => {
+    await updateFavorite({
+      marketId: eventId,
+      isFavorite: !isFavorite
+    });
+    };
 
   return (
     <main>
@@ -116,12 +82,16 @@ export default function TagPageClient({ params }: Props) {
                     {decodedTag}
                   </h2>
                 </div>
-                <TagStats
-                  marketStats={dataStates.marketStats}
-                  positions={dataStates.positions}
-                  isLoadingStats={loadingStates.stats}
-                  isLoadingPositions={loadingStates.positions}
-                />
+                {showError ? (
+                  <div className="text-red-500">Error loading data. Please try again later.</div>
+                ) : (
+                  <TagStats
+                    marketStats={marketData}
+                    positions={positions}
+                    isLoadingStats={isLoadingStats}
+                    isLoadingPositions={isLoadingPositions}
+                  />
+                )}
               </div>
             </div>
           </div>
@@ -131,23 +101,30 @@ export default function TagPageClient({ params }: Props) {
       <div className="flex-grow bg-white">
         <div className="max-w-7xl mx-auto py-0 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0">
-            <TagMarkets
-              marketStats={dataStates.marketStats}
-              isLoadingStats={loadingStates.stats}
-              marketsSorting={sortingStates.markets}
-              setMarketsSorting={handleMarketsSortingChange}
-            />
-            <TagWinnersLosers
-              positions={dataStates.positions}
-              isLoading={loadingStates.positions}
-              tag={decodedTag}
-            />
-            <TagPositions
-              positions={dataStates.positions}
-              isLoadingPositions={loadingStates.positions}
-              positionsSorting={sortingStates.positions}
-              setPositionsSorting={handlePositionsSortingChange}
-            />
+            {showError ? (
+              <div className="text-red-500">Error loading data. Please try again later.</div>
+            ) : (
+              <>
+                <TagMarkets
+                  tag={decodedTag}
+                  isLoadingStats={isLoadingStats}
+                  marketsSorting={sortingStates.markets}
+                  setMarketsSorting={handleMarketsSortingChange}
+                  isUpdatingFavorite={isUpdatingFavorite}
+                />
+                <TagWinnersLosers
+                  positions={positions}
+                  isLoading={isLoadingPositions}
+                  tag={decodedTag}
+                />
+                <TagPositions
+                  positions={positions}
+                  isLoadingPositions={isLoadingPositions}
+                  positionsSorting={sortingStates.positions}
+                  setPositionsSorting={handlePositionsSortingChange}
+                />
+              </>
+            )}
           </div>
         </div>
       </div>

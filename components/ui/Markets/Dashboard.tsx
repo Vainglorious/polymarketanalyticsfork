@@ -1,81 +1,65 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { SortingState } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
-import { MarketStats } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
 import { DashboardColumns } from './DashboardColumns';
 import StatusFilter from '@/components/ui/Filters/StatusFilter';
 import CategoryFilter from '@/components/ui/Filters/CategoryFilter';
+import { useMarketData } from '@/context/MarketDataContext';
 
 export function Dashboard() {
-  const [marketStats, setMarketStats] = useState<MarketStats[]>([]);
-  const [isLoadingStats, setIsLoadingStats] = useState(true);
-  const [sorting, setSorting] = useState<SortingState>([
-    { id: 'volume', desc: true }
-  ]);
+  const { marketData: initialMarketData, isLoading, updateFavorite } = useMarketData();
+  const [localMarketData, setLocalMarketData] = useState(initialMarketData);
+  const [sorting, setSorting] = useState<SortingState>([{ id: 'volume', desc: true }]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
 
-  useEffect(() => {
-    const fetchMarketStats = async () => {
-      setIsLoadingStats(true);
-      try {
-        const response = await fetch('/api/markets-dashboard', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        });
-        if (!response.ok) {
-          throw new Error('Failed to fetch market stats');
-        }
-        const data = await response.json();
-        setMarketStats(data.data);
-      } catch (error) {
-        console.error('Error fetching market stats:', error);
-      } finally {
-        setIsLoadingStats(false);
-      }
-    };
-
-    fetchMarketStats();
-  }, []);
+  // Update local state when initial data changes
+  React.useEffect(() => {
+    setLocalMarketData(initialMarketData);
+  }, [initialMarketData]);
 
   const allCategories = React.useMemo(() => {
     const categorySet = new Set<string>();
-    marketStats.forEach((market) => {
+    localMarketData.forEach((market) => {
       market.tags?.forEach((tag) => categorySet.add(tag));
     });
     return Array.from(categorySet).sort();
-  }, [marketStats]);
+  }, [localMarketData]);
 
   const filteredMarketStats = React.useMemo(() => {
-    return marketStats.filter((market) => {
-      // Text search filter
+    return localMarketData.filter((market) => {
       const matchesSearch = market.title
         .toLowerCase()
         .includes(searchQuery.toLowerCase());
-
-      // Status filter
       const matchesStatus =
         selectedStatuses.length === 0 ||
         selectedStatuses.includes(market.closed ? 'Closed' : 'Active');
-
-      // Category filter
       const matchesCategory =
         selectedCategories.length === 0 ||
         selectedCategories.some((category) => market.tags?.includes(category));
-
       return matchesSearch && matchesStatus && matchesCategory;
     });
-  }, [marketStats, searchQuery, selectedStatuses, selectedCategories]);
+  }, [localMarketData, searchQuery, selectedStatuses, selectedCategories]);
+
+  const handleFavoriteUpdate = async (eventId: string, isFavorite: boolean) => {
+    try {
+      // The mutation will handle the optimistic update and state management
+      await updateFavorite({
+        marketId: eventId,
+        isFavorite
+      });
+    } catch (error) {
+      console.error('Error updating favorites:', error);
+    }
+  };
 
   return (
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {isLoadingStats ? (
+      {isLoading ? (
         <div className="flex justify-center items-center h-64">
           <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
         </div>
@@ -89,13 +73,14 @@ export function Dashboard() {
                   placeholder="Search markets..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-gray-200 focus:border-[#1652f0]/50 focus:outline-none text-gray-900 text-sm [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-cancel-button]:w-4 [&::-webkit-search-cancel-button]:h-4 [&::-webkit-search-cancel-button]:bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20fill%3D%22rgb(22%2C%2082%2C%20240)%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M19%206.41L17.59%205%2012%2010.59%206.41%205%205%206.41%2010.59%2012%205%2017.59%206.41%2019%2012%2013.41%2017.59%2019%2019%2017.59%2013.41%2012z%22%2F%3E%3C%2Fsvg%3E')] [&::-webkit-search-cancel-button]:bg-contain [&::-webkit-search-cancel-button]:cursor-pointer"
+                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none text-gray-900 text-sm transition-colors"
                 />
               </div>
               <div>
                 <StatusFilter
                   selectedStatuses={selectedStatuses}
                   onSelect={setSelectedStatuses}
+                  className="w-full"
                 />
               </div>
               <div>
@@ -103,15 +88,17 @@ export function Dashboard() {
                   categories={allCategories}
                   selectedCategories={selectedCategories}
                   onSelect={setSelectedCategories}
+                  className="w-full"
                 />
               </div>
             </div>
           </div>
           <DataTable
-            columns={DashboardColumns}
+            columns={DashboardColumns(handleFavoriteUpdate)}
             data={filteredMarketStats}
             sorting={sorting}
             onSortingChange={setSorting}
+            className="rounded-lg border border-gray-200 shadow-sm"
           />
         </div>
       )}

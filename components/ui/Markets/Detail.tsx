@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, StarIcon } from 'lucide-react';
 import { SortingState } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { Button } from '@/components/ui/Button/Button';
@@ -11,6 +11,7 @@ import { BarChartCard } from '@/components/ui/Charts/BarChartCard';
 import { Item, TopHolder, MarketDetailProps } from '@/lib/utils';
 import { DetailColumns } from './DetailColumns';
 import { TokenPriceLineChart } from '@/components/ui/Charts/TokenPriceLineChart';
+import { useMarketData } from '@/context/MarketDataContext';
 
 const useTotalGainsLossesBarChartData = (filteredItems: Item[]) => {
   return useCallback(() => {
@@ -107,6 +108,13 @@ export function Detail({ eventId }: MarketDetailProps) {
     currentPrices: true,
     topHolders: true
   });
+
+  const { marketData, updateFavorite, isUpdatingFavorite } = useMarketData();
+
+  // Find if this market is favorited
+  const isFavorite = React.useMemo(() => {
+    return marketData.some(market => market.event_id === eventId && market.isFavorite);
+  }, [marketData, eventId]);
 
   // Update useEffect to use grouped states
   useEffect(() => {
@@ -295,6 +303,17 @@ export function Detail({ eventId }: MarketDetailProps) {
   const { gains: totalGainsBarChartData, losses: totalLossesBarChartData } =
     useTotalGainsLossesBarChartData(filteredItems)();
 
+  const handleFavoriteClick = async () => {
+    try {
+      await updateFavorite({
+        marketId: eventId,
+        isFavorite: !isFavorite
+      });
+    } catch (error) {
+      console.error('Error updating favorite:', error);
+    }
+  };
+
   return (
     <main>
       <div className="flex-grow bg-[#1652f0]">
@@ -315,6 +334,19 @@ export function Detail({ eventId }: MarketDetailProps) {
                       <h2 className="text-4xl font-display text-white">
                         {eventStates.title || 'Market Details'}
                       </h2>
+                      <button 
+                        onClick={handleFavoriteClick}
+                        disabled={isUpdatingFavorite}
+                        className="p-1 hover:bg-white/10 rounded-full"
+                      >
+                        {isUpdatingFavorite ? (
+                          <Loader2 className="h-6 w-6 animate-spin text-white" />
+                        ) : isFavorite ? (
+                          <StarIcon className="h-6 w-6 text-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]" />
+                        ) : (
+                          <StarIcon className="h-6 w-6 text-white" />
+                        )}
+                      </button>
                     </div>
                     <div className="flex items-center gap-2 mt-1">
                       <span

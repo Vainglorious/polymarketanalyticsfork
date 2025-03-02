@@ -7,10 +7,12 @@ const postgresUrl = process.env.GCP_POSTGRES_URL
   : (() => {
       throw new Error('GCP_POSTGRES_URL is not defined')
     })()
-console.log(postgresUrl)
+
 const pool = new Pool({
   connectionString: postgresUrl,
-  ssl: true 
+  ssl: {
+    rejectUnauthorized: false 
+  }
 })
 
 export const db = drizzle(pool, {

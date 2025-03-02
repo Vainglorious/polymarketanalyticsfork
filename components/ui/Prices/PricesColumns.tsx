@@ -1,7 +1,7 @@
 import { ColumnDef } from '@tanstack/react-table';
 import { formatNumber } from '@/lib/utils';
 import { Button } from '@/components/ui/Button/Button';
-import { ArrowUpDown, StarIcon } from 'lucide-react';
+import { ArrowUpDown, StarIcon, Loader2 } from 'lucide-react';
 import { tableStyles } from '@/lib/table-styles';
 import React from 'react';
 import { usePrivy } from '@privy-io/react-auth';
@@ -12,6 +12,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { toast } from '@/components/ui/Toasts/use-toast';
+import { useMarketData } from '@/context/MarketDataContext';
 
 interface PriceData {
   event_id: string;
@@ -38,32 +40,49 @@ const formatPercentage = (value: number): string => {
   });
 };
 
-export const PricesColumns: ColumnDef<PriceData>[] = [
+export const PricesColumns = (): ColumnDef<PriceData>[] => [
   {
     id: 'favorite',
     header: '',
     cell: ({ row }) => {
-      const [isFavorite, setIsFavorite] = React.useState(row.original.isFavorite || false);
       const [showDialog, setShowDialog] = React.useState(false);
       const { authenticated, login } = usePrivy();
+      const { updateFavorite, isUpdatingFavorite } = useMarketData();
       
-      const handleFavoriteClick = () => {
+      const isFavorite = row.original.isFavorite;
+      
+      const handleFavoriteClick = async () => {
         if (!authenticated) {
           setShowDialog(true);
           return;
         }
         
-        setIsFavorite(!isFavorite);
-        // TODO: Add API Call here
+        try {
+          await updateFavorite({
+            priceId: row.original.event_id,
+            isFavorite: !isFavorite
+          });
+        } catch (error) {
+          console.error('Error updating favorite:', error);
+          toast({
+            title: 'Error',
+            description: 'Failed to update favorite',
+            variant: 'destructive',
+            duration: 3000
+          });
+        }
       };
 
       return (
         <>
           <button 
             onClick={handleFavoriteClick}
-            className="p-1 hover:bg-gray-100 rounded-full"
+            disabled={isUpdatingFavorite}
+            className="p-1 hover:bg-gray-100 rounded-full disabled:opacity-50"
           >
-            {isFavorite ? (
+            {isUpdatingFavorite ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : isFavorite ? (
               <StarIcon className="h-5 w-5 text-yellow-400" />
             ) : (
               <StarIcon className="h-5 w-5 text-gray-300" />
@@ -101,7 +120,7 @@ export const PricesColumns: ColumnDef<PriceData>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={tableStyles.headerButton}
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
         >
           Market
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -120,7 +139,7 @@ export const PricesColumns: ColumnDef<PriceData>[] = [
           )}
           <a
             href={`/markets/${row.original.event_id}`}
-            className={`${tableStyles.cell.link} break-words whitespace-normal max-w-xl text-sm`}
+            className="text-sm font-medium text-gray-900 hover:text-[#1652f0] break-words whitespace-normal max-w-xl"
           >
             {row.original.market}
           </a>
@@ -134,7 +153,7 @@ export const PricesColumns: ColumnDef<PriceData>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={tableStyles.headerButton}
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
         >
           Position
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -142,7 +161,7 @@ export const PricesColumns: ColumnDef<PriceData>[] = [
       );
     },
     cell: ({ row }) => (
-      <div className={tableStyles.cell.base}>{row.original.sub_market}</div>
+      <div className="text-sm text-gray-700">{row.original.sub_market}</div>
     )
   },
   {
@@ -151,7 +170,7 @@ export const PricesColumns: ColumnDef<PriceData>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={tableStyles.headerButton}
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
         >
           Outcome
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -159,7 +178,7 @@ export const PricesColumns: ColumnDef<PriceData>[] = [
       );
     },
     cell: ({ row }) => (
-      <div className={tableStyles.cell.base}>{row.original.outcome}</div>
+      <div className="text-sm text-gray-700">{row.original.outcome}</div>
     )
   },
   {
@@ -168,7 +187,7 @@ export const PricesColumns: ColumnDef<PriceData>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={tableStyles.headerButton}
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
         >
           Price
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -178,7 +197,7 @@ export const PricesColumns: ColumnDef<PriceData>[] = [
     cell: ({ row }) => {
       const price = row.original.latest_price;
       return (
-        <div className={`${tableStyles.cell.base}`}>
+        <div className="text-sm text-gray-700">
           {price < 1
             ? (price * 100).toFixed(1) + '¢'
             : '$' + formatPrice(price)}
@@ -192,7 +211,7 @@ export const PricesColumns: ColumnDef<PriceData>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={tableStyles.headerButton}
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
         >
           1h Change
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -204,7 +223,7 @@ export const PricesColumns: ColumnDef<PriceData>[] = [
       const color =
         change > 0 ? 'text-green-600' : change < 0 ? 'text-red-600' : '';
       return (
-        <div className={`${tableStyles.cell.base} ${color} tabular-nums`}>
+        <div className={`text-sm ${color} tabular-nums`}>
           {change > 0 ? '+' : ''}
           {formatPercentage(change)}%
         </div>
@@ -217,7 +236,7 @@ export const PricesColumns: ColumnDef<PriceData>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={tableStyles.headerButton}
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
         >
           24h Change
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -229,7 +248,7 @@ export const PricesColumns: ColumnDef<PriceData>[] = [
       const color =
         change > 0 ? 'text-green-600' : change < 0 ? 'text-red-600' : '';
       return (
-        <div className={`${tableStyles.cell.base} ${color} tabular-nums`}>
+        <div className={`text-sm ${color} tabular-nums`}>
           {change > 0 ? '+' : ''}
           {formatPercentage(change)}%
         </div>

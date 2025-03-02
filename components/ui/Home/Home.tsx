@@ -50,49 +50,50 @@ export function Home() {
       <div className="max-w-7xl mx-auto relative">
       <ParticleBackground />
         <div className="text-center mb-8">
-
-          <TextEffect per='char' preset='fade' className='text-6xl text-card font-bold mb-6 bg-clip-text'>
-            Track Every{' '}
-            <TextLoop
-              interval={3}
-              transition={{
-                type: 'spring',
-                stiffness: 900,
-                damping: 80,
-                mass: 10,
-              }}
-              variants={{
-                initial: {
-                  y: 20,
-                  rotateX: 90,
-                  opacity: 0,
-                  filter: 'blur(8px)',
-                  willChange: 'transform, opacity, filter',
-                },
-                animate: {
-                  y: 0,
-                  rotateX: 0,
-                  opacity: 1,
-                  filter: 'blur(0px)',
-                  transition: {
-                    filter: { duration: 0.2 }
-                  }
-                },
-                exit: {
-                  y: -20,
-                  rotateX: -90,
-                  opacity: 0,
-                  filter: 'blur(8px)',
-                  transition: {
-                    filter: { duration: 0.1 }
-                  }
-                },
-              }}
-            >
-              <span> Market</span>
-              <span> Trader</span>
-            </TextLoop>
+          <div className="text-6xl text-card font-bold mb-6">
+            <TextEffect per='char' preset='fade' as="div">
+              Track Every{' '}
+              <TextLoop
+                interval={3}
+                transition={{
+                  type: 'spring',
+                  stiffness: 900,
+                  damping: 80,
+                  mass: 10,
+                }}
+                variants={{
+                  initial: {
+                    y: 20,
+                    rotateX: 90,
+                    opacity: 0,
+                    filter: 'blur(8px)',
+                    willChange: 'transform, opacity, filter',
+                  },
+                  animate: {
+                    y: 0,
+                    rotateX: 0,
+                    opacity: 1,
+                    filter: 'blur(0px)',
+                    transition: {
+                      filter: { duration: 0.2 }
+                    }
+                  },
+                  exit: {
+                    y: -20,
+                    rotateX: -90,
+                    opacity: 0,
+                    filter: 'blur(8px)',
+                    transition: {
+                      filter: { duration: 0.1 }
+                    }
+                  },
+                }}
+              >
+                <span> Market</span>
+                <span> Trader</span>
+              </TextLoop>
             </TextEffect>
+          </div>
 
           <div className="flex justify-center gap-6 text-sm font-medium text-muted">
             <span className="flex items-center gap-2">
@@ -124,7 +125,6 @@ export function Home() {
           </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8 max-w-2xl mx-auto">
-
           <Card className="bg-card/85 backdrop-blur-xl border-border/5 rounded-2xl overflow-hidden relative group hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500">
             <CardHeader>
               <CardTitle className="text-5xl font-bold text-center bg-gradient-to-b from-foreground to-foreground/80 bg-clip-text text-primary flex justify-center items-baseline gap-2">

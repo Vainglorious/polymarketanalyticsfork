@@ -3,7 +3,6 @@
 import { ColumnDef } from '@tanstack/react-table';
 import { ArrowUpDown } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
-import { tableStyles } from '@/lib/table-styles';
 
 export interface SavedMarketView {
   name: string;
@@ -21,7 +20,7 @@ const SavedMarketViews: ColumnDef<SavedMarketView>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={tableStyles.headerButton}
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
         >
           View Name
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -31,7 +30,7 @@ const SavedMarketViews: ColumnDef<SavedMarketView>[] = [
     cell: ({ row }) => {
       const viewName = row.getValue('name') as string;
       return (
-        <div className={tableStyles.cell.base}>
+        <div className="text-sm text-gray-700">
           {viewName}
         </div>
       );

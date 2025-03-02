@@ -1,23 +1,35 @@
+'use client';
+
 import React from 'react';
 import { SortingState, OnChangeFn } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
-import { MarketStats } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
 import { DashboardColumns } from '@/components/ui/Markets/DashboardColumns';
+import { useMarketData } from '@/context/MarketDataContext';
 
 interface TagMarketsProps {
-  marketStats: MarketStats[];
+  tag: string;
   isLoadingStats: boolean;
   marketsSorting: SortingState;
   setMarketsSorting: OnChangeFn<SortingState>;
+  isUpdatingFavorite: boolean;
 }
 
 export function TagMarkets({
-  marketStats,
+  tag,
   isLoadingStats,
   marketsSorting,
-  setMarketsSorting
+  setMarketsSorting,
+  isUpdatingFavorite
 }: TagMarketsProps) {
+  const { marketData, updateFavorite } = useMarketData();
+
+  const filteredMarkets = React.useMemo(() => {
+    return marketData.filter(market => market.tags?.includes(tag));
+  }, [marketData, tag]);
+
+  const columns = DashboardColumns(updateFavorite, isUpdatingFavorite);
+
   return (
     <>
       <h2 className="text-2xl font-bold mb-4 text-black">Markets</h2>
@@ -28,8 +40,8 @@ export function TagMarkets({
       ) : (
         <div className="mb-8">
           <DataTable
-            columns={DashboardColumns}
-            data={marketStats}
+            columns={columns}
+            data={filteredMarkets}
             sorting={marketsSorting}
             onSortingChange={setMarketsSorting}
           />

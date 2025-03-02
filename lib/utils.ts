@@ -79,4 +79,5 @@ export interface MarketStats {
   volume: number;
   tags: string[];
   creator_name: string;
+  isFavorite?: boolean;
 }
