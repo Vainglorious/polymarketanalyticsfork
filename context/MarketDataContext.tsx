@@ -6,7 +6,7 @@ import { MarketStats, PriceData } from '@/utils/types';
 import { toast } from '@/components/ui/Toasts/use-toast';
 
 export function useMarketData() {
-  const { user } = usePrivy();
+  const { user, getAccessToken } = usePrivy();
   const queryClient = useQueryClient();
 
   const { mutateAsync: updateFavorite, isPending: isUpdatingFavorite } = useMutation({
@@ -17,10 +17,14 @@ export function useMarketData() {
     }) => {
       const endpoint = marketId ? '/api/favorites/markets' : '/api/favorites/prices';
       const id = marketId || priceId;
+      const token = await getAccessToken();
       
       const response = await fetch(endpoint, {
         method: isFavorite ? 'POST' : 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
         body: JSON.stringify({
           userId: user?.id,
           [marketId ? 'marketId' : 'priceId']: id
@@ -96,6 +100,7 @@ export function useMarketData() {
 
   const fetchMarketData = async () => {
     try {
+      const token = await getAccessToken();
       const [marketsRes, favoritesRes] = await Promise.all([
         fetch('/api/markets-dashboard', {
           method: 'POST',
@@ -103,7 +108,10 @@ export function useMarketData() {
         }),
         user?.id ? fetch(`/api/favorites/markets?userId=${user.id}`, {
           method: 'GET',
-          headers: { 'Content-Type': 'application/json' }
+          headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          }
         }) : null
       ]);
 
@@ -124,6 +132,7 @@ export function useMarketData() {
 
   const fetchPriceData = async () => {
     try {
+      const token = await getAccessToken();
       const [pricesRes, favoritesRes] = await Promise.all([
         fetch('/api/prices', {
           method: 'POST',
@@ -131,7 +140,10 @@ export function useMarketData() {
         }),
         user?.id ? fetch(`/api/favorites/prices?userId=${user.id}`, {
           method: 'GET',
-          headers: { 'Content-Type': 'application/json' }
+          headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          }
         }) : null
       ]);
 

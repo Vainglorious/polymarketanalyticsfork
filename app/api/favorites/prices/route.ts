@@ -2,10 +2,14 @@ import { db } from '@/lib/postgres';
 import { favoritePrices } from '@/lib/schemas/favorites.sql';
 import { eq, and } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
+import { verifyUser } from '@/lib/privyUtils';
 
 export async function POST(req: Request) {
   try {
     const { userId, priceId } = await req.json();
+    const token = req.headers.get('authorization')?.replace(/^Bearer /, '') || null;
+    
+    await verifyUser(token, userId);
     
     if (!userId || !priceId) {
       return NextResponse.json(
@@ -28,6 +32,9 @@ export async function POST(req: Request) {
 export async function DELETE(req: Request) {
   try {
     const { userId, priceId } = await req.json();
+    const token = req.headers.get('authorization')?.replace(/^Bearer /, '') || null;
+    
+    await verifyUser(token, userId);
     
     if (!userId || !priceId) {
       return NextResponse.json(
@@ -59,13 +66,11 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const userId = searchParams.get('userId');
+    if (!userId) throw new Error('Missing userId');
+
+    const token = req.headers.get('authorization')?.replace(/^Bearer /, '') || null;
     
-    if (!userId) {
-      return NextResponse.json(
-        { error: 'Missing userId' },
-        { status: 400 }
-      );
-    }
+    await verifyUser(token, userId);
     
     const favorites = await db
       .select({ priceId: favoritePrices.priceId })
