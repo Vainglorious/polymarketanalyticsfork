@@ -53,7 +53,7 @@ export function DataTable<TData, TValue>({
     data,
     columns,
     state: {
-      // sorting: sorting || [{ id: 'overall_gain_usd', desc: true }]
+      sorting,
     },
     onSortingChange: onSortingChange as OnChangeFn<SortingState>,
     getCoreRowModel: getCoreRowModel(),

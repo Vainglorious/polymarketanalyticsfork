@@ -1,11 +1,9 @@
 import { ColumnDef } from '@tanstack/react-table';
 import { MarketStats } from '@/lib/utils';
-import { formatNumber } from '@/lib/utils';
 import { Button } from '@/components/ui/Button/Button';
 import { ArrowUpDown, StarIcon, Loader2 } from 'lucide-react';
 import React from 'react';
 import { usePrivy } from '@privy-io/react-auth';
-import { toast } from '@/components/ui/Toasts/use-toast';
 import { useMarketData } from '@/context/MarketDataContext';
 
 export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
