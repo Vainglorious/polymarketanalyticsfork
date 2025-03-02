@@ -7,19 +7,13 @@ import { Loader2 } from 'lucide-react';
 import { PricesColumns } from './PricesColumns';
 import { useMarketData } from '@/context/MarketDataContext';
 
-export function Dashboard({ showOnlyFavorites = false }) {
-  const { priceData, isLoading, refreshData } = useMarketData();
+export function Dashboard() {
+  const { priceData, isLoading } = useMarketData();
   const [sorting, setSorting] = useState<SortingState>([
     { id: 'pct_change_1h', desc: true }
   ]);
 
-  // Filter data based on selections
-  const filteredPriceData = React.useMemo(() => {
-    if (showOnlyFavorites) {
-      return priceData.filter(price => price.isFavorite);
-    }
-    return priceData;
-  }, [priceData, showOnlyFavorites]);
+  console.log('Price Data in Dashboard:', priceData);
 
   return (
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -31,7 +25,7 @@ export function Dashboard({ showOnlyFavorites = false }) {
         <div>
           <DataTable
             columns={PricesColumns()}
-            data={filteredPriceData}
+            data={priceData}
             sorting={sorting}
             onSortingChange={setSorting}
           />

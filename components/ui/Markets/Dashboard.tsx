@@ -8,30 +8,25 @@ import { DashboardColumns } from './DashboardColumns';
 import StatusFilter from '@/components/ui/Filters/StatusFilter';
 import CategoryFilter from '@/components/ui/Filters/CategoryFilter';
 import { useMarketData } from '@/context/MarketDataContext';
+import { MarketStats } from '@/lib/utils';
 
 export function Dashboard() {
   const { marketData: initialMarketData, isLoading, updateFavorite } = useMarketData();
-  const [localMarketData, setLocalMarketData] = useState(initialMarketData);
   const [sorting, setSorting] = useState<SortingState>([{ id: 'volume', desc: true }]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
 
-  // Update local state when initial data changes
-  React.useEffect(() => {
-    setLocalMarketData(initialMarketData);
-  }, [initialMarketData]);
-
   const allCategories = React.useMemo(() => {
     const categorySet = new Set<string>();
-    localMarketData.forEach((market) => {
+    initialMarketData.forEach((market: MarketStats) => {
       market.tags?.forEach((tag) => categorySet.add(tag));
     });
     return Array.from(categorySet).sort();
-  }, [localMarketData]);
+  }, [initialMarketData]);
 
   const filteredMarketStats = React.useMemo(() => {
-    return localMarketData.filter((market) => {
+    return initialMarketData.filter((market: MarketStats) => {
       const matchesSearch = market.title
         .toLowerCase()
         .includes(searchQuery.toLowerCase());
@@ -43,7 +38,7 @@ export function Dashboard() {
         selectedCategories.some((category) => market.tags?.includes(category));
       return matchesSearch && matchesStatus && matchesCategory;
     });
-  }, [localMarketData, searchQuery, selectedStatuses, selectedCategories]);
+  }, [initialMarketData, searchQuery, selectedStatuses, selectedCategories]);
 
   const handleFavoriteUpdate = async (eventId: string, isFavorite: boolean) => {
     try {
@@ -94,11 +89,10 @@ export function Dashboard() {
             </div>
           </div>
           <DataTable
-            columns={DashboardColumns(handleFavoriteUpdate)}
+            columns={DashboardColumns()}
             data={filteredMarketStats}
             sorting={sorting}
             onSortingChange={setSorting}
-            className="rounded-lg border border-gray-200 shadow-sm"
           />
         </div>
       )}

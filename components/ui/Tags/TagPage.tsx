@@ -24,7 +24,6 @@ export default function TagPageClient({ params }: Props) {
   const decodedTag = decodeURIComponent(params.tag);
   const { marketData, isLoading: isLoadingStats, isError: isMarketDataError, updateFavorite, isUpdatingFavorite } = useMarketData();
 
-  // Fetch positions with stable query key
   const { 
     data: positions = [], 
     isLoading: isLoadingPositions,
@@ -63,12 +62,6 @@ export default function TagPageClient({ params }: Props) {
     }));
   };
 
-  const handleFavoriteUpdate = async (eventId: string, isFavorite: boolean) => {
-    await updateFavorite({
-      marketId: eventId,
-      isFavorite: !isFavorite
-    });
-    };
 
   return (
     <main>
@@ -110,7 +103,6 @@ export default function TagPageClient({ params }: Props) {
                   isLoadingStats={isLoadingStats}
                   marketsSorting={sortingStates.markets}
                   setMarketsSorting={handleMarketsSortingChange}
-                  isUpdatingFavorite={isUpdatingFavorite}
                 />
                 <TagWinnersLosers
                   positions={positions}

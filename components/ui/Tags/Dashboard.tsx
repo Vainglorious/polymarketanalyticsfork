@@ -7,6 +7,7 @@ import { Loader2 } from 'lucide-react';
 import { DashboardColumns } from './DashboardColumns';
 import CategoryFilter from '@/components/ui/Filters/CategoryFilter';
 import { useMarketData } from '@/context/MarketDataContext';
+import { MarketStats } from '@/lib/utils';
 
 interface TagStats {
   tag: string;
@@ -15,16 +16,16 @@ interface TagStats {
 }
 
 export function Dashboard() {
-  const { marketData, isLoading } = useMarketData();
+  const { marketData, isLoading, updateFavorite, isUpdatingFavorite } = useMarketData();
   const [sorting, setSorting] = useState<SortingState>([
     { id: 'total_volume', desc: true }
   ]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
   // Process market stats to get tag stats
-  const tagStats = React.useMemo(() => {
+  const tagStats = React.useMemo<TagStats[]>(() => {
     const statsByTag = marketData.reduce(
-      (acc, market) => {
+      (acc: Record<string, TagStats>, market: MarketStats) => {
         market.tags?.forEach((tag) => {
           if (!tag || tag === 'All') return;
 
@@ -49,7 +50,7 @@ export function Dashboard() {
   }, [marketData]);
 
   const allTags = React.useMemo(() => {
-    return tagStats.map((stat) => stat.tag).sort();
+    return tagStats.map((stat: TagStats) => stat.tag).sort();
   }, [tagStats]);
 
   const filteredTagStats = React.useMemo(() => {
@@ -77,7 +78,7 @@ export function Dashboard() {
             </div>
           </div>
           <DataTable
-            columns={DashboardColumns}
+            columns={DashboardColumns(updateFavorite, isUpdatingFavorite)}
             data={filteredTagStats}
             sorting={sorting}
             onSortingChange={setSorting}

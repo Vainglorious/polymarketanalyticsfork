@@ -12,6 +12,7 @@ import { Item, TopHolder, MarketDetailProps } from '@/lib/utils';
 import { DetailColumns } from './DetailColumns';
 import { TokenPriceLineChart } from '@/components/ui/Charts/TokenPriceLineChart';
 import { useMarketData } from '@/context/MarketDataContext';
+import { MarketStats } from '@/lib/utils';
 
 const useTotalGainsLossesBarChartData = (filteredItems: Item[]) => {
   return useCallback(() => {
@@ -113,7 +114,7 @@ export function Detail({ eventId }: MarketDetailProps) {
 
   // Find if this market is favorited
   const isFavorite = React.useMemo(() => {
-    return marketData.some(market => market.event_id === eventId && market.isFavorite);
+    return marketData.some((market: MarketStats) => market.event_id === eventId && market.isFavorite);
   }, [marketData, eventId]);
 
   // Update useEffect to use grouped states

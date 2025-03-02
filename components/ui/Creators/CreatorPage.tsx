@@ -7,6 +7,8 @@ import { TagMarkets } from '@/components/ui/Tags/TagMarkets';
 import { TagPositions } from '@/components/ui/Tags/TagPositions';
 import { TagWinnersLosers } from '@/components/ui/Tags/TagWinnersLosers';
 import { TagStats } from '@/components/ui/Tags/TagStats';
+import { useQuery } from '@tanstack/react-query';
+import { useMarketData } from '@/context/MarketDataContext';
 
 type Props = {
   params: {
@@ -34,6 +36,30 @@ export default function CreatorPageClient({ params }: Props) {
   });
 
   const decodedCreator = decodeURIComponent(params.creator);
+  const { isLoading: isLoadingStats, isError: isMarketDataError, isUpdatingFavorite } = useMarketData();
+
+  const { 
+    data: positions = [], 
+    isLoading: isLoadingPositions,
+    isError: isPositionsError 
+  } = useQuery({
+    queryKey: ['positions', decodedCreator],
+    queryFn: async () => {
+      const response = await fetch('/api/markets-positions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ creator: decodedCreator })
+      });
+      if (!response.ok) throw new Error('Failed to fetch positions');
+      const data = await response.json();
+      return data.data || [];
+    },
+    staleTime: 1000 * 60,
+    enabled: !!decodedCreator,
+    retry: 2
+  });
+
+  const showError = isMarketDataError || isPositionsError;
 
   useEffect(() => {
     const fetchAllData = async () => {
@@ -131,23 +157,29 @@ export default function CreatorPageClient({ params }: Props) {
       <div className="flex-grow bg-white">
         <div className="max-w-7xl mx-auto py-0 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0">
-            <TagMarkets
-              marketStats={dataStates.marketStats}
-              isLoadingStats={loadingStates.stats}
-              marketsSorting={sortingStates.markets}
-              setMarketsSorting={handleMarketsSortingChange}
-            />
-            <TagWinnersLosers
-              positions={dataStates.positions}
-              isLoading={loadingStates.positions}
-              tag={decodedCreator}
-            />
-            <TagPositions
-              positions={dataStates.positions}
-              isLoadingPositions={loadingStates.positions}
-              positionsSorting={sortingStates.positions}
-              setPositionsSorting={handlePositionsSortingChange}
-            />
+            {showError ? (
+              <div className="text-red-500">Error loading data. Please try again later.</div>
+            ) : (
+              <>
+                <TagMarkets
+                  tag={decodedCreator}
+                  isLoadingStats={isLoadingStats}
+                  marketsSorting={sortingStates.markets}
+                  setMarketsSorting={handleMarketsSortingChange}
+                />
+                <TagWinnersLosers
+                  positions={positions}
+                  isLoading={isLoadingPositions}
+                  tag={decodedCreator}
+                />
+                <TagPositions
+                  positions={positions}
+                  isLoadingPositions={isLoadingPositions}
+                  positionsSorting={sortingStates.positions}
+                  setPositionsSorting={handlePositionsSortingChange}
+                />
+              </>
+            )}
           </div>
         </div>
       </div>

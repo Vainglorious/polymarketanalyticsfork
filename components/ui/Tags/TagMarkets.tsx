@@ -6,13 +6,13 @@ import { DataTable } from '@/components/ui/Charts/DataTable';
 import { Loader2 } from 'lucide-react';
 import { DashboardColumns } from '@/components/ui/Markets/DashboardColumns';
 import { useMarketData } from '@/context/MarketDataContext';
+import { MarketStats } from '@/lib/utils';
 
 interface TagMarketsProps {
   tag: string;
   isLoadingStats: boolean;
   marketsSorting: SortingState;
   setMarketsSorting: OnChangeFn<SortingState>;
-  isUpdatingFavorite: boolean;
 }
 
 export function TagMarkets({
@@ -20,15 +20,14 @@ export function TagMarkets({
   isLoadingStats,
   marketsSorting,
   setMarketsSorting,
-  isUpdatingFavorite
 }: TagMarketsProps) {
-  const { marketData, updateFavorite } = useMarketData();
+  const { marketData } = useMarketData();
 
   const filteredMarkets = React.useMemo(() => {
-    return marketData.filter(market => market.tags?.includes(tag));
+    return marketData.filter((market: MarketStats) => market.tags?.includes(tag));
   }, [marketData, tag]);
 
-  const columns = DashboardColumns(updateFavorite, isUpdatingFavorite);
+  const columns = DashboardColumns();
 
   return (
     <>

@@ -114,7 +114,7 @@ export function useMarketData() {
       
       return marketData.data?.map((market: MarketStats) => ({
         ...market,
-        isFavorite: favorites.some(fav => fav.marketId.toString() === String(market.event_id))
+        isFavorite: favorites.some((fav: { marketId: string }) => fav.marketId?.toString() === String(market.event_id))
       })) || [];
     } catch (error) {
       console.error('Error fetching market data:', error);
@@ -139,10 +139,12 @@ export function useMarketData() {
       
       const priceData = await pricesRes.json();
       const favorites = favoritesRes ? await favoritesRes.json() : [];
+    
+
       const uniqueMarkets = new Map<string, PriceData>();
       
       priceData.data?.forEach((price: PriceData) => {
-        const isFav = favorites.some(fav => fav.marketId.toString() === String(price.event_id));
+        const isFav = favorites.some((fav: { priceId: string }) => fav.priceId?.toString() === String(price.event_id));
         const processedPrice = {
           ...price,
           event_id: String(price.event_id),
@@ -187,6 +189,7 @@ export function useMarketData() {
     marketData: marketQuery.data || [],
     priceData: priceQuery.data || [],
     isLoading: marketQuery.isLoading || priceQuery.isLoading,
+    isError: marketQuery.isError || priceQuery.isError,
     refreshData,
     isUpdatingFavorite,
     updateFavorite

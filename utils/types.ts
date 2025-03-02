@@ -12,3 +12,16 @@ export interface PriceData {
     icon: string;
     isFavorite: boolean;
   }
+
+  export interface MarketStats {
+    event_id: string;
+    slug: string;
+    title: string;
+    startdate: string;
+    enddate: string;
+    icon: string;
+    closed: boolean;
+    volume: number;
+    tags: string[];
+    creator_name: string;
+  }

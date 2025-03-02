@@ -105,7 +105,6 @@ export function Dashboard() {
             data={traderPnlItems}
             sorting={traderPnlSorting}
             onSortingChange={setTraderPnlSorting}
-            tableType="traderPnl"
           />
           <div className="text-xs italic text-gray-500 mt-4">
             Showing {traderPnlItems.length} results{' '}
