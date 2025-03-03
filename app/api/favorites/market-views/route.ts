@@ -53,32 +53,45 @@ export async function GET(req: Request) {
   }
 } 
 
-
-export async function DELETE(req: Request, { params }: { params: { id: string } }) {
+export async function DELETE(req: Request) {
     try {
-      const token = req.headers.get('authorization')?.replace(/^Bearer /, '') || null;
-      const viewId = Number(params.id);
-      
-      const view = await db
-        .select({ userId: savedMarketViews.userId })
-        .from(savedMarketViews)
-        .where(eq(savedMarketViews.id, viewId))
-        .limit(1);
-      
-      if (!view[0]?.userId) throw new Error('View not found');
-      
-      await verifyUser(token, view[0].userId);
-      
-      await db
-        .delete(savedMarketViews)
-        .where(eq(savedMarketViews.id, viewId));
-  
-      return NextResponse.json({ success: true });
+        const { viewId } = await req.json();
+        const token = req.headers.get('authorization')?.replace(/^Bearer /, '') || null;
+
+        // Validate viewId
+        if (!viewId || isNaN(Number(viewId)) || Number(viewId) <= 0) {
+            return NextResponse.json(
+                { error: 'Invalid view ID' },
+                { status: 400 }
+            );
+        }
+
+        const view = await db
+            .select({ userId: savedMarketViews.userId })
+            .from(savedMarketViews)
+            .where(eq(savedMarketViews.id, Number(viewId)))
+            .limit(1);
+
+        // Check if view exists
+        if (!view[0]?.userId) {
+            return NextResponse.json(
+                { error: 'View not found' },
+                { status: 404 }
+            );
+        }
+
+        await verifyUser(token, view[0].userId);
+
+        await db
+            .delete(savedMarketViews)
+            .where(eq(savedMarketViews.id, Number(viewId)));
+
+        return NextResponse.json({ success: true });
     } catch (error) {
-      console.error('Error deleting market view:', error);
-      return NextResponse.json(
-        { error: 'Failed to delete market view' },
-        { status: 500 }
-      );
+        console.error('Error deleting market view:', error);
+        return NextResponse.json(
+            { error: 'Failed to delete market view' },
+            { status: 500 }
+        );
     }
-  }
+}

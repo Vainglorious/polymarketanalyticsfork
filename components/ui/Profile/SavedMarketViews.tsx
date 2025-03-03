@@ -1,10 +1,11 @@
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
-import { ArrowUpDown, Trash2 } from 'lucide-react';
+import { ArrowUpDown, Trash2, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
 import { useMarketData } from '@/context/MarketDataContext';
 import { useRouter } from 'next/navigation';
+import React from 'react';
 
 export interface SavedMarketView {
   id: number;
@@ -49,7 +50,7 @@ export const SavedMarketViews: ColumnDef<SavedMarketView>[] = [
             
             router.push(`/markets?${params.toString()}`);
           }}
-          className="text-sm text-gray-700 hover:text-[#1652f0] cursor-pointer text-left w-full"
+          className="text-sm text-gray-700 hover:text-[#1652f0] cursor-pointer text-left w-full px-2 py-1"
         >
           {view.name}
         </button>
@@ -61,17 +62,30 @@ export const SavedMarketViews: ColumnDef<SavedMarketView>[] = [
     cell: ({ row }) => {
       const { deleteMarketView } = useMarketData();
       const view = row.original;
+      const [isDeleting, setIsDeleting] = React.useState(false);
+      
+      const handleDelete = async (e: React.MouseEvent) => {
+        e.stopPropagation();
+        setIsDeleting(true);
+        try {
+          await deleteMarketView(view.id);
+        } finally {
+          setIsDeleting(false);
+        }
+      };
       
       return (
         <Button
           variant="ghost"
-          onClick={(e) => {
-            e.stopPropagation();
-            deleteMarketView(view.id);
-          }}
-          className="text-red-500 hover:text-red-700"
+          onClick={handleDelete}
+          disabled={isDeleting}
+          className="text-red-500 hover:text-red-700 p-1 hover:bg-transparent"
         >
-          <Trash2 className="h-4 w-4" />
+          {isDeleting ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Trash2 className="h-4 w-4" />
+          )}
         </Button>
       );
     }

@@ -149,18 +149,38 @@ export function useMarketData() {
   const { mutateAsync: deleteMarketView } = useMutation({
     mutationFn: async (viewId: number) => {
       const token = await getAccessToken();
-      const response = await fetch(`/api/favorites/market-views/${viewId}`, {
+      const response = await fetch('/api/favorites/market-views', {
         method: 'DELETE',
-        headers: { 
+        headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
-        }
+        },
+        body: JSON.stringify({
+          viewId: viewId
+        })
       });
-      if (!response.ok) throw new Error('Failed to delete view');
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to delete view');
+      }
       return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['savedViews', user?.id] });
+      toast({
+        title: 'View deleted successfully',
+        variant: 'default',
+        duration: 3000
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: 'Error deleting view',
+        description: error.message,
+        variant: 'destructive',
+        duration: 3000
+      });
     }
   });
 
