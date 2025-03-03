@@ -11,6 +11,9 @@ import { useMarketData } from '@/context/MarketDataContext';
 import { MarketStats } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSearchParams } from 'next/navigation';
+import { usePrivy } from '@privy-io/react-auth';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 
 interface MarketViewToastProps {
   state: "initial" | "naming" | "loading" | "success";
@@ -115,6 +118,8 @@ function MarketViewToast({ state = "initial", onSave, onCancel }: MarketViewToas
 export function Dashboard() {
   const searchParams = useSearchParams();
   const { marketData: initialMarketData, isLoading, saveMarketView, isSavingView, savedViews } = useMarketData();
+  const { authenticated, login } = usePrivy();
+  const [showDialog, setShowDialog] = React.useState(false);
   const [sorting, setSorting] = useState<SortingState>(() => {
     const sortParam = searchParams.get('sort');
     return sortParam ? JSON.parse(sortParam) : [{ id: 'volume', desc: true }];
@@ -165,6 +170,11 @@ export function Dashboard() {
   }, [initialMarketData, searchQuery, selectedStatuses, selectedCategories]);
 
   const handleSaveView = async (name: string) => {
+    if (!authenticated) {
+      setShowDialog(true);
+      return;
+    }
+
     const currentFilters = {
       sorting,
       searchQuery,
@@ -231,6 +241,29 @@ export function Dashboard() {
               </div>
             </div>
           </div>
+
+          <Dialog open={showDialog} onOpenChange={setShowDialog}>
+            <DialogContent className="sm:max-w-[425px] rounded-xl border-2 border-card-foreground/8">
+              <DialogHeader>
+                <DialogTitle>Wanna save this View?</DialogTitle>
+                <DialogDescription>
+                  Just sign up in a few easy steps!
+                </DialogDescription>
+              </DialogHeader>
+              <div className="mt-4">
+                <Button 
+                  onClick={() => {
+                    setShowDialog(false);
+                    login();
+                  }} 
+                  className="w-full border-border text-card rounded-xl bg-primary hover:bg-primary/90"
+                >
+                  Create an account
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+
           <DataTable
             columns={DashboardColumns()}
             data={filteredMarketStats}

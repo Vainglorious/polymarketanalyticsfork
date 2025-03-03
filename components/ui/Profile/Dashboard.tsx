@@ -9,6 +9,22 @@ import React, { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { motion } from 'framer-motion';
 
+interface SavedView {
+  id: number;
+  name: string;
+  filters: {
+    searchQuery: string;
+    selectedStatuses: string[];
+    selectedCategories: string[];
+    sorting: { id: string; desc: boolean }[];
+  };
+}
+
+interface SavedViewCardProps {
+  view: SavedView;
+  index: number;
+}
+
 export default function ProfileDashboard() {
   const { savedViews, isLoading } = useMarketData();
   if (isLoading) {
@@ -82,7 +98,7 @@ export default function ProfileDashboard() {
   );
 }
 
-function SavedViewCard({ view, index }) {
+function SavedViewCard({ view, index }: SavedViewCardProps) {
   const router = useRouter();
   const { deleteMarketView } = useMarketData();
   const [isDeleting, setIsDeleting] = React.useState(false);
@@ -102,12 +118,12 @@ function SavedViewCard({ view, index }) {
     router.push(`/markets?${params.toString()}`);
   };
 
-  const handleDeleteClick = (e) => {
+  const handleDeleteClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     setShowConfirmDelete(true);
   };
 
-  const handleConfirmDelete = async (e) => {
+  const handleConfirmDelete = async (e: React.MouseEvent) => {
     e.stopPropagation();
     setIsDeleting(true);
     try {
@@ -118,7 +134,7 @@ function SavedViewCard({ view, index }) {
     }
   };
 
-  const handleCancelDelete = (e) => {
+  const handleCancelDelete = (e: React.MouseEvent) => {
     e.stopPropagation();
     setShowConfirmDelete(false);
   };

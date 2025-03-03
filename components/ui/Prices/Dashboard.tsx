@@ -13,7 +13,6 @@ export function Dashboard() {
     { id: 'pct_change_1h', desc: true }
   ]);
 
-  console.log('Price Data in Dashboard:', priceData);
 
   return (
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

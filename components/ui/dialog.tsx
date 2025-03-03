@@ -32,14 +32,14 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, onOpenChange, ...props }, ref) => (
+>(({ className, children, onChange, ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
       ref={ref}
-      onOpenChange={(open) => {
-        if (onOpenChange && !window.location.href.includes('?')) {
-          onOpenChange(open);
+      onChange={(open) => {
+        if (onChange && !window.location.href.includes('?')) {
+          onChange(open);
         }
       }}
       className={cn(
