@@ -73,8 +73,8 @@ export function DataTable<TData, TValue>({
   const isPaginationDisabled = dataLength <= 10;
 
   return (
-    <div className="rounded-xl overflow-hidden w-full max-w-[95vw]">
-      <Table className="border-b-2 border-card-foreground/8">
+    <div className="rounded-xl overflow-hidden w-full max-w-[95vw] mx-auto">
+      <Table className="border-b-2 border-card-foreground/8 w-full">
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id} className="hover:bg-muted/10 dark:hover:bg-muted/20 border-b-2 border-card-foreground/10">

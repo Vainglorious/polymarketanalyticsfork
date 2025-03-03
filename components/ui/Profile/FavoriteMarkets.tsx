@@ -21,7 +21,7 @@ export default function FavoritesMarkets() {
   }
 
   return (
-    <div className="p-6 rounded-lg">
+    <div className="p-6 rounded-lg w-full">
       {favorites.length > 0 ? (
         <DataTable
           columns={DashboardColumns()}

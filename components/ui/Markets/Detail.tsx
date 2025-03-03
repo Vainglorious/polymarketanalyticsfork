@@ -13,6 +13,14 @@ import { DetailColumns } from './DetailColumns';
 import { TokenPriceLineChart } from '@/components/ui/Charts/TokenPriceLineChart';
 import { useMarketData } from '@/context/MarketDataContext';
 import { MarketStats } from '@/lib/utils';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { usePrivy } from '@privy-io/react-auth';
 
 const useTotalGainsLossesBarChartData = (filteredItems: Item[]) => {
   return useCallback(() => {
@@ -116,6 +124,9 @@ export function Detail({ eventId }: MarketDetailProps) {
   const isFavorite = React.useMemo(() => {
     return marketData.some((market: MarketStats) => market.event_id === eventId && market.isFavorite);
   }, [marketData, eventId]);
+
+  const { authenticated, login } = usePrivy();
+  const [showDialog, setShowDialog] = React.useState(false);
 
   // Update useEffect to use grouped states
   useEffect(() => {
@@ -305,6 +316,11 @@ export function Detail({ eventId }: MarketDetailProps) {
     useTotalGainsLossesBarChartData(filteredItems)();
 
   const handleFavoriteClick = async () => {
+    if (!authenticated) {
+      setShowDialog(true);
+      return;
+    }
+
     try {
       await updateFavorite({
         marketId: eventId,
@@ -1068,6 +1084,28 @@ export function Detail({ eventId }: MarketDetailProps) {
           </div>
         </div>
       </div>
+
+      <Dialog open={showDialog} onOpenChange={setShowDialog}>
+        <DialogContent className="sm:max-w-[425px] rounded-xl border-2 border-card-foreground/8">
+          <DialogHeader>
+            <DialogTitle>Wanna keep this Watchlist?</DialogTitle>
+            <DialogDescription>
+              Just sign up in a few easy steps!
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-4">
+            <Button 
+              onClick={() => {
+                setShowDialog(false);
+                login();
+              }} 
+              className="w-full border-border text-card rounded-xl bg-primary hover:bg-primary/90"
+            >
+              Create an account
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }

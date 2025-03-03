@@ -124,7 +124,10 @@ export function useMarketData() {
           filters
         })
       });
-      if (!response.ok) throw new Error('Failed to save view');
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to save view');
+      }
       return response.json();
     },
     onSuccess: () => {
@@ -136,10 +139,12 @@ export function useMarketData() {
         duration: 3000
       });
     },
-    onError: (error) => {
+    onError: (error: Error) => {
       toast({
-        title: 'Error',
-        description: 'Failed to save market view',
+        title: error.message.includes('already exists') ? 'Duplicate View Name' : 'Error',
+        description: error.message.includes('already exists') 
+          ? 'A view with this name already exists. Please choose a different name.' 
+          : 'Failed to save market view',
         variant: 'destructive',
         duration: 3000
       });

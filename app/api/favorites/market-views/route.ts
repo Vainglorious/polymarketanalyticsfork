@@ -20,8 +20,14 @@ export async function POST(req: Request) {
 
     await db.insert(savedMarketViews).values({ userId, name, filters });
     return NextResponse.json({ success: true });
-  } catch (error) {
+  } catch (error: any) {
     console.error('[MarketViews] Error in POST:', error);
+    if (error.code === '23505') { // PostgreSQL duplicate key error code
+      return NextResponse.json(
+        { error: 'A view with this name already exists' },
+        { status: 409 } // 409 Conflict
+      );
+    }
     return NextResponse.json(
       { error: 'Failed to save market view' },
       { status: 500 }
