@@ -4,9 +4,7 @@ import { DataTable } from '@/components/ui/Charts/DataTable';
 import { DashboardColumns } from '../Markets/DashboardColumns';
 import { useMarketData } from '@/context/MarketDataContext';
 import { Loader2 } from 'lucide-react';
-import React, { useState, useEffect } from 'react';
-import { usePrivy } from '@privy-io/react-auth';
-import { toast } from '@/components/ui/Toasts/use-toast';
+import React from 'react';
 import { MarketStats } from '@/lib/utils';
 
 export default function FavoritesMarkets() {

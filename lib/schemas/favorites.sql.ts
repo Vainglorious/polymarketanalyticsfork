@@ -1,4 +1,4 @@
-import { pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { pgTable, serial, text, timestamp, uniqueIndex, jsonb } from 'drizzle-orm/pg-core';
 
 export const favoriteMarkets = pgTable(
   'favorite_markets', 
@@ -23,5 +23,19 @@ export const favoritePrices = pgTable(
   },
   (t) => [
     uniqueIndex('unique_price_favorite').on(t.userId, t.priceId)
+  ]
+);
+
+export const savedMarketViews = pgTable(
+  'saved_market_views',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    name: text('name').notNull(),
+    filters: jsonb('filters').notNull(),
+    createdAt: timestamp('created_at').defaultNow()
+  },
+  (t) => [
+    uniqueIndex('unique_market_view').on(t.userId, t.name)
   ]
 );

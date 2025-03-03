@@ -1,6 +1,6 @@
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
-import { favoriteMarkets, favoritePrices } from './schemas/favorites.sql'
+import { favoriteMarkets, favoritePrices, savedMarketViews } from './schemas/favorites.sql'
 
 const postgresUrl = process.env.GCP_POSTGRES_URL
   ? process.env.GCP_POSTGRES_URL
@@ -18,6 +18,7 @@ const pool = new Pool({
 export const db = drizzle(pool, {
   schema: {
     ...favoriteMarkets,
-    ...favoritePrices
+    ...favoritePrices,
+    ...savedMarketViews
   }
 }) 

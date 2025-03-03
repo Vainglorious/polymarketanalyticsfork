@@ -1,21 +1,145 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { SortingState } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Save, Check, X } from 'lucide-react';
 import { DashboardColumns } from './DashboardColumns';
 import StatusFilter from '@/components/ui/Filters/StatusFilter';
 import CategoryFilter from '@/components/ui/Filters/CategoryFilter';
 import { useMarketData } from '@/context/MarketDataContext';
 import { MarketStats } from '@/lib/utils';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useSearchParams } from 'next/navigation';
+
+interface MarketViewToastProps {
+  state: "initial" | "naming" | "loading" | "success";
+  onSave?: (viewName: string) => void;
+  onCancel?: () => void;
+}
+
+function MarketViewToast({ state = "initial", onSave, onCancel }: MarketViewToastProps) {
+  const [viewName, setViewName] = React.useState("");
+  const inputRef = React.useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    if (state === "naming" && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [state]);
+
+  const handleSave = () => {
+    if (onSave && viewName.trim()) {
+      onSave(viewName);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      handleSave();
+    } else if (e.key === "Escape") {
+      if (onCancel) onCancel();
+    }
+  };
+
+  return (
+    <motion.div
+      className="h-10 bg-[#1652f0] rounded-[99px] shadow-sm flex items-center justify-center px-3 min-w-[160px]"
+      initial={false}
+      animate={{ width: state === "naming" ? "310px" : "160px" }}
+      transition={{ duration: 0.2 }}
+    >
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={state}
+          className="flex items-center justify-center gap-2 w-full"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          {state === "loading" && (
+            <>
+              <div className="animate-spin w-4 h-4">
+                <Loader2 className="w-4 h-4 text-white" />
+              </div>
+              <div className="text-white text-sm">Saving...</div>
+            </>
+          )}
+          {state === "success" && (
+            <>
+              <Check className="w-4 h-4 text-white" />
+              <div className="text-white text-sm">Saved</div>
+            </>
+          )}
+          {state === "initial" && (
+            <>
+              <Save className="w-4 h-4 text-white" />
+              <div className="text-white text-sm">Save View</div>
+            </>
+          )}
+          {state === "naming" && (
+            <>
+              <input
+                ref={inputRef}
+                type="text"
+                value={viewName}
+                onChange={(e) => setViewName(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="View name"
+                className="bg-transparent text-white text-sm w-48 focus:outline-none placeholder:text-white/70 border border-white/20 rounded-full px-3 py-1"
+              />
+            </>
+          )}
+        </motion.div>
+      </AnimatePresence>
+
+      {state === "naming" && (
+        <div className="flex items-center gap-2 ml-2">
+          <button onClick={onCancel} className="p-1 rounded-full hover:bg-white/10 transition-colors">
+            <X className="w-4 h-4 text-white" />
+          </button>
+          <button
+            onClick={handleSave}
+            disabled={!viewName.trim()}
+            className="h-7 px-3 bg-white rounded-[99px] shadow-sm justify-center items-center inline-flex overflow-hidden cursor-pointer hover:bg-gray-100 active:bg-gray-200 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <div className="text-[#1652f0] text-sm font-medium">Save</div>
+          </button>
+        </div>
+      )}
+    </motion.div>
+  );
+}
 
 export function Dashboard() {
-  const { marketData: initialMarketData, isLoading, updateFavorite } = useMarketData();
-  const [sorting, setSorting] = useState<SortingState>([{ id: 'volume', desc: true }]);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const searchParams = useSearchParams();
+  const { marketData: initialMarketData, isLoading, saveMarketView, isSavingView, savedViews } = useMarketData();
+  const [sorting, setSorting] = useState<SortingState>(() => {
+    const sortParam = searchParams.get('sort');
+    return sortParam ? JSON.parse(sortParam) : [{ id: 'volume', desc: true }];
+  });
+  const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>(
+    searchParams.get('statusFilter')?.split(',').filter(Boolean) || []
+  );
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(
+    searchParams.get('categories')?.split(',').filter(Boolean) || []
+  );
+  const [toastState, setToastState] = useState<"initial" | "naming" | "loading" | "success">("initial");
+
+  useEffect(() => {
+    const viewId = searchParams.get('view');
+    if (viewId && savedViews) {
+      const view = savedViews.find(v => v.id.toString() === viewId);
+      if (view) {
+        setSorting(view.filters.sorting);
+        setSearchQuery(view.filters.searchQuery);
+        setSelectedStatuses(view.filters.selectedStatuses);
+        setSelectedCategories(view.filters.selectedCategories);
+      }
+    }
+  }, [searchParams, savedViews]);
 
   const allCategories = React.useMemo(() => {
     const categorySet = new Set<string>();
@@ -40,15 +164,22 @@ export function Dashboard() {
     });
   }, [initialMarketData, searchQuery, selectedStatuses, selectedCategories]);
 
-  const handleFavoriteUpdate = async (eventId: string, isFavorite: boolean) => {
+  const handleSaveView = async (name: string) => {
+    const currentFilters = {
+      sorting,
+      searchQuery,
+      selectedStatuses,
+      selectedCategories
+    };
+
     try {
-      // The mutation will handle the optimistic update and state management
-      await updateFavorite({
-        marketId: eventId,
-        isFavorite
-      });
+      setToastState("loading");
+      await saveMarketView({ name, filters: currentFilters });
+      setToastState("success");
+      setTimeout(() => setToastState("initial"), 2000);
     } catch (error) {
-      console.error('Error updating favorites:', error);
+      console.error('Failed to save view:', error);
+      setToastState("initial");
     }
   };
 
@@ -61,29 +192,41 @@ export function Dashboard() {
       ) : (
         <div>
           <div className="mb-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              <div>
-                <input
-                  type="search"
-                  placeholder="Search markets..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none text-gray-900 text-sm transition-colors"
-                />
+            <div className="flex items-center gap-4">
+              <div className="flex-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div>
+                  <input
+                    type="search"
+                    placeholder="Search markets..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none text-gray-900 text-sm transition-colors"
+                  />
+                </div>
+                <div>
+                  <StatusFilter
+                    selectedStatuses={selectedStatuses}
+                    onSelect={setSelectedStatuses}
+                    className="w-full"
+                  />
+                </div>
+                <div>
+                  <CategoryFilter
+                    categories={allCategories}
+                    selectedCategories={selectedCategories}
+                    onSelect={setSelectedCategories}
+                    className="w-full"
+                  />
+                </div>
               </div>
-              <div>
-                <StatusFilter
-                  selectedStatuses={selectedStatuses}
-                  onSelect={setSelectedStatuses}
-                  className="w-full"
-                />
-              </div>
-              <div>
-                <CategoryFilter
-                  categories={allCategories}
-                  selectedCategories={selectedCategories}
-                  onSelect={setSelectedCategories}
-                  className="w-full"
+              <div
+                onClick={toastState === "initial" ? () => setToastState("naming") : undefined}
+                className={toastState === "initial" ? "cursor-pointer" : ""}
+              >
+                <MarketViewToast
+                  state={toastState}
+                  onSave={handleSaveView}
+                  onCancel={() => setToastState("initial")}
                 />
               </div>
             </div>
