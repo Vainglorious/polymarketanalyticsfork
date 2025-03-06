@@ -111,14 +111,31 @@ export function Detail({ eventId }: MarketDetailProps) {
     direction: 'desc'
   });
 
-  const [loadingStates, setLoadingStates] = useState({
-    markets: true,
-    prices: true,
-    currentPrices: true,
-    topHolders: true
-  });
+  const { 
+    marketDetailsQuery,
+    marketPositionsQuery,
+    marketHoldersQuery,
+    marketPricesQuery,
+    currentPricesQuery,
+    updateFavorite,
+    isUpdatingFavorite,
+    marketData
+  } = useMarketData();
 
-  const { marketData, updateFavorite, isUpdatingFavorite } = useMarketData();
+  // Add loading states
+  const loadingStates = {
+    marketDetails: marketDetailsQuery(eventId).isLoading,
+    positions: marketPositionsQuery(eventId, uiStates.selectedTrader).isLoading,
+    topHolders: marketHoldersQuery(eventId).isLoading,
+    prices: marketPricesQuery(eventId).isLoading,
+    currentPrices: currentPricesQuery(eventId).isLoading
+  };
+
+  const { data: marketDetails } = marketDetailsQuery(eventId);
+  const { data: positions } = marketPositionsQuery(eventId, uiStates.selectedTrader);
+  const { data: topHolders } = marketHoldersQuery(eventId);
+  const { data: priceData } = marketPricesQuery(eventId);
+  const { data: currentPrices } = currentPricesQuery(eventId);
 
   // Find if this market is favorited
   const isFavorite = React.useMemo(() => {
@@ -128,118 +145,43 @@ export function Detail({ eventId }: MarketDetailProps) {
   const { authenticated, login } = usePrivy();
   const [showDialog, setShowDialog] = React.useState(false);
 
-  // Update useEffect to use grouped states
+  // Update event states
   useEffect(() => {
-    const fetchAllData = async () => {
-      if (!eventId) return;
+    if (marketDetails?.data?.[0]) {
+      const [eventDetails] = marketDetails.data;
+      setEventStates({
+        title: eventDetails.event_title || '',
+        slug: eventDetails.event_slug || '',
+        description: eventDetails.description || '',
+        volume: eventDetails.volume || 0,
+        endDate: eventDetails.enddate || '',
+        icon: eventDetails.icon || '',
+        tags:
+          typeof eventDetails.tags === 'string'
+            ? eventDetails.tags
+                .split(';')
+                .map((tag: string) => tag.trim())
+                .filter((tag: string) => tag.length > 0)
+            : Array.isArray(eventDetails.tags)
+              ? eventDetails.tags
+              : [],
+        creator: eventDetails.creator_name || '',
+        closed: eventDetails.closed || false,
+        showFullDescription: false,
+        showAllTags: false
+      });
+    }
+  }, [marketDetails]);
 
-      try {
-        setLoadingStates({
-          markets: true,
-          prices: true,
-          currentPrices: true,
-          topHolders: true
-        });
-
-        const [
-          eventDetailsResponse,
-          positionsResponse,
-          topHoldersResponse,
-          pricesResponse,
-          currentPricesResponse
-        ] = await Promise.all([
-          fetch('/api/markets', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ query: '', eventId })
-          }),
-          fetch('/api/markets-positions', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              event_id: eventId,
-              trader: uiStates.selectedTrader
-            })
-          }),
-          fetch('/api/markets-holders', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ event_id: eventId })
-          }),
-          fetch('/api/markets-prices', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ event_id: eventId })
-          }),
-          fetch('/api/prices', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ event_id: eventId })
-          })
-        ]);
-
-        const [
-          eventDetailsData,
-          positionsData,
-          topHoldersData,
-          pricesData,
-          currentPricesData
-        ] = await Promise.all([
-          eventDetailsResponse.json(),
-          positionsResponse.json(),
-          topHoldersResponse.json(),
-          pricesResponse.json(),
-          currentPricesResponse.json()
-        ]);
-
-        const [eventDetails] = eventDetailsData.data;
-
-        if (eventDetails) {
-          // Update event states in a single call
-          setEventStates({
-            title: eventDetails.event_title || '',
-            slug: eventDetails.event_slug || '',
-            description: eventDetails.description || '',
-            volume: eventDetails.volume || 0,
-            endDate: eventDetails.enddate || '',
-            icon: eventDetails.icon || '',
-            tags:
-              typeof eventDetails.tags === 'string'
-                ? eventDetails.tags
-                    .split(';')
-                    .map((tag: string) => tag.trim())
-                    .filter((tag: string) => tag.length > 0)
-                : Array.isArray(eventDetails.tags)
-                  ? eventDetails.tags
-                  : [],
-            creator: eventDetails.creator_name || '',
-            closed: eventDetails.closed || false,
-            showFullDescription: false,
-            showAllTags: false
-          });
-        }
-
-        // Update data states in a single call
-        setDataStates({
-          items: positionsData.data || [],
-          topHolders: topHoldersData.data || [],
-          priceData: pricesData.data || [],
-          currentPrices: currentPricesData.data || []
-        });
-      } catch (error) {
-        console.error('Error fetching market data:', error);
-      } finally {
-        setLoadingStates({
-          markets: false,
-          prices: false,
-          currentPrices: false,
-          topHolders: false
-        });
-      }
-    };
-
-    fetchAllData();
-  }, [eventId, uiStates.selectedTrader]);
+  // Update data states
+  useEffect(() => {
+    setDataStates({
+      items: positions?.data || [],
+      topHolders: topHolders?.data || [],
+      priceData: priceData?.data || [],
+      currentPrices: currentPrices?.data || []
+    });
+  }, [positions, topHolders, priceData, currentPrices]);
 
   const handleTraderSelect = (trader: string | null) => {
     setUiStates((prev) => ({

@@ -77,7 +77,7 @@ export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           Title
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -92,12 +92,12 @@ export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
             <img
               src={market.icon}
               alt={market.title}
-              className="w-6 h-6 mr-2 rounded-full flex-shrink-0"
+              className="w-8 h-8 mr-2 rounded-full flex-shrink-0"
             />
           )}
           <a
             href={`/markets/${market.event_id}`}
-            className="text-sm font-medium text-gray-900 hover:text-[#1652f0] break-words whitespace-normal max-w-xl"
+            className="text-sm font-medium text-gray-900 hover:text-gray-700 break-words whitespace-normal max-w-xl"
           >
             {market.title}
           </a>
@@ -111,7 +111,7 @@ export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           Start Date
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -148,7 +148,7 @@ export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           End Date
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -185,7 +185,7 @@ export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           Status
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -208,7 +208,7 @@ export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           Volume
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -240,7 +240,7 @@ export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           Tags
           <ArrowUpDown className="ml-2 h-4 w-4" />

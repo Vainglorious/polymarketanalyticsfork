@@ -7,7 +7,7 @@ import { Loader2 } from 'lucide-react';
 import React from 'react';
 
 export default function FavoritePrices() {
-  const { priceData, isLoading } = useMarketData();
+  const { priceData =[], isLoading } = useMarketData();
   
   const favorites = priceData.filter(p => p.isFavorite);
 

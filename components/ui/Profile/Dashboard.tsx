@@ -1,6 +1,7 @@
 'use client';
 import FavoritesMarkets from './FavoriteMarkets';
 import FavoritePrices from './FavoritePrices';
+import { FavoriteTraders } from './FavoriteTraders';
 import { Loader2, Trash2, Search, Tag, Filter, Clock, Star, Eye, Bookmark, ChevronRight, X } from 'lucide-react';
 import { useMarketData } from '@/context/MarketDataContext';
 import { Card, CardHeader, CardContent, CardFooter } from '@/components/ui/card';
@@ -17,6 +18,7 @@ interface SavedView {
     selectedStatuses: string[];
     selectedCategories: string[];
     sorting: { id: string; desc: boolean }[];
+    pageSize?: number;
   };
 }
 
@@ -93,6 +95,20 @@ export default function ProfileDashboard() {
         className="rounded-lg"
       >
         <FavoritePrices />
+      </motion.div>
+
+      <div className="flex items-center justify-between mb-2">
+        <h2 className="text-2xl font-semibold text-primary flex items-center gap-2">
+          Favorite Traders
+        </h2>
+      </div>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.5}}
+        className="rounded-lg"
+      >
+        <FavoriteTraders />
       </motion.div>
     </section>
   );
@@ -206,6 +222,14 @@ function SavedViewCard({ view, index }: SavedViewCardProps) {
 
       <CardContent className="p-3 pt-0 flex-grow">
         <div className="flex flex-wrap gap-1 items-center">
+          {/* Page Size Badge */}
+          {view.filters.pageSize && (
+            <Badge variant="outline" className="bg-gray-50 px-2 py-0.5 text-xs text-gray-700 border-gray-200 flex items-center">
+              <Eye className="h-3 w-3 mr-1 text-gray-400 flex-shrink-0" />
+              <span>{view.filters.pageSize} rows</span>
+            </Badge>
+          )}
+          
           {/* Search Badge */}
           {view.filters.searchQuery && (
             <Badge variant="outline" className="bg-gray-50 px-2 py-0.5 text-xs text-gray-700 border-gray-200 flex items-center">

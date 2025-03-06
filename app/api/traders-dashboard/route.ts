@@ -8,7 +8,7 @@ export async function POST(request: Request) {
       trader_id,
       sortColumn = 'overall_gain',
       sortDirection = 'DESC'
-    } = await request.json();
+    } = await request.json().catch(() => ({}));
 
     // Map frontend column IDs to database column names if needed
     const columnMap: { [key: string]: string } = {
@@ -21,18 +21,23 @@ export async function POST(request: Request) {
     };
 
     const dbColumn = columnMap[sortColumn] || 'overall_gain';
+    
+    // Sanitize inputs to prevent SQL injection
+    const sanitizedTraderId = trader_id?.replace(/['"\\]/g, '');
+    const sanitizedSearchQuery = searchQuery?.replace(/['"\\]/g, '');
+    const sanitizedSortDirection = sortDirection === 'DESC' ? 'DESC' : 'ASC';
 
     const query = `
         SELECT *
         FROM polymarket_trader_leaderboard
         ${
-          trader_id
-            ? `WHERE trader = '${trader_id}'`
-            : searchQuery
-              ? `WHERE trader_name ILIKE '%${searchQuery}%'`
+          sanitizedTraderId
+            ? `WHERE trader = '${sanitizedTraderId}'`
+            : sanitizedSearchQuery
+              ? `WHERE trader_name ILIKE '%${sanitizedSearchQuery}%'`
               : ''
         }
-      ORDER BY ${dbColumn} ${sortDirection}
+      ORDER BY ${dbColumn} ${sanitizedSortDirection}
       LIMIT 1000
     `;
 
@@ -43,12 +48,31 @@ export async function POST(request: Request) {
 
     const trader_pnl_data = await result.json();
 
-    return NextResponse.json({ data: trader_pnl_data });
+    // Add trader field if it doesn't exist (needed for favorites matching)
+    const enrichedData = trader_pnl_data.map((item: any) => ({
+      ...item,
+      trader: item.trader || item.trader_id // Ensure trader field exists
+    }));
+
+    // Ensure we always return an array, even if empty
+    if (!Array.isArray(enrichedData)) {
+      return NextResponse.json({ data: [] });
+    }
+
+    return NextResponse.json({ 
+      data: enrichedData,
+      success: true 
+    });
+
   } catch (error) {
     console.error('Error running query:', error);
-    return NextResponse.json(
-      { error: 'An error occurred while fetching data' },
-      { status: 500 }
-    );
+    // Return empty array with error to maintain consistent response structure
+    return NextResponse.json({ 
+      data: [],
+      error: 'An error occurred while fetching data',
+      success: false 
+    }, { 
+      status: 500 
+    });
   }
 }

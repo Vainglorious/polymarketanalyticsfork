@@ -26,29 +26,36 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue
-} from '@/components/ui/Select';
+} from '@/components/ui/select';
 import { Button } from '@/components/ui/Button/Button';
 import { motion } from "framer-motion";
+import React from "react";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
   sorting?: SortingState;
   onSortingChange?: OnChangeFn<SortingState>;
+  pageSize?: number;
+  onPageSizeChange?: (size: number) => void;
+  isLoading?: boolean;
 }
 
-export function DataTable<TData, TValue>({
+export const DataTable = React.memo(function DataTable<TData, TValue>({
   columns,
   data,
   sorting,
   onSortingChange,
+  pageSize = 10,
+  onPageSizeChange,
+  isLoading = false
 }: DataTableProps<TData, TValue>) {
   // Validate columns prop
   if (!Array.isArray(columns)) {
     console.error('DataTable: columns prop must be an array');
     columns = [];
   }
-
+  console.log(data)
   const table = useReactTable({
     data,
     columns,
@@ -61,10 +68,17 @@ export function DataTable<TData, TValue>({
     getPaginationRowModel: getPaginationRowModel(),
     initialState: {
       pagination: {
-        pageSize: 10
+        pageSize
       }
     }
   });
+
+  // sync pageSize changes
+  React.useEffect(() => {
+    if (pageSize !== table.getState().pagination.pageSize) {
+      table.setPageSize(pageSize);
+    }
+  }, [pageSize, table]);
 
   // Calculate available page sizes based on data length
   const dataLength = data.length;
@@ -75,14 +89,18 @@ export function DataTable<TData, TValue>({
   return (
     <div className="rounded-xl overflow-hidden w-full max-w-[95vw] mx-auto">
       <Table className="border-b-2 border-card-foreground/8 w-full">
-        <TableHeader>
+        <TableHeader className='bg-primary/5'>
           {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id} className="hover:bg-muted/10 dark:hover:bg-muted/20 border-b-2 border-card-foreground/10">
+            <TableRow key={headerGroup.id} className="border-b-2 border-card-foreground/10">
               {headerGroup.headers.map((header) => {
                 return (
                   <TableHead
                     key={header.id}
-                    className="font-bold h-12 px-6 text-left"
+                    className={`font-bold h-12 px-6 text-left ${
+                      header.id !== 'favorite' 
+                        ? 'hover:bg-primary/20 transition-colors rounded-lg' 
+                        : ''
+                    }`}
                   >
                     <div className="flex items-center h-full whitespace-nowrap">
                       {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
@@ -93,8 +111,26 @@ export function DataTable<TData, TValue>({
             </TableRow>
           ))}
         </TableHeader>
-        <TableBody>
-          {table.getRowModel().rows?.length ? (
+        <TableBody className='bg-white'>
+          {isLoading ? (
+            <>
+              {Array.from({ length: pageSize }).map((_, i) => (
+                <motion.tr
+                  key={`skeleton-${i}`}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: i * 0.05 }}
+                  className="border-b-2 border-card-foreground/8"
+                >
+                  {columns.map((_, j) => (
+                    <TableCell key={`skeleton-cell-${j}`} className="h-12 px-6">
+                      <div className="h-4 bg-gray-200/50 rounded animate-pulse" />
+                    </TableCell>
+                  ))}
+                </motion.tr>
+              ))}
+            </>
+          ) : table.getRowModel().rows?.length ? (
             table.getRowModel().rows.map((row, i) => (
               <motion.tr
                 initial={{ opacity: 0, y: 10 }}
@@ -123,11 +159,20 @@ export function DataTable<TData, TValue>({
           )}
         </TableBody>
       </Table>
-      <div className="flex items-center justify-between space-x-2 py-4 px-4 border-t border-muted/20">
+      <div className="flex items-center justify-between space-x-2 py-4 px-4 border-t border-muted/20 bg-primary/5">
         <div className="flex items-center space-x-2 px-4">
           <p className="text-sm font-medium text-muted-foreground">Rows per page</p>
-          <Select disabled={isPaginationDisabled}>
-            <SelectTrigger className="h-8 w-[70px] border-border rounded-xl text-muted-foreground bg-background hover:bg-muted dark:hover:bg-muted">
+          <Select 
+            disabled={isPaginationDisabled}
+            onValueChange={(value) => {
+              const newSize = Number(value);
+              table.setPageSize(newSize);
+              if (onPageSizeChange) {
+                onPageSizeChange(newSize);
+              }
+            }}
+          >
+            <SelectTrigger className="h-8 w-[70px] border-border rounded-xl text-muted-foreground bg-primary/10 hover:bg-muted dark:hover:bg-muted">
               <SelectValue placeholder={Math.min(table.getState().pagination.pageSize, maxPageSize)} />
             </SelectTrigger>
             <SelectContent className="bg-card border-muted">
@@ -173,4 +218,4 @@ export function DataTable<TData, TValue>({
       </div>
     </div>
   );
-}
+}) as <TData, TValue>(props: DataTableProps<TData, TValue>) => JSX.Element;

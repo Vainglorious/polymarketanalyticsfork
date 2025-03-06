@@ -1,54 +1,20 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { TrendingUp, BarChart3, Users } from 'lucide-react';
 import CountUpAnimation from '@/components/ui/CountUpAnimation';
-import { ParticleBackground } from '@/components/ui/ParticleBackground';
 import { TextEffect } from '../text-effect';
 import { TextLoop } from '@/components/ui/text-loop';
-
-interface Stats {
-  traderCount: number;
-  marketCount: number;
-}
+import { useMarketData } from '@/context/MarketDataContext';
 
 export function Home() {
-  const [stats, setStats] = useState<Stats>({
-    traderCount: 0,
-    marketCount: 0
-  });
-
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_SITE_URL}/api/overall-counts`,
-          {
-            next: { revalidate: 3600 }
-          }
-        );
-        if (!res.ok)
-          throw new Error(`Network response was not ok: ${res.statusText}`);
-        const data = await res.json();
-
-        setStats({
-          traderCount: Number(data.trader_count),
-          marketCount: Number(data.market_count)
-        });
-      } catch (error) {
-        console.error('Error fetching stats:', error);
-      }
-    };
-
-    fetchStats();
-  }, []);
+  const { overallStatsQuery } = useMarketData();
+  const { data: overallStats, isLoading: isLoadingOverallStats, isError: isErrorOverallStats } = overallStatsQuery;
 
   return (
     <section className="w-full py-12 px-4 sm:px-6 lg:px-8 bg-primary relative overflow-hidden">
       <div className="max-w-7xl mx-auto relative">
-      <ParticleBackground />
         <div className="text-center mb-8">
           <div className="text-6xl text-card font-bold mb-6">
             <TextEffect per='char' preset='fade' as="div">
@@ -128,23 +94,39 @@ export function Home() {
           <Card className="bg-card/85 backdrop-blur-xl border-border/5 rounded-2xl overflow-hidden relative group hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500">
             <CardHeader>
               <CardTitle className="text-5xl font-bold text-center bg-gradient-to-b from-foreground to-foreground/80 bg-clip-text text-primary flex justify-center items-baseline gap-2">
-                <CountUpAnimation end={Number(stats.traderCount)} />
+                {isLoadingOverallStats ? (
+                  <div className="h-12 w-20 bg-muted/20 animate-pulse rounded-lg" />
+                ) : isErrorOverallStats ? (
+                  'Error'
+                ) : (
+                  <CountUpAnimation end={Number(overallStats?.trader_count || 0)} />
+                )}
               </CardTitle>
             </CardHeader>
             <CardContent className="text-center">
               <span className="text-muted-foreground font-medium">Traders Tracked</span>
-              <div className="mt-2 text-sm text-muted-foreground/60">Updated 5 minutes ago</div>
+              <div className="mt-2 text-sm text-muted-foreground/60">
+                {isLoadingOverallStats ? 'Loading...' : isErrorOverallStats ? 'Failed to update' : 'Updated 5 minutes ago'}
+              </div>
             </CardContent>
           </Card>
           <Card className="bg-card/85 backdrop-blur-xl border-border/5 rounded-2xl overflow-hidden relative group hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500">
             <CardHeader>
               <CardTitle className="text-5xl font-bold text-center bg-gradient-to-b from-foreground to-foreground/80 bg-clip-text text-primary flex justify-center items-baseline gap-2">
-                <CountUpAnimation end={Number(stats.marketCount)} />
+                {isLoadingOverallStats ? (
+                  <div className="h-12 w-20 bg-muted/20 animate-pulse rounded-lg" />
+                ) : isErrorOverallStats ? (
+                  'Error'
+                ) : (
+                  <CountUpAnimation end={Number(overallStats?.market_count || 0)} />
+                )}
               </CardTitle>
             </CardHeader>
             <CardContent className="text-center">
               <span className="text-muted-foreground font-medium">Markets Analyzed</span>
-              <div className="mt-2 text-sm text-muted-foreground/60">Live tracking enabled</div>
+              <div className="mt-2 text-sm text-muted-foreground/60">
+                {isLoadingOverallStats ? 'Loading...' : isErrorOverallStats ? 'Failed to update' : 'Live tracking enabled'}
+              </div>
             </CardContent>
           </Card>
         </div>

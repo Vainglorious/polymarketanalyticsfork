@@ -7,54 +7,29 @@ import { MarketStats } from '@/lib/utils';
 import { Loader2 } from 'lucide-react';
 import { CreatorColumns } from '@/components/ui/Creators/DashboardColumns';
 import CreatorFilter from '@/components/ui/Filters/CreatorFilter';
+import { useMarketData } from '@/context/MarketDataContext';
 
 export function Dashboard() {
-  const [marketStats, setMarketStats] = useState<MarketStats[]>([]);
-  const [isLoadingStats, setIsLoadingStats] = useState(true);
+  const { marketData, isLoading: isLoadingStats } = useMarketData();
   const [sorting, setSorting] = useState<SortingState>([
     { id: 'total_volume', desc: true }
   ]);
   const [selectedCreator, setSelectedCreator] = useState<string | null>(null);
 
-  useEffect(() => {
-    const fetchMarketStats = async () => {
-      setIsLoadingStats(true);
-      try {
-        const response = await fetch('/api/markets-dashboard', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        });
-        if (!response.ok) {
-          throw new Error('Failed to fetch market stats');
-        }
-        const data = await response.json();
-        setMarketStats(data.data);
-      } catch (error) {
-        console.error('Error fetching market stats:', error);
-      } finally {
-        setIsLoadingStats(false);
-      }
-    };
-
-    fetchMarketStats();
-  }, []);
-
   // Get list of all creators
   const allCreators = React.useMemo(() => {
     const creatorSet = new Set<string>();
-    marketStats.forEach((market) => {
+    marketData.forEach((market) => {
       if (market.creator_name && market.creator_name !== 'None') {
         creatorSet.add(market.creator_name);
       }
     });
     return Array.from(creatorSet).sort();
-  }, [marketStats]);
+  }, [marketData]);
 
   // Group markets by creator and calculate stats
   const creatorStats = React.useMemo(() => {
-    const statsByCreator = marketStats.reduce(
+    const statsByCreator = marketData.reduce(
       (acc, market) => {
         const creator = market.creator_name;
         if (!creator || creator === 'None') return acc;
@@ -76,7 +51,7 @@ export function Dashboard() {
     );
 
     return Object.values(statsByCreator);
-  }, [marketStats]);
+  }, [marketData]);
 
   // Filter creator stats based on selection
   const filteredCreatorStats = React.useMemo(() => {

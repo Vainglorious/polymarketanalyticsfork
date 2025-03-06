@@ -120,7 +120,7 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           Market
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -129,17 +129,17 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
     },
     cell: ({ row }) => {
       return (
-        <div className="flex items-center">
+        <div className="flex items-center gap-3">
           {row.original.icon && (
             <img
               src={row.original.icon}
               alt={row.original.market}
-              className="w-6 h-6 mr-2 rounded-full flex-shrink-0"
+              className="w-8 h-8 mr-2 rounded-full flex-shrink-0"
             />
           )}
           <a
             href={`/markets/${row.original.event_id}`}
-            className="text-sm font-medium text-gray-900 hover:text-[#1652f0] break-words whitespace-normal max-w-xl"
+            className="text-sm font-medium text-gray-900 hover:text-gray-700 break-words whitespace-normal max-w-xl"
           >
             {row.original.market}
           </a>
@@ -153,7 +153,7 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           Position
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -170,7 +170,7 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           Outcome
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -187,7 +187,7 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           Price
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -211,7 +211,7 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           1h Change
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -236,7 +236,7 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           24h Change
           <ArrowUpDown className="ml-2 h-4 w-4" />

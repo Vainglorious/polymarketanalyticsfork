@@ -10,10 +10,11 @@ import CategoryFilter from '@/components/ui/Filters/CategoryFilter';
 import { useMarketData } from '@/context/MarketDataContext';
 import { MarketStats } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { usePrivy } from '@privy-io/react-auth';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface MarketViewToastProps {
   state: "initial" | "naming" | "loading" | "success";
@@ -117,6 +118,7 @@ function MarketViewToast({ state = "initial", onSave, onCancel }: MarketViewToas
 
 export function Dashboard() {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const { marketData: initialMarketData, isLoading, saveMarketView, isSavingView, savedViews } = useMarketData();
   const { authenticated, login } = usePrivy();
   const [showDialog, setShowDialog] = React.useState(false);
@@ -132,6 +134,7 @@ export function Dashboard() {
     searchParams.get('categories')?.split(',').filter(Boolean) || []
   );
   const [toastState, setToastState] = useState<"initial" | "naming" | "loading" | "success">("initial");
+  const [pageSize, setPageSize] = useState(10);
 
   useEffect(() => {
     const viewId = searchParams.get('view');
@@ -142,6 +145,7 @@ export function Dashboard() {
         setSearchQuery(view.filters.searchQuery);
         setSelectedStatuses(view.filters.selectedStatuses);
         setSelectedCategories(view.filters.selectedCategories);
+        setPageSize(view.filters.pageSize || 10);
       }
     }
   }, [searchParams, savedViews]);
@@ -179,7 +183,8 @@ export function Dashboard() {
       sorting,
       searchQuery,
       selectedStatuses,
-      selectedCategories
+      selectedCategories,
+      pageSize
     };
 
     try {
@@ -194,12 +199,7 @@ export function Dashboard() {
   };
 
   return (
-    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {isLoading ? (
-        <div className="flex justify-center items-center h-64">
-          <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
-        </div>
-      ) : (
+    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
         <div>
           <div className="mb-6">
             <div className="flex items-center gap-4">
@@ -229,15 +229,63 @@ export function Dashboard() {
                   />
                 </div>
               </div>
-              <div
-                onClick={toastState === "initial" ? () => setToastState("naming") : undefined}
-                className={toastState === "initial" ? "cursor-pointer" : ""}
-              >
-                <MarketViewToast
-                  state={toastState}
-                  onSave={handleSaveView}
-                  onCancel={() => setToastState("initial")}
-                />
+              <div className="flex items-center gap-4">
+                {authenticated && (
+                  <Select
+                    value={searchParams.get('view') || "all"}
+                    onValueChange={(value) => {
+                      if (value === "all") {
+                        const params = new URLSearchParams();
+                        params.delete('view');
+                        params.delete('q');
+                        params.delete('statusFilter');
+                        params.delete('categories');
+                        params.delete('sort');
+                        router.push(`/markets?${params.toString()}`);
+                        
+                        setSorting([{ id: 'volume', desc: true }]);
+                        setSearchQuery('');
+                        setSelectedStatuses([]);
+                        setSelectedCategories([]);
+                        setPageSize(10);
+                      } else {
+                        const view = savedViews?.find(v => v.id.toString() === value);
+                        if (view) {
+                          const params = new URLSearchParams({
+                            view: view.id.toString(),
+                            q: view.filters.searchQuery || '',
+                            statusFilter: view.filters.selectedStatuses.join(','),
+                            categories: view.filters.selectedCategories.join(','),
+                            sort: JSON.stringify(view.filters.sorting)
+                          });
+                          router.push(`/markets?${params.toString()}`);
+                        }
+                      }
+                    }}
+                  >
+                    <SelectTrigger className="w-[200px]">
+                      <SelectValue placeholder="Select a view" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Markets</SelectItem>
+                      {savedViews?.map((view) => (
+                        <SelectItem key={view.id} value={view.id.toString()}>
+                          {view.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+                <div
+                  onClick={toastState === "initial" ? () => setToastState("naming") : undefined}
+                  className={toastState === "initial" ? "cursor-pointer" : ""}
+                >
+                  <MarketViewToast
+                    state={toastState}
+                    onSave={handleSaveView}
+                    onCancel={() => setToastState("initial")}
+                  />
+                </div>
               </div>
             </div>
           </div>
@@ -251,11 +299,11 @@ export function Dashboard() {
                 </DialogDescription>
               </DialogHeader>
               <div className="mt-4">
-                <Button 
+                <Button
                   onClick={() => {
                     setShowDialog(false);
                     login();
-                  }} 
+                  }}
                   className="w-full border-border text-card rounded-xl bg-primary hover:bg-primary/90"
                 >
                   Create an account
@@ -263,15 +311,19 @@ export function Dashboard() {
               </div>
             </DialogContent>
           </Dialog>
+          <div>
+            <DataTable
+              columns={DashboardColumns()}
+              data={filteredMarketStats}
+              sorting={sorting}
+              onSortingChange={setSorting}
+              pageSize={pageSize}
+              isLoading={isLoading}
+              onPageSizeChange={setPageSize}
+            />
+          </div>
 
-          <DataTable
-            columns={DashboardColumns()}
-            data={filteredMarketStats}
-            sorting={sorting}
-            onSortingChange={setSorting}
-          />
         </div>
-      )}
     </section>
   );
 }

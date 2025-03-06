@@ -1,8 +1,8 @@
 export const tableStyles = {
   headerButton:
-    'text-sm whitespace-nowrap text-muted-foreground w-full justify-start bg-background hover:bg-muted/10 dark:hover:bg-muted/20',
+    'text-sm whitespace-nowrap text-muted-foreground w-full justify-start bg-background hover:bg-transparent',
   headerButtonEnd:
-    'text-sm whitespace-nowrap text-muted-foreground w-full justify-end bg-background hover:bg-muted/10 dark:hover:bg-muted/20',
+    'text-sm whitespace-nowrap text-muted-foreground w-full justify-end bg-background hover:bg-transparent',
   cell: {
     base: 'text-sm text-foreground/80 dark:text-foreground/90',
     link: 'text-sm text-primary hover:text-primary/80 underline',

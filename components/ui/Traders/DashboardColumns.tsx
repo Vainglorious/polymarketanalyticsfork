@@ -1,11 +1,79 @@
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
-import { ArrowUpDown } from 'lucide-react';
+import { ArrowUpDown, StarIcon, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
 import { TraderPnlItem } from '@/lib/utils';
+import React from 'react';
+import { usePrivy } from '@privy-io/react-auth';
+import { useMarketData } from '@/context/MarketDataContext';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
 export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
+  {
+    id: 'favorite',
+    header: '',
+    cell: ({ row }) => {
+      const [showDialog, setShowDialog] = React.useState(false);
+      const { authenticated, login } = usePrivy();
+      const { updateFavorite, isUpdatingFavorite } = useMarketData();
+      
+      const isFavorite = row.original.isFavorite ?? false;
+
+      
+      const handleFavoriteClick = async () => {
+        if (!authenticated) {
+          setShowDialog(true);
+          return;
+        }
+
+        await updateFavorite({
+          traderId: row.original.trader,
+          isFavorite: !isFavorite
+        });
+      };
+
+      return (
+        <>
+          <button 
+            onClick={handleFavoriteClick}
+            disabled={isUpdatingFavorite}
+            className="p-1 hover:bg-gray-100 rounded-full disabled:opacity-50"
+          >
+            {isUpdatingFavorite ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : isFavorite ? (
+              <StarIcon className="h-5 w-5 text-yellow-400" />
+            ) : (
+              <StarIcon className="h-5 w-5 text-gray-300" />
+            )}
+          </button>
+
+          <Dialog open={showDialog} onOpenChange={setShowDialog}>
+            <DialogContent className="sm:max-w-[425px] rounded-xl border-2 border-card-foreground/8">
+              <DialogHeader>
+                <DialogTitle>Wanna keep this Watchlist?</DialogTitle>
+                <DialogDescription>
+                  Just sign up in a few easy steps!
+                </DialogDescription>
+              </DialogHeader>
+              <div className="mt-4">
+                <Button 
+                  onClick={() => {
+                    setShowDialog(false);
+                    login();
+                  }} 
+                  className="w-full border-border text-card rounded-xl bg-primary hover:bg-primary/90"
+                >
+                  Create an account
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </>
+      );
+    }
+  },
   {
     id: 'rank',
     header: ({ column }) => {

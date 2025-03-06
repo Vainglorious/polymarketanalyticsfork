@@ -6,7 +6,6 @@ import { TagMarkets } from '@/components/ui/Tags/TagMarkets';
 import { TagPositions } from '@/components/ui/Tags/TagPositions';
 import { TagWinnersLosers } from '@/components/ui/Tags/TagWinnersLosers';
 import { TagStats } from '@/components/ui/Tags/TagStats';
-import { useQuery } from '@tanstack/react-query';
 import { useMarketData } from '@/context/MarketDataContext';
 
 type Props = {
@@ -22,28 +21,20 @@ export default function TagPageClient({ params }: Props) {
   });
 
   const decodedTag = decodeURIComponent(params.tag);
-  const { marketData, isLoading: isLoadingStats, isError: isMarketDataError, updateFavorite, isUpdatingFavorite } = useMarketData();
+  const { 
+    marketData, 
+    isLoading: isLoadingStats, 
+    isError: isMarketDataError, 
+    tagPositionsQuery 
+  } = useMarketData();
 
   const { 
-    data: positions = [], 
+    data: positionsData = { data: [] },
     isLoading: isLoadingPositions,
     isError: isPositionsError 
-  } = useQuery({
-    queryKey: ['positions', decodedTag],
-    queryFn: async () => {
-      const response = await fetch('/api/markets-positions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tag: decodedTag })
-      });
-      if (!response.ok) throw new Error('Failed to fetch positions');
-      const data = await response.json();
-      return data.data || [];
-    },
-    staleTime: 1000 * 60 * 5,
-    enabled: !!decodedTag,
-    retry: 1
-  });
+  } = tagPositionsQuery(decodedTag);
+
+  const positions = positionsData.data || [];
 
   // Show error state if any of the queries fail
   const showError = isMarketDataError || isPositionsError;
@@ -61,7 +52,6 @@ export default function TagPageClient({ params }: Props) {
       positions: typeof updater === 'function' ? updater(prev.positions) : updater
     }));
   };
-
 
   return (
     <main>

@@ -16,20 +16,15 @@ export function Dashboard() {
 
   return (
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {isLoading ? (
-        <div className="flex justify-center items-center h-64">
-          <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
-        </div>
-      ) : (
-        <div>
+        <div className="rounded-xl overflow-hidden">
           <DataTable
             columns={PricesColumns()}
             data={priceData}
             sorting={sorting}
             onSortingChange={setSorting}
+            isLoading={isLoading}
           />
         </div>
-      )}
     </section>
   );
 }

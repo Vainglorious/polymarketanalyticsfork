@@ -1,13 +1,12 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { SortingState, OnChangeFn } from '@tanstack/react-table';
 import { MarketStats, Item } from '@/lib/utils';
 import { TagMarkets } from '@/components/ui/Tags/TagMarkets';
 import { TagPositions } from '@/components/ui/Tags/TagPositions';
 import { TagWinnersLosers } from '@/components/ui/Tags/TagWinnersLosers';
 import { TagStats } from '@/components/ui/Tags/TagStats';
-import { useQuery } from '@tanstack/react-query';
 import { useMarketData } from '@/context/MarketDataContext';
 
 type Props = {
@@ -17,103 +16,31 @@ type Props = {
 };
 
 export default function CreatorPageClient({ params }: Props) {
-  // Group data-related states
-  const [dataStates, setDataStates] = useState({
-    marketStats: [] as MarketStats[],
-    positions: [] as Item[]
-  });
+  const decodedCreator = decodeURIComponent(params.creator);
+  const { 
+    creatorMarketStatsQuery,
+    creatorPositionsQuery,
+    isUpdatingFavorite
+  } = useMarketData();
 
-  // Group loading states
-  const [loadingStates, setLoadingStates] = useState({
-    stats: true,
-    positions: true
-  });
+  const { 
+    data: marketStatsData, 
+    isLoading: isLoadingStats, 
+    isError: isMarketDataError 
+  } = creatorMarketStatsQuery(decodedCreator);
 
-  // Group sorting states
+  const { 
+    data: positionsData, 
+    isLoading: isLoadingPositions, 
+    isError: isPositionsError 
+  } = creatorPositionsQuery(decodedCreator);
+
   const [sortingStates, setSortingStates] = useState({
     markets: [{ id: 'volume', desc: true }] as SortingState,
     positions: [{ id: 'overall_gain_usd', desc: true }] as SortingState
   });
 
-  const decodedCreator = decodeURIComponent(params.creator);
-  const { isLoading: isLoadingStats, isError: isMarketDataError, isUpdatingFavorite } = useMarketData();
-
-  const { 
-    data: positions = [], 
-    isLoading: isLoadingPositions,
-    isError: isPositionsError 
-  } = useQuery({
-    queryKey: ['positions', decodedCreator],
-    queryFn: async () => {
-      const response = await fetch('/api/markets-positions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ creator: decodedCreator })
-      });
-      if (!response.ok) throw new Error('Failed to fetch positions');
-      const data = await response.json();
-      return data.data || [];
-    },
-    staleTime: 1000 * 60,
-    enabled: !!decodedCreator,
-    retry: 2
-  });
-
   const showError = isMarketDataError || isPositionsError;
-
-  useEffect(() => {
-    const fetchAllData = async () => {
-      setLoadingStates({
-        stats: true,
-        positions: true
-      });
-
-      try {
-        // Fetch all data in parallel
-        const [marketStatsResponse, positionsResponse] = await Promise.all([
-          fetch('/api/markets-dashboard', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ creator: decodedCreator })
-          }),
-          fetch('/api/markets-positions', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ creator: decodedCreator })
-          })
-        ]);
-
-        if (!marketStatsResponse.ok || !positionsResponse.ok) {
-          throw new Error('Failed to fetch data');
-        }
-
-        // Process all responses in parallel
-        const [marketStatsData, positionsData] = await Promise.all([
-          marketStatsResponse.json(),
-          positionsResponse.json()
-        ]);
-
-        // Update data states in a single call
-        setDataStates({
-          marketStats: marketStatsData.data || [],
-          positions: positionsData.data || []
-        });
-      } catch (error) {
-        console.error('Error fetching data:', error);
-      } finally {
-        setLoadingStates({
-          stats: false,
-          positions: false
-        });
-      }
-    };
-
-    fetchAllData();
-  }, [decodedCreator]);
 
   const handleMarketsSortingChange: OnChangeFn<SortingState> = (updater) => {
     setSortingStates((prev) => ({
@@ -125,8 +52,7 @@ export default function CreatorPageClient({ params }: Props) {
   const handlePositionsSortingChange: OnChangeFn<SortingState> = (updater) => {
     setSortingStates((prev) => ({
       ...prev,
-      positions:
-        typeof updater === 'function' ? updater(prev.positions) : updater
+      positions: typeof updater === 'function' ? updater(prev.positions) : updater
     }));
   };
 
@@ -143,10 +69,10 @@ export default function CreatorPageClient({ params }: Props) {
                   </h2>
                 </div>
                 <TagStats
-                  marketStats={dataStates.marketStats}
-                  positions={dataStates.positions}
-                  isLoadingStats={loadingStates.stats}
-                  isLoadingPositions={loadingStates.positions}
+                  marketStats={marketStatsData?.data || []}
+                  positions={positionsData?.data || []}
+                  isLoadingStats={isLoadingStats}
+                  isLoadingPositions={isLoadingPositions}
                 />
               </div>
             </div>
@@ -168,12 +94,12 @@ export default function CreatorPageClient({ params }: Props) {
                   setMarketsSorting={handleMarketsSortingChange}
                 />
                 <TagWinnersLosers
-                  positions={positions}
+                  positions={positionsData?.data || []}
                   isLoading={isLoadingPositions}
                   tag={decodedCreator}
                 />
                 <TagPositions
-                  positions={positions}
+                  positions={positionsData?.data || []}
                   isLoadingPositions={isLoadingPositions}
                   positionsSorting={sortingStates.positions}
                   setPositionsSorting={handlePositionsSortingChange}

@@ -43,6 +43,11 @@ export async function POST(request: Request) {
     });
 
     const rawStats = await result.json();
+    
+    if (!Array.isArray(rawStats)) {
+      return Response.json({ data: [] });
+    }
+
     const stats = rawStats.map((stat: any) => ({
       ...stat,
       tags: stat.tags
@@ -54,7 +59,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error('Error running query:', error);
     return Response.json(
-      { error: 'An error occurred while fetching data' },
+      { error: 'An error occurred while fetching data', data: [] },
       { status: 500 }
     );
   }

@@ -26,6 +26,45 @@ export const favoritePrices = pgTable(
   ]
 );
 
+export const favoriteTraders = pgTable(
+  'favorite_traders',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    traderId: text('trader_id').notNull(),
+    createdAt: timestamp('created_at').defaultNow()
+  },
+  (t) => [
+    uniqueIndex('unique_trader_favorite').on(t.userId, t.traderId)
+  ]
+);
+
+export const favoriteTags = pgTable(
+  'favorite_tags',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    tagName: text('tag_name').notNull(),
+    createdAt: timestamp('created_at').defaultNow()
+  },
+  (t) => [
+    uniqueIndex('unique_tag_favorite').on(t.userId, t.tagName)
+  ]
+);
+
+export const favoriteCreators = pgTable(
+  'favorite_creators',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    creatorId: text('creator_id').notNull(),
+    createdAt: timestamp('created_at').defaultNow()
+  },
+  (t) => [
+    uniqueIndex('unique_creator_favorite').on(t.userId, t.creatorId)
+  ]
+);
+
 export const savedMarketViews = pgTable(
   'saved_market_views',
   {

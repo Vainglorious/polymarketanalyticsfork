@@ -53,6 +53,7 @@ export interface TraderPnlItem {
   total_positions: number;
   active_positions: number;
   total_current_value: number;
+  isFavorite?: boolean;
 }
 
 export interface ExtendedTraderPnlItem extends TraderPnlItem {
