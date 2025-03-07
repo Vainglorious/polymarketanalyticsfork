@@ -135,17 +135,42 @@ export function useMarketData() {
         );
       }
 
+      // Add optimistic update for creators
+      const creatorQueryData: Record<string, any> = {};
       if (variables.creatorId) {
-        queryClient.setQueryData(['creatorData', user?.id], (old: any[]) => 
-          old?.map(creator => 
-            creator.creator_id === variables.creatorId 
-              ? { ...creator, isFavorite: variables.isFavorite } 
-              : creator
-          )
-        );
+        const queryCache = queryClient.getQueryCache();
+        const creatorQueries = queryCache.findAll({
+          queryKey: ['creatorData']
+        });
+        
+        // Store current data for rollback
+        creatorQueries.forEach(query => {
+          const key = JSON.stringify(query.queryKey);
+          creatorQueryData[key] = queryClient.getQueryData(query.queryKey);
+        });
+        
+        // Optimistically update all queries
+        creatorQueries.forEach(query => {
+          const queryKey = query.queryKey;
+          queryClient.setQueryData(queryKey, (old: any[] | undefined) => {
+            if (!old) return old;
+            return old.map(creator => 
+              creator.creator_name === variables.creatorId
+                ? { ...creator, isFavorite: variables.isFavorite }
+                : creator
+            );
+          });
+        });
       }
-
-      return { previousTraders: variables.traderId ? queryClient.getQueryData(['traderPnl']) : undefined };
+      
+      return { 
+        previousTraders: variables.traderId ? queryClient.getQueryData(['traderPnl']) : undefined,
+        previousMarkets: variables.marketId ? queryClient.getQueryData(['marketData', user?.id]) : undefined,
+        previousPrices: variables.priceId ? queryClient.getQueryData(['priceData', user?.id]) : undefined,
+        previousTags: variables.tagName ? queryClient.getQueryData(['tagData', user?.id]) : undefined,
+        previousCreators: variables.creatorId ? queryClient.getQueryData(['creatorData', user?.id]) : undefined,
+        allCreatorData: variables.creatorId ? creatorQueryData : undefined
+      };
     },
     onError: (error, variables, context) => {
       if (variables.traderId && context?.previousTraders) {
@@ -161,7 +186,25 @@ export function useMarketData() {
         queryClient.setQueryData(['tagData', user?.id], context.previousTags);
       }
       if (variables.creatorId && context?.previousCreators) {
+        // Find all creator queries and restore their previous state
+        const queryCache = queryClient.getQueryCache();
+        const creatorQueries = queryCache.findAll({
+          queryKey: ['creatorData']
+        });
+        
+        // Restore the main creator data query
         queryClient.setQueryData(['creatorData', user?.id], context.previousCreators);
+        
+        // Restore all saved creator queries data
+        if (context.allCreatorData) {
+          const savedData = context.allCreatorData as Record<string, any>;
+          creatorQueries.forEach(query => {
+            const key = JSON.stringify(query.queryKey);
+            if (savedData[key]) {
+              queryClient.setQueryData(query.queryKey, savedData[key]);
+            }
+          });
+        }
       }
       
       console.error('Error updating favorite:', error);
@@ -281,7 +324,7 @@ export function useMarketData() {
         fetch('/api/markets-dashboard', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({}) // Add empty body to ensure valid JSON
+          body: JSON.stringify({}) 
         }),
         user?.id ? fetch(`/api/favorites/markets?userId=${user.id}`, {
           method: 'GET',
@@ -289,6 +332,9 @@ export function useMarketData() {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
           }
+        }).catch(err => {
+          console.error('Failed to fetch favorites:', err);
+          return null;
         }) : null
       ]);
 
@@ -299,12 +345,11 @@ export function useMarketData() {
       const marketData = await marketsRes.json();
       let favorites: any[] = [];
       
-      if (favoritesRes) {
-        if (!favoritesRes.ok) {
-          console.error('Failed to fetch favorites:', favoritesRes.statusText);
-        } else {
-          favorites = await favoritesRes.json();
-        }
+      if (favoritesRes && favoritesRes.ok) {
+        favorites = await favoritesRes.json().catch(err => {
+          console.error('Failed to parse favorites response:', err);
+          return [];
+        });
       }
       
       // Add null check for marketData.data
@@ -337,18 +382,22 @@ export function useMarketData() {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${token}`
           }
+        }).catch(err => {
+          console.error('Failed to fetch favorite prices:', err);
+          return null;
         }) : null
       ]);
 
       if (!pricesRes.ok) throw new Error('Failed to fetch price data');
       
       const priceData = await pricesRes.json();
-      const favorites = favoritesRes ? await favoritesRes.json() : [];
+      let favorites: any[] = [];
       
-      // Add error handling for favorites response
-      if (favoritesRes && !favoritesRes.ok) {
-        console.error('Failed to fetch favorite prices:', favoritesRes.statusText);
-        return [];
+      if (favoritesRes && favoritesRes.ok) {
+        favorites = await favoritesRes.json().catch(err => {
+          console.error('Failed to parse favorites response:', err);
+          return [];
+        });
       }
 
       const uniqueMarkets = new Map<string, PriceData>();
@@ -497,13 +546,31 @@ export function useMarketData() {
   });
 
   const fetchCreatorMarketStats = async (creator: string) => {
-    const response = await fetch('/api/markets-dashboard', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ creator })
-    });
-    if (!response.ok) throw new Error('Failed to fetch creator market stats');
-    return response.json();
+    const token = await getAccessToken();
+    const [creatorRes, favoritesRes] = await Promise.all([
+      fetch('/api/markets-dashboard', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ creator })
+      }),
+      user?.id ? fetch(`/api/favorites/creators?userId=${user.id}`, {
+        method: 'GET',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        }
+      }) : null
+    ]);
+
+    if (!creatorRes.ok) throw new Error('Failed to fetch creator market stats');
+    
+    const creatorData = await creatorRes.json();
+    const favorites = favoritesRes ? await favoritesRes.json() : [];
+    
+    return creatorData.data?.map((market: MarketStats) => ({
+      ...market,
+      isFavorite: favorites.some((fav: { creatorId: string }) => fav.creatorId?.toString() === String(market.creator_name))
+    })) || [];
   };
 
   const fetchCreatorPositions = async (creator: string) => {
@@ -710,6 +777,96 @@ export function useMarketData() {
     staleTime: 1000 * 60 * 5 // 5 minutes
   });
 
+  const fetchCreatorData = async (search?: string, sorting?: { id: string; desc: boolean }) => {
+    try {
+      const token = await getAccessToken();
+      
+      // Get all markets to calculate creator stats
+      const [marketsRes, favoritesRes] = await Promise.all([
+        fetch('/api/markets-dashboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        }),
+        user?.id ? fetch(`/api/favorites/creators?userId=${user.id}`, {
+          method: 'GET',
+          headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          }
+        }) : Promise.resolve(null)
+      ]);
+
+      if (!marketsRes.ok) {
+        throw new Error(`Failed to fetch market data: ${marketsRes.statusText}`);
+      }
+
+      const marketData = await marketsRes.json();
+      const favorites = favoritesRes && favoritesRes.ok ? await favoritesRes.json() : [];
+
+      // Convert favorites to a Set for O(1) lookups
+      const favoriteSet = new Set(favorites.map((fav: { creatorId: string }) => fav.creatorId));
+
+      // Group markets by creator and calculate stats
+      const statsByCreator = marketData.data?.reduce(
+        (acc: Record<string, any>, market: MarketStats) => {
+          const creator = market.creator_name;
+          if (!creator || creator === 'None') return acc;
+
+          if (!acc[creator]) {
+            acc[creator] = {
+              creator_name: creator,
+              market_count: 0,
+              total_volume: 0,
+              isFavorite: favoriteSet.has(creator)
+            };
+          }
+          
+          acc[creator].market_count++;
+          acc[creator].total_volume = Math.round(
+            acc[creator].total_volume + market.volume
+          );
+          
+          return acc;
+        },
+        {}
+      ) || {};
+
+      // Convert to array and apply sorting if provided
+      let creatorList = Object.values(statsByCreator);
+      
+      if (search) {
+        const searchLower = search.toLowerCase();
+        creatorList = creatorList.filter((creator: any) => 
+          creator.creator_name.toLowerCase().includes(searchLower)
+        );
+      }
+      
+      if (sorting) {
+        creatorList.sort((a: any, b: any) => {
+          const factor = sorting.desc ? -1 : 1;
+          return (a[sorting.id] > b[sorting.id] ? 1 : -1) * factor;
+        });
+      } else {
+        // Default sort by volume
+        creatorList.sort((a: any, b: any) => b.total_volume - a.total_volume);
+      }
+      
+      return creatorList;
+    } catch (error) {
+      console.error('Error in fetchCreatorData:', error);
+      return [];
+    }
+  };
+
+  const creatorDataQuery = (search?: string, sorting?: { id: string; desc: boolean }) => useQuery({
+    queryKey: ['creatorData', user?.id, search, sorting],
+    queryFn: () => fetchCreatorData(search, sorting),
+    staleTime: 1000 * 60 * 5, // 5 minutes
+    retry: 1,
+    enabled: ready
+  });
+
   return {
     marketData: marketQuery.data || [],
     priceData: priceQuery.data || [],
@@ -736,6 +893,7 @@ export function useMarketData() {
     traderDetailsQuery,
     traderPositionsQuery,
     traderPnlHistoryQuery,
-    traderPositionsHistoryQuery
-    };
+    traderPositionsHistoryQuery,
+    creatorDataQuery
+  };
 } 

@@ -2,6 +2,7 @@
 import FavoritesMarkets from './FavoriteMarkets';
 import FavoritePrices from './FavoritePrices';
 import { FavoriteTraders } from './FavoriteTraders';
+import { FavoriteCreators } from './FavoriteCreators';
 import { Loader2, Trash2, Search, Tag, Filter, Clock, Star, Eye, Bookmark, ChevronRight, X } from 'lucide-react';
 import { useMarketData } from '@/context/MarketDataContext';
 import { Card, CardHeader, CardContent, CardFooter } from '@/components/ui/card';
@@ -105,10 +106,24 @@ export default function ProfileDashboard() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5}}
+        transition={{ delay: 0.3 }}
         className="rounded-lg"
       >
         <FavoriteTraders />
+      </motion.div>
+
+      <div className="flex items-center justify-between mb-2">
+        <h2 className="text-2xl font-semibold text-primary flex items-center gap-2">
+          Favorite Creators
+        </h2>
+      </div>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.4 }}
+        className="rounded-lg"
+      >
+        <FavoriteCreators />
       </motion.div>
     </section>
   );

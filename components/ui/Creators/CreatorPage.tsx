@@ -2,12 +2,16 @@
 
 import React, { useState } from 'react';
 import { SortingState, OnChangeFn } from '@tanstack/react-table';
+import { StarIcon, Loader2 } from 'lucide-react';
 import { MarketStats, Item } from '@/lib/utils';
 import { TagMarkets } from '@/components/ui/Tags/TagMarkets';
 import { TagPositions } from '@/components/ui/Tags/TagPositions';
 import { TagWinnersLosers } from '@/components/ui/Tags/TagWinnersLosers';
 import { TagStats } from '@/components/ui/Tags/TagStats';
 import { useMarketData } from '@/context/MarketDataContext';
+import { usePrivy } from '@privy-io/react-auth';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 
 type Props = {
   params: {
@@ -20,8 +24,39 @@ export default function CreatorPageClient({ params }: Props) {
   const { 
     creatorMarketStatsQuery,
     creatorPositionsQuery,
-    isUpdatingFavorite
+    updateFavorite,
+    isUpdatingFavorite,
+    creatorDataQuery
   } = useMarketData();
+
+  const [showDialog, setShowDialog] = useState(false);
+  const { authenticated, login } = usePrivy();
+
+  // Get creator data with favorite status
+  const { data: creatorData } = creatorDataQuery();
+
+  // Simple check for favorite status
+  const isFavorite = React.useMemo(() => {
+    return creatorData?.some((creator: any) => 
+      creator.creator_name === decodedCreator && creator.isFavorite
+    );
+  }, [creatorData, decodedCreator]);
+
+  const handleFavoriteClick = async () => {
+    if (!authenticated) {
+      setShowDialog(true);
+      return;
+    }
+
+    try {
+      await updateFavorite({
+        creatorId: decodedCreator,
+        isFavorite: !isFavorite
+      });
+    } catch (error) {
+      console.error('Error updating favorite:', error);
+    }
+  };
 
   const { 
     data: marketStatsData, 
@@ -67,6 +102,19 @@ export default function CreatorPageClient({ params }: Props) {
                   <h2 className="text-4xl font-display text-white mb-2">
                     {decodedCreator}
                   </h2>
+                  <button 
+                    onClick={handleFavoriteClick}
+                    disabled={isUpdatingFavorite}
+                    className="p-1 hover:bg-white/10 rounded-full"
+                  >
+                    {isUpdatingFavorite ? (
+                      <Loader2 className="h-6 w-6 animate-spin text-white" />
+                    ) : isFavorite ? (
+                      <StarIcon className="h-6 w-6 text-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]" />
+                    ) : (
+                      <StarIcon className="h-6 w-6 text-white" />
+                    )}
+                  </button>
                 </div>
                 <TagStats
                   marketStats={marketStatsData?.data || []}
@@ -109,6 +157,22 @@ export default function CreatorPageClient({ params }: Props) {
           </div>
         </div>
       </div>
+
+      <Dialog open={showDialog} onOpenChange={setShowDialog}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Sign in required</DialogTitle>
+            <DialogDescription>
+              You need to sign in to favorite creators.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" onClick={() => login()}>
+              Sign In
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }

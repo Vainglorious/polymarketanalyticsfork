@@ -55,7 +55,6 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
     console.error('DataTable: columns prop must be an array');
     columns = [];
   }
-  console.log(data)
   const table = useReactTable({
     data,
     columns,
