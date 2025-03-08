@@ -2,31 +2,12 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePrivy } from '@privy-io/react-auth';
-import { MarketStats, PriceData } from '@/utils/types';
+import { MarketStats, PriceData, FavoriteParams, SavedView } from '@/utils/types';
 import { toast } from '@/components/ui/Toasts/use-toast';
 
-interface SavedView {
-  id: number;
-  name: string;
-  filters: {
-    searchQuery: string;
-    selectedStatuses: string[];
-    selectedCategories: string[];
-    sorting: { id: string; desc: boolean }[];
-    pageSize: number;
-  };
-}
 
-interface FavoriteParams {
-  marketId?: string;
-  priceId?: string;
-  traderId?: string;
-  tagName?: string;
-  creatorId?: string;
-  isFavorite: boolean;
-}
 
-export function useMarketData() {
+export function usePolymarketData() {
   const { user, getAccessToken, ready } = usePrivy();
   const queryClient = useQueryClient();
 
@@ -89,20 +70,35 @@ export function useMarketData() {
         queryClient.cancelQueries({ queryKey })
       ));
 
-      // Optimistically update only the affected query
+      // Optimistically update all traderPnl queries
       if (variables.traderId) {
-        queryClient.setQueryData(['traderPnl'], (old: any[] | undefined) => {
-          if (!old) return old;
-          
-          // Find the index of the trader to update
-          const index = old.findIndex(t => t.trader === variables.traderId);
-          if (index === -1) return old;
-          
-          // Create a new array with only the updated trader
-          const newData = [...old];
-          newData[index] = { ...newData[index], isFavorite: variables.isFavorite };
-          return newData;
+        const queryCache = queryClient.getQueryCache();
+        const traderQueries = queryCache.findAll({
+          queryKey: ['traderPnl']
         });
+        
+        // Store current data for rollback
+        const traderQueryData: Record<string, any> = {};
+        traderQueries.forEach(query => {
+          const key = JSON.stringify(query.queryKey);
+          traderQueryData[key] = queryClient.getQueryData(query.queryKey);
+        });
+        
+        // Update all trader queries
+        traderQueries.forEach(query => {
+          queryClient.setQueryData(query.queryKey, (old: any[] | undefined) => {
+            if (!old) return old;
+            const index = old.findIndex(t => t.trader === variables.traderId);
+            if (index === -1) return old;
+            const newData = [...old];
+            newData[index] = { ...newData[index], isFavorite: variables.isFavorite };
+            return newData;
+          });
+        });
+
+        return { 
+          previousTraders: traderQueryData
+        };
       }
 
       if (variables.marketId) {
@@ -128,7 +124,7 @@ export function useMarketData() {
       if (variables.tagName) {
         queryClient.setQueryData(['tagData', user?.id], (old: any[]) => 
           old?.map(tag => 
-            tag.name === variables.tagName 
+            tag.tag === variables.tagName 
               ? { ...tag, isFavorite: variables.isFavorite } 
               : tag
           )
@@ -228,13 +224,10 @@ export function useMarketData() {
         variant: 'default',
         duration: 3000
       });
-    },
-    onSettled: () => {
-      // Only invalidate the affected queries
-      queryClient.invalidateQueries({ queryKey: ['traderPnl'] });
     }
   });
 
+  //Market View Mutations
   const { mutateAsync: saveMarketView, isPending: isSavingView } = useMutation({
     mutationFn: async ({ name, filters }: { name: string; filters: any }) => {
       const token = await getAccessToken();
@@ -317,6 +310,8 @@ export function useMarketData() {
       });
     }
   });
+  
+  //Market Data Queries
   const fetchMarketData = async () => {
     try {
       const token = await getAccessToken();
@@ -439,31 +434,8 @@ export function useMarketData() {
     }
   };
 
-  const marketQuery = useQuery({
-    queryKey: ['marketData', user?.id],
-    queryFn: fetchMarketData,
-    staleTime: 1000 * 60 * 2, 
-  });
 
-  const priceQuery = useQuery({
-    queryKey: ['priceData', user?.id],
-    queryFn: fetchPriceData,
-    staleTime: 1000 * 60 * 2, 
-    retry: 2 
-  });
 
-  const savedViewsQuery = useQuery<SavedView[]>({
-    queryKey: ['savedViews', user?.id],
-    queryFn: fetchSavedViews,
-    enabled: !!user?.id
-  });
-
-  const refreshData = () => {
-    return Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['marketData', user?.id] }),
-      queryClient.invalidateQueries({ queryKey: ['priceData', user?.id] })
-    ]);
-  };
 
   const fetchMarketDetails = async (eventId: string) => {
     const response = await fetch('/api/markets', {
@@ -515,36 +487,6 @@ export function useMarketData() {
     return response.json();
   };
 
-  const marketDetailsQuery = (eventId: string) => useQuery({
-    queryKey: ['marketDetails', eventId],
-    queryFn: () => fetchMarketDetails(eventId),
-    enabled: !!eventId
-  });
-
-  const marketPositionsQuery = (eventId: string, trader: string | null) => useQuery({
-    queryKey: ['marketPositions', eventId, trader],
-    queryFn: () => fetchMarketPositions(eventId, trader),
-    enabled: !!eventId
-  });
-
-  const marketHoldersQuery = (eventId: string) => useQuery({
-    queryKey: ['marketHolders', eventId],
-    queryFn: () => fetchMarketHolders(eventId),
-    enabled: !!eventId
-  });
-
-  const marketPricesQuery = (eventId: string) => useQuery({
-    queryKey: ['marketPrices', eventId],
-    queryFn: () => fetchMarketPrices(eventId),
-    enabled: !!eventId
-  });
-
-  const currentPricesQuery = (eventId: string) => useQuery({
-    queryKey: ['currentPrices', eventId],
-    queryFn: () => fetchCurrentPrices(eventId),
-    enabled: !!eventId
-  });
-
   const fetchCreatorMarketStats = async (creator: string) => {
     const token = await getAccessToken();
     const [creatorRes, favoritesRes] = await Promise.all([
@@ -583,6 +525,123 @@ export function useMarketData() {
     return response.json();
   };
 
+
+  const fetchOverallStats = async () => {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/overall-counts`, {
+      next: { revalidate: 3600 }
+    });
+    if (!response.ok) throw new Error('Failed to fetch overall stats');
+    return response.json();
+  };
+
+  const fetchTagPositions = async (tag: string) => {
+    const response = await fetch('/api/markets-positions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tag })
+    });
+    if (!response.ok) throw new Error('Failed to fetch tag positions');
+    const data = await response.json();
+    return data.data || []; 
+  };
+
+    
+  const fetchTraderDetails = async (traderId: string) => {
+    const response = await fetch('/api/traders-dashboard', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ trader_id: traderId })
+    });
+    if (!response.ok) throw new Error('Failed to fetch trader details');
+    return response.json();
+  };
+
+  const fetchTraderPositions = async (traderId: string) => {
+    const response = await fetch('/api/traders-positions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ trader_id: traderId })
+    });
+    if (!response.ok) throw new Error('Failed to fetch trader positions');
+    return response.json();
+  };
+
+  const fetchTraderPnlHistory = async (traderId: string, eventTitle: string | null) => {
+    const response = await fetch('/api/traders-pnl-history', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        trader_id: traderId,
+        event_title: eventTitle
+      })
+    });
+    if (!response.ok) throw new Error('Failed to fetch trader PnL history');
+    return response.json();
+  };
+
+  const fetchTraderPositionsHistory = async (traderId: string, eventTitle: string | null) => {
+    const response = await fetch('/api/traders-positions-history', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        trader_id: traderId,
+        event_title: eventTitle
+      })
+    });
+    if (!response.ok) throw new Error('Failed to fetch trader positions history');
+    return response.json();
+  };
+
+  const marketQuery = useQuery({
+    queryKey: ['marketData', user?.id],
+    queryFn: fetchMarketData,
+    staleTime: 1000 * 60 * 2, 
+  });
+
+  const priceQuery = useQuery({
+    queryKey: ['priceData', user?.id],
+    queryFn: fetchPriceData,
+    staleTime: 1000 * 60 * 2, 
+    retry: 2 
+  });
+
+  const savedViewsQuery = useQuery<SavedView[]>({
+    queryKey: ['savedViews', user?.id],
+    queryFn: fetchSavedViews,
+    enabled: !!user?.id
+  });
+
+  const marketDetailsQuery = (eventId: string) => useQuery({
+    queryKey: ['marketDetails', eventId],
+    queryFn: () => fetchMarketDetails(eventId),
+    enabled: !!eventId
+  });
+
+  const marketPositionsQuery = (eventId: string, trader: string | null) => useQuery({
+    queryKey: ['marketPositions', eventId, trader],
+    queryFn: () => fetchMarketPositions(eventId, trader),
+    enabled: !!eventId
+  });
+
+  const marketHoldersQuery = (eventId: string) => useQuery({
+    queryKey: ['marketHolders', eventId],
+    queryFn: () => fetchMarketHolders(eventId),
+    enabled: !!eventId
+  });
+
+  const marketPricesQuery = (eventId: string) => useQuery({
+    queryKey: ['marketPrices', eventId],
+    queryFn: () => fetchMarketPrices(eventId),
+    enabled: !!eventId
+  });
+
+  const currentPricesQuery = (eventId: string) => useQuery({
+    queryKey: ['currentPrices', eventId],
+    queryFn: () => fetchCurrentPrices(eventId),
+    enabled: !!eventId
+  });
+
+
   const creatorMarketStatsQuery = (creator: string) => useQuery({
     queryKey: ['creatorMarketStats', creator],
     queryFn: () => fetchCreatorMarketStats(creator),
@@ -597,14 +656,6 @@ export function useMarketData() {
     staleTime: 1000 * 60 * 5 // 5 minutes
   });
 
-  const fetchOverallStats = async () => {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/overall-counts`, {
-      next: { revalidate: 3600 }
-    });
-    if (!response.ok) throw new Error('Failed to fetch overall stats');
-    return response.json();
-  };
-
   const overallStatsQuery = useQuery({
     queryKey: ['overallStats'],
     queryFn: fetchOverallStats,
@@ -612,16 +663,7 @@ export function useMarketData() {
     retry: 1
   });
 
-  const fetchTagPositions = async (tag: string) => {
-    const response = await fetch('/api/markets-positions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tag })
-    });
-    if (!response.ok) throw new Error('Failed to fetch tag positions');
-    const data = await response.json();
-    return data.data || []; // Ensure we return an array
-  };
+
 
   const tagPositionsQuery = (tag: string) => useQuery({
     queryKey: ['tagPositions', tag],
@@ -702,52 +744,7 @@ export function useMarketData() {
     retry: 1,
     enabled: ready
   });
-  
-  const fetchTraderDetails = async (traderId: string) => {
-    const response = await fetch('/api/traders-dashboard', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ trader_id: traderId })
-    });
-    if (!response.ok) throw new Error('Failed to fetch trader details');
-    return response.json();
-  };
 
-  const fetchTraderPositions = async (traderId: string) => {
-    const response = await fetch('/api/traders-positions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ trader_id: traderId })
-    });
-    if (!response.ok) throw new Error('Failed to fetch trader positions');
-    return response.json();
-  };
-
-  const fetchTraderPnlHistory = async (traderId: string, eventTitle: string | null) => {
-    const response = await fetch('/api/traders-pnl-history', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        trader_id: traderId,
-        event_title: eventTitle
-      })
-    });
-    if (!response.ok) throw new Error('Failed to fetch trader PnL history');
-    return response.json();
-  };
-
-  const fetchTraderPositionsHistory = async (traderId: string, eventTitle: string | null) => {
-    const response = await fetch('/api/traders-positions-history', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        trader_id: traderId,
-        event_title: eventTitle
-      })
-    });
-    if (!response.ok) throw new Error('Failed to fetch trader positions history');
-    return response.json();
-  };
 
   const traderDetailsQuery = (traderId: string) => useQuery({
     queryKey: ['traderDetails', traderId],
@@ -804,7 +801,6 @@ export function useMarketData() {
       const marketData = await marketsRes.json();
       const favorites = favoritesRes && favoritesRes.ok ? await favoritesRes.json() : [];
 
-      // Convert favorites to a Set for O(1) lookups
       const favoriteSet = new Set(favorites.map((fav: { creatorId: string }) => fav.creatorId));
 
       // Group markets by creator and calculate stats
@@ -867,17 +863,80 @@ export function useMarketData() {
     enabled: ready
   });
 
-  return {
-    marketData: marketQuery.data || [],
-    priceData: priceQuery.data || [],
-    traderData: traderPnlQuery('').data || [],
-    isLoading: marketQuery.isLoading || priceQuery.isLoading,
-    isError: marketQuery.isError || priceQuery.isError,
-    refreshData,
+  const fetchTagData = async () => {
+    try {
+      const token = await getAccessToken();
+      const [marketsRes, favoritesRes] = await Promise.all([
+        fetch('/api/markets-dashboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({})
+        }),
+        user?.id ? fetch(`/api/favorites/tags?userId=${user.id}`, {
+          method: 'GET',
+          headers: { 
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          }
+        }) : Promise.resolve(null)
+      ]);
+
+      if (!marketsRes.ok) {
+        throw new Error(`Failed to fetch market data: ${marketsRes.statusText}`);
+      }
+
+      const marketData = await marketsRes.json();
+      const favorites = favoritesRes && favoritesRes.ok ? await favoritesRes.json() : [];
+
+      // Convert favorites to a Set for O(1) lookups
+      const favoriteSet = new Set(favorites.map((fav: { tagName: string }) => fav.tagName));
+
+      // Group markets by tag and calculate stats
+      const statsByTag = marketData.data?.reduce(
+        (acc: Record<string, any>, market: MarketStats) => {
+          market.tags?.forEach((tag) => {
+            if (!tag || tag === 'All') return;
+
+            if (!acc[tag]) {
+              acc[tag] = {
+                tag,
+                market_count: 0,
+                total_volume: 0,
+                isFavorite: favoriteSet.has(tag)
+              };
+            }
+            
+            acc[tag].market_count++;
+            acc[tag].total_volume = Math.round(
+              acc[tag].total_volume + market.volume
+            );
+          });
+          return acc;
+        },
+        {}
+      ) || {};
+
+      return Object.values(statsByTag);
+    } catch (error) {
+      console.error('Error in fetchTagData:', error);
+      return [];
+    }
+  };
+
+  const tagDataQuery = useQuery({
+    queryKey: ['tagData', user?.id],
+    queryFn: fetchTagData,
+    staleTime: 1000 * 60 * 5, // 5 minutes
+    retry: 1,
+    enabled: ready
+  });
+
+  return { 
+    marketQuery,
+    priceQuery,
     isUpdatingFavorite,
     updateFavorite,
-    savedViews: savedViewsQuery.data || [],
-    isSavingView,
+    savedViewsQuery,
     saveMarketView,
     deleteMarketView,
     marketDetailsQuery,
@@ -894,6 +953,7 @@ export function useMarketData() {
     traderPositionsQuery,
     traderPnlHistoryQuery,
     traderPositionsHistoryQuery,
-    creatorDataQuery
+    creatorDataQuery,
+    tagDataQuery,
   };
 } 

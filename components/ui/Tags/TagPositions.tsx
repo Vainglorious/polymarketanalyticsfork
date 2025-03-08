@@ -1,7 +1,7 @@
 import React from 'react';
 import { SortingState, OnChangeFn } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
-import { Item } from '@/lib/utils';
+import { Item } from '@/utils/types';
 import { Loader2 } from 'lucide-react';
 import { DetailColumns } from '@/components/ui/Markets/DetailColumns';
 

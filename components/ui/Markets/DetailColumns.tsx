@@ -3,7 +3,7 @@
 import { ColumnDef } from '@tanstack/react-table';
 import { ArrowUpDown } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
-import { Item } from '@/lib/utils';
+import { Item } from '@/utils/types';
 import { tableStyles } from '@/lib/table-styles';
 
 export const DetailColumns: ColumnDef<Item>[] = [

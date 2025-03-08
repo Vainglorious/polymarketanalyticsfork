@@ -3,12 +3,11 @@
 import React, { useState } from 'react';
 import { SortingState, OnChangeFn } from '@tanstack/react-table';
 import { StarIcon, Loader2 } from 'lucide-react';
-import { MarketStats, Item } from '@/lib/utils';
 import { TagMarkets } from '@/components/ui/Tags/TagMarkets';
 import { TagPositions } from '@/components/ui/Tags/TagPositions';
 import { TagWinnersLosers } from '@/components/ui/Tags/TagWinnersLosers';
 import { TagStats } from '@/components/ui/Tags/TagStats';
-import { useMarketData } from '@/context/MarketDataContext';
+import { usePolymarketData } from '@/context/DataContext';
 import { usePrivy } from '@privy-io/react-auth';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -27,7 +26,7 @@ export default function CreatorPageClient({ params }: Props) {
     updateFavorite,
     isUpdatingFavorite,
     creatorDataQuery
-  } = useMarketData();
+  } = usePolymarketData();
 
   const [showDialog, setShowDialog] = useState(false);
   const { authenticated, login } = usePrivy();

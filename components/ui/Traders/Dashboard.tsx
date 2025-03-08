@@ -5,7 +5,7 @@ import { Loader2 } from 'lucide-react';
 import { SortingState } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { DashboardColumns } from './DashboardColumns';
-import { useMarketData } from '@/context/MarketDataContext';
+import { usePolymarketData } from '@/context/DataContext';
 
 export function Dashboard() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -14,7 +14,7 @@ export function Dashboard() {
     { id: 'overall_gain', desc: true }
   ]);
 
-  const { traderPnlQuery, updateFavorite } = useMarketData();
+  const { traderPnlQuery, updateFavorite } = usePolymarketData();
   const { data: traderPnlData, isLoading: isLoadingTraderPnl, isError } = traderPnlQuery(
     searchQuery,
     traderPnlSorting[0]

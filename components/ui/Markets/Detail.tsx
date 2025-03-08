@@ -8,11 +8,10 @@ import { Button } from '@/components/ui/Button/Button';
 import TraderFilter from '@/components/ui/Filters/TraderFilter';
 import QuestionFilter from '@/components/ui/Filters/QuestionFilter';
 import { BarChartCard } from '@/components/ui/Charts/BarChartCard';
-import { Item, TopHolder, MarketDetailProps } from '@/lib/utils';
+import { Item, TopHolder, MarketDetailProps, MarketStats } from '@/utils/types';
 import { DetailColumns } from './DetailColumns';
 import { TokenPriceLineChart } from '@/components/ui/Charts/TokenPriceLineChart';
-import { useMarketData } from '@/context/MarketDataContext';
-import { MarketStats } from '@/lib/utils';
+import { usePolymarketData } from '@/context/DataContext';
 import {
   Dialog,
   DialogContent,
@@ -111,7 +110,7 @@ export function Detail({ eventId }: MarketDetailProps) {
     direction: 'desc'
   });
 
-  const { 
+  const {
     marketDetailsQuery,
     marketPositionsQuery,
     marketHoldersQuery,
@@ -119,8 +118,10 @@ export function Detail({ eventId }: MarketDetailProps) {
     currentPricesQuery,
     updateFavorite,
     isUpdatingFavorite,
-    marketData
-  } = useMarketData();
+    marketQuery
+  } = usePolymarketData();
+  
+  const { data: marketData = [], isLoading } = marketQuery;
 
   // Add loading states
   const loadingStates = {
@@ -159,9 +160,9 @@ export function Detail({ eventId }: MarketDetailProps) {
         tags:
           typeof eventDetails.tags === 'string'
             ? eventDetails.tags
-                .split(';')
-                .map((tag: string) => tag.trim())
-                .filter((tag: string) => tag.length > 0)
+              .split(';')
+              .map((tag: string) => tag.trim())
+              .filter((tag: string) => tag.length > 0)
             : Array.isArray(eventDetails.tags)
               ? eventDetails.tags
               : [],
@@ -293,7 +294,7 @@ export function Detail({ eventId }: MarketDetailProps) {
                       <h2 className="text-4xl font-display text-white">
                         {eventStates.title || 'Market Details'}
                       </h2>
-                      <button 
+                      <button
                         onClick={handleFavoriteClick}
                         disabled={isUpdatingFavorite}
                         className="p-1 hover:bg-white/10 rounded-full"
@@ -381,9 +382,8 @@ export function Detail({ eventId }: MarketDetailProps) {
                     <p className="whitespace-pre-wrap text-sm">
                       {eventStates.showFullDescription
                         ? eventStates.description
-                        : `${eventStates.description.slice(0, 100)}${
-                            eventStates.description.length > 100 ? '...' : ''
-                          }`}
+                        : `${eventStates.description.slice(0, 100)}${eventStates.description.length > 100 ? '...' : ''
+                        }`}
                     </p>
                     {eventStates.description.length > 100 && (
                       <button
@@ -649,213 +649,211 @@ export function Detail({ eventId }: MarketDetailProps) {
                                 return p1IsYes ? -1 : 1;
                               });
 
-                              // Sort by market name
-                              if (pricesTableSort.type === 'market') {
-                                return pricesTableSort.direction === 'asc'
-                                  ? a[0].localeCompare(b[0])
-                                  : b[0].localeCompare(a[0]);
-                              }
-                              // Sort by first outcome price
-                              if (pricesTableSort.type === 'price1') {
-                                const priceA = aPrices[0]?.latest_price || 0;
-                                const priceB = bPrices[0]?.latest_price || 0;
-                                return pricesTableSort.direction === 'asc'
-                                  ? priceA - priceB
-                                  : priceB - priceA;
-                              }
-                              // Sort by first outcome change
-                              if (pricesTableSort.type === 'change1') {
-                                const changeA = aPrices[0]?.pct_change_24h || 0;
-                                const changeB = bPrices[0]?.pct_change_24h || 0;
-                                return pricesTableSort.direction === 'asc'
-                                  ? changeA - changeB
-                                  : changeB - changeA;
-                              }
-                              // Sort by second outcome price
-                              if (pricesTableSort.type === 'price2') {
-                                const priceA = aPrices[1]?.latest_price || 0;
-                                const priceB = bPrices[1]?.latest_price || 0;
-                                return pricesTableSort.direction === 'asc'
-                                  ? priceA - priceB
-                                  : priceB - priceA;
-                              }
-                              // Sort by second outcome change
-                              if (pricesTableSort.type === 'change2') {
-                                const changeA = aPrices[1]?.pct_change_24h || 0;
-                                const changeB = bPrices[1]?.pct_change_24h || 0;
-                                return pricesTableSort.direction === 'asc'
-                                  ? changeA - changeB
-                                  : changeB - changeA;
-                              }
-                              // Default sort by first outcome price descending
+                            // Sort by market name
+                            if (pricesTableSort.type === 'market') {
+                              return pricesTableSort.direction === 'asc'
+                                ? a[0].localeCompare(b[0])
+                                : b[0].localeCompare(a[0]);
+                            }
+                            // Sort by first outcome price
+                            if (pricesTableSort.type === 'price1') {
                               const priceA = aPrices[0]?.latest_price || 0;
                               const priceB = bPrices[0]?.latest_price || 0;
-                              return priceB - priceA;
-                            })
-                            .slice(0, uiStates.showAllMarkets ? undefined : 5)
-                            .map(([subMarket, prices]) => {
-                              // Sort outcomes so similar outcomes appear on the same side
-                              const sortedPrices = [...prices].sort((a, b) => {
-                                const aLower = a.outcome.toLowerCase();
-                                const bLower = b.outcome.toLowerCase();
-                                // Common binary outcomes to check
-                                const yesPatterns = ['yes', 'true', '1'];
-                                const noPatterns = ['no', 'false', '0'];
+                              return pricesTableSort.direction === 'asc'
+                                ? priceA - priceB
+                                : priceB - priceA;
+                            }
+                            // Sort by first outcome change
+                            if (pricesTableSort.type === 'change1') {
+                              const changeA = aPrices[0]?.pct_change_24h || 0;
+                              const changeB = bPrices[0]?.pct_change_24h || 0;
+                              return pricesTableSort.direction === 'asc'
+                                ? changeA - changeB
+                                : changeB - changeA;
+                            }
+                            // Sort by second outcome price
+                            if (pricesTableSort.type === 'price2') {
+                              const priceA = aPrices[1]?.latest_price || 0;
+                              const priceB = bPrices[1]?.latest_price || 0;
+                              return pricesTableSort.direction === 'asc'
+                                ? priceA - priceB
+                                : priceB - priceA;
+                            }
+                            // Sort by second outcome change
+                            if (pricesTableSort.type === 'change2') {
+                              const changeA = aPrices[1]?.pct_change_24h || 0;
+                              const changeB = bPrices[1]?.pct_change_24h || 0;
+                              return pricesTableSort.direction === 'asc'
+                                ? changeA - changeB
+                                : changeB - changeA;
+                            }
+                            // Default sort by first outcome price descending
+                            const priceA = aPrices[0]?.latest_price || 0;
+                            const priceB = bPrices[0]?.latest_price || 0;
+                            return priceB - priceA;
+                          })
+                          .slice(0, uiStates.showAllMarkets ? undefined : 5)
+                          .map(([subMarket, prices]) => {
+                            // Sort outcomes so similar outcomes appear on the same side
+                            const sortedPrices = [...prices].sort((a, b) => {
+                              const aLower = a.outcome.toLowerCase();
+                              const bLower = b.outcome.toLowerCase();
+                              // Common binary outcomes to check
+                              const yesPatterns = ['yes', 'true', '1'];
+                              const noPatterns = ['no', 'false', '0'];
 
-                                // Check if outcome matches yes/no patterns
-                                const aIsYes = yesPatterns.some((pattern) =>
-                                  aLower.includes(pattern)
-                                );
-                                const aIsNo = noPatterns.some((pattern) =>
-                                  aLower.includes(pattern)
-                                );
-                                const bIsYes = yesPatterns.some((pattern) =>
-                                  bLower.includes(pattern)
-                                );
-                                const bIsNo = noPatterns.some((pattern) =>
-                                  bLower.includes(pattern)
-                                );
-
-                                // If both match patterns, sort yes first
-                                if ((aIsYes || aIsNo) && (bIsYes || bIsNo)) {
-                                  return aIsYes ? -1 : 1;
-                                }
-
-                                // If only one matches, put it first
-                                if (aIsYes || aIsNo) return -1;
-                                if (bIsYes || bIsNo) return 1;
-
-                                // Default to alphabetical sorting
-                                return aLower.localeCompare(bLower);
-                              });
-
-                              return (
-                                <tr
-                                  key={subMarket}
-                                  className="hover:bg-gray-50"
-                                >
-                                  <td className="px-4 py-4 text-sm text-gray-900">
-                                    <div className="flex items-center gap-2">
-                                      {sortedPrices[0]?.icon && (
-                                        <img
-                                          src={sortedPrices[0].icon}
-                                          alt={subMarket}
-                                          className="h-4 w-4 rounded-full"
-                                        />
-                                      )}
-                                      <span className="font-medium">
-                                        {subMarket}
-                                      </span>
-                                    </div>
-                                  </td>
-                                  <td className="px-4 py-4 text-sm text-gray-600 border-l border-gray-200">
-                                    {sortedPrices[0]?.outcome}
-                                  </td>
-                                  <td className="px-4 py-4 text-sm relative overflow-hidden">
-                                    <div
-                                      className="absolute inset-0 transition-colors"
-                                      style={{
-                                        backgroundColor: `#1652f0`,
-                                        opacity:
-                                          (sortedPrices[0]?.latest_price || 0) *
-                                          0.15
-                                      }}
-                                    />
-                                    <span className="relative font-semibold text-gray-900 tabular-nums">
-                                      {sortedPrices[0]?.latest_price < 1
-                                        ? (
-                                            sortedPrices[0]?.latest_price * 100
-                                          ).toFixed(1) + '¢'
-                                        : '$' +
-                                          sortedPrices[0]?.latest_price.toFixed(
-                                            3
-                                          )}
-                                    </span>
-                                  </td>
-                                  <td className="px-4 py-4 text-sm">
-                                    <div
-                                      className={`text-xs font-medium px-2 py-0.5 rounded-full w-fit ${
-                                        sortedPrices[0]?.pct_change_24h >= 0
-                                          ? 'text-green-700 bg-green-50'
-                                          : 'text-red-700 bg-red-50'
-                                      }`}
-                                    >
-                                      {sortedPrices[0]?.pct_change_24h >= 0
-                                        ? '+'
-                                        : ''}
-                                      {sortedPrices[0]?.pct_change_24h.toLocaleString(
-                                        'en-US',
-                                        {
-                                          minimumFractionDigits: 1,
-                                          maximumFractionDigits: 1
-                                        }
-                                      )}
-                                      %
-                                    </div>
-                                  </td>
-                                  <td className="px-4 py-4 text-sm text-gray-600 border-l border-gray-200">
-                                    {sortedPrices[1]?.outcome}
-                                  </td>
-                                  <td className="px-4 py-4 text-sm relative overflow-hidden">
-                                    <div
-                                      className="absolute inset-0 transition-colors"
-                                      style={{
-                                        backgroundColor: `#1652f0`,
-                                        opacity:
-                                          (sortedPrices[1]?.latest_price || 0) *
-                                          0.15
-                                      }}
-                                    />
-                                    <span className="relative font-semibold text-gray-900 tabular-nums">
-                                      {sortedPrices[1]?.latest_price < 1
-                                        ? (
-                                            sortedPrices[1]?.latest_price * 100
-                                          ).toFixed(1) + '¢'
-                                        : '$' +
-                                          sortedPrices[1]?.latest_price.toFixed(
-                                            3
-                                          )}
-                                    </span>
-                                  </td>
-                                  <td className="px-4 py-4 text-sm">
-                                    <div
-                                      className={`text-xs font-medium px-2 py-0.5 rounded-full w-fit ${
-                                        sortedPrices[1]?.pct_change_24h >= 0
-                                          ? 'text-green-700 bg-green-50'
-                                          : 'text-red-700 bg-red-50'
-                                      }`}
-                                    >
-                                      {sortedPrices[1]?.pct_change_24h >= 0
-                                        ? '+'
-                                        : ''}
-                                      {sortedPrices[1]?.pct_change_24h.toLocaleString(
-                                        'en-US',
-                                        {
-                                          minimumFractionDigits: 1,
-                                          maximumFractionDigits: 1
-                                        }
-                                      )}
-                                      %
-                                    </div>
-                                  </td>
-                                </tr>
+                              // Check if outcome matches yes/no patterns
+                              const aIsYes = yesPatterns.some((pattern) =>
+                                aLower.includes(pattern)
                               );
-                            })}
-                        </tbody>
-                      </table>
-                    </div>
-                    {Object.keys(
-                      dataStates.currentPrices.reduce(
-                        (acc: { [key: string]: any[] }, price) => {
-                          if (!acc[price.sub_market]) {
-                            acc[price.sub_market] = [];
-                          }
-                          acc[price.sub_market].push(price);
-                          return acc;
-                        },
-                        {}
-                      )
-                    ).length > 5 && (
+                              const aIsNo = noPatterns.some((pattern) =>
+                                aLower.includes(pattern)
+                              );
+                              const bIsYes = yesPatterns.some((pattern) =>
+                                bLower.includes(pattern)
+                              );
+                              const bIsNo = noPatterns.some((pattern) =>
+                                bLower.includes(pattern)
+                              );
+
+                              // If both match patterns, sort yes first
+                              if ((aIsYes || aIsNo) && (bIsYes || bIsNo)) {
+                                return aIsYes ? -1 : 1;
+                              }
+
+                              // If only one matches, put it first
+                              if (aIsYes || aIsNo) return -1;
+                              if (bIsYes || bIsNo) return 1;
+
+                              // Default to alphabetical sorting
+                              return aLower.localeCompare(bLower);
+                            });
+
+                            return (
+                              <tr
+                                key={subMarket}
+                                className="hover:bg-gray-50"
+                              >
+                                <td className="px-4 py-4 text-sm text-gray-900">
+                                  <div className="flex items-center gap-2">
+                                    {sortedPrices[0]?.icon && (
+                                      <img
+                                        src={sortedPrices[0].icon}
+                                        alt={subMarket}
+                                        className="h-4 w-4 rounded-full"
+                                      />
+                                    )}
+                                    <span className="font-medium">
+                                      {subMarket}
+                                    </span>
+                                  </div>
+                                </td>
+                                <td className="px-4 py-4 text-sm text-gray-600 border-l border-gray-200">
+                                  {sortedPrices[0]?.outcome}
+                                </td>
+                                <td className="px-4 py-4 text-sm relative overflow-hidden">
+                                  <div
+                                    className="absolute inset-0 transition-colors"
+                                    style={{
+                                      backgroundColor: `#1652f0`,
+                                      opacity:
+                                        (sortedPrices[0]?.latest_price || 0) *
+                                        0.15
+                                    }}
+                                  />
+                                  <span className="relative font-semibold text-gray-900 tabular-nums">
+                                    {sortedPrices[0]?.latest_price < 1
+                                      ? (
+                                        sortedPrices[0]?.latest_price * 100
+                                      ).toFixed(1) + '¢'
+                                      : '$' +
+                                      sortedPrices[0]?.latest_price.toFixed(
+                                        3
+                                      )}
+                                  </span>
+                                </td>
+                                <td className="px-4 py-4 text-sm">
+                                  <div
+                                    className={`text-xs font-medium px-2 py-0.5 rounded-full w-fit ${sortedPrices[0]?.pct_change_24h >= 0
+                                        ? 'text-green-700 bg-green-50'
+                                        : 'text-red-700 bg-red-50'
+                                      }`}
+                                  >
+                                    {sortedPrices[0]?.pct_change_24h >= 0
+                                      ? '+'
+                                      : ''}
+                                    {sortedPrices[0]?.pct_change_24h.toLocaleString(
+                                      'en-US',
+                                      {
+                                        minimumFractionDigits: 1,
+                                        maximumFractionDigits: 1
+                                      }
+                                    )}
+                                    %
+                                  </div>
+                                </td>
+                                <td className="px-4 py-4 text-sm text-gray-600 border-l border-gray-200">
+                                  {sortedPrices[1]?.outcome}
+                                </td>
+                                <td className="px-4 py-4 text-sm relative overflow-hidden">
+                                  <div
+                                    className="absolute inset-0 transition-colors"
+                                    style={{
+                                      backgroundColor: `#1652f0`,
+                                      opacity:
+                                        (sortedPrices[1]?.latest_price || 0) *
+                                        0.15
+                                    }}
+                                  />
+                                  <span className="relative font-semibold text-gray-900 tabular-nums">
+                                    {sortedPrices[1]?.latest_price < 1
+                                      ? (
+                                        sortedPrices[1]?.latest_price * 100
+                                      ).toFixed(1) + '¢'
+                                      : '$' +
+                                      sortedPrices[1]?.latest_price.toFixed(
+                                        3
+                                      )}
+                                  </span>
+                                </td>
+                                <td className="px-4 py-4 text-sm">
+                                  <div
+                                    className={`text-xs font-medium px-2 py-0.5 rounded-full w-fit ${sortedPrices[1]?.pct_change_24h >= 0
+                                        ? 'text-green-700 bg-green-50'
+                                        : 'text-red-700 bg-red-50'
+                                      }`}
+                                  >
+                                    {sortedPrices[1]?.pct_change_24h >= 0
+                                      ? '+'
+                                      : ''}
+                                    {sortedPrices[1]?.pct_change_24h.toLocaleString(
+                                      'en-US',
+                                      {
+                                        minimumFractionDigits: 1,
+                                        maximumFractionDigits: 1
+                                      }
+                                    )}
+                                    %
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                      </tbody>
+                    </table>
+                  </div>
+                  {Object.keys(
+                    dataStates.currentPrices.reduce(
+                      (acc: { [key: string]: any[] }, price) => {
+                        if (!acc[price.sub_market]) {
+                          acc[price.sub_market] = [];
+                        }
+                        acc[price.sub_market].push(price);
+                        return acc;
+                      },
+                      {}
+                    )
+                  ).length > 5 && (
                       <div className="mt-4 flex justify-center">
                         <Button
                           onClick={toggleShowAllMarkets}
@@ -867,9 +865,9 @@ export function Detail({ eventId }: MarketDetailProps) {
                         </Button>
                       </div>
                     )}
-                  </div>
-                </>
-              )}
+                </div>
+              </>
+            )}
 
             <h2 className="text-2xl font-bold mb-4 text-gray-900">
               Price History
@@ -902,31 +900,41 @@ export function Detail({ eventId }: MarketDetailProps) {
                 <h2 className="text-2xl font-bold mb-4 text-gray-900">
                   Winners & Losers
                 </h2>
-                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
-                  <BarChartCard
-                    title="Top 10 Winners"
-                    subtitle="Largest total realized and unrealized profits by trader"
-                    data={totalGainsBarChartData}
-                    isLoss={false}
-                    isMarketDashboard={true}
-                    selectedEventTitle={eventStates.title}
-                  />
-                  <BarChartCard
-                    title="Top 10 Losers"
-                    subtitle="Largest total realized and unrealized losses by trader"
-                    data={totalLossesBarChartData}
-                    isLoss={true}
-                    isMarketDashboard={true}
-                    selectedEventTitle={eventStates.title}
-                  />
-                </div>
+                {loadingStates.positions ? (
+                  <div className="flex justify-center items-center h-64">
+                    <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                  </div>
+                ) : (
+                  <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
+                    <BarChartCard
+                      title="Top 10 Winners"
+                      subtitle="Largest total realized and unrealized profits by trader"
+                      data={totalGainsBarChartData}
+                      isLoss={false}
+                      isMarketDashboard={true}
+                      selectedEventTitle={eventStates.title}
+                    />
+                    <BarChartCard
+                      title="Top 10 Losers"
+                      subtitle="Largest total realized and unrealized losses by trader"
+                      data={totalLossesBarChartData}
+                      isLoss={true}
+                      isMarketDashboard={true}
+                      selectedEventTitle={eventStates.title}
+                    />
+                  </div>
+                )}
 
                 {/* Top Holders Bar Charts */}
                 <div className="mt-6">
                   <h2 className="text-2xl font-bold mb-4 text-gray-900">
                     Largest Holders
                   </h2>
-                  {dataStates.topHolders && dataStates.topHolders.length > 0 ? (
+                  {loadingStates.topHolders ? (
+                    <div className="flex justify-center items-center h-64">
+                      <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                    </div>
+                  ) : dataStates.topHolders && dataStates.topHolders.length > 0 ? (
                     <>
                       <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-2">
                         {dataStates.topHolders
@@ -970,23 +978,19 @@ export function Detail({ eventId }: MarketDetailProps) {
                           uiStates.selectedQuestions.length === 0 ||
                           uiStates.selectedQuestions.includes(position.question)
                       ).length > 2 && (
-                        <div className="mt-4 text-center">
-                          <Button
-                            onClick={toggleShowAllCharts}
-                            className="bg-[#1652f0] text-white hover:bg-[#1652f0]/90 text-xs px-3 py-1.5 rounded-full mb-6"
-                          >
-                            {uiStates.showAllCharts
-                              ? '- Show Less Positions'
-                              : '+ Show All Positions'}
-                          </Button>
-                        </div>
-                      )}
+                          <div className="mt-4 text-center">
+                            <Button
+                              onClick={toggleShowAllCharts}
+                              className="bg-[#1652f0] text-white hover:bg-[#1652f0]/90 text-xs px-3 py-1.5 rounded-full mb-6"
+                            >
+                              {uiStates.showAllCharts
+                                ? '- Show Less Positions'
+                                : '+ Show All Positions'}
+                            </Button>
+                          </div>
+                        )}
                     </>
-                  ) : (
-                    <div className="flex justify-center items-center h-64">
-                      <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
-                    </div>
-                  )}
+                  ) : null}
                 </div>
 
                 {/* Trader Positions Table */}
@@ -994,32 +998,40 @@ export function Detail({ eventId }: MarketDetailProps) {
                   <h2 className="text-2xl font-bold mb-4 text-gray-900">
                     Positions
                   </h2>
-                  {/* Add Trader and Question Filters */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-                    <div>
-                      <TraderFilter
-                        traders={traders}
-                        selectedTrader={uiStates.selectedTrader}
-                        onSelect={handleTraderSelect}
-                      />
+                  {loadingStates.positions ? (
+                    <div className="flex justify-center items-center h-64">
+                      <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
                     </div>
-                    <div>
-                      <QuestionFilter
-                        questions={questions}
-                        selectedQuestions={uiStates.selectedQuestions}
-                        onSelect={handleQuestionSelect}
+                  ) : (
+                    <>
+                      {/* Add Trader and Question Filters */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                        <div>
+                          <TraderFilter
+                            traders={traders}
+                            selectedTrader={uiStates.selectedTrader}
+                            onSelect={handleTraderSelect}
+                          />
+                        </div>
+                        <div>
+                          <QuestionFilter
+                            questions={questions}
+                            selectedQuestions={uiStates.selectedQuestions}
+                            onSelect={handleQuestionSelect}
+                          />
+                        </div>
+                      </div>
+                      <DataTable
+                        columns={DetailColumns}
+                        data={filteredItems}
+                        sorting={marketsSorting}
+                        onSortingChange={setMarketsSorting}
                       />
-                    </div>
-                  </div>
-                  <DataTable
-                    columns={DetailColumns}
-                    data={filteredItems}
-                    sorting={marketsSorting}
-                    onSortingChange={setMarketsSorting}
-                  />
-                  <p className="text-xs italic text-gray-500 mt-2">
-                    Note: Shows top 10,000 positions by absolute PnL value.
-                  </p>
+                      <p className="text-xs italic text-gray-500 mt-2">
+                        Note: Shows top 10,000 positions by absolute PnL value.
+                      </p>
+                    </>
+                  )}
                 </div>
               </>
             )}
@@ -1036,11 +1048,11 @@ export function Detail({ eventId }: MarketDetailProps) {
             </DialogDescription>
           </DialogHeader>
           <div className="mt-4">
-            <Button 
+            <Button
               onClick={() => {
                 setShowDialog(false);
                 login();
-              }} 
+              }}
               className="w-full border-border text-card rounded-xl bg-primary hover:bg-primary/90"
             >
               Create an account

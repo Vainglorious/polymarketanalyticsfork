@@ -6,7 +6,7 @@ import { DataTable } from '@/components/ui/Charts/DataTable';
 import { Loader2 } from 'lucide-react';
 import { CreatorColumns } from '@/components/ui/Creators/DashboardColumns';
 import CreatorFilter from '@/components/ui/Filters/CreatorFilter';
-import { useMarketData } from '@/context/MarketDataContext';
+import { usePolymarketData } from '@/context/DataContext';
 
 // Add this interface to define the structure of creator data
 interface CreatorData {
@@ -26,7 +26,7 @@ export function Dashboard() {
   const { 
     data: creatorData = [], 
     isLoading: isLoadingCreators 
-  } = useMarketData().creatorDataQuery(
+  } = usePolymarketData().creatorDataQuery(
     selectedCreator || undefined, 
     sorting.length > 0 ? sorting[0] : undefined
   );

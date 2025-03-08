@@ -5,8 +5,8 @@ import { SortingState, OnChangeFn } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { Loader2 } from 'lucide-react';
 import { DashboardColumns } from '@/components/ui/Markets/DashboardColumns';
-import { useMarketData } from '@/context/MarketDataContext';
-import { MarketStats } from '@/lib/utils';
+import { usePolymarketData } from '@/context/DataContext';
+import { MarketStats } from '@/utils/types';
 
 interface TagMarketsProps {
   tag: string;
@@ -21,7 +21,9 @@ export function TagMarkets({
   marketsSorting,
   setMarketsSorting,
 }: TagMarketsProps) {
-  const { marketData } = useMarketData();
+  const { marketQuery } = usePolymarketData();
+  const { data: marketData = [], isLoading } = marketQuery;
+  
 
   const filteredMarkets = React.useMemo(() => {
     return marketData.filter((market: MarketStats) => market.tags?.includes(tag));

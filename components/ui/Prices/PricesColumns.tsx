@@ -1,8 +1,6 @@
 import { ColumnDef } from '@tanstack/react-table';
-import { formatNumber } from '@/lib/utils';
 import { Button } from '@/components/ui/Button/Button';
 import { ArrowUpDown, StarIcon, Loader2 } from 'lucide-react';
-import { tableStyles } from '@/lib/table-styles';
 import React from 'react';
 import { usePrivy } from '@privy-io/react-auth';
 import {
@@ -13,21 +11,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { toast } from '@/components/ui/Toasts/use-toast';
-import { useMarketData } from '@/context/MarketDataContext';
+import { usePolymarketData } from '@/context/DataContext';
+import { PriceData } from '@/utils/types';
 
-interface PriceData {
-  event_id: string;
-  slug: string;
-  market: string;
-  sub_market: string;
-  outcome: string;
-  latest_price: number;
-  pct_change_1h: number;
-  pct_change_24h: number;
-  tags: string[];
-  icon: string;
-  isFavorite: boolean;
-}
 
 const formatPrice = (value: number): string => {
   return value.toFixed(3);
@@ -47,7 +33,7 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
     cell: ({ row }) => {
       const [showDialog, setShowDialog] = React.useState(false);
       const { authenticated, login } = usePrivy();
-      const { updateFavorite, isUpdatingFavorite } = useMarketData();
+      const { updateFavorite, isUpdatingFavorite } = usePolymarketData();
       
       const isFavorite = row.original.isFavorite;
       

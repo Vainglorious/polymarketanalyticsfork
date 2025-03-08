@@ -16,11 +16,11 @@ import PieChartCard from '@/components/ui/Charts/PieChartCard';
 import { ChartConfig } from '@/components/ui/Chart';
 import { BarChartCard } from '@/components/ui/Charts/BarChartCard';
 import { LineChartCard } from '@/components/ui/Charts/LineChartCard';
-import { Item, PnLDataPoint } from '@/lib/utils';
+import { Item, PnLDataPoint } from '@/utils/types';
 import { HistoryColumns } from './HistoryColumns';
 import type { HistoryItem } from './HistoryColumns';
 import { usePrivy } from '@privy-io/react-auth';
-import { useMarketData } from '@/context/MarketDataContext';
+import { usePolymarketData } from '@/context/DataContext';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
@@ -162,7 +162,7 @@ const Detail = ({ traderId }: Props) => {
   const [activeTab, setActiveTab] = useState<string>('current');
   const { authenticated, login } = usePrivy();
   const [showDialog, setShowDialog] = React.useState(false);
-  const { updateFavorite, isUpdatingFavorite, traderPnlQuery } = useMarketData();
+  const { updateFavorite, isUpdatingFavorite, traderPnlQuery } = usePolymarketData();
   const { data: traderPnlData } = traderPnlQuery('', { id: 'overall_gain', desc: true });
 
   // Memoize URL param parsing

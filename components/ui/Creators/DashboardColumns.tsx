@@ -5,20 +5,14 @@ import { ArrowUpDown } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
 import Link from 'next/link';
 import { tableStyles } from '@/lib/table-styles';
-import { formatNumber } from '@/lib/utils';
 import React from 'react';
 import { usePrivy } from '@privy-io/react-auth';
-import { useMarketData } from '@/context/MarketDataContext';
+import { usePolymarketData } from '@/context/DataContext';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Loader2, StarIcon } from 'lucide-react';
+import { CreatorData } from '@/utils/types';
 
-interface CreatorStats {
-  creator_name: string;
-  market_count: number;
-  total_volume: number;
-}
-
-export const CreatorColumns: ColumnDef<CreatorStats>[] = [
+export const CreatorColumns: ColumnDef<CreatorData>[] = [
   
   {
     id: 'favorite',
@@ -26,7 +20,7 @@ export const CreatorColumns: ColumnDef<CreatorStats>[] = [
     cell: ({ row }) => {
       const [showDialog, setShowDialog] = React.useState(false);
       const { authenticated, login } = usePrivy();
-      const { updateFavorite, isUpdatingFavorite } = useMarketData();
+      const { updateFavorite, isUpdatingFavorite } = usePolymarketData();
       
       const isFavorite = row.original.isFavorite ?? false;
       

@@ -6,10 +6,10 @@ import { TrendingUp, BarChart3, Users } from 'lucide-react';
 import CountUpAnimation from '@/components/ui/CountUpAnimation';
 import { TextEffect } from '../text-effect';
 import { TextLoop } from '@/components/ui/text-loop';
-import { useMarketData } from '@/context/MarketDataContext';
+import { usePolymarketData } from '@/context/DataContext';
 
 export function Home() {
-  const { overallStatsQuery } = useMarketData();
+  const { overallStatsQuery } = usePolymarketData();
   const { data: overallStats, isLoading: isLoadingOverallStats, isError: isErrorOverallStats } = overallStatsQuery;
 
   return (

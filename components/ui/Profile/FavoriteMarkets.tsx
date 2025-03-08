@@ -2,36 +2,33 @@
 
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { DashboardColumns } from '../Markets/DashboardColumns';
-import { useMarketData } from '@/context/MarketDataContext';
-import { Loader2 } from 'lucide-react';
 import React from 'react';
-import { MarketStats } from '@/lib/utils';
+import { MarketStats } from '@/utils/types';
 
-export default function FavoritesMarkets() {
-  const { marketData, isLoading } = useMarketData();  
-  const favorites = marketData.filter((m: MarketStats) => m.isFavorite);
+interface FavoriteMarketsProps {
+  markets: MarketStats[];
+}
 
+export function FavoritesMarkets({ markets }: FavoriteMarketsProps) {
+  const favorites = markets.filter(m => m.isFavorite);
 
-  if (isLoading) {
-    return (
-      <div className="flex justify-center items-center h-64">
-        <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
-      </div>
-    );
+  if (favorites.length === 0) {
+    return null;
   }
 
   return (
-    <div className="p-6 rounded-lg w-full">
-      {favorites.length > 0 ? (
+    <div>
+      <h2 className="text-2xl font-semibold text-primary flex items-center gap-2 mb-2">
+        Favorite Markets
+      </h2>
+      <div className="p-6 rounded-lg w-full">
         <DataTable
           columns={DashboardColumns()}
           data={favorites}
           sorting={[]}
-          onSortingChange={() => {}}
+          onSortingChange={() => { }}
         />
-      ) : (
-        <p className="text-gray-500">You haven't favorited any markets yet.</p>
-      )}
+      </div>
     </div>
   );
 } 

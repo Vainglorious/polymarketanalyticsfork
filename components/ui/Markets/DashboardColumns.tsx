@@ -1,10 +1,10 @@
 import { ColumnDef } from '@tanstack/react-table';
-import { MarketStats } from '@/lib/utils';
+import { MarketStats } from '@/utils/types';
 import { Button } from '@/components/ui/Button/Button';
 import { ArrowUpDown, StarIcon, Loader2 } from 'lucide-react';
 import React from 'react';
 import { usePrivy } from '@privy-io/react-auth';
-import { useMarketData } from '@/context/MarketDataContext';
+import { usePolymarketData } from '@/context/DataContext';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
 export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
@@ -14,7 +14,7 @@ export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
     cell: ({ row }) => {
       const [showDialog, setShowDialog] = React.useState(false);
       const { authenticated, login } = usePrivy();
-      const { updateFavorite, isUpdatingFavorite } = useMarketData();
+      const { updateFavorite, isUpdatingFavorite } = usePolymarketData();
       
       const isFavorite = row.original.isFavorite ?? false;
       

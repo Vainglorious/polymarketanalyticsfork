@@ -5,10 +5,12 @@ import { SortingState } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { Loader2 } from 'lucide-react';
 import { PricesColumns } from './PricesColumns';
-import { useMarketData } from '@/context/MarketDataContext';
+import { usePolymarketData } from '@/context/DataContext';
 
 export function Dashboard() {
-  const { priceData, isLoading } = useMarketData();
+  const { priceQuery } = usePolymarketData();
+  const { data: priceData=[], isLoading } = priceQuery;
+
   const [sorting, setSorting] = useState<SortingState>([
     { id: 'pct_change_1h', desc: true }
   ]);

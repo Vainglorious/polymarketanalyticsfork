@@ -7,8 +7,8 @@ import { Loader2, Save, Check, X } from 'lucide-react';
 import { DashboardColumns } from './DashboardColumns';
 import StatusFilter from '@/components/ui/Filters/StatusFilter';
 import CategoryFilter from '@/components/ui/Filters/CategoryFilter';
-import { useMarketData } from '@/context/MarketDataContext';
-import { MarketStats } from '@/lib/utils';
+import { usePolymarketData } from '@/context/DataContext';
+import { MarketStats } from '@/utils/types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { usePrivy } from '@privy-io/react-auth';
@@ -119,7 +119,9 @@ function MarketViewToast({ state = "initial", onSave, onCancel }: MarketViewToas
 export function Dashboard() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { marketData: initialMarketData, isLoading, saveMarketView, isSavingView, savedViews } = useMarketData();
+  const { marketQuery, saveMarketView, savedViewsQuery} = usePolymarketData();
+  const {data:initialMarketData =[], isLoading = true}= marketQuery;
+  const savedViews = savedViewsQuery.data || [];
   const { authenticated, login } = usePrivy();
   const [showDialog, setShowDialog] = React.useState(false);
   const [sorting, setSorting] = useState<SortingState>(() => {

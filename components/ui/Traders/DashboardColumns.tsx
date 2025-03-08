@@ -3,10 +3,10 @@
 import { ColumnDef } from '@tanstack/react-table';
 import { ArrowUpDown, StarIcon, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
-import { TraderPnlItem } from '@/lib/utils';
+import { TraderPnlItem } from '@/utils/types';
 import React from 'react';
 import { usePrivy } from '@privy-io/react-auth';
-import { useMarketData } from '@/context/MarketDataContext';
+import { usePolymarketData } from '@/context/DataContext';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
 export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
@@ -16,7 +16,7 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
     cell: ({ row }) => {
       const [showDialog, setShowDialog] = React.useState(false);
       const { authenticated, login } = usePrivy();
-      const { updateFavorite, isUpdatingFavorite } = useMarketData();
+      const { updateFavorite, isUpdatingFavorite } = usePolymarketData();
       
       const isFavorite = row.original.isFavorite ?? false;
 
@@ -80,7 +80,7 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           Rank
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -103,7 +103,7 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           Trader
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -133,7 +133,7 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           Total Positions
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -156,7 +156,7 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           Active Positions
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -179,7 +179,7 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           Current Value
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -216,7 +216,7 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent"
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           Overall PnL (USD)
           <ArrowUpDown className="ml-2 h-4 w-4" />

@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { BarChartCard } from '@/components/ui/Charts/BarChartCard';
 import { Loader2 } from 'lucide-react';
-import { Item } from '@/lib/utils';
+import { Item } from '@/utils/types';
 
 interface TagWinnersLosersProps {
   positions: Item[];
