@@ -131,7 +131,7 @@ export function usePolymarketData() {
         );
       }
 
-      // Add optimistic update for creators
+      // optimistic update for creators
       const creatorQueryData: Record<string, any> = {};
       if (variables.creatorId) {
         const queryCache = queryClient.getQueryCache();
@@ -227,7 +227,6 @@ export function usePolymarketData() {
     }
   });
 
-  //Market View Mutations
   const { mutateAsync: saveMarketView, isPending: isSavingView } = useMutation({
     mutationFn: async ({ name, filters }: { name: string; filters: any }) => {
       const token = await getAccessToken();
@@ -311,7 +310,6 @@ export function usePolymarketData() {
     }
   });
   
-  //Market Data Queries
   const fetchMarketData = async () => {
     try {
       const token = await getAccessToken();
@@ -347,7 +345,6 @@ export function usePolymarketData() {
         });
       }
       
-      // Add null check for marketData.data
       if (!Array.isArray(marketData.data)) {
         console.error('Invalid market data format:', marketData);
         return [];
@@ -608,37 +605,50 @@ export function usePolymarketData() {
   const savedViewsQuery = useQuery<SavedView[]>({
     queryKey: ['savedViews', user?.id],
     queryFn: fetchSavedViews,
-    enabled: !!user?.id
+    enabled: !!user?.id,
+    staleTime: 1000 * 60 * 2,
+    retry: 1 
   });
 
   const marketDetailsQuery = (eventId: string) => useQuery({
     queryKey: ['marketDetails', eventId],
     queryFn: () => fetchMarketDetails(eventId),
-    enabled: !!eventId
+    enabled: !!eventId,
+    staleTime: 1000 * 60 * 2,
+    retry: 1 
   });
 
   const marketPositionsQuery = (eventId: string, trader: string | null) => useQuery({
     queryKey: ['marketPositions', eventId, trader],
     queryFn: () => fetchMarketPositions(eventId, trader),
-    enabled: !!eventId
+    enabled: !!eventId,
+    staleTime: 1000 * 60 * 2,
+    retry: 1 
   });
 
   const marketHoldersQuery = (eventId: string) => useQuery({
     queryKey: ['marketHolders', eventId],
     queryFn: () => fetchMarketHolders(eventId),
-    enabled: !!eventId
+    enabled: !!eventId,
+    staleTime: 1000 * 60 * 2,
+    retry: 1 
   });
 
   const marketPricesQuery = (eventId: string) => useQuery({
     queryKey: ['marketPrices', eventId],
     queryFn: () => fetchMarketPrices(eventId),
-    enabled: !!eventId
+    enabled: !!eventId,
+    staleTime: 1000 * 60 * 2,
+    retry: 1 
+
   });
 
   const currentPricesQuery = (eventId: string) => useQuery({
     queryKey: ['currentPrices', eventId],
     queryFn: () => fetchCurrentPrices(eventId),
-    enabled: !!eventId
+    enabled: !!eventId,
+    staleTime: 1000 * 60 * 2,
+    retry: 1 
   });
 
 
@@ -646,20 +656,22 @@ export function usePolymarketData() {
     queryKey: ['creatorMarketStats', creator],
     queryFn: () => fetchCreatorMarketStats(creator),
     enabled: !!creator,
-    staleTime: 1000 * 60 * 5 // 5 minutes
+    staleTime: 1000 * 60 * 2,
+    retry: 1 
   });
 
   const creatorPositionsQuery = (creator: string) => useQuery({
     queryKey: ['creatorPositions', creator],
     queryFn: () => fetchCreatorPositions(creator),
     enabled: !!creator,
-    staleTime: 1000 * 60 * 5 // 5 minutes
+    staleTime: 1000 * 60 * 2,
+    retry: 1 
   });
 
   const overallStatsQuery = useQuery({
     queryKey: ['overallStats'],
     queryFn: fetchOverallStats,
-    staleTime: 1000 * 60 * 60, // 1 hour
+    staleTime: 1000 * 60 * 60,
     retry: 1
   });
 
@@ -668,7 +680,7 @@ export function usePolymarketData() {
   const tagPositionsQuery = (tag: string) => useQuery({
     queryKey: ['tagPositions', tag],
     queryFn: () => fetchTagPositions(tag),
-    staleTime: 1000 * 60 * 5, // 5 minutes
+    staleTime: 1000 * 60 * 1,
     enabled: !!tag,
     retry: 1
   });

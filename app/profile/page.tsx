@@ -29,7 +29,7 @@ export default function ProfilePage() {
               Profile
             </h1>
             <p className="text-xl text-white/80 mb-6">
-              Your favorite traders, markets, and saved views
+              Manage your favorites, track insights, and customize your market experience
             </p>
           </div>
         </div>
