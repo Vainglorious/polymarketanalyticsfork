@@ -1,5 +1,5 @@
 import React from 'react';
-import { MarketStats, Item } from '@/lib/utils';
+import { MarketStats, Item } from '@/utils/types';
 
 interface TagStatsProps {
   marketStats: MarketStats[];

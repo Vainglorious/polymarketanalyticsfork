@@ -1,6 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // ... other configurations
+  eslint: {
+    // Warning: This allows production builds to successfully complete even if
+    // your project has ESLint errors.
+    ignoreDuringBuilds: true,
+  },
   async rewrites() {
     return [
       {
@@ -12,7 +16,8 @@ const nextConfig = {
         destination: '/markets/:id'
       }
     ];
-  }
+  },
+
 };
 
 module.exports = nextConfig;

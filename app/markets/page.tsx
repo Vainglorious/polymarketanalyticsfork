@@ -1,6 +1,7 @@
 import { Dashboard as MarketsDashboard } from '@/components/ui/Markets/Dashboard';
 import { Metadata } from 'next';
 import { getURL } from '@/utils/helpers';
+import { Suspense } from 'react';
 
 export const metadata: Metadata = {
   title: 'Markets | Polymarket Analytics',
@@ -69,7 +70,9 @@ export default function MarketsPage() {
       </div>
       <div className="bg-gray-100">
         <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
-          <MarketsDashboard />
+          <Suspense fallback={<div></div>}>
+            <MarketsDashboard />
+          </Suspense>
         </div>
       </div>
     </main>

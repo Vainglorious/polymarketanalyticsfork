@@ -1,12 +1,16 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { SortingState, OnChangeFn } from '@tanstack/react-table';
-import { MarketStats, Item } from '@/lib/utils';
+import { StarIcon, Loader2 } from 'lucide-react';
 import { TagMarkets } from '@/components/ui/Tags/TagMarkets';
 import { TagPositions } from '@/components/ui/Tags/TagPositions';
 import { TagWinnersLosers } from '@/components/ui/Tags/TagWinnersLosers';
 import { TagStats } from '@/components/ui/Tags/TagStats';
+import { usePolymarketData } from '@/context/DataContext';
+import { usePrivy } from '@privy-io/react-auth';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 
 type Props = {
   params: {
@@ -15,79 +19,62 @@ type Props = {
 };
 
 export default function CreatorPageClient({ params }: Props) {
-  // Group data-related states
-  const [dataStates, setDataStates] = useState({
-    marketStats: [] as MarketStats[],
-    positions: [] as Item[]
-  });
+  const decodedCreator = decodeURIComponent(params.creator);
+  const { 
+    creatorMarketStatsQuery,
+    creatorPositionsQuery,
+    updateFavorite,
+    isUpdatingFavorite,
+    creatorDataQuery
+  } = usePolymarketData();
 
-  // Group loading states
-  const [loadingStates, setLoadingStates] = useState({
-    stats: true,
-    positions: true
-  });
+  const [showDialog, setShowDialog] = useState(false);
+  const { authenticated, login } = usePrivy();
 
-  // Group sorting states
+  // Get creator data with favorite status
+  const { data: creatorData } = creatorDataQuery();
+
+  // Simple check for favorite status
+  const isFavorite = React.useMemo(() => {
+    return creatorData?.some((creator: any) => 
+      creator.creator_name === decodedCreator && creator.isFavorite
+    );
+  }, [creatorData, decodedCreator]);
+
+  const handleFavoriteClick = async () => {
+    if (!authenticated) {
+      setShowDialog(true);
+      return;
+    }
+
+    try {
+      await updateFavorite({
+        creatorId: decodedCreator,
+        isFavorite: !isFavorite
+      });
+    } catch (error) {
+      console.error('Error updating favorite:', error);
+    }
+  };
+
+  const { 
+    data: marketStatsData, 
+    isLoading: isLoadingStats, 
+    isError: isMarketDataError 
+  } = creatorMarketStatsQuery(decodedCreator);
+
+  const { 
+    data: positionsData, 
+    isLoading: isLoadingPositions, 
+    isError: isPositionsError 
+  } = creatorPositionsQuery(decodedCreator);
+
   const [sortingStates, setSortingStates] = useState({
     markets: [{ id: 'volume', desc: true }] as SortingState,
     positions: [{ id: 'overall_gain_usd', desc: true }] as SortingState
   });
 
-  const decodedCreator = decodeURIComponent(params.creator);
-
-  useEffect(() => {
-    const fetchAllData = async () => {
-      setLoadingStates({
-        stats: true,
-        positions: true
-      });
-
-      try {
-        // Fetch all data in parallel
-        const [marketStatsResponse, positionsResponse] = await Promise.all([
-          fetch('/api/markets-dashboard', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ creator: decodedCreator })
-          }),
-          fetch('/api/markets-positions', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ creator: decodedCreator })
-          })
-        ]);
-
-        if (!marketStatsResponse.ok || !positionsResponse.ok) {
-          throw new Error('Failed to fetch data');
-        }
-
-        // Process all responses in parallel
-        const [marketStatsData, positionsData] = await Promise.all([
-          marketStatsResponse.json(),
-          positionsResponse.json()
-        ]);
-
-        // Update data states in a single call
-        setDataStates({
-          marketStats: marketStatsData.data || [],
-          positions: positionsData.data || []
-        });
-      } catch (error) {
-        console.error('Error fetching data:', error);
-      } finally {
-        setLoadingStates({
-          stats: false,
-          positions: false
-        });
-      }
-    };
-
-    fetchAllData();
-  }, [decodedCreator]);
+  const showError = isMarketDataError || isPositionsError;
 
   const handleMarketsSortingChange: OnChangeFn<SortingState> = (updater) => {
     setSortingStates((prev) => ({
@@ -99,8 +86,7 @@ export default function CreatorPageClient({ params }: Props) {
   const handlePositionsSortingChange: OnChangeFn<SortingState> = (updater) => {
     setSortingStates((prev) => ({
       ...prev,
-      positions:
-        typeof updater === 'function' ? updater(prev.positions) : updater
+      positions: typeof updater === 'function' ? updater(prev.positions) : updater
     }));
   };
 
@@ -115,12 +101,25 @@ export default function CreatorPageClient({ params }: Props) {
                   <h2 className="text-4xl font-display text-white mb-2">
                     {decodedCreator}
                   </h2>
+                  <button 
+                    onClick={handleFavoriteClick}
+                    disabled={isUpdatingFavorite}
+                    className="p-1 hover:bg-white/10 rounded-full"
+                  >
+                    {isUpdatingFavorite ? (
+                      <Loader2 className="h-6 w-6 animate-spin text-white" />
+                    ) : isFavorite ? (
+                      <StarIcon className="h-6 w-6 text-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]" />
+                    ) : (
+                      <StarIcon className="h-6 w-6 text-white" />
+                    )}
+                  </button>
                 </div>
                 <TagStats
-                  marketStats={dataStates.marketStats}
-                  positions={dataStates.positions}
-                  isLoadingStats={loadingStates.stats}
-                  isLoadingPositions={loadingStates.positions}
+                  marketStats={marketStatsData?.data || []}
+                  positions={positionsData?.data || []}
+                  isLoadingStats={isLoadingStats}
+                  isLoadingPositions={isLoadingPositions}
                 />
               </div>
             </div>
@@ -131,26 +130,48 @@ export default function CreatorPageClient({ params }: Props) {
       <div className="flex-grow bg-white">
         <div className="max-w-7xl mx-auto py-0 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0">
-            <TagMarkets
-              marketStats={dataStates.marketStats}
-              isLoadingStats={loadingStates.stats}
-              marketsSorting={sortingStates.markets}
-              setMarketsSorting={handleMarketsSortingChange}
-            />
-            <TagWinnersLosers
-              positions={dataStates.positions}
-              isLoading={loadingStates.positions}
-              tag={decodedCreator}
-            />
-            <TagPositions
-              positions={dataStates.positions}
-              isLoadingPositions={loadingStates.positions}
-              positionsSorting={sortingStates.positions}
-              setPositionsSorting={handlePositionsSortingChange}
-            />
+            {showError ? (
+              <div className="text-red-500">Error loading data. Please try again later.</div>
+            ) : (
+              <>
+                <TagMarkets
+                  tag={decodedCreator}
+                  isLoadingStats={isLoadingStats}
+                  marketsSorting={sortingStates.markets}
+                  setMarketsSorting={handleMarketsSortingChange}
+                />
+                <TagWinnersLosers
+                  positions={positionsData?.data || []}
+                  isLoading={isLoadingPositions}
+                  tag={decodedCreator}
+                />
+                <TagPositions
+                  positions={positionsData?.data || []}
+                  isLoadingPositions={isLoadingPositions}
+                  positionsSorting={sortingStates.positions}
+                  setPositionsSorting={handlePositionsSortingChange}
+                />
+              </>
+            )}
           </div>
         </div>
       </div>
+
+      <Dialog open={showDialog} onOpenChange={setShowDialog}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Sign in required</DialogTitle>
+            <DialogDescription>
+              You need to sign in to favorite creators.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" onClick={() => login()}>
+              Sign In
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }

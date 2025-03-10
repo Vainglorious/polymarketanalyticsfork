@@ -1,19 +1,83 @@
 import { ColumnDef } from '@tanstack/react-table';
-import { MarketStats } from '@/lib/utils';
-import { formatNumber } from '@/lib/utils';
+import { MarketStats } from '@/utils/types';
 import { Button } from '@/components/ui/Button/Button';
-import { ArrowUpDown } from 'lucide-react';
-import { tableStyles } from '@/lib/table-styles';
+import { ArrowUpDown, StarIcon, Loader2 } from 'lucide-react';
 import React from 'react';
+import { usePrivy } from '@privy-io/react-auth';
+import { usePolymarketData } from '@/context/DataContext';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
-export const DashboardColumns: ColumnDef<MarketStats>[] = [
+export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
+  {
+    id: 'favorite',
+    header: '',
+    cell: ({ row }) => {
+      const [showDialog, setShowDialog] = React.useState(false);
+      const { authenticated, login } = usePrivy();
+      const { updateFavorite, isUpdatingFavorite } = usePolymarketData();
+      
+      const isFavorite = row.original.isFavorite ?? false;
+      
+      const handleFavoriteClick = async () => {
+        if (!authenticated) {
+          setShowDialog(true);
+          return;
+        }
+
+        await updateFavorite({
+          marketId: row.original.event_id,
+          isFavorite: !isFavorite
+        });
+      };
+
+      return (
+        <>
+          <button 
+            onClick={handleFavoriteClick}
+            disabled={isUpdatingFavorite}
+            className="p-1 hover:bg-gray-100 rounded-full disabled:opacity-50"
+          >
+            {isUpdatingFavorite ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : isFavorite ? (
+              <StarIcon className="h-5 w-5 text-yellow-400" />
+            ) : (
+              <StarIcon className="h-5 w-5 text-gray-300" />
+            )}
+          </button>
+
+          <Dialog open={showDialog} onOpenChange={setShowDialog}>
+            <DialogContent className="sm:max-w-[425px] rounded-xl border-2 border-card-foreground/8">
+              <DialogHeader>
+                <DialogTitle>Wanna keep this Watchlist?</DialogTitle>
+                <DialogDescription>
+                  Just sign up in a few easy steps!
+                </DialogDescription>
+              </DialogHeader>
+              <div className="mt-4">
+                <Button 
+                  onClick={() => {
+                    setShowDialog(false);
+                    login();
+                  }} 
+                  className="w-full border-border text-card rounded-xl bg-primary hover:bg-primary/90"
+                >
+                  Create an account
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </>
+      );
+    }
+  },
   {
     accessorKey: 'title',
     header: ({ column }) => {
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={tableStyles.headerButton}
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           Title
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -28,12 +92,12 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
             <img
               src={market.icon}
               alt={market.title}
-              className="w-6 h-6 mr-2 rounded-full flex-shrink-0"
+              className="w-8 h-8 mr-2 rounded-full flex-shrink-0"
             />
           )}
           <a
             href={`/markets/${market.event_id}`}
-            className={`${tableStyles.cell.link} break-words whitespace-normal max-w-xl text-sm`}
+            className="text-sm font-medium text-gray-900 hover:text-gray-700 break-words whitespace-normal max-w-xl"
           >
             {market.title}
           </a>
@@ -47,7 +111,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={tableStyles.headerButton}
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           Start Date
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -57,7 +121,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
     cell: ({ row }) => {
       const startdate = row.getValue('startdate') as string;
       return (
-        <div className={`${tableStyles.cell.base} min-w-[125px]`}>
+        <div className="text-sm text-gray-700 min-w-[125px]">
           {startdate
             ? (() => {
                 const utcDate = new Date(startdate);
@@ -84,7 +148,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={tableStyles.headerButton}
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           End Date
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -94,7 +158,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
     cell: ({ row }) => {
       const enddate = row.getValue('enddate') as string | null;
       return (
-        <div className={`${tableStyles.cell.base} min-w-[120px]`}>
+        <div className="text-sm text-gray-700 min-w-[120px]">
           {enddate
             ? (() => {
                 const utcDate = new Date(enddate);
@@ -121,7 +185,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={tableStyles.headerButton}
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           Status
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -129,7 +193,11 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
       );
     },
     cell: ({ row }) => (
-      <span className={tableStyles.statusBadge(!row.original.closed)}>
+      <span className={`px-2 py-1 rounded-full text-xs ${
+        !row.original.closed 
+          ? 'bg-green-50 text-green-700' 
+          : 'bg-red-50 text-red-700'
+      }`}>
         {row.original.closed ? 'Closed' : 'Active'}
       </span>
     )
@@ -140,7 +208,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={tableStyles.headerButton}
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           Volume
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -155,7 +223,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
         maximumFractionDigits: 0
       }).format(amount);
       return (
-        <div className={`${tableStyles.cell.right} tabular-nums`}>
+        <div className="text-sm text-gray-700 tabular-nums">
           {formatted}
         </div>
       );
@@ -172,7 +240,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={tableStyles.headerButtonEnd}
+          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
           Tags
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -184,7 +252,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
       const [showAllTags, setShowAllTags] = React.useState(false);
 
       if (!tags || tags.length === 0)
-        return <div className={tableStyles.cell.base}></div>;
+        return <div className="text-sm text-gray-500"></div>;
 
       const displayTags = showAllTags ? tags : tags.slice(0, 5);
       const remainingCount = tags.length - 5;
@@ -195,7 +263,7 @@ export const DashboardColumns: ColumnDef<MarketStats>[] = [
             <a
               key={index}
               href={`/tags/${encodeURIComponent(tag)}`}
-              className="px-2 py-0.5 text-xs rounded-full bg-[#1652f0]/10 text-[#1652f0] border border-[#1652f0]/20 hover:bg-[#1652f0]/20 transition-colors"
+              className="px-2 py-0.5 text-xs rounded-full bg-[#1652f0]/10 text-[#1652f0] hover:bg-[#1652f0]/20 transition-colors"
             >
               {tag}
             </a>

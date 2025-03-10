@@ -1,19 +1,23 @@
 export const tableStyles = {
   headerButton:
-    'text-sm whitespace-normal text-gray-700 w-full justify-start bg-gray-50 hover:bg-gray-100',
+    'text-sm whitespace-nowrap text-muted-foreground w-full justify-start bg-background hover:bg-transparent',
   headerButtonEnd:
-    'text-sm whitespace-normal text-gray-700 w-full justify-end bg-gray-50 hover:bg-gray-100',
+    'text-sm whitespace-nowrap text-muted-foreground w-full justify-end bg-background hover:bg-transparent',
   cell: {
-    base: 'text-xs text-gray-700',
-    right: 'text-xs text-gray-700 text-right',
-    link: 'text-xs text-[#1652f0] hover:text-[#1652f0]/80 underline'
+    base: 'text-sm text-foreground/80 dark:text-foreground/90',
+    link: 'text-sm text-primary hover:text-primary/80 underline',
+    right: 'text-right'
   },
   pnlBadge: (amount: number) =>
     `text-xs font-medium inline-block ${
-      amount >= 0 ? 'text-green-700 bg-green-50' : 'text-red-700 bg-red-50'
+      amount >= 0 
+        ? 'text-green-600 bg-green-50 dark:bg-green-900/20' 
+        : 'text-red-600 bg-red-50 dark:bg-red-900/20'
     } px-2 py-1 rounded-full`,
   statusBadge: (active: boolean) =>
     `px-2 py-1 rounded-full text-xs ${
-      active ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'
+      active 
+        ? 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-600' 
+        : 'bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-600'
     }`
 };

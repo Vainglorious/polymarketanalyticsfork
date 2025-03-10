@@ -3,6 +3,7 @@ import { Citations } from '@/components/ui/Citations';
 import { Dashboard as PricesDashboard } from '@/components/ui/Prices/Dashboard';
 import { Metadata } from 'next';
 import { getURL } from '@/utils/helpers';
+import { Card, CardContent } from '@/components/ui/card';
 
 const websiteSchema = {
   '@context': 'https://schema.org',
@@ -70,8 +71,15 @@ export default function IndexPage() {
         <Citations />
       </div>
       <div className="bg-gray-100">
-        <div className="mt-4">
-          <PricesDashboard />
+        <div className="">
+          <div >
+            <Card className="bg-card/50 backdrop-blur-xl border-border/5 rounded-2xl overflow-hidden hover:shadow-2xl hover:shadow-primary/5 transition-all duration-500">
+              <CardContent className="p-0">
+                <PricesDashboard />
+              </CardContent>
+            </Card>
+          </div>
+
         </div>
       </div>
     </main>

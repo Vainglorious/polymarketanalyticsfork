@@ -1,12 +1,16 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { SortingState, OnChangeFn } from '@tanstack/react-table';
-import { MarketStats, Item } from '@/lib/utils';
+import { StarIcon, Loader2 } from 'lucide-react';
 import { TagMarkets } from '@/components/ui/Tags/TagMarkets';
 import { TagPositions } from '@/components/ui/Tags/TagPositions';
 import { TagWinnersLosers } from '@/components/ui/Tags/TagWinnersLosers';
 import { TagStats } from '@/components/ui/Tags/TagStats';
+import { usePolymarketData } from '@/context/DataContext';
+import { usePrivy } from '@privy-io/react-auth';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 
 type Props = {
   params: {
@@ -15,79 +19,61 @@ type Props = {
 };
 
 export default function TagPageClient({ params }: Props) {
-  // Group data-related states
-  const [dataStates, setDataStates] = useState({
-    marketStats: [] as MarketStats[],
-    positions: [] as Item[]
-  });
-
-  // Group loading states
-  const [loadingStates, setLoadingStates] = useState({
-    stats: true,
-    positions: true
-  });
-
-  // Group sorting states
   const [sortingStates, setSortingStates] = useState({
     markets: [{ id: 'volume', desc: true }] as SortingState,
     positions: [{ id: 'overall_gain_usd', desc: true }] as SortingState
   });
 
   const decodedTag = decodeURIComponent(params.tag);
+  const {  
+    tagPositionsQuery,
+    updateFavorite,
+    isUpdatingFavorite,
+    tagDataQuery
+  } = usePolymarketData();
 
-  useEffect(() => {
-    const fetchAllData = async () => {
-      setLoadingStates({
-        stats: true,
-        positions: true
+  const [showDialog, setShowDialog] = useState(false);
+  const { authenticated, login } = usePrivy();
+
+  // Get tag data with favorite status
+  const { data: tagData } = tagDataQuery;
+
+  // Simple check for favorite status
+  const isFavorite = React.useMemo(() => {
+    return tagData?.some((tag: any) => 
+      tag.tag === decodedTag && tag.isFavorite
+    );
+  }, [tagData, decodedTag]);
+
+  const handleFavoriteClick = async () => {
+    if (!authenticated) {
+      setShowDialog(true);
+      return;
+    }
+
+    try {
+      await updateFavorite({
+        tagName: decodedTag,
+        isFavorite: !isFavorite
       });
+    } catch (error) {
+      console.error('Error updating favorite:', error);
+    }
+  };
 
-      try {
-        // Fetch all data in parallel
-        const [marketStatsResponse, positionsResponse] = await Promise.all([
-          fetch('/api/markets-dashboard', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ tag: params.tag })
-          }),
-          fetch('/api/markets-positions', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ tag: params.tag })
-          })
-        ]);
+  const { marketQuery } = usePolymarketData();
+  const { data: marketData = [], isLoading: isLoadingStats, isError: isMarketDataError } = marketQuery;
 
-        if (!marketStatsResponse.ok || !positionsResponse.ok) {
-          throw new Error('Failed to fetch data');
-        }
+  const { 
+    data: positionsData = [],
+    isLoading: isLoadingPositions,
+    isError: isPositionsError 
+  } = tagPositionsQuery(decodedTag);
 
-        // Process all responses in parallel
-        const [marketStatsData, positionsData] = await Promise.all([
-          marketStatsResponse.json(),
-          positionsResponse.json()
-        ]);
+  const positions = positionsData || [];
 
-        // Update data states in a single call
-        setDataStates({
-          marketStats: marketStatsData.data || [],
-          positions: positionsData.data || []
-        });
-      } catch (error) {
-        console.error('Error fetching data:', error);
-      } finally {
-        setLoadingStates({
-          stats: false,
-          positions: false
-        });
-      }
-    };
-
-    fetchAllData();
-  }, [params.tag]);
+  // Show error state if any of the queries fail
+  const showError = isMarketDataError || isPositionsError;
 
   const handleMarketsSortingChange: OnChangeFn<SortingState> = (updater) => {
     setSortingStates((prev) => ({
@@ -99,8 +85,7 @@ export default function TagPageClient({ params }: Props) {
   const handlePositionsSortingChange: OnChangeFn<SortingState> = (updater) => {
     setSortingStates((prev) => ({
       ...prev,
-      positions:
-        typeof updater === 'function' ? updater(prev.positions) : updater
+      positions: typeof updater === 'function' ? updater(prev.positions) : updater
     }));
   };
 
@@ -115,13 +100,30 @@ export default function TagPageClient({ params }: Props) {
                   <h2 className="text-4xl font-display text-white mb-2">
                     {decodedTag}
                   </h2>
+                  <button 
+                    onClick={handleFavoriteClick}
+                    disabled={isUpdatingFavorite}
+                    className="p-1 hover:bg-white/10 rounded-full"
+                  >
+                    {isUpdatingFavorite ? (
+                      <Loader2 className="h-6 w-6 animate-spin text-white" />
+                    ) : isFavorite ? (
+                      <StarIcon className="h-6 w-6 text-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]" />
+                    ) : (
+                      <StarIcon className="h-6 w-6 text-white" />
+                    )}
+                  </button>
                 </div>
-                <TagStats
-                  marketStats={dataStates.marketStats}
-                  positions={dataStates.positions}
-                  isLoadingStats={loadingStates.stats}
-                  isLoadingPositions={loadingStates.positions}
-                />
+                {showError ? (
+                  <div className="text-red-500">Error loading data. Please try again later.</div>
+                ) : (
+                  <TagStats
+                    marketStats={marketData}
+                    positions={positions}
+                    isLoadingStats={isLoadingStats}
+                    isLoadingPositions={isLoadingPositions}
+                  />
+                )}
               </div>
             </div>
           </div>
@@ -131,26 +133,48 @@ export default function TagPageClient({ params }: Props) {
       <div className="flex-grow bg-white">
         <div className="max-w-7xl mx-auto py-0 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0">
-            <TagMarkets
-              marketStats={dataStates.marketStats}
-              isLoadingStats={loadingStates.stats}
-              marketsSorting={sortingStates.markets}
-              setMarketsSorting={handleMarketsSortingChange}
-            />
-            <TagWinnersLosers
-              positions={dataStates.positions}
-              isLoading={loadingStates.positions}
-              tag={decodedTag}
-            />
-            <TagPositions
-              positions={dataStates.positions}
-              isLoadingPositions={loadingStates.positions}
-              positionsSorting={sortingStates.positions}
-              setPositionsSorting={handlePositionsSortingChange}
-            />
+            {showError ? (
+              <div className="text-red-500">Error loading data. Please try again later.</div>
+            ) : (
+              <>
+                <TagMarkets
+                  tag={decodedTag}
+                  isLoadingStats={isLoadingStats}
+                  marketsSorting={sortingStates.markets}
+                  setMarketsSorting={handleMarketsSortingChange}
+                />
+                <TagWinnersLosers
+                  positions={positions}
+                  isLoading={isLoadingPositions}
+                  tag={decodedTag}
+                />
+                <TagPositions
+                  positions={positions}
+                  isLoadingPositions={isLoadingPositions}
+                  positionsSorting={sortingStates.positions}
+                  setPositionsSorting={handlePositionsSortingChange}
+                />
+              </>
+            )}
           </div>
         </div>
       </div>
+
+      <Dialog open={showDialog} onOpenChange={setShowDialog}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>Sign in required</DialogTitle>
+            <DialogDescription>
+              You need to sign in to favorite tags.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" onClick={() => login()}>
+              Sign In
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }

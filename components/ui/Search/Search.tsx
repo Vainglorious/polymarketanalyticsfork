@@ -103,7 +103,7 @@ export function Search() {
         <div ref={menuRef} className="relative">
           <button
             onClick={() => setIsTypeMenuOpen(!isTypeMenuOpen)}
-            className="h-full px-3 bg-white border border-gray-200 border-r-0 text-[#1652f0] hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#1652f0] flex items-center gap-1 peer-focus:border-[#1652f0]"
+            className="h-full px-3 bg-white border border-gray-200 border-r-0 text-[#1652f0] hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#1652f0] flex items-center gap-1 peer-focus:border-[#1652f0] rounded-l-lg"
           >
             <SearchIcon className="h-5 w-5" />
             <ChevronDown className="h-4 w-4" />
@@ -136,7 +136,7 @@ export function Search() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={`Search ${searchType}...`}
-          className="peer w-full px-4 py-2 text-sm text-base bg-white border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#1652f0] focus:border-[#1652f0] text-gray-900 placeholder-gray-500"
+          className="peer w-full px-4 py-2 text-sm text-base bg-white border border-gray-200 focus:outline-none focus:ring-1 focus:ring-[#1652f0] focus:border-[#1652f0] text-gray-900 placeholder-gray-500 rounded-r-lg"
         />
       </div>
 

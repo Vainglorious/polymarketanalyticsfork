@@ -1,120 +1,331 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { SortingState } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
-import { MarketStats } from '@/lib/utils';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Save, Check, X } from 'lucide-react';
 import { DashboardColumns } from './DashboardColumns';
 import StatusFilter from '@/components/ui/Filters/StatusFilter';
 import CategoryFilter from '@/components/ui/Filters/CategoryFilter';
+import { usePolymarketData } from '@/context/DataContext';
+import { MarketStats } from '@/utils/types';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { usePrivy } from '@privy-io/react-auth';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+interface MarketViewToastProps {
+  state: "initial" | "naming" | "loading" | "success";
+  onSave?: (viewName: string) => void;
+  onCancel?: () => void;
+}
+
+function MarketViewToast({ state = "initial", onSave, onCancel }: MarketViewToastProps) {
+  const [viewName, setViewName] = React.useState("");
+  const inputRef = React.useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    if (state === "naming" && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [state]);
+
+  const handleSave = () => {
+    if (onSave && viewName.trim()) {
+      onSave(viewName);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      handleSave();
+    } else if (e.key === "Escape") {
+      if (onCancel) onCancel();
+    }
+  };
+
+  return (
+    <motion.div
+      className="h-10 bg-[#1652f0] rounded-[99px] shadow-sm flex items-center justify-center px-3 min-w-[160px]"
+      initial={false}
+      animate={{ width: state === "naming" ? "310px" : "160px" }}
+      transition={{ duration: 0.2 }}
+    >
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={state}
+          className="flex items-center justify-center gap-2 w-full"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          {state === "loading" && (
+            <>
+              <div className="animate-spin w-4 h-4">
+                <Loader2 className="w-4 h-4 text-white" />
+              </div>
+              <div className="text-white text-sm">Saving...</div>
+            </>
+          )}
+          {state === "success" && (
+            <>
+              <Check className="w-4 h-4 text-white" />
+              <div className="text-white text-sm">Saved</div>
+            </>
+          )}
+          {state === "initial" && (
+            <>
+              <Save className="w-4 h-4 text-white" />
+              <div className="text-white text-sm">Save View</div>
+            </>
+          )}
+          {state === "naming" && (
+            <>
+              <input
+                ref={inputRef}
+                type="text"
+                value={viewName}
+                onChange={(e) => setViewName(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="View name"
+                className="bg-transparent text-white text-sm w-48 focus:outline-none placeholder:text-white/70 border border-white/20 rounded-full px-3 py-1"
+              />
+            </>
+          )}
+        </motion.div>
+      </AnimatePresence>
+
+      {state === "naming" && (
+        <div className="flex items-center gap-2 ml-2">
+          <button onClick={onCancel} className="p-1 rounded-full hover:bg-white/10 transition-colors">
+            <X className="w-4 h-4 text-white" />
+          </button>
+          <button
+            onClick={handleSave}
+            disabled={!viewName.trim()}
+            className="h-7 px-3 bg-white rounded-[99px] shadow-sm justify-center items-center inline-flex overflow-hidden cursor-pointer hover:bg-gray-100 active:bg-gray-200 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <div className="text-[#1652f0] text-sm font-medium">Save</div>
+          </button>
+        </div>
+      )}
+    </motion.div>
+  );
+}
 
 export function Dashboard() {
-  const [marketStats, setMarketStats] = useState<MarketStats[]>([]);
-  const [isLoadingStats, setIsLoadingStats] = useState(true);
-  const [sorting, setSorting] = useState<SortingState>([
-    { id: 'volume', desc: true }
-  ]);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const { marketQuery, saveMarketView, savedViewsQuery} = usePolymarketData();
+  const {data:initialMarketData =[], isLoading = true}= marketQuery;
+  const savedViews = savedViewsQuery.data || [];
+  const { authenticated, login } = usePrivy();
+  const [showDialog, setShowDialog] = React.useState(false);
+  const [sorting, setSorting] = useState<SortingState>(() => {
+    const sortParam = searchParams.get('sort');
+    return sortParam ? JSON.parse(sortParam) : [{ id: 'volume', desc: true }];
+  });
+  const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>(
+    searchParams.get('statusFilter')?.split(',').filter(Boolean) || []
+  );
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(
+    searchParams.get('categories')?.split(',').filter(Boolean) || []
+  );
+  const [toastState, setToastState] = useState<"initial" | "naming" | "loading" | "success">("initial");
+  const [pageSize, setPageSize] = useState(10);
 
   useEffect(() => {
-    const fetchMarketStats = async () => {
-      setIsLoadingStats(true);
-      try {
-        const response = await fetch('/api/markets-dashboard', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        });
-        if (!response.ok) {
-          throw new Error('Failed to fetch market stats');
-        }
-        const data = await response.json();
-        setMarketStats(data.data);
-      } catch (error) {
-        console.error('Error fetching market stats:', error);
-      } finally {
-        setIsLoadingStats(false);
+    const viewId = searchParams.get('view');
+    if (viewId && savedViews) {
+      const view = savedViews.find(v => v.id.toString() === viewId);
+      if (view) {
+        setSorting(view.filters.sorting);
+        setSearchQuery(view.filters.searchQuery);
+        setSelectedStatuses(view.filters.selectedStatuses);
+        setSelectedCategories(view.filters.selectedCategories);
+        setPageSize(view.filters.pageSize || 10);
       }
-    };
-
-    fetchMarketStats();
-  }, []);
+    }
+  }, [searchParams, savedViews]);
 
   const allCategories = React.useMemo(() => {
     const categorySet = new Set<string>();
-    marketStats.forEach((market) => {
+    initialMarketData.forEach((market: MarketStats) => {
       market.tags?.forEach((tag) => categorySet.add(tag));
     });
     return Array.from(categorySet).sort();
-  }, [marketStats]);
+  }, [initialMarketData]);
 
   const filteredMarketStats = React.useMemo(() => {
-    return marketStats.filter((market) => {
-      // Text search filter
+    return initialMarketData.filter((market: MarketStats) => {
       const matchesSearch = market.title
         .toLowerCase()
         .includes(searchQuery.toLowerCase());
-
-      // Status filter
       const matchesStatus =
         selectedStatuses.length === 0 ||
         selectedStatuses.includes(market.closed ? 'Closed' : 'Active');
-
-      // Category filter
       const matchesCategory =
         selectedCategories.length === 0 ||
         selectedCategories.some((category) => market.tags?.includes(category));
-
       return matchesSearch && matchesStatus && matchesCategory;
     });
-  }, [marketStats, searchQuery, selectedStatuses, selectedCategories]);
+  }, [initialMarketData, searchQuery, selectedStatuses, selectedCategories]);
+
+  const handleSaveView = async (name: string) => {
+    if (!authenticated) {
+      setShowDialog(true);
+      return;
+    }
+
+    const currentFilters = {
+      sorting,
+      searchQuery,
+      selectedStatuses,
+      selectedCategories,
+      pageSize
+    };
+
+    try {
+      setToastState("loading");
+      await saveMarketView({ name, filters: currentFilters });
+      setToastState("success");
+      setTimeout(() => setToastState("initial"), 2000);
+    } catch (error) {
+      console.error('Failed to save view:', error);
+      setToastState("initial");
+    }
+  };
 
   return (
-    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {isLoadingStats ? (
-        <div className="flex justify-center items-center h-64">
-          <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
-        </div>
-      ) : (
+    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
         <div>
           <div className="mb-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              <div>
-                <input
-                  type="search"
-                  placeholder="Search markets..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-gray-200 focus:border-[#1652f0]/50 focus:outline-none text-gray-900 text-sm [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-cancel-button]:w-4 [&::-webkit-search-cancel-button]:h-4 [&::-webkit-search-cancel-button]:bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20fill%3D%22rgb(22%2C%2082%2C%20240)%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M19%206.41L17.59%205%2012%2010.59%206.41%205%205%206.41%2010.59%2012%205%2017.59%206.41%2019%2012%2013.41%2017.59%2019%2019%2017.59%2013.41%2012z%22%2F%3E%3C%2Fsvg%3E')] [&::-webkit-search-cancel-button]:bg-contain [&::-webkit-search-cancel-button]:cursor-pointer"
-                />
+            <div className="flex items-center gap-4">
+              <div className="flex-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div>
+                  <input
+                    type="search"
+                    placeholder="Search markets..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none text-gray-900 text-sm transition-colors"
+                  />
+                </div>
+                <div>
+                  <StatusFilter
+                    selectedStatuses={selectedStatuses}
+                    onSelect={setSelectedStatuses}
+                    className="w-full"
+                  />
+                </div>
+                <div>
+                  <CategoryFilter
+                    categories={allCategories}
+                    selectedCategories={selectedCategories}
+                    onSelect={setSelectedCategories}
+                    className="w-full"
+                  />
+                </div>
               </div>
-              <div>
-                <StatusFilter
-                  selectedStatuses={selectedStatuses}
-                  onSelect={setSelectedStatuses}
-                />
-              </div>
-              <div>
-                <CategoryFilter
-                  categories={allCategories}
-                  selectedCategories={selectedCategories}
-                  onSelect={setSelectedCategories}
-                />
+              <div className="flex items-center gap-4">
+                {authenticated && (
+                  <Select
+                    value={searchParams.get('view') || "all"}
+                    onValueChange={(value) => {
+                      if (value === "all") {
+                        const params = new URLSearchParams();
+                        params.delete('view');
+                        params.delete('q');
+                        params.delete('statusFilter');
+                        params.delete('categories');
+                        params.delete('sort');
+                        router.push(`/markets?${params.toString()}`);
+                        
+                        setSorting([{ id: 'volume', desc: true }]);
+                        setSearchQuery('');
+                        setSelectedStatuses([]);
+                        setSelectedCategories([]);
+                        setPageSize(10);
+                      } else {
+                        const view = savedViews?.find(v => v.id.toString() === value);
+                        if (view) {
+                          const params = new URLSearchParams({
+                            view: view.id.toString(),
+                            q: view.filters.searchQuery || '',
+                            statusFilter: view.filters.selectedStatuses.join(','),
+                            categories: view.filters.selectedCategories.join(','),
+                            sort: JSON.stringify(view.filters.sorting)
+                          });
+                          router.push(`/markets?${params.toString()}`);
+                        }
+                      }
+                    }}
+                  >
+                    <SelectTrigger className="w-[200px]">
+                      <SelectValue placeholder="Select a view" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Markets</SelectItem>
+                      {savedViews?.map((view) => (
+                        <SelectItem key={view.id} value={view.id.toString()}>
+                          {view.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+                <div
+                  onClick={toastState === "initial" ? () => setToastState("naming") : undefined}
+                  className={toastState === "initial" ? "cursor-pointer" : ""}
+                >
+                  <MarketViewToast
+                    state={toastState}
+                    onSave={handleSaveView}
+                    onCancel={() => setToastState("initial")}
+                  />
+                </div>
               </div>
             </div>
           </div>
-          <DataTable
-            columns={DashboardColumns}
-            data={filteredMarketStats}
-            sorting={sorting}
-            onSortingChange={setSorting}
-          />
+
+          <Dialog open={showDialog} onOpenChange={setShowDialog}>
+            <DialogContent className="sm:max-w-[425px] rounded-xl border-2 border-card-foreground/8">
+              <DialogHeader>
+                <DialogTitle>Wanna save this View?</DialogTitle>
+                <DialogDescription>
+                  Just sign up in a few easy steps!
+                </DialogDescription>
+              </DialogHeader>
+              <div className="mt-4">
+                <Button
+                  onClick={() => {
+                    setShowDialog(false);
+                    login();
+                  }}
+                  className="w-full border-border text-card rounded-xl bg-primary hover:bg-primary/90"
+                >
+                  Create an account
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+          <div>
+            <DataTable
+              columns={DashboardColumns()}
+              data={filteredMarketStats}
+              sorting={sorting}
+              onSortingChange={setSorting}
+              pageSize={pageSize}
+              isLoading={isLoading}
+              onPageSizeChange={setPageSize}
+            />
+          </div>
+
         </div>
-      )}
     </section>
   );
 }

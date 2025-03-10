@@ -6,15 +6,15 @@ import {
   CardDescription,
   CardHeader,
   CardTitle
-} from '@/components/ui/Card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '../Tabs';
+} from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue
-} from '@/components/ui/Select';
+} from '@/components/ui/select';
 
 // Dynamically import ApexCharts to avoid SSR issues
 const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });

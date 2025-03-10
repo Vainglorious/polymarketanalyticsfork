@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Bar, BarChart, XAxis, YAxis, Label } from 'recharts';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer } from '@/components/ui/Chart';
 import { Button } from '@/components/ui/Button/Button';
 import { Copy, Loader2, Check } from 'lucide-react';
@@ -44,10 +44,8 @@ export function BarChartCard({
   const [showCheck, setShowCheck] = useState(false);
 
   const copyChartToClipboard = async () => {
-    console.log('Starting copy process...');
     if (!cardRef.current || isCopying) return;
 
-    console.log('Refs validated, starting copy...');
     setIsCopying(true);
     try {
       const container = document.createElement('div');
@@ -199,7 +197,6 @@ export function BarChartCard({
           variant="outline"
           size="icon"
           onClick={() => {
-            console.log('Button clicked');
             copyChartToClipboard();
           }}
           disabled={isCopying || showCheck}

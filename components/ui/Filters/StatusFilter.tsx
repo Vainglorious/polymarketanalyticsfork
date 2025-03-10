@@ -4,13 +4,15 @@ import { ChevronsUpDown, Check, X } from 'lucide-react';
 interface StatusFilterProps {
   selectedStatuses: string[];
   onSelect: (statuses: string[]) => void;
+  className?: string;
 }
 
 const STATUSES = ['Active', 'Closed'];
 
 const StatusFilter: React.FC<StatusFilterProps> = ({
   selectedStatuses,
-  onSelect
+  onSelect,
+  className
 }) => {
   const [showDropdown, setShowDropdown] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -53,10 +55,10 @@ const StatusFilter: React.FC<StatusFilterProps> = ({
   };
 
   return (
-    <div className="relative w-full">
+    <div className={`relative w-full ${className}`}>
       <button
         onClick={() => setShowDropdown(!showDropdown)}
-        className="w-full p-2 border border-gray-200 text-sm text-gray-900 bg-white flex justify-between items-center hover:bg-gray-50 transition-colors"
+        className="w-full p-2 border border-gray-200 text-sm text-gray-900 bg-white flex justify-between items-center hover:bg-gray-50 transition-colors rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none"
       >
         <span className="truncate">{getDisplayText()}</span>
         <div className="flex items-center gap-2">
@@ -72,7 +74,7 @@ const StatusFilter: React.FC<StatusFilterProps> = ({
       {showDropdown && (
         <div
           ref={dropdownRef}
-          className="absolute z-10 w-full mt-1 bg-white border border-gray-200 shadow-lg"
+          className="absolute z-10 w-full mt-1 bg-white border border-gray-200 shadow-lg rounded-lg"
         >
           {STATUSES.map((status, index) => (
             <div

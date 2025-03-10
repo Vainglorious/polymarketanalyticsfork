@@ -3,7 +3,7 @@
 import { ColumnDef } from '@tanstack/react-table';
 import { ArrowUpDown } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
-import { Item } from '@/lib/utils';
+import { Item } from '@/utils/types';
 import { tableStyles } from '@/lib/table-styles';
 
 export const DetailColumns: ColumnDef<Item>[] = [
@@ -207,36 +207,36 @@ export const DetailColumns: ColumnDef<Item>[] = [
       );
     }
   },
-  {
-    accessorKey: 'overall_gain_usd',
-    header: ({ column }) => {
-      return (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={tableStyles.headerButtonEnd}
-        >
-          Overall PnL (USD)
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const amount = Math.round(parseFloat(row.getValue('overall_gain_usd')));
-      const formatted = new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD',
-        maximumFractionDigits: 0
-      }).format(amount);
-      return (
-        <div className="text-right flex justify-end">
-          <span
-            className={`${tableStyles.pnlBadge(amount)} tabular-nums flex justify-end w-full`}
-          >
-            <span className="mr-auto">$</span>
-            <span>{formatted.replace('$', '')}</span>
-          </span>
-        </div>
-      );
-    }
-  }
+  // {
+  //   accessorKey: 'overall_gain_usd',
+  //   header: ({ column }) => {
+  //     return (
+  //       <Button
+  //         onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+  //         className={tableStyles.headerButtonEnd}
+  //       >
+  //         Overall PnL (USD)
+  //         <ArrowUpDown className="ml-2 h-4 w-4" />
+  //       </Button>
+  //     );
+  //   },
+  //   cell: ({ row }) => {
+  //     const amount = Math.round(parseFloat(row.getValue('overall_gain_usd')));
+  //     const formatted = new Intl.NumberFormat('en-US', {
+  //       style: 'currency',
+  //       currency: 'USD',
+  //       maximumFractionDigits: 0
+  //     }).format(amount);
+  //     return (
+  //       <div className="text-right flex justify-end">
+  //         <span
+  //           className={`${tableStyles.pnlBadge(amount)} tabular-nums flex justify-end w-full`}
+  //         >
+  //           <span className="mr-auto">$</span>
+  //           <span>{formatted.replace('$', '')}</span>
+  //         </span>
+  //       </div>
+  //     );
+  //   }
+  // }
 ];

@@ -1,92 +1,175 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Card } from '@/components/ui/Card';
-
-interface Stats {
-  traderCount: string;
-  marketCount: string;
-}
+import { Card } from '@/components/ui/card';
+import { CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { TrendingUp, BarChart3, Users } from 'lucide-react';
+import CountUpAnimation from '@/components/ui/CountUpAnimation';
+import { TextEffect } from '../text-effect';
+import { TextLoop } from '@/components/ui/text-loop';
+import { usePolymarketData } from '@/context/DataContext';
 
 export function Home() {
-  const [stats, setStats] = useState<Stats>({
-    traderCount: '...',
-    marketCount: '...'
-  });
-
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_SITE_URL}/api/overall-counts`,
-          {
-            next: { revalidate: 3600 }
-          }
-        );
-        if (!res.ok)
-          throw new Error(`Network response was not ok: ${res.statusText}`);
-        const data = await res.json();
-
-        const formatNumber = (num: number) => {
-          return num.toLocaleString('en-US', {
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0,
-            useGrouping: true
-          });
-        };
-
-        setStats({
-          traderCount: formatNumber(Number(data.trader_count)),
-          marketCount: formatNumber(Number(data.market_count))
-        });
-      } catch (error) {
-        console.error('Error fetching stats:', error);
-      }
-    };
-
-    fetchStats();
-  }, []);
+  const { overallStatsQuery } = usePolymarketData();
+  const {
+    data: overallStats,
+    isLoading: isLoadingOverallStats,
+    isError: isErrorOverallStats
+  } = overallStatsQuery;
 
   return (
-    <>
-      {/* Hero Section */}
-      <section className="w-full py-12 px-4 sm:px-6 lg:px-8 bg-[#1652f0]">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-8">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-4 sm:mb-6 text-white">
-              Track Every Trader & Market
-            </h1>
-            <div className="flex flex-col sm:flex-row justify-center gap-2 sm:gap-8 text-xs sm:text-sm text-white/80">
-              <span>MONITOR PERFORMANCE</span>
-              <span className="hidden sm:inline">•</span>
-              <span>COMPLETE HISTORY</span>
-              <span className="hidden sm:inline">•</span>
-              <span>UPDATED EVERY 5 MINUTES</span>
-            </div>
+    <section className="w-full py-12 px-4 sm:px-6 lg:px-8 bg-primary relative overflow-hidden">
+      <div className="max-w-7xl mx-auto relative">
+        <div className="text-center mb-8">
+          <div className="text-6xl text-card font-bold mb-6">
+            <TextEffect per="char" preset="fade" as="div">
+              Track Every{' '}
+              <TextLoop
+                interval={3}
+                transition={{
+                  type: 'spring',
+                  stiffness: 900,
+                  damping: 80,
+                  mass: 10
+                }}
+                variants={{
+                  initial: {
+                    y: 20,
+                    rotateX: 90,
+                    opacity: 0,
+                    filter: 'blur(8px)',
+                    willChange: 'transform, opacity, filter'
+                  },
+                  animate: {
+                    y: 0,
+                    rotateX: 0,
+                    opacity: 1,
+                    filter: 'blur(0px)',
+                    transition: {
+                      filter: { duration: 0.2 }
+                    }
+                  },
+                  exit: {
+                    y: -20,
+                    rotateX: -90,
+                    opacity: 0,
+                    filter: 'blur(8px)',
+                    transition: {
+                      filter: { duration: 0.1 }
+                    }
+                  }
+                }}
+              >
+                <span> Market</span>
+                <span> Trader</span>
+              </TextLoop>
+            </TextEffect>
           </div>
 
-          {/* Stats Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8 max-w-2xl mx-auto">
-            <Card className="bg-white/95 py-4 border-2 border-white/30 hover:border-white/60 transition-all text-center w-full max-w-[280px] mx-auto shadow-xl hover:shadow-2xl hover:-translate-y-0.5">
-              <div className="text-4xl font-bold text-[#1652f0] mb-2">
-                {stats.traderCount}
-              </div>
-              <div className="text-sm font-medium text-gray-600">
-                Traders Tracked
-              </div>
-            </Card>
-
-            <Card className="bg-white/95 py-4 border-2 border-white/30 hover:border-white/60 transition-all text-center w-full max-w-[280px] mx-auto shadow-xl hover:shadow-2xl hover:-translate-y-0.5">
-              <div className="text-4xl font-bold text-[#1652f0] mb-2">
-                {stats.marketCount}
-              </div>
-              <div className="text-sm font-medium text-gray-600">
-                Markets Analyzed
-              </div>
-            </Card>
+          <div className="flex justify-center gap-6 text-sm font-medium text-muted">
+            <span className="flex items-center gap-2">
+              <TextEffect
+                preset="fade-in-blur"
+                speedReveal={0.9}
+                speedSegment={0.3}
+              >
+                <TrendingUp className="h-4 w-4 text-muted" />
+              </TextEffect>
+              <TextEffect
+                preset="fade-in-blur"
+                speedReveal={1.1}
+                speedSegment={0.3}
+              >
+                MONITOR PERFORMANCE
+              </TextEffect>
+            </span>
+            <TextEffect
+              preset="fade-in-blur"
+              speedReveal={0.9}
+              speedSegment={0.3}
+            >
+              <span className="text-muted/20">•</span>
+            </TextEffect>
+            <TextEffect
+              preset="fade-in-blur"
+              speedReveal={1}
+              speedSegment={0.3}
+              delay={0.3}
+            >
+              <span className="flex items-center gap-2">
+                <BarChart3 className="h-4 w-4 text-muted" />
+                COMPLETE HISTORY
+              </span>
+            </TextEffect>
+            <TextEffect
+              preset="fade-in-blur"
+              speedReveal={1}
+              speedSegment={0.3}
+              delay={0.7}
+            >
+              <span className="text-muted/20">•</span>
+            </TextEffect>
+            <TextEffect
+              preset="fade-in-blur"
+              speedReveal={1}
+              speedSegment={0.3}
+              delay={0.8}
+            >
+              <span className="flex items-center gap-2">
+                <Users className="h-4 w-4 text-muted" />
+                UPDATED EVERY 5 MINUTES
+              </span>
+            </TextEffect>
           </div>
         </div>
-      </section>
-    </>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8 max-w-2xl mx-auto">
+          <Card className="bg-card/85 backdrop-blur-xl border-border/5 rounded-2xl overflow-hidden relative group hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500">
+            <CardHeader>
+              <CardTitle className="text-5xl font-bold text-center bg-gradient-to-b from-foreground to-foreground/80 bg-clip-text text-primary flex justify-center items-baseline gap-2">
+                {isLoadingOverallStats ? (
+                  <div className="h-12 w-20 bg-muted/20 animate-pulse rounded-lg" />
+                ) : isErrorOverallStats ? (
+                  'Error'
+                ) : (
+                  <CountUpAnimation
+                    end={Number(overallStats?.trader_count || 0)}
+                  />
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-center">
+              <span className="text-muted-foreground font-medium">
+                Traders Tracked
+              </span>
+              {/* <div className="mt-2 text-sm text-muted-foreground/60">
+                {isLoadingOverallStats ? 'Loading...' : isErrorOverallStats ? 'Failed to update' : 'Updated 5 minutes ago'}
+              </div> */}
+            </CardContent>
+          </Card>
+          <Card className="bg-card/85 backdrop-blur-xl border-border/5 rounded-2xl overflow-hidden relative group hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500">
+            <CardHeader>
+              <CardTitle className="text-5xl font-bold text-center bg-gradient-to-b from-foreground to-foreground/80 bg-clip-text text-primary flex justify-center items-baseline gap-2">
+                {isLoadingOverallStats ? (
+                  <div className="h-12 w-20 bg-muted/20 animate-pulse rounded-lg" />
+                ) : isErrorOverallStats ? (
+                  'Error'
+                ) : (
+                  <CountUpAnimation
+                    end={Number(overallStats?.market_count || 0)}
+                  />
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-center">
+              <span className="text-muted-foreground font-medium">
+                Markets Analyzed
+              </span>
+              {/* <div className="mt-2 text-sm text-muted-foreground/60">
+                {isLoadingOverallStats ? 'Loading...' : isErrorOverallStats ? 'Failed to update' : 'Live tracking enabled'}
+              </div> */}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </section>
   );
 }

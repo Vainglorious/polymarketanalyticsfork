@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { CalculatorIcon, Loader2, DollarSign } from 'lucide-react';
+import { CalculatorIcon, Loader2, DollarSign, StarIcon } from 'lucide-react';
 import { SortingState } from '@tanstack/react-table';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { cn } from '@/lib/utils';
@@ -16,9 +16,13 @@ import PieChartCard from '@/components/ui/Charts/PieChartCard';
 import { ChartConfig } from '@/components/ui/Chart';
 import { BarChartCard } from '@/components/ui/Charts/BarChartCard';
 import { LineChartCard } from '@/components/ui/Charts/LineChartCard';
-import { Item, PnLDataPoint } from '@/lib/utils';
+import { Item, PnLDataPoint } from '@/utils/types';
 import { HistoryColumns } from './HistoryColumns';
 import type { HistoryItem } from './HistoryColumns';
+import { usePrivy } from '@privy-io/react-auth';
+import { usePolymarketData } from '@/context/DataContext';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 
 interface Props {
   traderId: string;
@@ -156,6 +160,10 @@ TabsContent.displayName = TabsPrimitive.Content.displayName;
 const Detail = ({ traderId }: Props) => {
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<string>('current');
+  const { authenticated, login } = usePrivy();
+  const [showDialog, setShowDialog] = React.useState(false);
+  const { updateFavorite, isUpdatingFavorite, traderPnlQuery } = usePolymarketData();
+  const { data: traderPnlData } = traderPnlQuery('', { id: 'overall_gain', desc: true });
 
   // Memoize URL param parsing
   const initialEventTitles = useMemo(() => {
@@ -316,6 +324,26 @@ const Detail = ({ traderId }: Props) => {
   const { totalGains: allPositionsGains, totalLosses: allPositionsLosses } =
     useTotalGainsLosses(filteredItems);
 
+  const isFavorite = React.useMemo(() => {
+    return traderPnlData?.some((trader: any) => trader.trader === traderId && trader.isFavorite);
+  }, [traderPnlData, traderId]);
+
+  const handleFavoriteClick = async () => {
+    if (!authenticated) {
+      setShowDialog(true);
+      return;
+    }
+
+    try {
+      await updateFavorite({
+        traderId: traderId,
+        isFavorite: !isFavorite
+      });
+    } catch (error) {
+      console.error('Error updating favorite:', error);
+    }
+  };
+
   useEffect(() => {
     const fetchBasicData = async () => {
       if (!traderId) return;
@@ -328,7 +356,6 @@ const Detail = ({ traderId }: Props) => {
           value: true
         }));
 
-        // Fetch basic trader data that's needed for both tabs
         const [traderNameResponse, pnlResponse, valueResponse] =
           await Promise.all([
             fetch('/api/traders-dashboard', {
@@ -462,6 +489,19 @@ const Detail = ({ traderId }: Props) => {
                   <h1 className="text-5xl font-display text-white my-0 py-0 pt-2">
                     {selectedTraderName}
                   </h1>
+                  <button 
+                    onClick={handleFavoriteClick}
+                    disabled={isUpdatingFavorite}
+                    className="p-1 hover:bg-white/10 rounded-full"
+                  >
+                    {isUpdatingFavorite ? (
+                      <Loader2 className="h-6 w-6 animate-spin text-white" />
+                    ) : isFavorite ? (
+                      <StarIcon className="h-6 w-6 text-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]" />
+                    ) : (
+                      <StarIcon className="h-6 w-6 text-white" />
+                    )}
+                  </button>
                 </div>
 
                 <a
@@ -870,6 +910,28 @@ const Detail = ({ traderId }: Props) => {
           </div>
         </div>
       </div>
+
+      <Dialog open={showDialog} onOpenChange={setShowDialog}>
+        <DialogContent className="sm:max-w-[425px] rounded-xl border-2 border-card-foreground/8">
+          <DialogHeader>
+            <DialogTitle>Wanna keep this Watchlist?</DialogTitle>
+            <DialogDescription>
+              Just sign up in a few easy steps!
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-4">
+            <Button 
+              onClick={() => {
+                setShowDialog(false);
+                login();
+              }} 
+              className="w-full border-border text-card rounded-xl bg-primary hover:bg-primary/90"
+            >
+              Create an account
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 };

@@ -5,12 +5,14 @@ interface CategoryFilterProps {
   categories: string[];
   selectedCategories: string[];
   onSelect: (categories: string[]) => void;
+  className?: string;
 }
 
 const CategoryFilter: React.FC<CategoryFilterProps> = ({
   categories,
   selectedCategories,
-  onSelect
+  onSelect,
+  className
 }) => {
   const [query, setQuery] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
@@ -62,10 +64,10 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({
   };
 
   return (
-    <div className="relative w-full">
+    <div className={`relative w-full ${className}`}>
       <button
         onClick={() => setShowDropdown(!showDropdown)}
-        className="w-full p-2 border border-gray-200 text-sm text-gray-900 bg-white flex justify-between items-center hover:bg-gray-50 transition-colors"
+        className="w-full p-2 border border-gray-200 text-sm text-gray-900 bg-white flex justify-between items-center hover:bg-gray-50 transition-colors rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none"
       >
         <span className="truncate">{getDisplayText()}</span>
         <div className="flex items-center gap-2">
@@ -81,7 +83,7 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({
       {showDropdown && (
         <div
           ref={dropdownRef}
-          className="absolute z-10 w-full mt-1 bg-white border border-gray-200 shadow-lg max-h-60 overflow-y-auto"
+          className="absolute z-10 w-full mt-1 bg-white border border-gray-200 shadow-lg max-h-60 overflow-y-auto rounded-lg"
         >
           <input
             type="text"

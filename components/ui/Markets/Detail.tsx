@@ -1,16 +1,25 @@
 'use client';
 
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, StarIcon } from 'lucide-react';
 import { SortingState } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { Button } from '@/components/ui/Button/Button';
 import TraderFilter from '@/components/ui/Filters/TraderFilter';
 import QuestionFilter from '@/components/ui/Filters/QuestionFilter';
 import { BarChartCard } from '@/components/ui/Charts/BarChartCard';
-import { Item, TopHolder, MarketDetailProps } from '@/lib/utils';
+import { Item, TopHolder, MarketDetailProps, MarketStats } from '@/utils/types';
 import { DetailColumns } from './DetailColumns';
 import { TokenPriceLineChart } from '@/components/ui/Charts/TokenPriceLineChart';
+import { usePolymarketData } from '@/context/DataContext';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle
+} from '@/components/ui/dialog';
+import { usePrivy } from '@privy-io/react-auth';
 
 const useTotalGainsLossesBarChartData = (filteredItems: Item[]) => {
   return useCallback(() => {
@@ -101,125 +110,84 @@ export function Detail({ eventId }: MarketDetailProps) {
     direction: 'desc'
   });
 
-  const [loadingStates, setLoadingStates] = useState({
-    markets: true,
-    prices: true,
-    currentPrices: true,
-    topHolders: true
-  });
+  const {
+    marketDetailsQuery,
+    marketPositionsQuery,
+    marketHoldersQuery,
+    marketPricesQuery,
+    currentPricesQuery,
+    updateFavorite,
+    isUpdatingFavorite,
+    marketQuery
+  } = usePolymarketData();
 
-  // Update useEffect to use grouped states
+  const { data: marketData = [], isLoading } = marketQuery;
+
+  // Add loading states
+  const loadingStates = {
+    marketDetails: marketDetailsQuery(eventId).isLoading,
+    positions: marketPositionsQuery(eventId, uiStates.selectedTrader).isLoading,
+    topHolders: marketHoldersQuery(eventId).isLoading,
+    prices: marketPricesQuery(eventId).isLoading,
+    currentPrices: currentPricesQuery(eventId).isLoading
+  };
+
+  const { data: marketDetails } = marketDetailsQuery(eventId);
+  const { data: positions } = marketPositionsQuery(
+    eventId,
+    uiStates.selectedTrader
+  );
+  const { data: topHolders } = marketHoldersQuery(eventId);
+  const { data: priceData } = marketPricesQuery(eventId);
+  const { data: currentPrices } = currentPricesQuery(eventId);
+
+  // Find if this market is favorited
+  const isFavorite = React.useMemo(() => {
+    return marketData.some(
+      (market: MarketStats) => market.event_id === eventId && market.isFavorite
+    );
+  }, [marketData, eventId]);
+
+  const { authenticated, login } = usePrivy();
+  const [showDialog, setShowDialog] = React.useState(false);
+
+  // Update event states
   useEffect(() => {
-    const fetchAllData = async () => {
-      if (!eventId) return;
+    if (marketDetails?.data?.[0]) {
+      const [eventDetails] = marketDetails.data;
+      setEventStates({
+        title: eventDetails.event_title || '',
+        slug: eventDetails.event_slug || '',
+        description: eventDetails.description || '',
+        volume: eventDetails.volume || 0,
+        endDate: eventDetails.enddate || '',
+        icon: eventDetails.icon || '',
+        tags:
+          typeof eventDetails.tags === 'string'
+            ? eventDetails.tags
+                .split(';')
+                .map((tag: string) => tag.trim())
+                .filter((tag: string) => tag.length > 0)
+            : Array.isArray(eventDetails.tags)
+              ? eventDetails.tags
+              : [],
+        creator: eventDetails.creator_name || '',
+        closed: eventDetails.closed || false,
+        showFullDescription: false,
+        showAllTags: false
+      });
+    }
+  }, [marketDetails]);
 
-      try {
-        setLoadingStates({
-          markets: true,
-          prices: true,
-          currentPrices: true,
-          topHolders: true
-        });
-
-        const [
-          eventDetailsResponse,
-          positionsResponse,
-          topHoldersResponse,
-          pricesResponse,
-          currentPricesResponse
-        ] = await Promise.all([
-          fetch('/api/markets', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ query: '', eventId })
-          }),
-          fetch('/api/markets-positions', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              event_id: eventId,
-              trader: uiStates.selectedTrader
-            })
-          }),
-          fetch('/api/markets-holders', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ event_id: eventId })
-          }),
-          fetch('/api/markets-prices', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ event_id: eventId })
-          }),
-          fetch('/api/prices', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ event_id: eventId })
-          })
-        ]);
-
-        const [
-          eventDetailsData,
-          positionsData,
-          topHoldersData,
-          pricesData,
-          currentPricesData
-        ] = await Promise.all([
-          eventDetailsResponse.json(),
-          positionsResponse.json(),
-          topHoldersResponse.json(),
-          pricesResponse.json(),
-          currentPricesResponse.json()
-        ]);
-
-        const [eventDetails] = eventDetailsData.data;
-
-        if (eventDetails) {
-          // Update event states in a single call
-          setEventStates({
-            title: eventDetails.event_title || '',
-            slug: eventDetails.event_slug || '',
-            description: eventDetails.description || '',
-            volume: eventDetails.volume || 0,
-            endDate: eventDetails.enddate || '',
-            icon: eventDetails.icon || '',
-            tags:
-              typeof eventDetails.tags === 'string'
-                ? eventDetails.tags
-                    .split(';')
-                    .map((tag: string) => tag.trim())
-                    .filter((tag: string) => tag.length > 0)
-                : Array.isArray(eventDetails.tags)
-                  ? eventDetails.tags
-                  : [],
-            creator: eventDetails.creator_name || '',
-            closed: eventDetails.closed || false,
-            showFullDescription: false,
-            showAllTags: false
-          });
-        }
-
-        // Update data states in a single call
-        setDataStates({
-          items: positionsData.data || [],
-          topHolders: topHoldersData.data || [],
-          priceData: pricesData.data || [],
-          currentPrices: currentPricesData.data || []
-        });
-      } catch (error) {
-        console.error('Error fetching market data:', error);
-      } finally {
-        setLoadingStates({
-          markets: false,
-          prices: false,
-          currentPrices: false,
-          topHolders: false
-        });
-      }
-    };
-
-    fetchAllData();
-  }, [eventId, uiStates.selectedTrader]);
+  // Update data states
+  useEffect(() => {
+    setDataStates({
+      items: positions?.data || [],
+      topHolders: topHolders?.data || [],
+      priceData: priceData?.data || [],
+      currentPrices: currentPrices?.data || []
+    });
+  }, [positions, topHolders, priceData, currentPrices]);
 
   const handleTraderSelect = (trader: string | null) => {
     setUiStates((prev) => ({
@@ -295,6 +263,22 @@ export function Detail({ eventId }: MarketDetailProps) {
   const { gains: totalGainsBarChartData, losses: totalLossesBarChartData } =
     useTotalGainsLossesBarChartData(filteredItems)();
 
+  const handleFavoriteClick = async () => {
+    if (!authenticated) {
+      setShowDialog(true);
+      return;
+    }
+
+    try {
+      await updateFavorite({
+        marketId: eventId,
+        isFavorite: !isFavorite
+      });
+    } catch (error) {
+      console.error('Error updating favorite:', error);
+    }
+  };
+
   return (
     <main>
       <div className="flex-grow bg-[#1652f0]">
@@ -315,6 +299,19 @@ export function Detail({ eventId }: MarketDetailProps) {
                       <h2 className="text-4xl font-display text-white">
                         {eventStates.title || 'Market Details'}
                       </h2>
+                      <button
+                        onClick={handleFavoriteClick}
+                        disabled={isUpdatingFavorite}
+                        className="p-1 hover:bg-white/10 rounded-full"
+                      >
+                        {isUpdatingFavorite ? (
+                          <Loader2 className="h-6 w-6 animate-spin text-white" />
+                        ) : isFavorite ? (
+                          <StarIcon className="h-6 w-6 text-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]" />
+                        ) : (
+                          <StarIcon className="h-6 w-6 text-white" />
+                        )}
+                      </button>
                     </div>
                     <div className="flex items-center gap-2 mt-1">
                       <span
@@ -901,7 +898,7 @@ export function Detail({ eventId }: MarketDetailProps) {
                 />
               </div>
             )}
-            {loadingStates.markets ? (
+            {loadingStates.marketDetails ? (
               <div className="flex justify-center items-center h-64">
                 {/* <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" /> */}
               </div>
@@ -911,31 +908,42 @@ export function Detail({ eventId }: MarketDetailProps) {
                 <h2 className="text-2xl font-bold mb-4 text-gray-900">
                   Winners & Losers
                 </h2>
-                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
-                  <BarChartCard
-                    title="Top 10 Winners"
-                    subtitle="Largest total realized and unrealized profits by trader"
-                    data={totalGainsBarChartData}
-                    isLoss={false}
-                    isMarketDashboard={true}
-                    selectedEventTitle={eventStates.title}
-                  />
-                  <BarChartCard
-                    title="Top 10 Losers"
-                    subtitle="Largest total realized and unrealized losses by trader"
-                    data={totalLossesBarChartData}
-                    isLoss={true}
-                    isMarketDashboard={true}
-                    selectedEventTitle={eventStates.title}
-                  />
-                </div>
+                {loadingStates.positions ? (
+                  <div className="flex justify-center items-center h-64">
+                    <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                  </div>
+                ) : (
+                  <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
+                    <BarChartCard
+                      title="Top 10 Winners"
+                      subtitle="Largest total realized and unrealized profits by trader"
+                      data={totalGainsBarChartData}
+                      isLoss={false}
+                      isMarketDashboard={true}
+                      selectedEventTitle={eventStates.title}
+                    />
+                    <BarChartCard
+                      title="Top 10 Losers"
+                      subtitle="Largest total realized and unrealized losses by trader"
+                      data={totalLossesBarChartData}
+                      isLoss={true}
+                      isMarketDashboard={true}
+                      selectedEventTitle={eventStates.title}
+                    />
+                  </div>
+                )}
 
                 {/* Top Holders Bar Charts */}
                 <div className="mt-6">
                   <h2 className="text-2xl font-bold mb-4 text-gray-900">
                     Largest Holders
                   </h2>
-                  {dataStates.topHolders && dataStates.topHolders.length > 0 ? (
+                  {loadingStates.topHolders ? (
+                    <div className="flex justify-center items-center h-64">
+                      <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                    </div>
+                  ) : dataStates.topHolders &&
+                    dataStates.topHolders.length > 0 ? (
                     <>
                       <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-2">
                         {dataStates.topHolders
@@ -991,11 +999,7 @@ export function Detail({ eventId }: MarketDetailProps) {
                         </div>
                       )}
                     </>
-                  ) : (
-                    <div className="flex justify-center items-center h-64">
-                      <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
-                    </div>
-                  )}
+                  ) : null}
                 </div>
 
                 {/* Trader Positions Table */}
@@ -1003,38 +1007,68 @@ export function Detail({ eventId }: MarketDetailProps) {
                   <h2 className="text-2xl font-bold mb-4 text-gray-900">
                     Positions
                   </h2>
-                  {/* Add Trader and Question Filters */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-                    <div>
-                      <TraderFilter
-                        traders={traders}
-                        selectedTrader={uiStates.selectedTrader}
-                        onSelect={handleTraderSelect}
-                      />
+                  {loadingStates.positions ? (
+                    <div className="flex justify-center items-center h-64">
+                      <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
                     </div>
-                    <div>
-                      <QuestionFilter
-                        questions={questions}
-                        selectedQuestions={uiStates.selectedQuestions}
-                        onSelect={handleQuestionSelect}
+                  ) : (
+                    <>
+                      {/* Add Trader and Question Filters */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                        <div>
+                          <TraderFilter
+                            traders={traders}
+                            selectedTrader={uiStates.selectedTrader}
+                            onSelect={handleTraderSelect}
+                          />
+                        </div>
+                        <div>
+                          <QuestionFilter
+                            questions={questions}
+                            selectedQuestions={uiStates.selectedQuestions}
+                            onSelect={handleQuestionSelect}
+                          />
+                        </div>
+                      </div>
+                      <DataTable
+                        columns={DetailColumns}
+                        data={filteredItems}
+                        sorting={marketsSorting}
+                        onSortingChange={setMarketsSorting}
                       />
-                    </div>
-                  </div>
-                  <DataTable
-                    columns={DetailColumns}
-                    data={filteredItems}
-                    sorting={marketsSorting}
-                    onSortingChange={setMarketsSorting}
-                  />
-                  <p className="text-xs italic text-gray-500 mt-2">
-                    Note: Shows top 10,000 positions by absolute PnL value.
-                  </p>
+                      <p className="text-xs italic text-gray-500 mt-2">
+                        Note: Shows top 10,000 positions by absolute PnL value.
+                      </p>
+                    </>
+                  )}
                 </div>
               </>
             )}
           </div>
         </div>
       </div>
+
+      <Dialog open={showDialog} onOpenChange={setShowDialog}>
+        <DialogContent className="sm:max-w-[425px] rounded-xl border-2 border-card-foreground/8">
+          <DialogHeader>
+            <DialogTitle>Wanna keep this Watchlist?</DialogTitle>
+            <DialogDescription>
+              Just sign up in a few easy steps!
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-4">
+            <Button
+              onClick={() => {
+                setShowDialog(false);
+                login();
+              }}
+              className="w-full border-border text-card rounded-xl bg-primary hover:bg-primary/90"
+            >
+              Create an account
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }

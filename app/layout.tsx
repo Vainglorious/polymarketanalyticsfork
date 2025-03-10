@@ -6,6 +6,7 @@ import { PropsWithChildren, Suspense } from 'react';
 import 'styles/main.css';
 import { Analytics } from '@vercel/analytics/react';
 import { getURL } from '@/utils/helpers';
+import { Providers } from '@/components/ui/providers';
 
 const organizationSchema = {
   '@context': 'https://schema.org',
@@ -110,18 +111,22 @@ export default async function RootLayout({ children }: PropsWithChildren) {
         />
       </head>
       <body className="bg-gray-100">
-        <Navbar />
-        <main
-          id="skip"
-          className="min-h-[calc(90dvh-4rem)] md:min-h[calc(90dvh-5rem)] overflow-x-hidden"
-        >
-          {children}
-          {process.env.NODE_ENV === 'production' && <Analytics />}
-        </main>
-        <Footer />
-        <Suspense>
-          <Toaster />
-        </Suspense>
+
+          <Providers>
+            <Navbar />
+            <main
+              id="skip"
+              className="min-h-[calc(90dvh-4rem)] md:min-h[calc(90dvh-5rem)] overflow-x-hidden"
+            >
+              {children}
+              {process.env.NODE_ENV === 'production' && <Analytics />}
+            </main>
+            <Footer />
+            <Suspense>
+              <Toaster />
+            </Suspense>
+          </Providers>
+
       </body>
     </html>
   );

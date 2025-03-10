@@ -1,17 +1,4 @@
-import { createClient } from '@clickhouse/client';
-
-const clickhouseUrl = process.env.CLICKHOUSE_URL
-  ? process.env.CLICKHOUSE_URL
-  : (() => {
-      throw new Error('CLICKHOUSE_URL is not defined');
-    })();
-
-const client = createClient({
-  url: clickhouseUrl,
-  username: process.env.CLICKHOUSE_USER,
-  password: process.env.CLICKHOUSE_PASSWORD,
-  database: process.env.CLICKHOUSE_DB
-});
+import { clickhouseClient } from "@/lib/clickhouse";
 
 export interface MarketStats {
   event_id: string;
@@ -50,12 +37,17 @@ export async function POST(request: Request) {
       ${creator ? `where creator_name = '${creator}'` : ''}
     `;
 
-    const result = await client.query({
+    const result = await clickhouseClient.query({
       query: sqlQuery,
       format: 'JSONEachRow'
     });
 
     const rawStats = await result.json();
+    
+    if (!Array.isArray(rawStats)) {
+      return Response.json({ data: [] });
+    }
+
     const stats = rawStats.map((stat: any) => ({
       ...stat,
       tags: stat.tags
@@ -67,7 +59,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error('Error running query:', error);
     return Response.json(
-      { error: 'An error occurred while fetching data' },
+      { error: 'An error occurred while fetching data', data: [] },
       { status: 500 }
     );
   }
