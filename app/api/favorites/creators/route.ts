@@ -7,10 +7,11 @@ import { verifyUser } from '@/lib/privyUtils';
 export async function POST(req: Request) {
   try {
     const { userId, creatorId } = await req.json();
-    const token = req.headers.get('authorization')?.replace(/^Bearer /, '') || null;
-    
+    const token =
+      req.headers.get('authorization')?.replace(/^Bearer /, '') || null;
+
     await verifyUser(token, userId);
-    
+
     if (!userId || !creatorId) {
       return NextResponse.json(
         { error: 'Missing required fields' },
@@ -32,10 +33,11 @@ export async function POST(req: Request) {
 export async function DELETE(req: Request) {
   try {
     const { userId, creatorId } = await req.json();
-    const token = req.headers.get('authorization')?.replace(/^Bearer /, '') || null;
-    
+    const token =
+      req.headers.get('authorization')?.replace(/^Bearer /, '') || null;
+
     await verifyUser(token, userId);
-    
+
     if (!userId || !creatorId) {
       return NextResponse.json(
         { error: 'Missing required fields' },
@@ -67,15 +69,16 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const userId = searchParams.get('userId');
     if (!userId) throw new Error('Missing userId');
-    const token = req.headers.get('authorization')?.replace(/^Bearer /, '') || null;
-    
+    const token =
+      req.headers.get('authorization')?.replace(/^Bearer /, '') || null;
+
     await verifyUser(token, userId);
-    
+
     const favorites = await db
       .select({ creatorId: favoriteCreators.creatorId })
       .from(favoriteCreators)
       .where(eq(favoriteCreators.userId, userId));
-    
+
     return NextResponse.json(favorites);
   } catch (error) {
     console.error('Error fetching favorite creators:', error);
@@ -84,4 +87,4 @@ export async function GET(req: Request) {
       { status: 500 }
     );
   }
-} 
+}

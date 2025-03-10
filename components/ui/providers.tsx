@@ -8,9 +8,9 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 60 * 1000,
-      refetchOnWindowFocus: false,
-    },
-  },
+      refetchOnWindowFocus: false
+    }
+  }
 });
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -23,10 +23,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
             theme: 'light',
             logo: '',
             landingHeader: 'Welcome to Polymarket Analytics',
-            walletList: ['metamask', 'coinbase_wallet', 'phantom', 'wallet_connect'],
+            walletList: [
+              'metamask',
+              'coinbase_wallet',
+              'phantom',
+              'wallet_connect'
+            ]
           },
-          loginMethods: ['google', 'email', 'wallet'],
-
+          loginMethods: ['email', 'wallet']
         }}
       >
         {children}
@@ -37,4 +41,4 @@ export function Providers({ children }: { children: React.ReactNode }) {
       </PrivyProvider>
     </QueryClientProvider>
   );
-} 
+}
