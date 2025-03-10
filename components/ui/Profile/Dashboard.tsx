@@ -6,11 +6,14 @@ import { FavoriteTags } from './FavoriteTags';
 import { FavoriteCreators } from './FavoriteCreators';
 import { FavoriteTraders } from './FavoriteTraders';
 import { FavoritePrices } from './FavoritePrices';
-import {FavoritesMarkets} from './FavoriteMarkets';
+import { FavoritesMarkets } from './FavoriteMarkets';
 import { SavedViews } from './SavedViews';
 import { Loader2 } from 'lucide-react';
 import { CreatorData } from '@/utils/types';
 import { TagStats } from '@/utils/types';
+import { MarketStats } from '@/utils/types';
+import { PriceData } from '@/utils/types';
+import { TraderPnlItem } from '@/utils/types';
 
 export default function ProfileDashboard() {
   const {
@@ -22,30 +25,41 @@ export default function ProfileDashboard() {
     tagDataQuery
   } = usePolymarketData();
 
-  const { data: savedViews = [], isLoading: isSavedViewsLoading } = savedViewsQuery;
+  const { data: savedViews = [], isLoading: isSavedViewsLoading } =
+    savedViewsQuery;
   const { data: marketData = [], isLoading: isMarketsLoading } = marketQuery;
   const { data: priceData = [], isLoading: isPriceLoading } = priceQuery;
-  const { data: traderData = [], isLoading: isTradersLoading } = traderPnlQuery('');
-  const { data: creatorData = [], isLoading: isCreatorsLoading } = creatorDataQuery();
+  const { data: traderData = [], isLoading: isTradersLoading } =
+    traderPnlQuery('');
+  const { data: creatorData = [], isLoading: isCreatorsLoading } =
+    creatorDataQuery();
   const { data: tagData = [], isLoading: isTagsLoading } = tagDataQuery;
 
-  const isLoading = isSavedViewsLoading || isMarketsLoading || isTradersLoading || 
-                    isCreatorsLoading || isTagsLoading || isPriceLoading;
+  const isLoading =
+    isSavedViewsLoading ||
+    isMarketsLoading ||
+    isTradersLoading ||
+    isCreatorsLoading ||
+    isTagsLoading ||
+    isPriceLoading;
 
   if (isLoading) {
     return (
       <div className="flex flex-col justify-center items-center h-screen">
         <Loader2 className="h-16 w-16 animate-spin text-blue-600" />
-        <p className="text-blue-600 font-medium mt-4">Loading your profile data...</p>
+        <p className="text-blue-600 font-medium mt-4">
+          Loading your profile data...
+        </p>
       </div>
     );
   }
 
-  const hasFavorites = marketData.some(m => m.isFavorite) || 
-                      priceData.some(p => p.isFavorite) ||
-                      traderData.some(t => t.isFavorite) ||
-                      creatorData.some(c => c.isFavorite) ||
-                      tagData.some(t => t.isFavorite);
+  const hasFavorites =
+    (marketData as MarketStats[]).some((m) => m.isFavorite) ||
+    (priceData as PriceData[]).some((p) => p.isFavorite) ||
+    (traderData as TraderPnlItem[]).some((t) => t.isFavorite) ||
+    (creatorData as CreatorData[]).some((c) => c.isFavorite) ||
+    (tagData as TagStats[]).some((t) => t.isFavorite);
 
   const hasSavedViews = savedViews.length > 0;
 
@@ -79,15 +93,16 @@ export default function ProfileDashboard() {
                     strokeLinejoin="round"
                     className="text-primary w-12 h-12"
                   >
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
-                    <circle cx="12" cy="7" r="4"/>
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
                   </svg>
                 </motion.div>
                 <h2 className="text-3xl font-bold text-foreground mb-3">
                   Welcome to Your Profile!
                 </h2>
                 <p className="text-muted-foreground text-lg max-w-lg">
-                  Start exploring and save your favorite markets, traders, prices, creators, and tags to see them here.
+                  Start exploring and save your favorite markets, traders,
+                  prices, creators, and tags to see them here.
                 </p>
               </div>
 
@@ -109,11 +124,15 @@ export default function ProfileDashboard() {
                       strokeLinejoin="round"
                       className="text-primary w-5 h-5"
                     >
-                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                     </svg>
                   </div>
                   <p className="text-foreground">
-                    Click the <span className="font-semibold text-primary">heart icon</span> to add favorites
+                    Click the{' '}
+                    <span className="font-semibold text-primary">
+                      heart icon
+                    </span>{' '}
+                    to add favorites
                   </p>
                 </motion.div>
 
@@ -134,9 +153,9 @@ export default function ProfileDashboard() {
                       strokeLinejoin="round"
                       className="text-primary w-5 h-5"
                     >
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                      <polyline points="7 10 12 15 17 10"/>
-                      <line x1="12" y1="15" x2="12" y2="3"/>
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
                     </svg>
                   </div>
                   <p className="text-foreground">
@@ -209,4 +228,3 @@ export default function ProfileDashboard() {
     </section>
   );
 }
-

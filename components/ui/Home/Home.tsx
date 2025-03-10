@@ -10,14 +10,18 @@ import { usePolymarketData } from '@/context/DataContext';
 
 export function Home() {
   const { overallStatsQuery } = usePolymarketData();
-  const { data: overallStats, isLoading: isLoadingOverallStats, isError: isErrorOverallStats } = overallStatsQuery;
+  const {
+    data: overallStats,
+    isLoading: isLoadingOverallStats,
+    isError: isErrorOverallStats
+  } = overallStatsQuery;
 
   return (
     <section className="w-full py-12 px-4 sm:px-6 lg:px-8 bg-primary relative overflow-hidden">
       <div className="max-w-7xl mx-auto relative">
         <div className="text-center mb-8">
           <div className="text-6xl text-card font-bold mb-6">
-            <TextEffect per='char' preset='fade' as="div">
+            <TextEffect per="char" preset="fade" as="div">
               Track Every{' '}
               <TextLoop
                 interval={3}
@@ -25,7 +29,7 @@ export function Home() {
                   type: 'spring',
                   stiffness: 900,
                   damping: 80,
-                  mass: 10,
+                  mass: 10
                 }}
                 variants={{
                   initial: {
@@ -33,7 +37,7 @@ export function Home() {
                     rotateX: 90,
                     opacity: 0,
                     filter: 'blur(8px)',
-                    willChange: 'transform, opacity, filter',
+                    willChange: 'transform, opacity, filter'
                   },
                   animate: {
                     y: 0,
@@ -52,7 +56,7 @@ export function Home() {
                     transition: {
                       filter: { duration: 0.1 }
                     }
-                  },
+                  }
                 }}
               >
                 <span> Market</span>
@@ -63,29 +67,56 @@ export function Home() {
 
           <div className="flex justify-center gap-6 text-sm font-medium text-muted">
             <span className="flex items-center gap-2">
-            <TextEffect preset='fade-in-blur' speedReveal={0.9} speedSegment={0.3}>
-              <TrendingUp className="h-4 w-4 text-muted" />
-            </TextEffect>
-            <TextEffect preset='fade-in-blur' speedReveal={1.1} speedSegment={0.3}>
-              MONITOR PERFORMANCE
-            </TextEffect>
+              <TextEffect
+                preset="fade-in-blur"
+                speedReveal={0.9}
+                speedSegment={0.3}
+              >
+                <TrendingUp className="h-4 w-4 text-muted" />
+              </TextEffect>
+              <TextEffect
+                preset="fade-in-blur"
+                speedReveal={1.1}
+                speedSegment={0.3}
+              >
+                MONITOR PERFORMANCE
+              </TextEffect>
             </span>
-            <TextEffect preset='fade-in-blur' speedReveal={0.9} speedSegment={0.3}>
+            <TextEffect
+              preset="fade-in-blur"
+              speedReveal={0.9}
+              speedSegment={0.3}
+            >
               <span className="text-muted/20">•</span>
             </TextEffect>
-            <TextEffect preset='fade-in-blur' speedReveal={1} speedSegment={0.3} delay={0.3}>
+            <TextEffect
+              preset="fade-in-blur"
+              speedReveal={1}
+              speedSegment={0.3}
+              delay={0.3}
+            >
               <span className="flex items-center gap-2">
                 <BarChart3 className="h-4 w-4 text-muted" />
                 COMPLETE HISTORY
               </span>
             </TextEffect>
-            <TextEffect preset='fade-in-blur' speedReveal={1} speedSegment={0.3} delay={0.7}>
-              <span className="text-muted-foreground/20">•</span>
+            <TextEffect
+              preset="fade-in-blur"
+              speedReveal={1}
+              speedSegment={0.3}
+              delay={0.7}
+            >
+              <span className="text-muted/20">•</span>
             </TextEffect>
-            <TextEffect preset='fade-in-blur' speedReveal={1} speedSegment={0.3} delay={0.8}>
+            <TextEffect
+              preset="fade-in-blur"
+              speedReveal={1}
+              speedSegment={0.3}
+              delay={0.8}
+            >
               <span className="flex items-center gap-2">
                 <Users className="h-4 w-4 text-muted" />
-                UPDATED LIVE
+                UPDATED EVERY 5 MINUTES
               </span>
             </TextEffect>
           </div>
@@ -99,15 +130,19 @@ export function Home() {
                 ) : isErrorOverallStats ? (
                   'Error'
                 ) : (
-                  <CountUpAnimation end={Number(overallStats?.trader_count || 0)} />
+                  <CountUpAnimation
+                    end={Number(overallStats?.trader_count || 0)}
+                  />
                 )}
               </CardTitle>
             </CardHeader>
             <CardContent className="text-center">
-              <span className="text-muted-foreground font-medium">Traders Tracked</span>
-              <div className="mt-2 text-sm text-muted-foreground/60">
+              <span className="text-muted-foreground font-medium">
+                Traders Tracked
+              </span>
+              {/* <div className="mt-2 text-sm text-muted-foreground/60">
                 {isLoadingOverallStats ? 'Loading...' : isErrorOverallStats ? 'Failed to update' : 'Updated 5 minutes ago'}
-              </div>
+              </div> */}
             </CardContent>
           </Card>
           <Card className="bg-card/85 backdrop-blur-xl border-border/5 rounded-2xl overflow-hidden relative group hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500">
@@ -118,15 +153,19 @@ export function Home() {
                 ) : isErrorOverallStats ? (
                   'Error'
                 ) : (
-                  <CountUpAnimation end={Number(overallStats?.market_count || 0)} />
+                  <CountUpAnimation
+                    end={Number(overallStats?.market_count || 0)}
+                  />
                 )}
               </CardTitle>
             </CardHeader>
             <CardContent className="text-center">
-              <span className="text-muted-foreground font-medium">Markets Analyzed</span>
-              <div className="mt-2 text-sm text-muted-foreground/60">
+              <span className="text-muted-foreground font-medium">
+                Markets Analyzed
+              </span>
+              {/* <div className="mt-2 text-sm text-muted-foreground/60">
                 {isLoadingOverallStats ? 'Loading...' : isErrorOverallStats ? 'Failed to update' : 'Live tracking enabled'}
-              </div>
+              </div> */}
             </CardContent>
           </Card>
         </div>
