@@ -28,8 +28,9 @@ import {
   SelectValue
 } from '@/components/ui/select';
 import { Button } from '@/components/ui/Button/Button';
-import { motion } from "framer-motion";
-import React from "react";
+import { motion } from 'framer-motion';
+import React from 'react';
+import { cn } from '@/lib/utils';
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -59,7 +60,7 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
     data,
     columns,
     state: {
-      sorting,
+      sorting
     },
     onSortingChange: onSortingChange as OnChangeFn<SortingState>,
     getCoreRowModel: getCoreRowModel(),
@@ -81,36 +82,47 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
 
   // Calculate available page sizes based on data length
   const dataLength = data.length;
-  const pageSizes = [10, 50, 100].filter(size => size <= dataLength || size === 10);
+  const pageSizes = [10, 50, 100].filter(
+    (size) => size <= dataLength || size === 10
+  );
   const maxPageSize = Math.max(...pageSizes);
   const isPaginationDisabled = dataLength <= 10;
 
   return (
     <div className="rounded-xl overflow-hidden w-full max-w-[95vw] mx-auto">
       <Table className="border-b-2 border-card-foreground/8 w-full">
-        <TableHeader className='bg-primary/5'>
+        <TableHeader className="bg-primary/5">
           {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id} className="border-b-2 border-card-foreground/10">
+            <TableRow
+              key={headerGroup.id}
+              className="border-b-2 border-card-foreground/10"
+            >
               {headerGroup.headers.map((header) => {
                 return (
                   <TableHead
                     key={header.id}
-                    className={`font-bold h-12 px-6 text-left ${
-                      header.id !== 'favorite' 
-                        ? 'hover:bg-primary/20 transition-colors rounded-lg' 
+                    className={cn(
+                      'font-bold h-8 px-6 text-left',
+                      header.id !== 'favorite'
+                        ? 'hover:bg-primary/20 transition-colors rounded-lg'
                         : ''
-                    }`}
+                    )}
                   >
                     <div className="flex items-center h-full whitespace-nowrap">
-                      {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext()
+                          )}
                     </div>
                   </TableHead>
-                )
+                );
               })}
             </TableRow>
           ))}
         </TableHeader>
-        <TableBody className='bg-white'>
+        <TableBody className="bg-white">
           {isLoading ? (
             <>
               {Array.from({ length: pageSize }).map((_, i) => (
@@ -136,13 +148,13 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
                 key={row.id}
-                data-state={row.getIsSelected() && "selected"}
+                data-state={row.getIsSelected() && 'selected'}
                 className="hover:bg-muted dark:hover:bg-muted border-b-2 border-card-foreground/8"
               >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell
                     key={cell.id}
-                    className="text-foreground/80 dark:text-foreground/90 group-hover:text-foreground transition-colors h-12 px-6"
+                    className="text-foreground/80 dark:text-foreground/90 group-hover:text-foreground transition-colors h-8 px-6"
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </TableCell>
@@ -151,17 +163,22 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={columns.length} className="h-24 text-center text-muted-foreground">
+              <TableCell
+                colSpan={columns.length}
+                className="h-24 text-center text-muted-foreground"
+              >
                 No results.
               </TableCell>
             </TableRow>
           )}
         </TableBody>
       </Table>
-      <div className="flex items-center justify-between space-x-2 py-4 px-4 border-t border-muted/20 bg-primary/5">
+      <div className="flex items-center justify-between space-x-2 py-2 px-4 border-t border-muted/20 bg-primary/5">
         <div className="flex items-center space-x-2 px-4">
-          <p className="text-sm font-medium text-muted-foreground">Rows per page</p>
-          <Select 
+          <p className="text-xs font-medium text-muted-foreground">
+            Rows per page
+          </p>
+          <Select
             disabled={isPaginationDisabled}
             onValueChange={(value) => {
               const newSize = Number(value);
@@ -172,7 +189,12 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
             }}
           >
             <SelectTrigger className="h-8 w-[70px] border-border rounded-xl text-muted-foreground bg-primary/10 hover:bg-muted dark:hover:bg-muted">
-              <SelectValue placeholder={Math.min(table.getState().pagination.pageSize, maxPageSize)} />
+              <SelectValue
+                placeholder={Math.min(
+                  table.getState().pagination.pageSize,
+                  maxPageSize
+                )}
+              />
             </SelectTrigger>
             <SelectContent className="bg-card border-muted">
               {pageSizes.map((pageSize) => (
@@ -187,7 +209,7 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
             </SelectContent>
           </Select>
         </div>
-        <div className="flex items-center justify-center text-sm font-medium text-muted-foreground">
+        <div className="flex items-center justify-center text-xs font-medium text-muted-foreground">
           Page{' '}
           {new Intl.NumberFormat('en-US').format(
             table.getState().pagination.pageIndex + 1
@@ -200,7 +222,7 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
             size="sm"
             onClick={() => table.previousPage()}
             disabled={!table.getCanPreviousPage() || isPaginationDisabled}
-            className="border-border text-muted-foreground rounded-xl bg-card-foreground/10 hover:bg-muted/10 dark:hover:bg-muted/20"
+            className="border-border text-xs text-muted-foreground rounded-xl bg-card-foreground/10 hover:bg-muted/10 dark:hover:bg-muted/20"
           >
             Previous
           </Button>
@@ -209,7 +231,7 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
             size="sm"
             onClick={() => table.nextPage()}
             disabled={!table.getCanNextPage() || isPaginationDisabled}
-            className="border-borer text-muted-foreground rounded-xl bg-card-foreground/20 hover:bg-muted/10 dark:hover:bg-muted/20"
+            className="border-border text-xs text-muted-foreground rounded-xl bg-card-foreground/20 hover:bg-muted/10 dark:hover:bg-muted/20"
           >
             Next
           </Button>

@@ -7,7 +7,7 @@ interface FavoriteTradersProps {
 }
 
 export function FavoriteTraders({ traders }: FavoriteTradersProps) {
-  const favoriteTraders = traders.filter(trader => trader.isFavorite);
+  const favoriteTraders = traders.filter((trader) => trader.isFavorite);
 
   if (favoriteTraders.length === 0) {
     return null;
@@ -15,15 +15,12 @@ export function FavoriteTraders({ traders }: FavoriteTradersProps) {
 
   return (
     <div>
-      <h2 className="text-2xl font-semibold text-primary flex items-center gap-2 mb-2">
+      <h2 className="text-2xl font-semibold text-black flex items-center gap-2 pt-4 pb-1">
         Favorite Traders
       </h2>
-      <div className="p-6 rounded-lg w-full">
-        <DataTable
-          columns={DashboardColumns}
-          data={favoriteTraders}
-        />
+      <div className="py-6 pr-6 rounded-lg w-full">
+        <DataTable columns={DashboardColumns} data={favoriteTraders} />
       </div>
     </div>
   );
-} 
+}

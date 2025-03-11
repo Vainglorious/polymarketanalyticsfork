@@ -11,7 +11,7 @@ interface FavoriteTagsProps {
 }
 
 export function FavoriteTags({ tags }: FavoriteTagsProps) {
-  const favoriteTags = tags.filter(tag => tag.isFavorite);
+  const favoriteTags = tags.filter((tag) => tag.isFavorite);
   const [sorting, setSorting] = useState<SortingState>([
     { id: 'total_volume', desc: true }
   ]);
@@ -22,10 +22,10 @@ export function FavoriteTags({ tags }: FavoriteTagsProps) {
 
   return (
     <div>
-      <h2 className="text-2xl font-semibold text-primary flex items-center gap-2 mb-2">
+      <h2 className="text-2xl font-semibold text-black flex items-center gap-2 pt-4 pb-1">
         Favorite Tags
       </h2>
-      <div className="p-6 rounded-lg w-full">
+      <div className="py-6 pr-6 rounded-lg w-full">
         <DataTable<TagStats, any>
           columns={DashboardColumns()}
           data={favoriteTags as TagStats[]}
@@ -35,4 +35,4 @@ export function FavoriteTags({ tags }: FavoriteTagsProps) {
       </div>
     </div>
   );
-} 
+}

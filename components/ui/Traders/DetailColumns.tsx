@@ -66,7 +66,9 @@ export const DetailColumns: ColumnDef<Item>[] = [
     cell: ({ row }) => {
       const value = Math.round(parseFloat(row.getValue('current_shares')));
       const formatted = new Intl.NumberFormat('en-US').format(value);
-      return <div className={tableStyles.cell.right}>{formatted}</div>;
+      return (
+        <div className={`${tableStyles.cell.base} text-right`}>{formatted}</div>
+      );
     }
   },
   {
@@ -91,7 +93,7 @@ export const DetailColumns: ColumnDef<Item>[] = [
       }).format(amount);
       return (
         <div
-          className={`${tableStyles.cell.right} tabular-nums flex justify-end`}
+          className={`${tableStyles.cell.base} text-right tabular-nums flex justify-end`}
         >
           <span className="mr-auto">$</span>
           <span>{formatted.replace('$', '')}</span>

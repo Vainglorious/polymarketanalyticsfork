@@ -10,7 +10,7 @@ interface FavoriteMarketsProps {
 }
 
 export function FavoritesMarkets({ markets }: FavoriteMarketsProps) {
-  const favorites = markets.filter(m => m.isFavorite);
+  const favorites = markets.filter((m) => m.isFavorite);
 
   if (favorites.length === 0) {
     return null;
@@ -18,17 +18,17 @@ export function FavoritesMarkets({ markets }: FavoriteMarketsProps) {
 
   return (
     <div>
-      <h2 className="text-2xl font-semibold text-primary flex items-center gap-2 mb-2">
+      <h2 className="text-2xl font-semibold text-black flex items-center gap-2 pt-4 pb-1">
         Favorite Markets
       </h2>
-      <div className="p-6 rounded-lg w-full">
+      <div className="py-6 pr-6 rounded-lg w-full">
         <DataTable
           columns={DashboardColumns()}
           data={favorites}
           sorting={[]}
-          onSortingChange={() => { }}
+          onSortingChange={() => {}}
         />
       </div>
     </div>
   );
-} 
+}

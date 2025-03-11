@@ -7,20 +7,27 @@ import { TraderPnlItem } from '@/utils/types';
 import React from 'react';
 import { usePrivy } from '@privy-io/react-auth';
 import { usePolymarketData } from '@/context/DataContext';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription
+} from '@/components/ui/dialog';
+import { tableStyles } from '@/lib/table-styles';
 
 export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
   {
     id: 'favorite',
     header: '',
+    size: 50,
     cell: ({ row }) => {
       const [showDialog, setShowDialog] = React.useState(false);
       const { authenticated, login } = usePrivy();
       const { updateFavorite, isUpdatingFavorite } = usePolymarketData();
-      
+
       const isFavorite = row.original.isFavorite ?? false;
 
-      
       const handleFavoriteClick = async () => {
         if (!authenticated) {
           setShowDialog(true);
@@ -35,7 +42,7 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
 
       return (
         <>
-          <button 
+          <button
             onClick={handleFavoriteClick}
             disabled={isUpdatingFavorite}
             className="p-1 hover:bg-gray-100 rounded-full disabled:opacity-50"
@@ -58,11 +65,11 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
                 </DialogDescription>
               </DialogHeader>
               <div className="mt-4">
-                <Button 
+                <Button
                   onClick={() => {
                     setShowDialog(false);
                     login();
-                  }} 
+                  }}
                   className="w-full border-border text-card rounded-xl bg-primary hover:bg-primary/90"
                 >
                   Create an account
@@ -80,18 +87,19 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
+          className={tableStyles.headerButton}
         >
           Rank
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
     },
+    size: 80,
     cell: ({ row }) => {
       const rank = row.original.rank;
       const formatted = new Intl.NumberFormat('en-US').format(rank);
       return (
-        <div className="text-sm text-gray-700 tabular-nums">
+        <div className={`${tableStyles.cell.base} text-right tabular-nums`}>
           {formatted}
         </div>
       );
@@ -103,13 +111,14 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
+          className={tableStyles.headerButton}
         >
           Trader
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
     },
+    size: 150,
     cell: ({ row }) => {
       const traderId = row.original.trader;
       const traderName = row.original.trader_name;
@@ -118,10 +127,7 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
           ? `${traderName.slice(0, 6)}...${traderName.slice(-4)}`
           : traderName;
       return (
-        <a 
-          href={`/traders/${traderId}`} 
-          className="text-sm text-[#1652f0] hover:text-[#1652f0]/80 underline"
-        >
+        <a href={`/traders/${traderId}`} className={tableStyles.cell.link}>
           {displayName}
         </a>
       );
@@ -133,18 +139,19 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
+          className={tableStyles.headerButtonEnd}
         >
           Total Positions
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
     },
+    size: 120,
     cell: ({ row }) => {
       const value = row.getValue('total_positions') as number;
       const formatted = new Intl.NumberFormat('en-US').format(value);
       return (
-        <div className="text-sm text-gray-700 text-right tabular-nums">
+        <div className={`${tableStyles.cell.base} text-right tabular-nums`}>
           {formatted}
         </div>
       );
@@ -156,18 +163,19 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
+          className={tableStyles.headerButtonEnd}
         >
           Active Positions
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
     },
+    size: 120,
     cell: ({ row }) => {
       const value = row.getValue('active_positions') as number;
       const formatted = new Intl.NumberFormat('en-US').format(value);
       return (
-        <div className="text-sm text-gray-700 text-right tabular-nums">
+        <div className={`${tableStyles.cell.base} text-right tabular-nums`}>
           {formatted}
         </div>
       );
@@ -179,13 +187,14 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
+          className={tableStyles.headerButtonEnd}
         >
           Current Value
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
     },
+    size: 130,
     cell: ({ row }) => {
       const amount = Math.round(
         parseFloat(row.getValue('total_current_value'))
@@ -196,18 +205,13 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
         maximumFractionDigits: 0
       }).format(amount);
       return (
-        <div className="text-right">
-          <div className="text-sm text-gray-700 tabular-nums flex justify-end w-full">
-            <span className="mr-auto">$</span>
-            <span>{formatted.replace('$', '')}</span>
-          </div>
+        <div
+          className={`${tableStyles.cell.base} text-right tabular-nums flex justify-end`}
+        >
+          <span className="mr-auto">$</span>
+          <span>{formatted.replace('$', '')}</span>
         </div>
       );
-    },
-    sortingFn: (rowA, rowB, columnId) => {
-      const a = parseFloat(rowA.getValue(columnId));
-      const b = parseFloat(rowB.getValue(columnId));
-      return a - b;
     }
   },
   {
@@ -216,13 +220,14 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
+          className={tableStyles.headerButtonEnd}
         >
           Overall PnL (USD)
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
     },
+    size: 140,
     cell: ({ row }) => {
       const amount = Math.round(parseFloat(row.getValue('overall_gain')));
       const formatted = new Intl.NumberFormat('en-US', {
@@ -230,20 +235,16 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
         currency: 'USD',
         maximumFractionDigits: 0
       }).format(amount);
-      const color = amount >= 0 ? 'text-green-600' : 'text-red-600';
       return (
-        <div className="text-right">
-          <div className={`text-sm ${color} tabular-nums flex justify-end w-full`}>
+        <div className="text-right flex justify-end">
+          <span
+            className={`${tableStyles.pnlBadge(amount)} tabular-nums flex justify-end w-full`}
+          >
             <span className="mr-auto">$</span>
             <span>{formatted.replace('$', '')}</span>
-          </div>
+          </span>
         </div>
       );
-    },
-    sortingFn: (rowA, rowB, columnId) => {
-      const a = parseFloat(rowA.getValue(columnId));
-      const b = parseFloat(rowB.getValue(columnId));
-      return a - b;
     }
   }
 ];

@@ -10,7 +10,7 @@ interface FavoritePricesProps {
 }
 
 export function FavoritePrices({ prices }: FavoritePricesProps) {
-  const favorites = prices?.filter(p => p.isFavorite) || [];
+  const favorites = prices?.filter((p) => p.isFavorite) || [];
 
   if (!favorites.length) {
     return null;
@@ -18,10 +18,10 @@ export function FavoritePrices({ prices }: FavoritePricesProps) {
 
   return (
     <div>
-      <h2 className="text-2xl font-semibold text-primary flex items-center gap-2 mb-2">
+      <h2 className="text-2xl font-semibold text-black flex items-center gap-2 pt-4 pb-1">
         Favorite Prices
       </h2>
-      <div className="p-6 rounded-lg w-full">
+      <div className="py-6 pr-6 rounded-lg w-full">
         <DataTable
           columns={PricesColumns()}
           data={favorites}
@@ -31,4 +31,4 @@ export function FavoritePrices({ prices }: FavoritePricesProps) {
       </div>
     </div>
   );
-} 
+}

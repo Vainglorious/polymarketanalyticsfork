@@ -8,12 +8,11 @@ import {
   DialogContent,
   DialogDescription,
   DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+  DialogTitle
+} from '@/components/ui/dialog';
 import React from 'react';
 import { usePolymarketData } from '@/context/DataContext';
 import { TagStats } from '@/utils/types';
-
 
 export const DashboardColumns = (): ColumnDef<TagStats, any>[] => [
   {
@@ -23,9 +22,9 @@ export const DashboardColumns = (): ColumnDef<TagStats, any>[] => [
       const [showDialog, setShowDialog] = React.useState(false);
       const { authenticated, login } = usePrivy();
       const { updateFavorite, isUpdatingFavorite } = usePolymarketData();
-      
+
       const isFavorite = row.original.isFavorite ?? false;
-      
+
       const handleFavoriteClick = async () => {
         if (!authenticated) {
           setShowDialog(true);
@@ -63,11 +62,11 @@ export const DashboardColumns = (): ColumnDef<TagStats, any>[] => [
                 </DialogDescription>
               </DialogHeader>
               <div className="mt-4">
-                <Button 
+                <Button
                   onClick={() => {
                     setShowDialog(false);
                     login();
-                  }} 
+                  }}
                   className="w-full border-border text-card rounded-xl bg-primary hover:bg-primary/90"
                 >
                   Create an account
@@ -97,7 +96,7 @@ export const DashboardColumns = (): ColumnDef<TagStats, any>[] => [
         <div className="flex items-center">
           <a
             href={`/tags/${encodeURIComponent(row.getValue('tag'))}`}
-            className={`${tableStyles.cell.link} break-words whitespace-normal max-w-xl text-sm`}
+            className={`${tableStyles.cell.link} break-words whitespace-normal max-w-xl text-xs`}
           >
             {row.getValue('tag')}
           </a>
@@ -124,9 +123,7 @@ export const DashboardColumns = (): ColumnDef<TagStats, any>[] => [
       const value = row.getValue('market_count') as number;
       const formatted = new Intl.NumberFormat('en-US').format(value);
       return (
-        <div className={`${tableStyles.cell.right} tabular-nums`}>
-          {formatted}
-        </div>
+        <div className="text-gray-700 text-right tabular-nums">{formatted}</div>
       );
     },
     sortingFn: (rowA, rowB, columnId) => {
@@ -158,9 +155,7 @@ export const DashboardColumns = (): ColumnDef<TagStats, any>[] => [
         maximumFractionDigits: 0
       }).format(amount);
       return (
-        <div className={`${tableStyles.cell.right} tabular-nums`}>
-          {formatted}
-        </div>
+        <div className="text-gray-700 text-right tabular-nums">{formatted}</div>
       );
     },
     sortingFn: (rowA, rowB, columnId) => {

@@ -26,14 +26,16 @@ export function SavedViews({ savedViews, isLoading }: SavedViewsProps) {
     return (
       <div className="flex flex-col justify-center items-center h-64">
         <Loader2 className="h-16 w-16 animate-spin text-blue-600" />
-        <p className="text-blue-600 font-medium mt-4">Loading your saved views...</p>
+        <p className="text-blue-600 font-medium mt-4">
+          Loading your saved views...
+        </p>
       </div>
     );
   }
 
   return (
     <div>
-      <h2 className="text-2xl font-semibold text-primary flex items-center gap-2 mb-5">
+      <h2 className="text-2xl font-semibold text-black flex items-center gap-2 mb-5">
         Saved Market Views
       </h2>
       <motion.div
@@ -61,4 +63,4 @@ export function SavedViews({ savedViews, isLoading }: SavedViewsProps) {
       </motion.div>
     </div>
   );
-} 
+}

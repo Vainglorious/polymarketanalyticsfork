@@ -8,12 +8,17 @@ import { tableStyles } from '@/lib/table-styles';
 import React from 'react';
 import { usePrivy } from '@privy-io/react-auth';
 import { usePolymarketData } from '@/context/DataContext';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription
+} from '@/components/ui/dialog';
 import { Loader2, StarIcon } from 'lucide-react';
 import { CreatorData } from '@/utils/types';
 
 export const CreatorColumns: ColumnDef<CreatorData>[] = [
-  
   {
     id: 'favorite',
     header: '',
@@ -21,9 +26,9 @@ export const CreatorColumns: ColumnDef<CreatorData>[] = [
       const [showDialog, setShowDialog] = React.useState(false);
       const { authenticated, login } = usePrivy();
       const { updateFavorite, isUpdatingFavorite } = usePolymarketData();
-      
+
       const isFavorite = row.original.isFavorite ?? false;
-      
+
       const handleFavoriteClick = async () => {
         if (!authenticated) {
           setShowDialog(true);
@@ -38,7 +43,7 @@ export const CreatorColumns: ColumnDef<CreatorData>[] = [
 
       return (
         <>
-          <button 
+          <button
             onClick={handleFavoriteClick}
             disabled={isUpdatingFavorite}
             className="p-1 hover:bg-gray-100 rounded-full disabled:opacity-50"
@@ -61,11 +66,11 @@ export const CreatorColumns: ColumnDef<CreatorData>[] = [
                 </DialogDescription>
               </DialogHeader>
               <div className="mt-4">
-                <Button 
+                <Button
                   onClick={() => {
                     setShowDialog(false);
                     login();
-                  }} 
+                  }}
                   className="w-full border-border text-card rounded-xl bg-primary hover:bg-primary/90"
                 >
                   Create an account
@@ -120,9 +125,7 @@ export const CreatorColumns: ColumnDef<CreatorData>[] = [
       const value = row.getValue('market_count') as number;
       const formatted = new Intl.NumberFormat('en-US').format(value);
       return (
-        <div className={`${tableStyles.cell.right} tabular-nums`}>
-          {formatted}
-        </div>
+        <div className="text-gray-700 text-right tabular-nums">{formatted}</div>
       );
     }
   },
@@ -149,9 +152,7 @@ export const CreatorColumns: ColumnDef<CreatorData>[] = [
         maximumFractionDigits: 0
       }).format(amount);
       return (
-        <div className={`${tableStyles.cell.right} tabular-nums`}>
-          {formatted}
-        </div>
+        <div className="text-gray-700 text-right tabular-nums">{formatted}</div>
       );
     }
   }
