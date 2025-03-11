@@ -247,7 +247,7 @@ export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
+          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent min-w-[200px]"
         >
           Tags
           <ArrowUpDown className="ml-2 h-4 w-4" />
@@ -261,8 +261,10 @@ export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
       if (!tags || tags.length === 0)
         return <div className="text-sm text-gray-500"></div>;
 
-      const displayTags = showAllTags ? tags : tags.slice(0, 5);
-      const remainingCount = tags.length - 5;
+      // Sort tags alphabetically
+      const sortedTags = [...tags].sort((a, b) => a.localeCompare(b));
+      const displayTags = showAllTags ? sortedTags : sortedTags.slice(0, 1);
+      const remainingCount = tags.length - 1;
 
       return (
         <div className="flex flex-wrap gap-1 items-center">

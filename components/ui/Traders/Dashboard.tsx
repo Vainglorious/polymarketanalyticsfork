@@ -15,10 +15,11 @@ export function Dashboard() {
   ]);
 
   const { traderPnlQuery, updateFavorite } = usePolymarketData();
-  const { data: traderPnlData, isLoading: isLoadingTraderPnl, isError } = traderPnlQuery(
-    searchQuery,
-    traderPnlSorting[0]
-  );
+  const {
+    data: traderPnlData,
+    isLoading: isLoadingTraderPnl,
+    isError
+  } = traderPnlQuery(searchQuery, traderPnlSorting[0]);
   const handleSearch = () => {
     setSearchQuery(inputValue);
   };
@@ -33,7 +34,9 @@ export function Dashboard() {
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {isError ? (
         <div className="flex flex-col justify-center items-center h-64">
-          <p className="text-red-500 mb-4">Error loading data. Please try refreshing the page.</p>
+          <p className="text-red-500 mb-4">
+            Error loading data. Please try refreshing the page.
+          </p>
           <button
             onClick={() => window.location.reload()}
             className="px-4 py-2 bg-[#1652f0] text-white text-sm font-medium rounded-lg hover:bg-[#1652f0]/90 focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50"
@@ -49,7 +52,7 @@ export function Dashboard() {
                 <div className="flex gap-2">
                   <input
                     type="search"
-                    placeholder="Search traders..."
+                    placeholder="Search by trader name or ID..."
                     value={inputValue}
                     onChange={(e) => {
                       setInputValue(e.target.value);

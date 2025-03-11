@@ -20,7 +20,7 @@ export function Home() {
     <section className="w-full py-12 px-4 sm:px-6 lg:px-8 bg-primary relative overflow-hidden">
       <div className="max-w-7xl mx-auto relative">
         <div className="text-center mb-8">
-          <div className="text-6xl text-card font-bold mb-6">
+          <div className="md:text-6xl text-4xl text-card font-bold mb-6">
             <TextEffect per="char" preset="fade" as="div">
               Track Every{' '}
               <TextLoop
@@ -65,7 +65,7 @@ export function Home() {
             </TextEffect>
           </div>
 
-          <div className="flex justify-center gap-6 text-sm font-medium text-muted">
+          <div className="flex flex-col md:flex-row justify-center items-center md:gap-3 md:text-sm text-xs font-medium text-muted py-1 my-1 text-center">
             <span className="flex items-center gap-2">
               <TextEffect
                 preset="fade-in-blur"
@@ -87,7 +87,7 @@ export function Home() {
               speedReveal={0.9}
               speedSegment={0.3}
             >
-              <span className="text-muted/20">•</span>
+              <span className="text-muted/20 hidden md:inline">•</span>
             </TextEffect>
             <TextEffect
               preset="fade-in-blur"
@@ -106,7 +106,7 @@ export function Home() {
               speedSegment={0.3}
               delay={0.7}
             >
-              <span className="text-muted/20">•</span>
+              <span className="text-muted/20 hidden md:inline">•</span>
             </TextEffect>
             <TextEffect
               preset="fade-in-blur"
@@ -121,10 +121,10 @@ export function Home() {
             </TextEffect>
           </div>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8 max-w-2xl mx-auto">
-          <Card className="bg-card/85 backdrop-blur-xl border-border/5 rounded-2xl overflow-hidden relative group hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500">
-            <CardHeader>
-              <CardTitle className="text-5xl font-bold text-center bg-gradient-to-b from-foreground to-foreground/80 bg-clip-text text-primary flex justify-center items-baseline gap-2">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 md:mt-8 max-w-2xl mx-auto md:text-sm text-xs">
+          <Card className="mx-24 md:mx-0 bg-card/85 backdrop-blur-xl border-border/5 rounded-2xl overflow-hidden relative group hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500">
+            <CardHeader className="py-2 md:py-4">
+              <CardTitle className="md:text-5xl text-3xl font-bold text-center bg-gradient-to-b from-foreground to-foreground/80 bg-clip-text text-primary flex justify-center items-baseline gap-2">
                 {isLoadingOverallStats ? (
                   <div className="h-12 w-20 bg-muted/20 animate-pulse rounded-lg" />
                 ) : isErrorOverallStats ? (
@@ -136,7 +136,7 @@ export function Home() {
                 )}
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-center">
+            <CardContent className="text-center pt-0 pb-2 my-0">
               <span className="text-muted-foreground font-medium">
                 Traders Tracked
               </span>
@@ -145,9 +145,9 @@ export function Home() {
               </div> */}
             </CardContent>
           </Card>
-          <Card className="bg-card/85 backdrop-blur-xl border-border/5 rounded-2xl overflow-hidden relative group hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500">
-            <CardHeader>
-              <CardTitle className="text-5xl font-bold text-center bg-gradient-to-b from-foreground to-foreground/80 bg-clip-text text-primary flex justify-center items-baseline gap-2">
+          <Card className="mx-24 md:mx-0 bg-card/85 backdrop-blur-xl border-border/5 rounded-2xl overflow-hidden relative group hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500">
+            <CardHeader className="py-2 md:py-4">
+              <CardTitle className="md:text-5xl text-3xl font-bold text-center bg-gradient-to-b from-foreground to-foreground/80 bg-clip-text text-primary flex justify-center items-baseline gap-2">
                 {isLoadingOverallStats ? (
                   <div className="h-12 w-20 bg-muted/20 animate-pulse rounded-lg" />
                 ) : isErrorOverallStats ? (
@@ -159,7 +159,7 @@ export function Home() {
                 )}
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-center">
+            <CardContent className="text-center pt-0 pb-2 my-0">
               <span className="text-muted-foreground font-medium">
                 Markets Analyzed
               </span>

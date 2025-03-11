@@ -21,7 +21,13 @@ import { HistoryColumns } from './HistoryColumns';
 import type { HistoryItem } from './HistoryColumns';
 import { usePrivy } from '@privy-io/react-auth';
 import { usePolymarketData } from '@/context/DataContext';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
 interface Props {
@@ -36,43 +42,45 @@ const useTagBarData = (
   return useMemo(() => {
     const tagValueMap = new Map<string, number>();
 
+    // First pass: calculate net values for each tag
     filteredItems.forEach((item) => {
       const totalGain = Number(item.overall_gain_usd || 0);
-      if ((isWinning && totalGain > 0) || (!isWinning && totalGain < 0)) {
-        const tags = item.tags?.split(';').map((tag) => tag.trim()) || [];
-        // If we have selected tags, use those, otherwise use all tags
-        if (selectedTags.length > 0) {
-          const relevantTag =
-            tags.find((tag) => selectedTags.includes(tag)) ||
-            tags[1] ||
-            tags[0] ||
-            'Unknown';
-          if (relevantTag && relevantTag !== 'All') {
-            tagValueMap.set(
-              relevantTag,
-              (tagValueMap.get(relevantTag) || 0) + Math.abs(totalGain)
-            );
-          }
-        } else {
-          // When no tags selected, aggregate gains/losses for all tags
-          tags.forEach((tag) => {
-            if (tag && tag !== 'All') {
-              tagValueMap.set(
-                tag,
-                (tagValueMap.get(tag) || 0) + Math.abs(totalGain)
-              );
-            }
-          });
+      const tags = item.tags?.split(';').map((tag) => tag.trim()) || [];
+
+      // If we have selected tags, use those, otherwise use all tags
+      if (selectedTags.length > 0) {
+        const relevantTag =
+          tags.find((tag) => selectedTags.includes(tag)) ||
+          tags[1] ||
+          tags[0] ||
+          'Unknown';
+        if (relevantTag && relevantTag !== 'All') {
+          tagValueMap.set(
+            relevantTag,
+            (tagValueMap.get(relevantTag) || 0) + totalGain
+          );
         }
+      } else {
+        // When no tags selected, aggregate net gains/losses for all tags
+        tags.forEach((tag) => {
+          if (tag && tag !== 'All') {
+            tagValueMap.set(tag, (tagValueMap.get(tag) || 0) + totalGain);
+          }
+        });
       }
     });
 
-    return Array.from(tagValueMap.entries())
-      .sort((a, b) => b[1] - a[1])
+    // Filter by winning/losing based on net value
+    const filteredEntries = Array.from(tagValueMap.entries()).filter(
+      ([_, value]) => (isWinning ? value > 0 : value < 0)
+    );
+
+    return filteredEntries
+      .sort((a, b) => (isWinning ? b[1] - a[1] : a[1] - b[1])) // Sort by absolute value for losses
       .slice(0, 10)
       .map(([event_title, value]) => ({
         event_title,
-        value: Number(value.toFixed(2)),
+        value: Number(Math.abs(value).toFixed(2)), // Use absolute value for display
         event_id: `tags/${encodeURIComponent(event_title)}` // Using tags/ prefix for proper linking
       }));
   }, [filteredItems, isWinning, selectedTags]);
@@ -162,8 +170,12 @@ const Detail = ({ traderId }: Props) => {
   const [activeTab, setActiveTab] = useState<string>('current');
   const { authenticated, login } = usePrivy();
   const [showDialog, setShowDialog] = React.useState(false);
-  const { updateFavorite, isUpdatingFavorite, traderPnlQuery } = usePolymarketData();
-  const { data: traderPnlData } = traderPnlQuery('', { id: 'overall_gain', desc: true });
+  const { updateFavorite, isUpdatingFavorite, traderPnlQuery } =
+    usePolymarketData();
+  const { data: traderPnlData } = traderPnlQuery('', {
+    id: 'overall_gain',
+    desc: true
+  });
 
   // Memoize URL param parsing
   const initialEventTitles = useMemo(() => {
@@ -325,7 +337,9 @@ const Detail = ({ traderId }: Props) => {
     useTotalGainsLosses(filteredItems);
 
   const isFavorite = React.useMemo(() => {
-    return traderPnlData?.some((trader: any) => trader.trader === traderId && trader.isFavorite);
+    return traderPnlData?.some(
+      (trader: any) => trader.trader === traderId && trader.isFavorite
+    );
   }, [traderPnlData, traderId]);
 
   const handleFavoriteClick = async () => {
@@ -356,25 +370,35 @@ const Detail = ({ traderId }: Props) => {
           value: true
         }));
 
-        const [traderNameResponse, pnlResponse, valueResponse] =
-          await Promise.all([
-            fetch('/api/traders-dashboard', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ trader_id: traderId })
-            }),
-            fetch(`/api/polymarket-pnl?address=${traderId}`),
-            fetch(`/api/polymarket-value?address=${traderId}`)
-          ]);
-
-        const [traderInfoResponse, pnlData, valueData] = await Promise.all([
-          traderNameResponse.json(),
-          pnlResponse.json(),
-          valueResponse.json()
+        const [
+          traderNameResponse,
+          pnlResponse,
+          valueResponse,
+          polymarketUsernameResponse
+        ] = await Promise.all([
+          fetch('/api/traders-dashboard', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ trader_id: traderId })
+          }),
+          fetch(`/api/polymarket-pnl?address=${traderId}`),
+          fetch(`/api/polymarket-value?address=${traderId}`),
+          fetch(`/api/polymarket-username?address=${traderId}`)
         ]);
 
+        const [traderInfoResponse, pnlData, valueData, usernameData] =
+          await Promise.all([
+            traderNameResponse.json(),
+            pnlResponse.json(),
+            valueResponse.json(),
+            polymarketUsernameResponse.json()
+          ]);
+
         const traderInfo = traderInfoResponse.data?.[0] || {};
-        setSelectedTraderName(traderInfo.trader_name || traderId);
+        // Use the name from Polymarket API if available, otherwise fall back to the name from traders-dashboard
+        setSelectedTraderName(
+          usernameData.name || traderInfo.trader_name || traderId
+        );
         setTraderRank(traderInfo.rank || null);
         setDataStates((prev) => ({
           ...prev,
@@ -489,7 +513,7 @@ const Detail = ({ traderId }: Props) => {
                   <h1 className="text-5xl font-display text-white my-0 py-0 pt-2">
                     {selectedTraderName}
                   </h1>
-                  <button 
+                  <button
                     onClick={handleFavoriteClick}
                     disabled={isUpdatingFavorite}
                     className="p-1 hover:bg-white/10 rounded-full"
@@ -695,14 +719,7 @@ const Detail = ({ traderId }: Props) => {
                         title="Top 10 Wins"
                         subtitle={
                           <div className="text-sm text-gray-600">
-                            <div>
-                              Largest total realized and unrealized gains by
-                              market
-                            </div>
-                            <div className="mt-1 font-medium">
-                              Total Gains: $
-                              {Math.round(allPositionsGains).toLocaleString()}
-                            </div>
+                            <div>Largest net gains by market</div>
                           </div>
                         }
                         data={totalGainsBarChartData}
@@ -713,14 +730,7 @@ const Detail = ({ traderId }: Props) => {
                         title="Top 10 Losses"
                         subtitle={
                           <div className="text-sm text-gray-600">
-                            <div>
-                              Largest total realized and unrealized losses by
-                              market
-                            </div>
-                            <div className="mt-1 font-medium">
-                              Total Losses: $
-                              {Math.round(allPositionsLosses).toLocaleString()}
-                            </div>
+                            <div>Largest net losses by market</div>
                           </div>
                         }
                         data={totalLossesBarChartData}
@@ -748,31 +758,25 @@ const Detail = ({ traderId }: Props) => {
                         title="Top Winning Categories"
                         subtitle={
                           <div className="text-sm text-gray-600">
-                            <div>Largest total gains by market category</div>
-                            <div className="mt-1 font-medium">
-                              Total Gains: $
-                              {Math.round(allPositionsGains).toLocaleString()}
-                            </div>
+                            <div>Largest net gains by market category</div>
                           </div>
                         }
                         data={winningTagsData}
                         isLoss={false}
                         selectedTraderName={selectedTraderName}
+                        isCategory={true}
                       />
                       <BarChartCard
                         title="Top Losing Categories"
                         subtitle={
                           <div className="text-sm text-gray-600">
-                            <div>Largest total losses by market category</div>
-                            <div className="mt-1 font-medium">
-                              Total Losses: $
-                              {Math.round(allPositionsLosses).toLocaleString()}
-                            </div>
+                            <div>Largest net losses by market category</div>
                           </div>
                         }
                         data={losingTagsData}
                         isLoss={true}
                         selectedTraderName={selectedTraderName}
+                        isCategory={true}
                       />
                     </>
                   )}
@@ -920,11 +924,11 @@ const Detail = ({ traderId }: Props) => {
             </DialogDescription>
           </DialogHeader>
           <div className="mt-4">
-            <Button 
+            <Button
               onClick={() => {
                 setShowDialog(false);
                 login();
-              }} 
+              }}
               className="w-full border-border text-card rounded-xl bg-primary hover:bg-primary/90"
             >
               Create an account

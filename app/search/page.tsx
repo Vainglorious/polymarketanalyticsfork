@@ -1,0 +1,318 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { DataTable } from '@/components/ui/Charts/DataTable';
+import { DashboardColumns as MarketColumns } from '@/components/ui/Markets/DashboardColumns';
+import { DashboardColumns as TraderColumns } from '@/components/ui/Traders/DashboardColumns';
+import { DashboardColumns as TagColumns } from '@/components/ui/Tags/DashboardColumns';
+import { CreatorColumns } from '@/components/ui/Creators/DashboardColumns';
+import { usePolymarketData } from '@/context/DataContext';
+import { SortingState } from '@tanstack/react-table';
+import { Loader2 } from 'lucide-react';
+import { MarketStats, TagStats, CreatorData } from '@/utils/types';
+import { cn } from '@/utils/cn';
+
+export default function SearchPage() {
+  const searchParams = useSearchParams();
+  const query = searchParams.get('q') || '';
+  const [activeTab, setActiveTab] = useState('markets');
+
+  // Market state
+  const [marketSorting, setMarketSorting] = useState<SortingState>([
+    { id: 'volume', desc: true }
+  ]);
+
+  // Trader state
+  const [traderSorting, setTraderSorting] = useState<SortingState>([
+    { id: 'overall_gain', desc: true }
+  ]);
+
+  // Tag state
+  const [tagSorting, setTagSorting] = useState<SortingState>([
+    { id: 'total_volume', desc: true }
+  ]);
+
+  // Creator state
+  const [creatorSorting, setCreatorSorting] = useState<SortingState>([
+    { id: 'total_volume', desc: true }
+  ]);
+
+  const { marketQuery, traderPnlQuery, tagDataQuery, creatorDataQuery } =
+    usePolymarketData();
+  const { data: marketData = [], isLoading: isLoadingMarkets } = marketQuery;
+  const { data: traderData = [], isLoading: isLoadingTraders } = traderPnlQuery(
+    query,
+    traderSorting[0]
+  );
+  const { data: tagData = [], isLoading: isLoadingTags } = tagDataQuery;
+  const { data: creatorData = [], isLoading: isLoadingCreators } =
+    creatorDataQuery();
+
+  // Filter market data based on search query
+  const filteredMarketData = React.useMemo(() => {
+    return (marketData as MarketStats[]).filter((market: MarketStats) =>
+      market.title.toLowerCase().includes(query.toLowerCase())
+    );
+  }, [marketData, query]);
+
+  // Filter tag data based on search query
+  const filteredTagData = React.useMemo(() => {
+    return (tagData as TagStats[]).filter((tag: TagStats) =>
+      tag.tag.toLowerCase().includes(query.toLowerCase())
+    );
+  }, [tagData, query]);
+
+  // Filter creator data based on search query
+  const filteredCreatorData = React.useMemo(() => {
+    return (creatorData as CreatorData[]).filter((creator: CreatorData) =>
+      creator.creator_name.toLowerCase().includes(query.toLowerCase())
+    );
+  }, [creatorData, query]);
+
+  // Set the default tab based on which has more results
+  useEffect(() => {
+    if (
+      !isLoadingMarkets &&
+      !isLoadingTraders &&
+      !isLoadingTags &&
+      !isLoadingCreators
+    ) {
+      const counts = {
+        markets: filteredMarketData.length,
+        traders: traderData.length,
+        tags: filteredTagData.length,
+        creators: filteredCreatorData.length
+      };
+
+      // Find the tab with the most results
+      const maxTab = Object.entries(counts).reduce(
+        (max, [tab, count]) => (count > max.count ? { tab, count } : max),
+        { tab: 'markets', count: -1 }
+      );
+
+      setActiveTab(maxTab.tab);
+    }
+  }, [
+    filteredMarketData,
+    traderData,
+    filteredTagData,
+    filteredCreatorData,
+    isLoadingMarkets,
+    isLoadingTraders,
+    isLoadingTags,
+    isLoadingCreators
+  ]);
+
+  if (query.length < 2) {
+    return (
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="text-center py-12">
+          <h1 className="text-2xl font-bold mb-4">Search</h1>
+          <p className="text-gray-600">
+            Please enter at least 2 characters to search.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold mb-2 text-black">
+          Search Results for "{query}"
+        </h1>
+        <p className="text-gray-600">
+          Found {filteredMarketData.length} markets, {traderData.length}{' '}
+          traders, {filteredTagData.length} tags, and{' '}
+          {filteredCreatorData.length} creators
+        </p>
+        <p className="text-gray-500 text-sm mt-1">
+          Search includes market titles, trader names, trader IDs, tags, and
+          creators
+        </p>
+      </div>
+
+      <Tabs
+        defaultValue={activeTab}
+        value={activeTab}
+        onValueChange={setActiveTab}
+      >
+        <TabsList className="mb-6 bg-transparent flex gap-2 justify-start w-full flex-wrap">
+          <TabsTrigger
+            value="markets"
+            className={cn(
+              'relative px-6 py-3 rounded-lg',
+              'data-[state=inactive]:bg-white data-[state=inactive]:border data-[state=inactive]:border-gray-200 data-[state=inactive]:text-gray-500',
+              'data-[state=active]:bg-[#1652f0] data-[state=active]:text-white'
+            )}
+          >
+            <div className="flex items-center">
+              Markets
+              {activeTab === 'markets' ? (
+                <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-white/20 text-white">
+                  {filteredMarketData.length}
+                </span>
+              ) : (
+                <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-gray-200 text-gray-500">
+                  {filteredMarketData.length}
+                </span>
+              )}
+            </div>
+          </TabsTrigger>
+          <TabsTrigger
+            value="traders"
+            className={cn(
+              'relative px-6 py-3 rounded-lg',
+              'data-[state=inactive]:bg-white data-[state=inactive]:border data-[state=inactive]:border-gray-200 data-[state=inactive]:text-gray-500',
+              'data-[state=active]:bg-[#1652f0] data-[state=active]:text-white'
+            )}
+          >
+            <div className="flex items-center">
+              Traders
+              {activeTab === 'traders' ? (
+                <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-white/20 text-white">
+                  {traderData.length}
+                </span>
+              ) : (
+                <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-gray-200 text-gray-500">
+                  {traderData.length}
+                </span>
+              )}
+            </div>
+          </TabsTrigger>
+          <TabsTrigger
+            value="tags"
+            className={cn(
+              'relative px-6 py-3 rounded-lg',
+              'data-[state=inactive]:bg-white data-[state=inactive]:border data-[state=inactive]:border-gray-200 data-[state=inactive]:text-gray-500',
+              'data-[state=active]:bg-[#1652f0] data-[state=active]:text-white'
+            )}
+          >
+            <div className="flex items-center">
+              Tags
+              {activeTab === 'tags' ? (
+                <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-white/20 text-white">
+                  {filteredTagData.length}
+                </span>
+              ) : (
+                <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-gray-200 text-gray-500">
+                  {filteredTagData.length}
+                </span>
+              )}
+            </div>
+          </TabsTrigger>
+          <TabsTrigger
+            value="creators"
+            className={cn(
+              'relative px-6 py-3 rounded-lg',
+              'data-[state=inactive]:bg-white data-[state=inactive]:border data-[state=inactive]:border-gray-200 data-[state=inactive]:text-gray-500',
+              'data-[state=active]:bg-[#1652f0] data-[state=active]:text-white'
+            )}
+          >
+            <div className="flex items-center">
+              Creators
+              {activeTab === 'creators' ? (
+                <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-white/20 text-white">
+                  {filteredCreatorData.length}
+                </span>
+              ) : (
+                <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-gray-200 text-gray-500">
+                  {filteredCreatorData.length}
+                </span>
+              )}
+            </div>
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="markets">
+          {isLoadingMarkets ? (
+            <div className="flex justify-center items-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+            </div>
+          ) : filteredMarketData.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-gray-600">
+                No markets found matching "{query}"
+              </p>
+            </div>
+          ) : (
+            <DataTable
+              columns={MarketColumns()}
+              data={filteredMarketData}
+              sorting={marketSorting}
+              onSortingChange={setMarketSorting}
+              isLoading={isLoadingMarkets}
+            />
+          )}
+        </TabsContent>
+
+        <TabsContent value="traders">
+          {isLoadingTraders ? (
+            <div className="flex justify-center items-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+            </div>
+          ) : traderData.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-gray-600">
+                No traders found matching "{query}"
+              </p>
+            </div>
+          ) : (
+            <DataTable
+              columns={TraderColumns}
+              data={traderData}
+              sorting={traderSorting}
+              onSortingChange={setTraderSorting}
+              isLoading={isLoadingTraders}
+            />
+          )}
+        </TabsContent>
+
+        <TabsContent value="tags">
+          {isLoadingTags ? (
+            <div className="flex justify-center items-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+            </div>
+          ) : filteredTagData.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-gray-600">No tags found matching "{query}"</p>
+            </div>
+          ) : (
+            <DataTable<TagStats, any>
+              columns={TagColumns()}
+              data={filteredTagData}
+              sorting={tagSorting}
+              onSortingChange={setTagSorting}
+              isLoading={isLoadingTags}
+            />
+          )}
+        </TabsContent>
+
+        <TabsContent value="creators">
+          {isLoadingCreators ? (
+            <div className="flex justify-center items-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+            </div>
+          ) : filteredCreatorData.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-gray-600">
+                No creators found matching "{query}"
+              </p>
+            </div>
+          ) : (
+            <DataTable<CreatorData, any>
+              columns={CreatorColumns}
+              data={filteredCreatorData}
+              sorting={creatorSorting}
+              onSortingChange={setCreatorSorting}
+              isLoading={isLoadingCreators}
+            />
+          )}
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}

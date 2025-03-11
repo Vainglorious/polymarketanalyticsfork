@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { MenuIcon } from 'lucide-react';
+import { MenuIcon, User, LogOut, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
 import { Search } from '@/components/ui/Search/Search';
 import { usePrivy } from '@privy-io/react-auth';
@@ -13,7 +13,7 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 backdrop-blur-xl bg-background/80 border-b border-border/5">
+    <header className="sticky top-0 z-50 bg-white border-b border-gray-200">
       <div className="container flex h-16 items-center justify-between">
         <div className="flex items-center gap-8">
           <Link
@@ -21,7 +21,7 @@ export default function Navbar() {
             className="flex items-center gap-2 hover:opacity-80 transition-all group"
           >
             <div className="relative">
-              <div className="absolute inset-0 bg-primary/30 blur-lg group-hover:blur-xl transition-all" />
+              <div className="absolute inset-0 transition-all" />
               <Image
                 src="/polymarketanalytics.png"
                 alt="Logo"
@@ -30,18 +30,12 @@ export default function Navbar() {
                 className="relative"
               />
             </div>
-            <span className="font-semibold tracking-tight">
+            <span className="font-semibold tracking-tight text-gray-800">
               Polymarket Analytics
             </span>
           </Link>
           <nav className="hidden md:flex items-center gap-6">
-            {[
-              'Markets',
-              'Traders',
-              'Creators',
-              'Tags',
-              ...(authenticated ? ['Profile'] : [])
-            ].map((item) => (
+            {['Markets', 'Traders', 'Creators', 'Tags'].map((item) => (
               <Link
                 key={item}
                 href={`/${item.toLowerCase()}`}
@@ -57,13 +51,32 @@ export default function Navbar() {
           <div className="hidden sm:block">
             <Search />
           </div>
+          {authenticated && (
+            <Link
+              href="/profile"
+              className="hidden md:flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <User className="h-4 w-4" />
+              <span>Profile</span>
+            </Link>
+          )}
           <Button
             onClick={authenticated ? logout : login}
             className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl transition-all duration-200 relative group overflow-hidden"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-primary/80 to-primary opacity-0 group-hover:opacity-100 transition-opacity" />
-            <span className="relative">
-              {authenticated ? 'Logout' : 'Connect'}
+            <span className="relative flex items-center gap-1">
+              {authenticated ? (
+                <>
+                  <LogOut className="h-4 w-4" />
+                  <span>Logout</span>
+                </>
+              ) : (
+                <>
+                  <LogIn className="h-4 w-4" />
+                  <span>Login</span>
+                </>
+              )}
             </span>
           </Button>
           <div className="flex items-center md:hidden">
@@ -79,7 +92,7 @@ export default function Navbar() {
       </div>
 
       {mobileMenuOpen && (
-        <div className="md:hidden bg-background border-t border-border/5">
+        <div className="md:hidden bg-white border-t border-gray-200">
           <div className="pt-2 pb-3 space-y-1">
             <div className="px-4 mb-4">
               <Search />
@@ -95,6 +108,7 @@ export default function Navbar() {
                 key={item}
                 href={`/${item.toLowerCase()}`}
                 className="block px-4 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-background/50"
+                onClick={() => setMobileMenuOpen(false)}
               >
                 {item}
               </Link>

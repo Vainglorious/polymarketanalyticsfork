@@ -115,7 +115,7 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
     },
     cell: ({ row }) => {
       return (
-        <div className="flex items-center gap-3">
+        <div className="flex items-center min-w-[200px]">
           {row.original.icon && (
             <img
               src={row.original.icon}

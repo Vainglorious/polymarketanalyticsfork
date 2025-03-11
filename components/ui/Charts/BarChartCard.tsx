@@ -25,6 +25,7 @@ interface BarChartCardProps {
   barColor?: string;
   selectedTraderName?: string;
   selectedEventTitle?: string;
+  isCategory?: boolean;
 }
 
 export function BarChartCard({
@@ -36,7 +37,8 @@ export function BarChartCard({
   isPercentage = false,
   barColor,
   selectedTraderName,
-  selectedEventTitle
+  selectedEventTitle,
+  isCategory = false
 }: BarChartCardProps) {
   const chartRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -236,7 +238,7 @@ export function BarChartCard({
             <YAxis
               dataKey={isMarketDashboard ? 'trader' : 'event_title'}
               type="category"
-              width={isMarketDashboard ? 70 : 170}
+              width={isMarketDashboard ? 70 : isCategory ? 120 : 170}
               tick={(props) => {
                 const { x, y, payload, index } = props;
                 const item = data[index];
@@ -262,7 +264,8 @@ export function BarChartCard({
                     </g>
                   );
                 } else {
-                  const lines = wrapText(item.event_title || '', 30);
+                  const maxWidth = isCategory ? 20 : 30;
+                  const lines = wrapText(item.event_title || '', maxWidth);
                   return (
                     <g transform={`translate(${x},${y})`}>
                       <a

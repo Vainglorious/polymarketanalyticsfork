@@ -777,39 +777,42 @@ export function usePolymarketData() {
     try {
       const token = await getAccessToken();
 
-      const [tradersRes, favoritesRes] = await Promise.all([
-        fetch('/api/traders-dashboard', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(
-            !search && !sorting?.id && !sorting?.desc
-              ? {}
-              : {
-                  searchQuery: search || undefined,
-                  sortColumn: sorting?.id || undefined,
-                  sortDirection: sorting?.desc ? 'DESC' : 'ASC'
-                }
-          )
-        }),
-        user?.id
-          ? fetch(`/api/favorites/traders?userId=${user.id}`, {
-              method: 'GET',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`
-              }
-            })
-          : Promise.resolve(null)
-      ]);
+      // Fetch favorites first
+      const favoritesRes = user?.id
+        ? await fetch(`/api/favorites/traders?userId=${user.id}`, {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`
+            }
+          }).catch(() => null)
+        : null;
 
-      if (!tradersRes.ok) {
+      // Get favorite trader IDs
+      const favorites = favoritesRes ? await favoritesRes.json() : [];
+      const favoriteTraderIds = favorites
+        .map((fav: { traderId: string }) => fav.traderId)
+        .filter(Boolean);
+
+      // Then fetch trader data with favorite IDs included
+      const tradersResponse = await fetch('/api/traders-dashboard', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          searchQuery: search || undefined,
+          sortColumn: sorting?.id || undefined,
+          sortDirection: sorting?.desc ? 'DESC' : 'ASC',
+          favoriteTraderIds: favoriteTraderIds
+        })
+      });
+
+      if (!tradersResponse.ok) {
         throw new Error(
-          `Failed to fetch trader data: ${tradersRes.statusText}`
+          `Failed to fetch trader data: ${tradersResponse.statusText}`
         );
       }
 
-      const traderData = await tradersRes.json();
-      const favorites = favoritesRes ? await favoritesRes.json() : [];
+      const traderData = await tradersResponse.json();
 
       if (!traderData?.data || !Array.isArray(traderData.data)) {
         console.error('Invalid trader data format:', traderData);
