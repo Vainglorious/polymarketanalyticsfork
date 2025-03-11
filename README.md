@@ -1,7 +1,5 @@
 # Polymarket Analytics
 
-Polymarket Analytics is a tool for analyzing and visualizing data from Polymarket.
-
 ## Stack
 * App - NextJS
 * Hosting - Vercel
