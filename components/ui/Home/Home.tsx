@@ -124,7 +124,7 @@ export function Home() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 md:mt-8 max-w-2xl mx-auto md:text-sm text-xs">
           <Card className="mx-24 md:mx-0 bg-card/85 backdrop-blur-xl border-border/5 rounded-2xl overflow-hidden relative group hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500">
             <CardHeader className="py-2 md:py-4">
-              <CardTitle className="md:text-5xl text-3xl font-bold text-center bg-gradient-to-b from-foreground to-foreground/80 bg-clip-text text-primary flex justify-center items-baseline gap-2">
+              <CardTitle className="md:text-4xl text-3xl font-bold text-center bg-gradient-to-b from-foreground to-foreground/80 bg-clip-text text-primary flex justify-center items-baseline gap-2">
                 {isLoadingOverallStats ? (
                   <div className="h-12 w-20 bg-muted/20 animate-pulse rounded-lg" />
                 ) : isErrorOverallStats ? (
@@ -147,7 +147,7 @@ export function Home() {
           </Card>
           <Card className="mx-24 md:mx-0 bg-card/85 backdrop-blur-xl border-border/5 rounded-2xl overflow-hidden relative group hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500">
             <CardHeader className="py-2 md:py-4">
-              <CardTitle className="md:text-5xl text-3xl font-bold text-center bg-gradient-to-b from-foreground to-foreground/80 bg-clip-text text-primary flex justify-center items-baseline gap-2">
+              <CardTitle className="md:text-4xl text-3xl font-bold text-center bg-gradient-to-b from-foreground to-foreground/80 bg-clip-text text-primary flex justify-center items-baseline gap-2">
                 {isLoadingOverallStats ? (
                   <div className="h-12 w-20 bg-muted/20 animate-pulse rounded-lg" />
                 ) : isErrorOverallStats ? (
