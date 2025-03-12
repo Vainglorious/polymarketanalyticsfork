@@ -45,7 +45,7 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
 
         try {
           await updateFavorite({
-            priceId: row.original.event_id,
+            priceId: row.original.token_id,
             isFavorite: !isFavorite
           });
         } catch (error) {
@@ -116,11 +116,11 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
     cell: ({ row }) => {
       return (
         <div className="flex items-center min-w-[200px]">
-          {row.original.icon && (
+          {row.original.event_icon && (
             <img
-              src={row.original.icon}
+              src={row.original.event_icon}
               alt={row.original.market}
-              className="w-8 h-8 mr-2 rounded-full flex-shrink-0"
+              className="w-4 h-4 mr-2 rounded-full flex-shrink-0"
             />
           )}
           <a
@@ -147,7 +147,16 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
       );
     },
     cell: ({ row }) => (
-      <div className="text-xs text-gray-700">{row.original.sub_market}</div>
+      <div className="flex items-center gap-2">
+        {row.original.icon && (
+          <img
+            src={row.original.icon}
+            alt={row.original.sub_market}
+            className="h-4 w-4 rounded-full"
+          />
+        )}
+        <span className="text-xs text-gray-700">{row.original.sub_market}</span>
+      </div>
     )
   },
   {
@@ -183,7 +192,7 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
     cell: ({ row }) => {
       const price = row.original.latest_price;
       return (
-        <div className="text-sm text-gray-700">
+        <div className="text-xs text-gray-700">
           {price < 1
             ? (price * 100).toFixed(1) + '¢'
             : '$' + formatPrice(price)}
@@ -209,7 +218,7 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
       const color =
         change > 0 ? 'text-green-600' : change < 0 ? 'text-red-600' : '';
       return (
-        <div className={`text-sm ${color} tabular-nums`}>
+        <div className={`text-xs ${color} tabular-nums`}>
           {change > 0 ? '+' : ''}
           {formatPercentage(change)}%
         </div>
@@ -234,7 +243,7 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
       const color =
         change > 0 ? 'text-green-600' : change < 0 ? 'text-red-600' : '';
       return (
-        <div className={`text-sm ${color} tabular-nums`}>
+        <div className={`text-xs ${color} tabular-nums`}>
           {change > 0 ? '+' : ''}
           {formatPercentage(change)}%
         </div>

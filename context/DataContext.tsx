@@ -73,7 +73,17 @@ export function usePolymarketData() {
         const queriesToCancel = [];
         if (variables.traderId) queriesToCancel.push(['traderPnl']);
         if (variables.marketId) queriesToCancel.push(['marketData', user?.id]);
-        if (variables.priceId) queriesToCancel.push(['priceData', user?.id]);
+        if (variables.priceId) {
+          queriesToCancel.push(['priceData', user?.id]);
+          // Also cancel any currentPrices queries
+          const queryCache = queryClient.getQueryCache();
+          const currentPricesQueries = queryCache.findAll({
+            queryKey: ['currentPrices']
+          });
+          currentPricesQueries.forEach((query) => {
+            queriesToCancel.push(query.queryKey);
+          });
+        }
         if (variables.tagName) queriesToCancel.push(['tagData', user?.id]);
         if (variables.creatorId)
           queriesToCancel.push(['creatorData', user?.id]);
@@ -84,18 +94,19 @@ export function usePolymarketData() {
           )
         );
 
-        // Optimistically update all traderPnl queries
+        // Store previous data for rollback
+        const previousData: Record<string, any> = {};
+
+        // For trader data
         if (variables.traderId) {
           const queryCache = queryClient.getQueryCache();
           const traderQueries = queryCache.findAll({
             queryKey: ['traderPnl']
           });
 
-          // Store current data for rollback
-          const traderQueryData: Record<string, any> = {};
           traderQueries.forEach((query) => {
             const key = JSON.stringify(query.queryKey);
-            traderQueryData[key] = queryClient.getQueryData(query.queryKey);
+            previousData[key] = queryClient.getQueryData(query.queryKey);
           });
 
           // Update all trader queries
@@ -117,13 +128,15 @@ export function usePolymarketData() {
               }
             );
           });
-
-          return {
-            previousTraders: traderQueryData
-          };
         }
 
+        // For market data
         if (variables.marketId) {
+          previousData['marketData'] = queryClient.getQueryData([
+            'marketData',
+            user?.id
+          ]);
+
           queryClient.setQueryData(['marketData', user?.id], (old: any[]) =>
             old?.map((market) =>
               market.event_id === variables.marketId
@@ -133,17 +146,56 @@ export function usePolymarketData() {
           );
         }
 
+        // For price data
         if (variables.priceId) {
+          previousData['priceData'] = queryClient.getQueryData([
+            'priceData',
+            user?.id
+          ]);
+
           queryClient.setQueryData(['priceData', user?.id], (old: any[]) =>
             old?.map((price) =>
-              price.event_id === variables.priceId
+              price.token_id === variables.priceId
                 ? { ...price, isFavorite: variables.isFavorite }
                 : price
             )
           );
+
+          // Also update any currentPrices queries
+          const queryCache = queryClient.getQueryCache();
+          const currentPricesQueries = queryCache.findAll({
+            queryKey: ['currentPrices']
+          });
+
+          // Store current prices data for rollback
+          currentPricesQueries.forEach((query) => {
+            const key = JSON.stringify(query.queryKey);
+            previousData[key] = queryClient.getQueryData(query.queryKey);
+          });
+
+          // Update all currentPrices queries
+          currentPricesQueries.forEach((query) => {
+            queryClient.setQueryData(query.queryKey, (old: any) => {
+              if (!old || !old.data) return old;
+              return {
+                ...old,
+                data: old.data.map((price: any) =>
+                  price.token_id === variables.priceId
+                    ? { ...price, isFavorite: variables.isFavorite }
+                    : price
+                )
+              };
+            });
+          });
         }
 
+        // For tag data
         if (variables.tagName) {
+          previousData['tagData'] = queryClient.getQueryData([
+            'tagData',
+            user?.id
+          ]);
+
           queryClient.setQueryData(['tagData', user?.id], (old: any[]) =>
             old?.map((tag) =>
               tag.tag === variables.tagName
@@ -153,18 +205,22 @@ export function usePolymarketData() {
           );
         }
 
-        // optimistic update for creators
-        const creatorQueryData: Record<string, any> = {};
+        // For creator data
         if (variables.creatorId) {
+          previousData['creatorData'] = queryClient.getQueryData([
+            'creatorData',
+            user?.id
+          ]);
+
           const queryCache = queryClient.getQueryCache();
           const creatorQueries = queryCache.findAll({
             queryKey: ['creatorData']
           });
 
-          // Store current data for rollback
+          // Store creator queries data for rollback
           creatorQueries.forEach((query) => {
             const key = JSON.stringify(query.queryKey);
-            creatorQueryData[key] = queryClient.getQueryData(query.queryKey);
+            previousData[key] = queryClient.getQueryData(query.queryKey);
           });
 
           // Optimistically update all queries
@@ -181,68 +237,29 @@ export function usePolymarketData() {
           });
         }
 
-        return {
-          previousTraders: variables.traderId
-            ? queryClient.getQueryData(['traderPnl'])
-            : undefined,
-          previousMarkets: variables.marketId
-            ? queryClient.getQueryData(['marketData', user?.id])
-            : undefined,
-          previousPrices: variables.priceId
-            ? queryClient.getQueryData(['priceData', user?.id])
-            : undefined,
-          previousTags: variables.tagName
-            ? queryClient.getQueryData(['tagData', user?.id])
-            : undefined,
-          previousCreators: variables.creatorId
-            ? queryClient.getQueryData(['creatorData', user?.id])
-            : undefined,
-          allCreatorData: variables.creatorId ? creatorQueryData : undefined
-        };
+        return { previousData };
       },
       onError: (error, variables, context) => {
-        if (variables.traderId && context?.previousTraders) {
-          queryClient.setQueryData(['traderPnl'], context.previousTraders);
-        }
-        if (variables.marketId && context?.previousMarkets) {
-          queryClient.setQueryData(
-            ['marketData', user?.id],
-            context.previousMarkets
-          );
-        }
-        if (variables.priceId && context?.previousPrices) {
-          queryClient.setQueryData(
-            ['priceData', user?.id],
-            context.previousPrices
-          );
-        }
-        if (variables.tagName && context?.previousTags) {
-          queryClient.setQueryData(['tagData', user?.id], context.previousTags);
-        }
-        if (variables.creatorId && context?.previousCreators) {
-          // Find all creator queries and restore their previous state
-          const queryCache = queryClient.getQueryCache();
-          const creatorQueries = queryCache.findAll({
-            queryKey: ['creatorData']
-          });
+        if (!context || !context.previousData) return;
 
-          // Restore the main creator data query
-          queryClient.setQueryData(
-            ['creatorData', user?.id],
-            context.previousCreators
-          );
-
-          // Restore all saved creator queries data
-          if (context.allCreatorData) {
-            const savedData = context.allCreatorData as Record<string, any>;
-            creatorQueries.forEach((query) => {
-              const key = JSON.stringify(query.queryKey);
-              if (savedData[key]) {
-                queryClient.setQueryData(query.queryKey, savedData[key]);
-              }
-            });
+        // Restore all previous data
+        Object.entries(context.previousData).forEach(([key, value]) => {
+          try {
+            const queryKey = JSON.parse(key);
+            queryClient.setQueryData(queryKey, value);
+          } catch (e) {
+            // Handle special keys that aren't JSON
+            if (key === 'marketData') {
+              queryClient.setQueryData(['marketData', user?.id], value);
+            } else if (key === 'priceData') {
+              queryClient.setQueryData(['priceData', user?.id], value);
+            } else if (key === 'tagData') {
+              queryClient.setQueryData(['tagData', user?.id], value);
+            } else if (key === 'creatorData') {
+              queryClient.setQueryData(['creatorData', user?.id], value);
+            }
           }
-        }
+        });
 
         console.error('Error updating favorite:', error);
         toast({
@@ -253,7 +270,35 @@ export function usePolymarketData() {
         });
       },
       onSuccess: (_, variables) => {
+        // Invalidate the favorites query
         queryClient.invalidateQueries({ queryKey: ['favorites'] });
+
+        // Invalidate the specific data query based on the type of favorite
+        if (variables.marketId) {
+          queryClient.invalidateQueries({ queryKey: ['marketData', user?.id] });
+        } else if (variables.priceId) {
+          // Invalidate both priceData and any currentPrices queries
+          queryClient.invalidateQueries({ queryKey: ['priceData', user?.id] });
+
+          // Find and invalidate any currentPrices queries
+          const queryCache = queryClient.getQueryCache();
+          const currentPricesQueries = queryCache.findAll({
+            queryKey: ['currentPrices']
+          });
+
+          currentPricesQueries.forEach((query) => {
+            queryClient.invalidateQueries({ queryKey: query.queryKey });
+          });
+        } else if (variables.traderId) {
+          queryClient.invalidateQueries({ queryKey: ['traderPnl'] });
+        } else if (variables.tagName) {
+          queryClient.invalidateQueries({ queryKey: ['tagData', user?.id] });
+        } else if (variables.creatorId) {
+          queryClient.invalidateQueries({
+            queryKey: ['creatorData', user?.id]
+          });
+        }
+
         const type = variables.marketId
           ? 'Market'
           : variables.priceId
@@ -452,25 +497,22 @@ export function usePolymarketData() {
         });
       }
 
-      const uniqueMarkets = new Map<string, PriceData>();
+      // Process all prices and add isFavorite flag
+      return (
+        priceData.data?.map((price: PriceData) => {
+          // Check if this price is favorited using token_id
+          const isFav = favorites.some(
+            (fav: { priceId: string }) =>
+              fav.priceId?.toString() === price.token_id
+          );
 
-      priceData.data?.forEach((price: PriceData) => {
-        const isFav = favorites.some(
-          (fav: { priceId: string }) =>
-            fav.priceId?.toString() === String(price.event_id)
-        );
-        const processedPrice = {
-          ...price,
-          event_id: String(price.event_id),
-          isFavorite: isFav
-        };
-
-        if (!uniqueMarkets.has(price.market)) {
-          uniqueMarkets.set(price.market, processedPrice);
-        }
-      });
-
-      return Array.from(uniqueMarkets.values());
+          return {
+            ...price,
+            event_id: String(price.event_id),
+            isFavorite: isFav
+          };
+        }) || []
+      );
     } catch (error) {
       console.error('Error fetching price data:', error);
       return [];
@@ -541,13 +583,61 @@ export function usePolymarketData() {
   };
 
   const fetchCurrentPrices = async (eventId: string) => {
-    const response = await fetch('/api/prices', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ event_id: eventId })
-    });
-    if (!response.ok) throw new Error('Failed to fetch current prices');
-    return response.json();
+    try {
+      const token = await getAccessToken();
+      const [pricesRes, favoritesRes] = await Promise.all([
+        fetch('/api/prices', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ event_id: eventId })
+        }),
+        user?.id
+          ? fetch(`/api/favorites/prices?userId=${user.id}`, {
+              method: 'GET',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`
+              }
+            }).catch((err) => {
+              console.error('Failed to fetch favorite prices:', err);
+              return null;
+            })
+          : null
+      ]);
+
+      if (!pricesRes.ok) throw new Error('Failed to fetch current prices');
+
+      const priceData = await pricesRes.json();
+      let favorites: any[] = [];
+
+      if (favoritesRes && favoritesRes.ok) {
+        favorites = await favoritesRes.json().catch((err) => {
+          console.error('Failed to parse favorites response:', err);
+          return [];
+        });
+      }
+
+      // Process all prices and add isFavorite flag
+      return {
+        data:
+          priceData.data?.map((price: PriceData) => {
+            // Check if this price is favorited using token_id
+            const isFav = favorites.some(
+              (fav: { priceId: string }) =>
+                fav.priceId?.toString() === price.token_id
+            );
+
+            return {
+              ...price,
+              event_id: String(price.event_id),
+              isFavorite: isFav
+            };
+          }) || []
+      };
+    } catch (error) {
+      console.error('Error fetching current prices:', error);
+      return { data: [] };
+    }
   };
 
   const fetchCreatorMarketStats = async (creator: string) => {

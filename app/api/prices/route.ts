@@ -1,7 +1,8 @@
-import { clickhouseClient } from "@/lib/clickhouse";
+import { clickhouseClient } from '@/lib/clickhouse';
 
 interface PriceData {
   event_id: string;
+  token_id: string;
   slug: string;
   market: string;
   sub_market: string;
@@ -12,6 +13,7 @@ interface PriceData {
   enddate: string;
   tags: string[];
   icon: string;
+  event_icon: string;
 }
 
 const parseTags = (tags: string | null): string[] => {
@@ -30,6 +32,7 @@ export async function POST(request: Request) {
     const sqlQuery = `
       SELECT 
         event_id,
+        token_id,
         slug,
         market,
         sub_market,
@@ -39,10 +42,11 @@ export async function POST(request: Request) {
         pct_change_24h,
         enddate,
         tags,
-        icon
+        icon,
+        event_icon
       FROM polymarket_price_changes
       ${event_id ? `WHERE event_id = '${event_id}'` : ''}
-      ORDER BY pct_change_1h desc
+      ORDER BY pct_change_24h desc
     `;
 
     const result = await clickhouseClient.query({

@@ -1,9 +1,8 @@
 import { Home } from '@/components/ui/Home/Home';
 import { Citations } from '@/components/ui/Citations';
-import { Dashboard as PricesDashboard } from '@/components/ui/Prices/Dashboard';
 import { Metadata } from 'next';
 import { getURL } from '@/utils/helpers';
-import { Card, CardContent } from '@/components/ui/card';
+import { HomePriceCards } from '@/components/ui/Home';
 
 const websiteSchema = {
   '@context': 'https://schema.org',
@@ -70,16 +69,10 @@ export default function IndexPage() {
         <Home />
         <Citations />
       </div>
-      <div className="bg-gray-100">
-        <div className="">
-          <div >
-            <Card className="bg-card/50 backdrop-blur-xl border-border/5 rounded-2xl overflow-hidden hover:shadow-2xl hover:shadow-primary/5 transition-all duration-500">
-              <CardContent className="p-0">
-                <PricesDashboard />
-              </CardContent>
-            </Card>
-          </div>
 
+      <div className="bg-gray-100 py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <HomePriceCards />
         </div>
       </div>
     </main>
