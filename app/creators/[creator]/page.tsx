@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const decodedCreator = decodeURIComponent(params.creator);
   const canonicalUrl = getURL(`creators/${params.creator}`);
   const title = `${decodedCreator} | Polymarket Analytics`;
-  const description = `Analytics and trading data for markets created by ${decodedCreator} on Polymarket`;
+  const description = `Discover detailed analytics for all prediction markets created by ${decodedCreator} on Polymarket. Track performance metrics, trading patterns, and historical data to evaluate this creator's market portfolio.`;
 
   const creatorSchema = {
     '@context': 'https://schema.org',
@@ -90,6 +90,17 @@ export default function CreatorPage({ params }: Props) {
       <h1 className="sr-only">
         {decodedCreator} Markets | Polymarket Analytics
       </h1>
+      <div className="sr-only">
+        <p>
+          Explore all prediction markets created by {decodedCreator} on
+          Polymarket. This page provides detailed analytics on market
+          performance, trading volumes, price history, and trader activity
+          across all markets by this creator. Track historical trends, analyze
+          market sentiment, and gain insights into this creator's prediction
+          market portfolio. Use these comprehensive analytics to evaluate market
+          quality and inform your trading decisions on Polymarket.
+        </p>
+      </div>
       <Suspense>
         <CreatorPageClient params={params} />
       </Suspense>

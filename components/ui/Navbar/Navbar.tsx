@@ -113,6 +113,15 @@ export default function Navbar() {
                 {item}
               </Link>
             ))}
+            <div className="border-t border-gray-200 mt-2 pt-2">
+              <Link
+                href="/sitemap"
+                className="block px-4 py-2 text-sm text-muted-foreground hover:text-primary hover:bg-background/50"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Sitemap
+              </Link>
+            </div>
           </div>
         </div>
       )}

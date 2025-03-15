@@ -1,4 +1,4 @@
-import { clickhouseClient } from "@/lib/clickhouse";
+import { clickhouseClient } from '@/lib/clickhouse';
 
 export interface MarketStats {
   event_id: string;
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     });
 
     const rawStats = await result.json();
-    
+
     if (!Array.isArray(rawStats)) {
       return Response.json({ data: [] });
     }

@@ -7,7 +7,7 @@ type Props = {
   params: { id: string };
 };
 
-async function getEventTitle(eventId: string) {
+async function getEventDetails(eventId: string) {
   const res = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/markets`, {
     method: 'POST',
     headers: {
@@ -18,19 +18,26 @@ async function getEventTitle(eventId: string) {
   });
 
   if (!res.ok) {
-    return null;
+    return { title: null, description: null };
   }
 
   const data = await res.json();
-  return data.data[0]?.event_title || null;
+  const eventData = data.data[0] || {};
+  return {
+    title: eventData.event_title || null,
+    description: eventData.description || null
+  };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const eventTitle = await getEventTitle(params.id);
+  const { title: eventTitle, description: eventDescription } =
+    await getEventDetails(params.id);
   const title = eventTitle
     ? `${eventTitle} | Polymarket Analytics`
     : 'Market Details | Polymarket Analytics';
-  const description = `Detailed analytics and trading data for ${eventTitle || 'Polymarket prediction market'} ${params.id}`;
+  const description = eventTitle
+    ? `Explore comprehensive analytics, price history, trading volume, and market sentiment for "${eventTitle}" prediction market on Polymarket. Get insights to inform your trading decisions.`
+    : `Detailed analytics and trading data for Polymarket prediction market ${params.id}. View price history, trading volume, and market sentiment to inform your trading decisions.`;
   const canonicalUrl = getURL(`markets/${params.id}`);
 
   const marketSchema = {
@@ -102,11 +109,29 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function MarketPage({ params }: Props) {
-  const eventTitle = await getEventTitle(params.id);
+  const { title: eventTitle, description: eventDescription } =
+    await getEventDetails(params.id);
 
   return (
     <div>
       <h1 className="sr-only">{eventTitle}</h1>
+      <div className="sr-only">
+        {eventDescription ? (
+          <>
+            <p>{eventDescription}</p>
+          </>
+        ) : (
+          <p>
+            Detailed analytics and trading data for{' '}
+            {eventTitle || `Market ${params.id}`} on Polymarket. This page
+            provides comprehensive insights into market performance, price
+            history, trading volume, and trader positions. Track historical
+            price movements, identify top winners and losers, view largest
+            position holders, and analyze market sentiment. Get valuable data to
+            inform your trading decisions on this Polymarket prediction market.
+          </p>
+        )}
+      </div>
       <Suspense>
         <Detail eventId={params.id} />
       </Suspense>

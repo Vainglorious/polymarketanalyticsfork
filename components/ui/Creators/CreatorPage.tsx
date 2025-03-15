@@ -9,7 +9,14 @@ import { TagWinnersLosers } from '@/components/ui/Tags/TagWinnersLosers';
 import { TagStats } from '@/components/ui/Tags/TagStats';
 import { usePolymarketData } from '@/context/DataContext';
 import { usePrivy } from '@privy-io/react-auth';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
 type Props = {
@@ -20,7 +27,7 @@ type Props = {
 
 export default function CreatorPageClient({ params }: Props) {
   const decodedCreator = decodeURIComponent(params.creator);
-  const { 
+  const {
     creatorMarketStatsQuery,
     creatorPositionsQuery,
     updateFavorite,
@@ -36,8 +43,9 @@ export default function CreatorPageClient({ params }: Props) {
 
   // Simple check for favorite status
   const isFavorite = React.useMemo(() => {
-    return creatorData?.some((creator: any) => 
-      creator.creator_name === decodedCreator && creator.isFavorite
+    return creatorData?.some(
+      (creator: any) =>
+        creator.creator_name === decodedCreator && creator.isFavorite
     );
   }, [creatorData, decodedCreator]);
 
@@ -57,16 +65,16 @@ export default function CreatorPageClient({ params }: Props) {
     }
   };
 
-  const { 
-    data: marketStatsData, 
-    isLoading: isLoadingStats, 
-    isError: isMarketDataError 
+  const {
+    data: marketStatsData,
+    isLoading: isLoadingStats,
+    isError: isMarketDataError
   } = creatorMarketStatsQuery(decodedCreator);
 
-  const { 
-    data: positionsData, 
-    isLoading: isLoadingPositions, 
-    isError: isPositionsError 
+  const {
+    data: positionsData,
+    isLoading: isLoadingPositions,
+    isError: isPositionsError
   } = creatorPositionsQuery(decodedCreator);
 
   const [sortingStates, setSortingStates] = useState({
@@ -86,7 +94,8 @@ export default function CreatorPageClient({ params }: Props) {
   const handlePositionsSortingChange: OnChangeFn<SortingState> = (updater) => {
     setSortingStates((prev) => ({
       ...prev,
-      positions: typeof updater === 'function' ? updater(prev.positions) : updater
+      positions:
+        typeof updater === 'function' ? updater(prev.positions) : updater
     }));
   };
 
@@ -101,7 +110,7 @@ export default function CreatorPageClient({ params }: Props) {
                   <h2 className="text-4xl font-display text-white mb-2">
                     {decodedCreator}
                   </h2>
-                  <button 
+                  <button
                     onClick={handleFavoriteClick}
                     disabled={isUpdatingFavorite}
                     className="p-1 hover:bg-white/10 rounded-full"
@@ -131,7 +140,9 @@ export default function CreatorPageClient({ params }: Props) {
         <div className="max-w-7xl mx-auto py-0 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0">
             {showError ? (
-              <div className="text-red-500">Error loading data. Please try again later.</div>
+              <div className="text-red-500">
+                Error loading data. Please try again later.
+              </div>
             ) : (
               <>
                 <TagMarkets

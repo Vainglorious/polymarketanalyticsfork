@@ -19,14 +19,15 @@ export function TagMarkets({
   tag,
   isLoadingStats,
   marketsSorting,
-  setMarketsSorting,
+  setMarketsSorting
 }: TagMarketsProps) {
   const { marketQuery } = usePolymarketData();
   const { data: marketData = [], isLoading } = marketQuery;
-  
 
   const filteredMarkets = React.useMemo(() => {
-    return marketData.filter((market: MarketStats) => market.tags?.includes(tag));
+    return marketData.filter((market: MarketStats) =>
+      market.tags?.includes(tag)
+    );
   }, [marketData, tag]);
 
   const columns = DashboardColumns();

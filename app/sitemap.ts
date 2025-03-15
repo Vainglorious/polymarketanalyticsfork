@@ -1,6 +1,6 @@
 import { MetadataRoute } from 'next';
 import { getURL } from '@/utils/helpers';
-import { clickhouseClient } from "@/lib/clickhouse";
+import { clickhouseClient } from '@/lib/clickhouse';
 
 interface Market {
   event_id: string;
@@ -154,6 +154,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9
     },
     {
+      url: getURL('sitemap'),
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 0.8
+    },
+    {
       url: getURL('privacy'),
       lastModified: new Date(),
       changeFrequency: 'monthly',
@@ -171,7 +177,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const marketRoutes = markets.map((market) => ({
     url: getURL(`markets/${market.event_id}`),
     lastModified: new Date(market.timestamp),
-    changeFrequency: 'weekly' as const,
+    changeFrequency: 'daily' as const,
     priority: 0.9
   }));
 

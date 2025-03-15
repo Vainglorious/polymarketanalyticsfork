@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const decodedTag = decodeURIComponent(params.tag);
   const canonicalUrl = getURL(`tags/${params.tag}`);
   const title = `${decodedTag} | Polymarket Analytics`;
-  const description = `Analytics and trading data for ${decodedTag} prediction markets on Polymarket`;
+  const description = `Explore all prediction markets related to ${decodedTag} on Polymarket. View price trends, trading volumes, and market analytics to help inform your trading decisions on these themed markets.`;
 
   const collectionSchema = {
     '@context': 'https://schema.org',
@@ -82,6 +82,17 @@ export default function TagPage({ params }: Props) {
   return (
     <div>
       <h1 className="sr-only">{decodedTag} Markets | Polymarket Analytics</h1>
+      <div className="sr-only">
+        <p>
+          Browse all prediction markets related to {decodedTag} on Polymarket.
+          This page aggregates comprehensive analytics for markets in this
+          category, including price trends, trading volumes, and market
+          performance metrics. Compare different markets within this theme,
+          analyze historical data, and identify trading opportunities. Get
+          valuable insights to inform your trading decisions on these themed
+          Polymarket prediction markets.
+        </p>
+      </div>
       <Suspense>
         <TagPageClient params={params} />
       </Suspense>
