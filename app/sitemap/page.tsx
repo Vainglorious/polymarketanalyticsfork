@@ -46,7 +46,8 @@ const MAIN_PAGES = [
   { title: 'Markets', path: '/markets' },
   { title: 'Traders', path: '/traders' },
   { title: 'Creators', path: '/creators' },
-  { title: 'Tags', path: '/tags' }
+  { title: 'Tags', path: '/tags' },
+  { title: 'Terminal', path: '/terminal' }
 ];
 
 async function getSitemapData(): Promise<SitemapData> {

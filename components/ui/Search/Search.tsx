@@ -29,7 +29,7 @@ export function Search() {
   };
 
   return (
-    <div className="relative w-full sm:w-[360px]">
+    <div className="relative w-full">
       <form onSubmit={handleSearch} className="relative">
         <div className="relative w-full flex items-center">
           <input
@@ -39,7 +39,7 @@ export function Search() {
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Search markets, traders, tags, and creators"
-            className="w-full pl-4 pr-10 py-2 text-sm bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-[#1652f0] focus:border-[#1652f0] text-gray-900 placeholder-gray-500"
+            className="w-full pl-4 pr-10 py-3 text-sm bg-white/90 border border-white/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-gray-900 placeholder-gray-500 shadow-inner backdrop-blur-sm"
             aria-label="Search markets, traders, tags, and creators"
           />
           <button
@@ -52,7 +52,9 @@ export function Search() {
             disabled={query.trim().length < 2}
             aria-label="Submit search"
           >
-            <SearchIcon className="h-5 w-5 text-[#1652f0]" />
+            <SearchIcon
+              className={`h-5 w-5 ${query.trim().length < 2 ? 'text-gray-400' : 'text-green-600'}`}
+            />
           </button>
         </div>
       </form>

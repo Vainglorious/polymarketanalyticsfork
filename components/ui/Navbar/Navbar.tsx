@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { MenuIcon, User, LogOut, LogIn } from 'lucide-react';
+import { MenuIcon, User, LogOut, LogIn, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
 import { Search } from '@/components/ui/Search/Search';
 import { usePrivy } from '@privy-io/react-auth';
@@ -35,20 +35,28 @@ export default function Navbar() {
             </span>
           </Link>
           <nav className="hidden md:flex items-center gap-6">
-            {['Markets', 'Traders', 'Creators', 'Tags'].map((item) => (
-              <Link
-                key={item}
-                href={`/${item.toLowerCase()}`}
-                className="relative group text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {item}
-                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300" />
-              </Link>
-            ))}
+            {['Markets', 'Traders', 'Creators', 'Tags', 'Terminal'].map(
+              (item) => (
+                <Link
+                  key={item}
+                  href={`/${item.toLowerCase()}`}
+                  className="relative group text-sm text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  {item}
+                  {item === 'Terminal' && (
+                    <span className="absolute -top-2 -right-12 bg-green-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-medium flex items-center gap-0.5">
+                      <Sparkles className="h-2.5 w-2.5" />
+                      NEW
+                    </span>
+                  )}
+                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300" />
+                </Link>
+              )
+            )}
           </nav>
         </div>
         <div className="flex items-center gap-4">
-          <div className="hidden sm:block">
+          <div className="hidden sm:block w-64 md:w-80 lg:w-96">
             <Search />
           </div>
           {authenticated && (
@@ -94,7 +102,7 @@ export default function Navbar() {
       {mobileMenuOpen && (
         <div className="md:hidden bg-white border-t border-gray-200">
           <div className="pt-2 pb-3 space-y-1">
-            <div className="px-4 mb-4">
+            <div className="px-4 mb-4 w-full">
               <Search />
             </div>
             {[
@@ -102,15 +110,22 @@ export default function Navbar() {
               'Traders',
               'Creators',
               'Tags',
+              'Terminal',
               ...(authenticated ? ['Profile'] : [])
             ].map((item) => (
               <Link
                 key={item}
                 href={`/${item.toLowerCase()}`}
-                className="block px-4 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-background/50"
+                className="block px-4 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-background/50 relative"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 {item}
+                {item === 'Terminal' && (
+                  <span className="ml-2 inline-flex items-center gap-0.5 bg-green-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-medium">
+                    <Sparkles className="h-2.5 w-2.5" />
+                    NEW
+                  </span>
+                )}
               </Link>
             ))}
             <div className="border-t border-gray-200 mt-2 pt-2">

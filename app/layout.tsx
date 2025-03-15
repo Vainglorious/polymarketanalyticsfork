@@ -1,5 +1,5 @@
 import { Metadata, Viewport } from 'next';
-import Footer from '@/components/ui/Footer';
+import Footer from '@/components/ui/Footer/Footer';
 import Navbar from '@/components/ui/Navbar/Navbar';
 import { Toaster } from '@/components/ui/Toasts/toaster';
 import { PropsWithChildren, Suspense } from 'react';

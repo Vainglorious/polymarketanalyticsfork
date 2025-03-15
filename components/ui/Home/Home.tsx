@@ -2,11 +2,12 @@
 
 import { Card } from '@/components/ui/card';
 import { CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { TrendingUp, BarChart3, Users } from 'lucide-react';
+import { TrendingUp, BarChart3, Users, ArrowRight } from 'lucide-react';
 import CountUpAnimation from '@/components/ui/CountUpAnimation';
 import { TextEffect } from '../text-effect';
 import { TextLoop } from '@/components/ui/text-loop';
 import { usePolymarketData } from '@/context/DataContext';
+import Link from 'next/link';
 
 export function Home() {
   const { overallStatsQuery } = usePolymarketData();
@@ -17,10 +18,16 @@ export function Home() {
   } = overallStatsQuery;
 
   return (
-    <section className="w-full py-12 px-4 sm:px-6 lg:px-8 bg-primary relative overflow-hidden">
+    <section className="w-full py-12 px-4 sm:px-6 lg:px-8 bg-blue-600 relative overflow-hidden">
+      {/* Background decorative elements */}
+      <div className="absolute inset-0 overflow-hidden opacity-10">
+        <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-white/20 blur-3xl"></div>
+        <div className="absolute top-1/2 -left-24 w-80 h-80 rounded-full bg-white/20 blur-3xl"></div>
+      </div>
+
       <div className="max-w-7xl mx-auto relative">
-        <div className="text-center mb-8">
-          <div className="md:text-6xl text-4xl text-card font-bold mb-6">
+        <div className="text-center mb-10">
+          <div className="md:text-6xl text-4xl text-white font-bold mb-6">
             <TextEffect per="char" preset="fade" as="div">
               Track Every{' '}
               <TextLoop
@@ -59,74 +66,67 @@ export function Home() {
                   }
                 }}
               >
-                <span> Market</span>
-                <span> Trader</span>
+                <span className="text-white"> Market</span>
+                <span className="text-white"> Trader</span>
               </TextLoop>
             </TextEffect>
           </div>
 
-          <div className="flex flex-col md:flex-row justify-center items-center md:gap-3 md:text-sm text-xs font-medium text-muted py-1 my-1 text-center">
-            <span className="flex items-center gap-2">
+          <div className="grid grid-cols-2 gap-2 md:flex md:flex-row justify-center items-center md:gap-5 md:text-sm text-xs font-medium text-white/90 py-1 my-1 text-center">
+            <div>
               <TextEffect
                 preset="fade-in-blur"
                 speedReveal={0.9}
                 speedSegment={0.3}
               >
-                <TrendingUp className="h-4 w-4 text-muted" />
+                <div className="flex items-center gap-1 bg-white/10 px-3 py-1.5 rounded-full backdrop-blur-sm hover:bg-white/15 transition-colors">
+                  <TrendingUp className="h-3.5 w-3.5 text-white" />
+                  <span className="text-[10px] md:text-xs text-white">
+                    MONITOR PERFORMANCE
+                  </span>
+                </div>
               </TextEffect>
+            </div>
+
+            <div>
               <TextEffect
                 preset="fade-in-blur"
-                speedReveal={1.1}
+                speedReveal={0.9}
                 speedSegment={0.3}
+                delay={0.3}
               >
-                MONITOR PERFORMANCE
+                <div className="flex items-center gap-1 bg-white/10 px-3 py-1.5 rounded-full backdrop-blur-sm hover:bg-white/15 transition-colors">
+                  <BarChart3 className="h-3.5 w-3.5 text-white" />
+                  <span className="text-[10px] md:text-xs text-white">
+                    COMPLETE HISTORY
+                  </span>
+                </div>
               </TextEffect>
-            </span>
-            <TextEffect
-              preset="fade-in-blur"
-              speedReveal={0.9}
-              speedSegment={0.3}
-            >
-              <span className="text-muted/20 hidden md:inline">•</span>
-            </TextEffect>
-            <TextEffect
-              preset="fade-in-blur"
-              speedReveal={1}
-              speedSegment={0.3}
-              delay={0.3}
-            >
-              <span className="flex items-center gap-2">
-                <BarChart3 className="h-4 w-4 text-muted" />
-                COMPLETE HISTORY
-              </span>
-            </TextEffect>
-            <TextEffect
-              preset="fade-in-blur"
-              speedReveal={1}
-              speedSegment={0.3}
-              delay={0.7}
-            >
-              <span className="text-muted/20 hidden md:inline">•</span>
-            </TextEffect>
-            <TextEffect
-              preset="fade-in-blur"
-              speedReveal={1}
-              speedSegment={0.3}
-              delay={0.8}
-            >
-              <span className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-muted" />
-                UPDATED EVERY 5 MINUTES
-              </span>
-            </TextEffect>
+            </div>
+
+            <div className="col-span-2 mx-auto mt-2 md:mt-0 md:mx-0">
+              <TextEffect
+                preset="fade-in-blur"
+                speedReveal={0.9}
+                speedSegment={0.3}
+                delay={0.8}
+              >
+                <div className="flex items-center gap-1 bg-white/10 px-3 py-1.5 rounded-full backdrop-blur-sm hover:bg-white/15 transition-colors">
+                  <Users className="h-3.5 w-3.5 text-white" />
+                  <span className="text-[10px] md:text-xs text-white">
+                    UPDATED EVERY 5 MINUTES
+                  </span>
+                </div>
+              </TextEffect>
+            </div>
           </div>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 md:mt-8 max-w-2xl mx-auto md:text-sm text-xs">
-          <Card className="mx-24 md:mx-0 bg-card/85 backdrop-blur-xl border-border/5 rounded-2xl overflow-hidden relative group hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500">
-            <CardHeader className="py-2 md:py-4">
-              <CardTitle className="md:text-4xl text-3xl font-bold text-center bg-gradient-to-b from-foreground to-foreground/80 bg-clip-text text-primary flex justify-center items-baseline gap-2">
+        <div className="grid grid-cols-2 md:grid-cols-2 gap-3 md:gap-8 md:mt-8 max-w-xl mx-auto">
+          <Link href="/traders" className="block group">
+            <div className="max-w-[150px] md:max-w-full mx-auto bg-white/95 backdrop-blur-xl shadow-lg text-foreground rounded-xl md:rounded-2xl overflow-hidden relative group-hover:shadow-xl group-hover:translate-y-[-2px] transition-all duration-300 p-3 md:p-4 text-center border border-white/20">
+              <div className="text-2xl md:text-4xl font-bold mb-1 md:mb-2 text-blue-600">
                 {isLoadingOverallStats ? (
-                  <div className="h-12 w-20 bg-muted/20 animate-pulse rounded-lg" />
+                  <div className="h-8 md:h-12 w-16 md:w-20 mx-auto bg-gray-100 animate-pulse rounded-lg" />
                 ) : isErrorOverallStats ? (
                   'Error'
                 ) : (
@@ -134,22 +134,21 @@ export function Home() {
                     end={Number(overallStats?.trader_count || 0)}
                   />
                 )}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-center pt-0 pb-2 my-0">
-              <span className="text-muted-foreground font-medium">
-                Traders Tracked
-              </span>
-              {/* <div className="mt-2 text-sm text-muted-foreground/60">
-                {isLoadingOverallStats ? 'Loading...' : isErrorOverallStats ? 'Failed to update' : 'Updated 5 minutes ago'}
-              </div> */}
-            </CardContent>
-          </Card>
-          <Card className="mx-24 md:mx-0 bg-card/85 backdrop-blur-xl border-border/5 rounded-2xl overflow-hidden relative group hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500">
-            <CardHeader className="py-2 md:py-4">
-              <CardTitle className="md:text-4xl text-3xl font-bold text-center bg-gradient-to-b from-foreground to-foreground/80 bg-clip-text text-primary flex justify-center items-baseline gap-2">
+              </div>
+              <div className="flex items-center justify-center gap-1 text-blue-600 group-hover:text-blue-700 transition-colors">
+                <span className="text-sm md:text-base font-medium">
+                  Traders
+                </span>
+                <ArrowRight className="h-3 w-3 md:h-4 md:w-4 group-hover:translate-x-1 transition-transform" />
+              </div>
+            </div>
+          </Link>
+
+          <Link href="/markets" className="block group">
+            <div className="max-w-[150px] md:max-w-full mx-auto bg-white/95 backdrop-blur-xl shadow-lg text-foreground rounded-xl md:rounded-2xl overflow-hidden relative group-hover:shadow-xl group-hover:translate-y-[-2px] transition-all duration-300 p-3 md:p-4 text-center border border-white/20">
+              <div className="text-2xl md:text-4xl font-bold mb-1 md:mb-2 text-blue-600">
                 {isLoadingOverallStats ? (
-                  <div className="h-12 w-20 bg-muted/20 animate-pulse rounded-lg" />
+                  <div className="h-8 md:h-12 w-16 md:w-20 mx-auto bg-gray-100 animate-pulse rounded-lg" />
                 ) : isErrorOverallStats ? (
                   'Error'
                 ) : (
@@ -157,17 +156,15 @@ export function Home() {
                     end={Number(overallStats?.market_count || 0)}
                   />
                 )}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="text-center pt-0 pb-2 my-0">
-              <span className="text-muted-foreground font-medium">
-                Markets Analyzed
-              </span>
-              {/* <div className="mt-2 text-sm text-muted-foreground/60">
-                {isLoadingOverallStats ? 'Loading...' : isErrorOverallStats ? 'Failed to update' : 'Live tracking enabled'}
-              </div> */}
-            </CardContent>
-          </Card>
+              </div>
+              <div className="flex items-center justify-center gap-1 text-blue-600 group-hover:text-blue-700 transition-colors">
+                <span className="text-sm md:text-base font-medium">
+                  Markets
+                </span>
+                <ArrowRight className="h-3 w-3 md:h-4 md:w-4 group-hover:translate-x-1 transition-transform" />
+              </div>
+            </div>
+          </Link>
         </div>
       </div>
     </section>

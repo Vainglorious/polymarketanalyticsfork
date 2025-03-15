@@ -27,33 +27,12 @@ interface SitemapData {
   categorizedMarkets?: Record<string, Market[]>;
 }
 
-// Define fallback data in case API fails
-const FALLBACK_DATA: SitemapData = {
-  markets: [
-    { event_id: '11439', event_title: 'Super Bowl Champion 2025' },
-    { event_id: '11440', event_title: 'US Presidential Election 2024' },
-    { event_id: '11441', event_title: 'Bitcoin Price End of Year' },
-    { event_id: '11442', event_title: 'NBA Champion 2025' },
-    { event_id: '11443', event_title: 'Ethereum Price End of Year' }
-  ],
-  tags: [
-    { tag_name: 'Politics' },
-    { tag_name: 'Sports' },
-    { tag_name: 'Crypto' },
-    { tag_name: 'Economics' },
-    { tag_name: 'Entertainment' }
-  ],
-  creators: [
-    { creator_name: 'Polymarket' },
-    { creator_name: 'PredictIt' },
-    { creator_name: 'Kalshi' },
-    { creator_name: 'Metaculus' },
-    { creator_name: 'Manifold' }
-  ]
-};
-
 export default function Sitemap() {
-  const [sitemapData, setSitemapData] = useState<SitemapData>(FALLBACK_DATA);
+  const [sitemapData, setSitemapData] = useState<SitemapData>({
+    markets: [],
+    tags: [],
+    creators: []
+  });
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -77,7 +56,6 @@ export default function Sitemap() {
         }
       } catch (error) {
         console.error('Error fetching sitemap data:', error);
-        // Fallback data is already set as initial state
       } finally {
         setIsLoading(false);
       }

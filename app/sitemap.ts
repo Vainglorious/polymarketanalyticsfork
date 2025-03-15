@@ -154,6 +154,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9
     },
     {
+      url: getURL('terminal'),
+      lastModified: new Date(),
+      changeFrequency: 'daily',
+      priority: 0.9
+    },
+    {
       url: getURL('sitemap'),
       lastModified: new Date(),
       changeFrequency: 'daily',

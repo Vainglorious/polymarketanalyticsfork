@@ -24,7 +24,7 @@ import OutcomeFilter from '../../ui/Filters/OutcomeFilter';
 import PriceRangeFilter from '../../ui/Filters/PriceRangeFilter';
 import ChangeRangeFilter from '../../ui/Filters/ChangeRangeFilter';
 
-export function HomePriceCards() {
+export function TerminalPriceTable() {
   const { priceQuery, updateFavorite } = usePolymarketData();
   const { data: priceData = [], isLoading } = priceQuery;
   const [sorting, setSorting] = useState<SortingState>([
