@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const decodedTag = decodeURIComponent(params.tag);
   const canonicalUrl = getURL(`tags/${params.tag}`);
   const title = `${decodedTag} | Polymarket Analytics`;
-  const description = `Explore all prediction markets related to ${decodedTag} on Polymarket. View price trends, trading volumes, and market analytics to help inform your trading decisions on these themed markets.`;
+  const description = `View prediction markets tagged with ${decodedTag} on Polymarket. Analyze price trends, performance metrics, and trading data to inform your decisions.`;
 
   const collectionSchema = {
     '@context': 'https://schema.org',

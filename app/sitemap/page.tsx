@@ -2,6 +2,8 @@ import { Metadata } from 'next';
 import { getURL } from '@/utils/helpers';
 import Link from 'next/link';
 import { MarketsListClient } from './MarketsListClient';
+import { TagsListClient } from './TagsListClient';
+import { CreatorsListClient } from './CreatorsListClient';
 
 export const metadata: Metadata = {
   title: 'Sitemap | Polymarket Analytics',
@@ -173,42 +175,59 @@ export default async function SitemapPage() {
         </ul>
       </div>
 
-      {/* Creators */}
-      <div className="mb-12">
-        <h2 className="text-2xl font-bold mb-4 text-gray-700">Creators</h2>
-        <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {creators.map((creator: Creator) => (
-            <li key={creator.creator_name}>
-              <Link
-                href={`/creators/${encodeURIComponent(creator.creator_name)}`}
-                className="text-blue-600 hover:underline"
-              >
-                {creator.creator_name}{' '}
-                {creator.market_count && `(${creator.market_count})`}
-              </Link>
-            </li>
+      {/* 
+        Server-rendered links section (hidden visually but accessible to crawlers)
+        This section ensures all links are in the HTML even without JavaScript execution
+        which helps search engines and tools like Ahrefs discover all pages on the site.
+        The sr-only class hides this content visually but keeps it accessible to screen readers and crawlers.
+      */}
+      <div className="sr-only">
+        <h2>All Markets (For Search Engines)</h2>
+        <div className="all-markets-links">
+          {markets.map((market) => (
+            <Link
+              key={`server-${market.event_id}`}
+              href={`/markets/${encodeURIComponent(market.event_id)}`}
+              className="block mb-1"
+            >
+              {market.event_title ||
+                market.title ||
+                `Market ${market.event_id}`}
+            </Link>
           ))}
-        </ul>
+        </div>
+
+        <h2 className="mt-6">All Tags (For Search Engines)</h2>
+        <div className="all-tags-links">
+          {tags.map((tag) => (
+            <Link
+              key={`server-tag-${tag.tag_name}`}
+              href={`/tags/${encodeURIComponent(tag.tag_name)}`}
+              className="block mb-1"
+            >
+              {tag.tag_name} {tag.count && `(${tag.count})`}
+            </Link>
+          ))}
+        </div>
+
+        <h2 className="mt-6">All Creators (For Search Engines)</h2>
+        <div className="all-creators-links">
+          {creators.map((creator) => (
+            <Link
+              key={`server-creator-${creator.creator_name}`}
+              href={`/creators/${encodeURIComponent(creator.creator_name)}`}
+              className="block mb-1"
+            >
+              {creator.creator_name}{' '}
+              {creator.market_count && `(${creator.market_count})`}
+            </Link>
+          ))}
+        </div>
       </div>
 
-      {/* Tags */}
-      <div className="mb-12">
-        <h2 className="text-2xl font-bold mb-4 text-gray-700">Tags</h2>
-        <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {tags.map((tag: Tag) => (
-            <li key={tag.tag_name}>
-              <Link
-                href={`/tags/${encodeURIComponent(tag.tag_name)}`}
-                className="text-blue-600 hover:underline"
-              >
-                {tag.tag_name} {tag.count && `(${tag.count})`}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* Markets */}
+      {/* Client-side lists with pagination */}
+      <CreatorsListClient creators={creators} title="Creators" />
+      <TagsListClient tags={tags} title="Tags" />
       <MarketsListClient markets={markets} title="Markets" />
     </div>
   );

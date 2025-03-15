@@ -12,6 +12,7 @@ Allow: /tags/
 Allow: /creators/
 Allow: /tools/
 Allow: /privacy/
+Allow: /sitemap/
 Allow: /sitemap.xml
 Disallow: /api/
 

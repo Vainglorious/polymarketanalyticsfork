@@ -26,11 +26,25 @@ export function MarketsListClient({
     (page + 1) * pageSize
   );
 
+  // Add a hidden section with all market links for crawlers
+  // This ensures all links are in the HTML even if JavaScript doesn't run
   return (
     <div className="mb-12">
       <h2 className="text-2xl font-bold mb-4 text-gray-700">
         {title} ({markets.length})
       </h2>
+
+      {/* Hidden links for crawlers - all markets in one list */}
+      <div className="hidden">
+        {markets.map((market) => (
+          <Link
+            key={`crawler-${market.event_id}`}
+            href={`/markets/${encodeURIComponent(market.event_id)}`}
+          >
+            {market.event_title || market.title || `Market ${market.event_id}`}
+          </Link>
+        ))}
+      </div>
 
       {pageCount > 1 && (
         <div className="flex items-center justify-between mb-4">
@@ -62,10 +76,12 @@ export function MarketsListClient({
         {paginatedMarkets.map((market: Market) => (
           <li key={market.event_id}>
             <Link
-              href={`/markets/${market.event_id}`}
+              href={`/markets/${encodeURIComponent(market.event_id)}`}
               className="text-blue-600 hover:underline"
             >
-              {market.event_title || market.title}
+              {market.event_title ||
+                market.title ||
+                `Market ${market.event_id}`}
             </Link>
           </li>
         ))}

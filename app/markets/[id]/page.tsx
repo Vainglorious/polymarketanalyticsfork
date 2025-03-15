@@ -36,8 +36,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? `${eventTitle} | Polymarket Analytics`
     : 'Market Details | Polymarket Analytics';
   const description = eventTitle
-    ? `Explore comprehensive analytics, price history, trading volume, and market sentiment for "${eventTitle}" prediction market on Polymarket. Get insights to inform your trading decisions.`
-    : `Detailed analytics and trading data for Polymarket prediction market ${params.id}. View price history, trading volume, and market sentiment to inform your trading decisions.`;
+    ? `Analytics for the "${eventTitle}" prediction market on Polymarket. Get insights to inform your trading decisions.`
+    : `Analytics, performance metrics, and trading data for Polymarket prediction markets. View price history and market sentiment.`;
   const canonicalUrl = getURL(`markets/${params.id}`);
 
   const marketSchema = {
