@@ -12,7 +12,7 @@ export interface PriceData {
   icon: string;
   event_icon?: string;
   isFavorite: boolean;
-  status?: string;
+  status: boolean;
 }
 
 export interface MarketStats {

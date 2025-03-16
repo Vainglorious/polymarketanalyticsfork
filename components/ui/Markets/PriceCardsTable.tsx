@@ -307,6 +307,45 @@ export function PriceCardsTable({
       )
     });
 
+    // Status column right after market
+    cols.push({
+      accessorKey: 'status',
+      header: ({ column }) => (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
+        >
+          Status
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      ),
+      cell: ({ row }) => {
+        // Get status from the first price object
+        const status = row.original.priceObj1?.status;
+        // Handle different status formats
+        const isActive =
+          typeof status === 'boolean'
+            ? status
+            : typeof status === 'string'
+              ? status === 'true' || status === 'Active'
+              : false;
+
+        return (
+          <div className="flex items-center">
+            <span
+              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                isActive
+                  ? 'bg-green-100 text-green-800'
+                  : 'bg-red-100 text-red-800'
+              }`}
+            >
+              {isActive ? 'Active' : 'Closed'}
+            </span>
+          </div>
+        );
+      }
+    });
+
     // Outcome 1
     cols.push({
       accessorKey: 'outcome1',
@@ -353,90 +392,6 @@ export function PriceCardsTable({
                 <StarIcon className="h-4 w-4 text-gray-300" />
               )}
             </button>
-          </div>
-        );
-      }
-    });
-
-    // Outcome 2
-    cols.push({
-      accessorKey: 'outcome2',
-      header: ({ column }) => (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
-        >
-          Outcome
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      ),
-      cell: ({ row }) => {
-        const priceObj = row.original.priceObj2;
-
-        // Skip rendering the favorite button if no price object
-        if (!priceObj) {
-          return (
-            <div className="flex items-center gap-2">
-              <div className="text-xs text-gray-700">
-                {row.original.outcome2}
-              </div>
-            </div>
-          );
-        }
-
-        // Use the isFavorite directly from the price object
-        const isFavorite = Boolean(priceObj.isFavorite);
-        const isLoading = favoritingPriceIds.has(priceObj.token_id || '');
-
-        return (
-          <div className="flex items-center gap-2">
-            <div className="text-xs text-gray-700">{row.original.outcome2}</div>
-            <button
-              onClick={() => handleFavoriteClick(priceObj)}
-              disabled={isLoading || loadingFavorites}
-              className="p-1 hover:bg-gray-100 rounded-full disabled:opacity-50"
-            >
-              {isLoading || loadingFavorites ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : isFavorite ? (
-                <StarIcon className="h-4 w-4 text-yellow-400 fill-yellow-400" />
-              ) : (
-                <StarIcon className="h-4 w-4 text-gray-300" />
-              )}
-            </button>
-          </div>
-        );
-      }
-    });
-
-    // Add Status column after outcomes
-    cols.push({
-      accessorKey: 'status',
-      header: ({ column }) => (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
-        >
-          Status
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      ),
-      cell: ({ row }) => {
-        // Get status from the first price object
-        const status = row.original.priceObj1?.status || 'Active';
-        let badgeClass = 'bg-green-100 text-green-800';
-
-        if (status === 'Closed') {
-          badgeClass = 'bg-red-100 text-red-800';
-        } else if (status === 'Ending Soon') {
-          badgeClass = 'bg-orange-100 text-orange-800';
-        }
-
-        return (
-          <div
-            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${badgeClass}`}
-          >
-            {status}
           </div>
         );
       }
@@ -490,6 +445,57 @@ export function PriceCardsTable({
               maximumFractionDigits: 1
             })}
             %
+          </div>
+        );
+      }
+    });
+
+    // Outcome 2
+    cols.push({
+      accessorKey: 'outcome2',
+      header: ({ column }) => (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
+        >
+          Outcome
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      ),
+      cell: ({ row }) => {
+        const priceObj = row.original.priceObj2;
+
+        // Skip rendering the favorite button if no price object
+        if (!priceObj) {
+          return (
+            <div className="flex items-center gap-2">
+              <div className="text-xs text-gray-700">
+                {row.original.outcome2}
+              </div>
+            </div>
+          );
+        }
+
+        // Use the isFavorite directly from the price object
+        const isFavorite = Boolean(priceObj.isFavorite);
+        const isLoading = favoritingPriceIds.has(priceObj.token_id || '');
+
+        return (
+          <div className="flex items-center gap-2">
+            <div className="text-xs text-gray-700">{row.original.outcome2}</div>
+            <button
+              onClick={() => handleFavoriteClick(priceObj)}
+              disabled={isLoading || loadingFavorites}
+              className="p-1 hover:bg-gray-100 rounded-full disabled:opacity-50"
+            >
+              {isLoading || loadingFavorites ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : isFavorite ? (
+                <StarIcon className="h-4 w-4 text-yellow-400 fill-yellow-400" />
+              ) : (
+                <StarIcon className="h-4 w-4 text-gray-300" />
+              )}
+            </button>
           </div>
         );
       }

@@ -160,6 +160,44 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
     )
   },
   {
+    accessorKey: 'status',
+    header: ({ column }) => {
+      return (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
+        >
+          Status
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    },
+    cell: ({ row }) => {
+      const status = row.original.status;
+      // Handle different status formats
+      const isActive =
+        typeof status === 'boolean'
+          ? status
+          : typeof status === 'string'
+            ? status === 'true' || status === 'Active'
+            : false;
+
+      return (
+        <div className="flex items-center">
+          <span
+            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+              isActive
+                ? 'bg-green-100 text-green-800'
+                : 'bg-red-100 text-red-800'
+            }`}
+          >
+            {isActive ? 'Active' : 'Closed'}
+          </span>
+        </div>
+      );
+    }
+  },
+  {
     accessorKey: 'outcome',
     header: ({ column }) => {
       return (
@@ -175,38 +213,6 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
     cell: ({ row }) => (
       <div className="text-xs text-gray-700">{row.original.outcome}</div>
     )
-  },
-  {
-    accessorKey: 'status',
-    header: ({ column }) => {
-      return (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
-        >
-          Status
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const status = row.original.status || 'Active';
-      let badgeClass = 'bg-green-100 text-green-800';
-
-      if (status === 'Closed') {
-        badgeClass = 'bg-red-100 text-red-800';
-      } else if (status === 'Ending Soon') {
-        badgeClass = 'bg-orange-100 text-orange-800';
-      }
-
-      return (
-        <div
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${badgeClass}`}
-        >
-          {status}
-        </div>
-      );
-    }
   },
   {
     accessorKey: 'latest_price',

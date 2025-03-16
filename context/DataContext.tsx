@@ -509,8 +509,7 @@ export function usePolymarketData() {
           return {
             ...price,
             event_id: String(price.event_id),
-            isFavorite: isFav,
-            status: price.status || 'Active' // Ensure status is preserved
+            isFavorite: isFav
           };
         }) || []
       );
@@ -631,8 +630,7 @@ export function usePolymarketData() {
             return {
               ...price,
               event_id: String(price.event_id),
-              isFavorite: isFav,
-              status: price.status || 'Active' // Ensure status is preserved
+              isFavorite: isFav
             };
           }) || []
       };

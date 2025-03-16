@@ -44,7 +44,7 @@ export default function Navbar() {
                 >
                   {item}
                   {item === 'Terminal' && (
-                    <span className="absolute -top-2 -right-12 bg-green-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-medium flex items-center gap-0.5">
+                    <span className="absolute -top-2 -right-14 bg-green-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-medium flex items-center gap-0.5">
                       <Sparkles className="h-2.5 w-2.5" />
                       NEW
                     </span>
