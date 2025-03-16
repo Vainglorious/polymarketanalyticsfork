@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import { usePolymarketData } from '@/context/DataContext';
-import { PriceData } from '@/utils/types';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { SortingState } from '@tanstack/react-table';
 import { ColumnDef } from '@tanstack/react-table';
@@ -18,15 +17,12 @@ import {
   DialogDescription
 } from '@/components/ui/dialog';
 import { toast } from '@/components/ui/Toasts/use-toast';
-import EventFilter from '../../ui/Filters/EventFilter';
-import MarketFilter from '../../ui/Filters/MarketFilter';
-import OutcomeFilter from '../../ui/Filters/OutcomeFilter';
-import PriceRangeFilter from '../../ui/Filters/PriceRangeFilter';
-import ChangeRangeFilter from '../../ui/Filters/ChangeRangeFilter';
+import { TerminalSidebar } from './TerminalSidebar';
 
 export function TerminalPriceTable() {
-  const { priceQuery, updateFavorite } = usePolymarketData();
-  const { data: priceData = [], isLoading } = priceQuery;
+  const { marketsTerminalQuery, updateFavorite } = usePolymarketData();
+  const { data: terminalData = { data: [] }, isLoading } =
+    marketsTerminalQuery();
   const [sorting, setSorting] = useState<SortingState>([
     { id: 'change1', desc: true }
   ]);
@@ -34,40 +30,73 @@ export function TerminalPriceTable() {
   const { authenticated, login } = usePrivy();
 
   // Add pagination state
-  const [pageSize, setPageSize] = useState(10);
+  const [pageSize, setPageSize] = useState(100);
 
   // Use local state for prices to enable optimistic updates
-  const [localPrices, setLocalPrices] = useState<PriceData[]>(priceData);
+  const [localPrices, setLocalPrices] = useState<any[]>(terminalData.data);
 
   // Add filter states
   const [selectedEvents, setSelectedEvents] = useState<string[]>([]);
   const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
   const [selectedOutcomes, setSelectedOutcomes] = useState<string[]>([]);
+  const [selectedStatus, setSelectedStatus] = useState<string>('active'); // Default to active
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
   // Add price range filter state
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 1]);
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 100]);
 
   // Add change range filter state with more reasonable defaults
-  const [changeRange, setChangeRange] = useState<[number, number]>([-50, 50]);
+  const [changeRange, setChangeRange] = useState<[number, number]>([-100, 100]);
+
+  // Add sidebar state
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   // Track which prices are being favorited to show loading state
   const [favoritingPriceIds, setFavoritingPriceIds] = useState<Set<string>>(
     new Set()
   );
 
-  // Sync local state with priceData when it changes
+  // Add date filtering states
+  const [startDateRange, setStartDateRange] = useState<
+    [Date | null, Date | null]
+  >([null, null]);
+  const [endDateRange, setEndDateRange] = useState<[Date | null, Date | null]>([
+    null,
+    null
+  ]);
+
+  // Calculate min and max prices for the slider
+  const priceRangeExtents = React.useMemo(() => {
+    const validPrices: number[] = [];
+    localPrices.forEach((price: any) => {
+      if (typeof price.latest_price === 'number') {
+        // Convert to cents for consistent handling
+        validPrices.push(price.latest_price * 100);
+      }
+    });
+
+    if (validPrices.length === 0) return { min: 0, max: 100 };
+
+    return {
+      min: Math.min(...validPrices),
+      max: Math.max(...validPrices)
+    };
+  }, [localPrices]);
+
+  // Sync local state with terminalData when it changes
   React.useEffect(() => {
-    if (priceData.length > 0) {
-      setLocalPrices(priceData);
+    if (terminalData.data.length > 0) {
+      setLocalPrices(terminalData.data);
 
       // Calculate min and max prices from the data
       const validPrices: number[] = [];
       const validChanges: number[] = [];
 
-      priceData.forEach((price: PriceData) => {
+      terminalData.data.forEach((price: any) => {
         if (typeof price.latest_price === 'number') {
-          validPrices.push(price.latest_price);
+          // Convert to cents for consistent handling
+          validPrices.push(price.latest_price * 100);
         }
         if (typeof price.pct_change_24h === 'number') {
           validChanges.push(price.pct_change_24h);
@@ -86,54 +115,71 @@ export function TerminalPriceTable() {
         setChangeRange([minChange, maxChange]);
       }
     }
-  }, [priceData]);
+  }, [terminalData.data]);
 
-  // Extract unique events, markets, and outcomes for filters
+  // First filter the prices based on status and date ranges
+  const statusFilteredPrices = React.useMemo(() => {
+    return localPrices.filter((price) => {
+      if (!price) return false;
+
+      const matchesStatus =
+        selectedStatus === 'all' ||
+        (selectedStatus === 'active' ? price.status : !price.status);
+
+      // Date range filtering
+      const startDate = price.startdate ? new Date(price.startdate) : null;
+      const endDate = price.enddate ? new Date(price.enddate) : null;
+      const matchesStartDateRange =
+        (!startDateRange[0] || (startDate && startDate >= startDateRange[0])) &&
+        (!startDateRange[1] || (startDate && startDate <= startDateRange[1]));
+      const matchesEndDateRange =
+        (!endDateRange[0] || (endDate && endDate >= endDateRange[0])) &&
+        (!endDateRange[1] || (endDate && endDate <= endDateRange[1]));
+
+      return matchesStatus && matchesStartDateRange && matchesEndDateRange;
+    });
+  }, [localPrices, selectedStatus, startDateRange, endDateRange]);
+
+  // Extract unique events, markets, and outcomes from filtered prices
   const uniqueEvents = React.useMemo(() => {
     const eventSet = new Set<string>();
-    localPrices.forEach((price) => {
+    statusFilteredPrices.forEach((price) => {
       if (price.market) eventSet.add(price.market);
     });
     return Array.from(eventSet).sort();
-  }, [localPrices]);
+  }, [statusFilteredPrices]);
 
   const uniqueMarkets = React.useMemo(() => {
     const marketSet = new Set<string>();
-    localPrices.forEach((price) => {
+    statusFilteredPrices.forEach((price) => {
       if (price.sub_market) marketSet.add(price.sub_market);
     });
     return Array.from(marketSet).sort();
-  }, [localPrices]);
+  }, [statusFilteredPrices]);
 
   const uniqueOutcomes = React.useMemo(() => {
     const outcomeSet = new Set<string>();
-    localPrices.forEach((price) => {
+    statusFilteredPrices.forEach((price) => {
       if (price.outcome) outcomeSet.add(price.outcome);
     });
     return Array.from(outcomeSet).sort();
-  }, [localPrices]);
+  }, [statusFilteredPrices]);
 
-  // Calculate min and max prices for the slider
-  const priceRangeExtents = React.useMemo(() => {
-    const validPrices: number[] = [];
-    localPrices.forEach((price: PriceData) => {
-      if (typeof price.latest_price === 'number') {
-        validPrices.push(price.latest_price);
+  // Get unique tags
+  const uniqueTags = React.useMemo(() => {
+    const tagSet = new Set<string>();
+    statusFilteredPrices.forEach((price) => {
+      if (price.tags) {
+        price.tags.forEach((tag: string) => tagSet.add(tag.trim()));
       }
     });
-
-    if (validPrices.length === 0) return { min: 0, max: 1 };
-
-    return {
-      min: Math.min(...validPrices),
-      max: Math.max(...validPrices)
-    };
-  }, [localPrices]);
+    return Array.from(tagSet).sort();
+  }, [statusFilteredPrices]);
 
   // Calculate min and max changes for the slider
   const changeRangeExtents = React.useMemo(() => {
     const validChanges: number[] = [];
-    localPrices.forEach((price: PriceData) => {
+    localPrices.forEach((price: any) => {
       if (typeof price.pct_change_24h === 'number') {
         validChanges.push(price.pct_change_24h);
       }
@@ -154,7 +200,7 @@ export function TerminalPriceTable() {
 
   // Function to handle favoriting an outcome
   const handleFavoriteClick = React.useCallback(
-    async (price: PriceData) => {
+    async (price: any) => {
       if (!authenticated) {
         setShowDialog(true);
         return;
@@ -213,57 +259,83 @@ export function TerminalPriceTable() {
     [authenticated, updateFavorite, setShowDialog]
   );
 
-  // Apply filters to the data
+  // Filter prices based on selected filters
   const filteredPrices = React.useMemo(() => {
-    // Store the actual min/max values for filtering
-    // This ensures we can filter correctly even when the slider is capped
-    const actualMinChange = changeRange[0];
-    const actualMaxChange = changeRange[1];
+    return statusFilteredPrices.filter((price) => {
+      if (!price) return false;
 
-    return localPrices.filter((price) => {
-      const matchesEvent =
-        selectedEvents.length === 0 ||
-        selectedEvents.includes(price.market || '');
-      const matchesMarket =
-        selectedMarkets.length === 0 ||
-        selectedMarkets.includes(price.sub_market || '');
-      const matchesOutcome =
-        selectedOutcomes.length === 0 ||
-        selectedOutcomes.includes(price.outcome || '');
+      // Filter by search query
       const matchesSearch =
         !searchQuery ||
-        (price.market &&
-          price.market.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (price.sub_market &&
-          price.sub_market.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        (price.outcome &&
-          price.outcome.toLowerCase().includes(searchQuery.toLowerCase()));
-      const matchesPriceRange =
-        price.latest_price >= priceRange[0] &&
-        price.latest_price <= priceRange[1];
+        (price.market?.toLowerCase() || '').includes(
+          searchQuery.toLowerCase()
+        ) ||
+        (price.sub_market?.toLowerCase() || '').includes(
+          searchQuery.toLowerCase()
+        ) ||
+        (price.outcome?.toLowerCase() || '').includes(
+          searchQuery.toLowerCase()
+        ) ||
+        (price.tags || []).some((tag: string) =>
+          (tag || '').toLowerCase().includes(searchQuery.toLowerCase())
+        );
 
-      // Special handling for change range when max is capped at 500%
+      // Filter by selected events
+      const matchesEvent =
+        selectedEvents.length === 0 ||
+        (price.market && selectedEvents.includes(price.market));
+
+      // Filter by selected markets
+      const matchesMarket =
+        selectedMarkets.length === 0 ||
+        (price.sub_market && selectedMarkets.includes(price.sub_market));
+
+      // Filter by selected outcomes
+      const matchesOutcome =
+        selectedOutcomes.length === 0 ||
+        (price.outcome && selectedOutcomes.includes(price.outcome));
+
+      // Filter by selected tags - using 'some' logic (match any selected tag)
+      const matchesTags =
+        selectedTags.length === 0 ||
+        (price.tags &&
+          Array.isArray(price.tags) &&
+          selectedTags.some((selectedTag) =>
+            price.tags.some(
+              (tag: string) =>
+                selectedTag.toLowerCase() === (tag || '').trim().toLowerCase()
+            )
+          ));
+
+      // Filter by price range (convert price to cents for comparison)
+      const matchesPriceRange =
+        typeof price.latest_price === 'number' &&
+        price.latest_price * 100 >= priceRange[0] &&
+        price.latest_price * 100 <= priceRange[1];
+
+      // Filter by change range
       const matchesChangeRange =
-        price.pct_change_24h >= actualMinChange &&
-        (actualMaxChange < 500
-          ? price.pct_change_24h <= actualMaxChange
-          : true);
+        typeof price.pct_change_24h === 'number' &&
+        price.pct_change_24h >= changeRange[0] &&
+        price.pct_change_24h <= changeRange[1];
 
       return (
+        matchesSearch &&
         matchesEvent &&
         matchesMarket &&
         matchesOutcome &&
-        matchesSearch &&
+        matchesTags &&
         matchesPriceRange &&
         matchesChangeRange
       );
     });
   }, [
-    localPrices,
+    statusFilteredPrices,
+    searchQuery,
     selectedEvents,
     selectedMarkets,
     selectedOutcomes,
-    searchQuery,
+    selectedTags,
     priceRange,
     changeRange
   ]);
@@ -272,7 +344,7 @@ export function TerminalPriceTable() {
   const processedData = React.useMemo(() => {
     // First, group by event_id and sub_market to handle cases where the same sub_market
     // appears in different events
-    const groupedByEventAndSubMarket: Record<string, PriceData[]> = {};
+    const groupedByEventAndSubMarket: Record<string, any[]> = {};
 
     // Group prices by event_id and sub_market
     filteredPrices.forEach((price) => {
@@ -288,6 +360,12 @@ export function TerminalPriceTable() {
       ([key, prices]) => {
         // Sort outcomes so similar outcomes appear on the same side
         const sortedPrices = [...prices].sort((a, b) => {
+          if (!a?.outcome || !b?.outcome) {
+            if (!a?.outcome) return 1;
+            if (!b?.outcome) return -1;
+            return 0;
+          }
+
           const aLower = a.outcome.toLowerCase();
           const bLower = b.outcome.toLowerCase();
           // Common binary outcomes to check
@@ -317,53 +395,60 @@ export function TerminalPriceTable() {
           return aLower.localeCompare(bLower);
         });
 
+        // Ensure we have at least two prices for binary markets
+        const price1 = sortedPrices[0] || null;
+        const price2 = sortedPrices[1] || null;
+
         // Create a row with all the necessary data
         return {
-          subMarket: sortedPrices[0]?.sub_market || '',
-          event: sortedPrices[0]?.market || '',
-          event_id: sortedPrices[0]?.event_id || '',
-          event_icon: sortedPrices[0]?.event_icon || '',
-          icon: sortedPrices[0]?.icon || '',
-          outcome1: sortedPrices[0]?.outcome || '',
-          price1: sortedPrices[0]?.latest_price || 0,
-          change1: sortedPrices[0]?.pct_change_24h || 0,
-          outcome2: sortedPrices[1]?.outcome || '',
-          price2: sortedPrices[1]?.latest_price || 0,
-          change2: sortedPrices[1]?.pct_change_24h || 0,
+          subMarket: price1?.sub_market || '',
+          event: price1?.market || '',
+          event_id: price1?.event_id || '',
+          event_icon: price1?.event_icon || '',
+          icon: price1?.icon || '',
+          status: price1?.status || false,
+          startdate: price1?.startdate,
+          enddate: price1?.enddate,
+          tags: price1?.tags || [],
+          outcome1: price1?.outcome || '',
+          price1: price1?.latest_price || 0,
+          change1: price1?.pct_change_24h || 0,
+          outcome2: price2?.outcome || '',
+          price2: price2?.latest_price || 0,
+          change2: price2?.pct_change_24h || 0,
           // Store the original price objects for reference
-          priceObj1: sortedPrices[0],
-          priceObj2: sortedPrices[1]
+          priceObj1: price1,
+          priceObj2: price2
         };
       }
     );
 
-    // Return all rows instead of just the first 10
     return rows;
   }, [filteredPrices]);
 
-  // Define columns for the DataTable
+  // Update columns to include date columns
   const columns = React.useMemo<ColumnDef<any>[]>(() => {
     const cols: ColumnDef<any>[] = [];
 
-    // Event column (always shown on homepage)
+    // Event column
     cols.push({
       accessorKey: 'event',
       header: ({ column }) => (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
+          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent p-0.5"
         >
           Event
-          <ArrowUpDown className="ml-2 h-4 w-4" />
+          <ArrowUpDown className="ml-1 h-3 w-3" />
         </Button>
       ),
       cell: ({ row }) => (
-        <div className="flex items-center gap-2 min-w-[200px]">
+        <div className="flex items-center gap-1 px-0.5 min-w-[200px]">
           {row.original.event_icon && (
             <img
               src={row.original.event_icon}
               alt={row.original.event}
-              className="w-4 h-4 mr-2 rounded-full flex-shrink-0"
+              className="w-4 h-4 rounded-full flex-shrink-0"
             />
           )}
           <a
@@ -382,14 +467,14 @@ export function TerminalPriceTable() {
       header: ({ column }) => (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
+          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent p-0.5"
         >
           Market
-          <ArrowUpDown className="ml-2 h-4 w-4" />
+          <ArrowUpDown className="ml-1 h-3 w-3" />
         </Button>
       ),
       cell: ({ row }) => (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 px-0.5 min-w-[160px]">
           {row.original.icon && (
             <img
               src={row.original.icon}
@@ -404,25 +489,160 @@ export function TerminalPriceTable() {
       )
     });
 
+    // Status column
+    cols.push({
+      accessorKey: 'status',
+      header: ({ column }) => (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent p-0.5"
+        >
+          Status
+          <ArrowUpDown className="ml-1 h-3 w-3" />
+        </Button>
+      ),
+      cell: ({ row }) => {
+        const status = row.original.status;
+        return (
+          <div className="flex items-center px-0.5">
+            <span
+              className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium ${
+                status
+                  ? 'bg-green-100 text-green-800'
+                  : 'bg-gray-100 text-gray-800'
+              }`}
+            >
+              {status ? 'Active' : 'Inactive'}
+            </span>
+          </div>
+        );
+      },
+      meta: {
+        width: '70px'
+      }
+    });
+
+    // Start Date column
+    cols.push({
+      accessorKey: 'startdate',
+      header: ({ column }) => (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent p-0.5"
+        >
+          Start
+          <ArrowUpDown className="ml-1 h-3 w-3" />
+        </Button>
+      ),
+      cell: ({ row }) => {
+        const date = row.original.priceObj1?.startdate;
+        return (
+          <div className="text-xs text-gray-700 px-0.5">
+            {date ? new Date(date).toLocaleDateString() : ''}
+          </div>
+        );
+      },
+      meta: {
+        width: '70px'
+      }
+    });
+
+    // End Date column
+    cols.push({
+      accessorKey: 'enddate',
+      header: ({ column }) => (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent p-0.5"
+        >
+          End
+          <ArrowUpDown className="ml-1 h-3 w-3" />
+        </Button>
+      ),
+      cell: ({ row }) => {
+        const date = row.original.priceObj1?.enddate;
+        return (
+          <div className="text-xs text-gray-700 px-0.5">
+            {date ? new Date(date).toLocaleDateString() : ''}
+          </div>
+        );
+      },
+      meta: {
+        width: '70px'
+      }
+    });
+
+    // Tags column
+    cols.push({
+      accessorKey: 'tags',
+      header: ({ column }) => {
+        return (
+          <Button
+            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+            className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent p-0.5"
+          >
+            Tags
+            <ArrowUpDown className="ml-1 h-3 w-3" />
+          </Button>
+        );
+      },
+      cell: ({ row }) => {
+        const tags = row.original.priceObj1?.tags || [];
+        const [showAllTags, setShowAllTags] = React.useState(false);
+
+        if (!tags || tags.length === 0)
+          return <div className="text-sm text-gray-500"></div>;
+
+        // Sort tags alphabetically
+        const sortedTags = [...tags].sort((a, b) => a.localeCompare(b));
+        const displayTags = showAllTags ? sortedTags : sortedTags.slice(0, 1);
+        const remainingCount = tags.length - 1;
+
+        return (
+          <div className="flex flex-wrap gap-0.5 items-center px-0.5">
+            {displayTags.map((tag, index) => (
+              <a
+                key={index}
+                href={`/tags/${encodeURIComponent(tag)}`}
+                className="px-1.5 py-0.5 text-xs rounded-full bg-[#1652f0]/10 text-[#1652f0] hover:bg-[#1652f0]/20 transition-colors whitespace-nowrap"
+              >
+                {tag}
+              </a>
+            ))}
+            {remainingCount > 0 && (
+              <button
+                onClick={() => setShowAllTags(!showAllTags)}
+                className="px-1.5 py-0.5 text-xs rounded-full bg-[#1652f0]/5 text-[#1652f0]/90 hover:bg-[#1652f0]/10 transition-colors"
+              >
+                {showAllTags ? '-' : `+${remainingCount}`}
+              </button>
+            )}
+          </div>
+        );
+      },
+      meta: {
+        width: '90px'
+      }
+    });
+
     // Outcome 1
     cols.push({
       accessorKey: 'outcome1',
       header: ({ column }) => (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
+          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent p-0.5"
         >
           Outcome
-          <ArrowUpDown className="ml-2 h-4 w-4" />
+          <ArrowUpDown className="ml-1 h-3 w-3" />
         </Button>
       ),
       cell: ({ row }) => {
         const priceObj = row.original.priceObj1;
 
-        // Skip rendering the favorite button if no price object
         if (!priceObj) {
           return (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 px-0.5">
               <div className="text-xs text-gray-700">
                 {row.original.outcome1}
               </div>
@@ -430,7 +650,6 @@ export function TerminalPriceTable() {
           );
         }
 
-        // Find the current state in localPrices
         const currentPrice = localPrices.find(
           (p) => p.token_id === priceObj.token_id
         );
@@ -438,17 +657,17 @@ export function TerminalPriceTable() {
         const isLoading = favoritingPriceIds.has(priceObj.token_id);
 
         return (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 px-0.5">
             <div className="text-xs text-gray-700">{row.original.outcome1}</div>
             <button
               onClick={() => handleFavoriteClick(priceObj)}
               disabled={isLoading}
-              className="p-1 hover:bg-gray-100 rounded-full disabled:opacity-50"
+              className="p-0.5 hover:bg-gray-100 rounded-full disabled:opacity-50"
             >
               {isLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : isFavorite ? (
-                <StarIcon className="h-4 w-4 text-yellow-400" />
+                <StarIcon className="h-4 w-4 text-yellow-400 fill-yellow-400" />
               ) : (
                 <StarIcon className="h-4 w-4 text-gray-300" />
               )}
@@ -458,22 +677,28 @@ export function TerminalPriceTable() {
       }
     });
 
+    // Price columns style updates
+    const priceColumnStyle =
+      'px-0.5 text-xs text-gray-700 tabular-nums whitespace-nowrap';
+    const priceHeaderStyle =
+      'font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent p-0.5';
+
     // Price 1
     cols.push({
       accessorKey: 'price1',
       header: ({ column }) => (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
+          className={priceHeaderStyle}
         >
           Price
-          <ArrowUpDown className="ml-2 h-4 w-4" />
+          <ArrowUpDown className="ml-1 h-3 w-3" />
         </Button>
       ),
       cell: ({ row }) => {
         const price = row.original.price1;
         return (
-          <div className="text-xs text-gray-700 tabular-nums">
+          <div className={priceColumnStyle}>
             {price < 1
               ? (price * 100).toFixed(1) + '¢'
               : '$' + price.toFixed(3)}
@@ -488,10 +713,10 @@ export function TerminalPriceTable() {
       header: ({ column }) => (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
+          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent p-0.5"
         >
-          24h Change
-          <ArrowUpDown className="ml-2 h-4 w-4" />
+          24h
+          <ArrowUpDown className="ml-1 h-3 w-3" />
         </Button>
       ),
       cell: ({ row }) => {
@@ -499,7 +724,7 @@ export function TerminalPriceTable() {
         const color =
           change > 0 ? 'text-green-600' : change < 0 ? 'text-red-600' : '';
         return (
-          <div className={`text-xs ${color} tabular-nums`}>
+          <div className={`text-xs ${color} tabular-nums px-0.5`}>
             {change > 0 ? '+' : ''}
             {change.toLocaleString('en-US', {
               minimumFractionDigits: 1,
@@ -517,19 +742,18 @@ export function TerminalPriceTable() {
       header: ({ column }) => (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
+          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent p-0.5"
         >
           Outcome
-          <ArrowUpDown className="ml-2 h-4 w-4" />
+          <ArrowUpDown className="ml-1 h-3 w-3" />
         </Button>
       ),
       cell: ({ row }) => {
         const priceObj = row.original.priceObj2;
 
-        // Skip rendering the favorite button if no price object
         if (!priceObj) {
           return (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 px-0.5">
               <div className="text-xs text-gray-700">
                 {row.original.outcome2}
               </div>
@@ -537,7 +761,6 @@ export function TerminalPriceTable() {
           );
         }
 
-        // Find the current state in localPrices
         const currentPrice = localPrices.find(
           (p) => p.token_id === priceObj.token_id
         );
@@ -545,17 +768,17 @@ export function TerminalPriceTable() {
         const isLoading = favoritingPriceIds.has(priceObj.token_id);
 
         return (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 px-0.5">
             <div className="text-xs text-gray-700">{row.original.outcome2}</div>
             <button
               onClick={() => handleFavoriteClick(priceObj)}
               disabled={isLoading}
-              className="p-1 hover:bg-gray-100 rounded-full disabled:opacity-50"
+              className="p-0.5 hover:bg-gray-100 rounded-full disabled:opacity-50"
             >
               {isLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : isFavorite ? (
-                <StarIcon className="h-4 w-4 text-yellow-400" />
+                <StarIcon className="h-4 w-4 text-yellow-400 fill-yellow-400" />
               ) : (
                 <StarIcon className="h-4 w-4 text-gray-300" />
               )}
@@ -571,16 +794,16 @@ export function TerminalPriceTable() {
       header: ({ column }) => (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
+          className={priceHeaderStyle}
         >
           Price
-          <ArrowUpDown className="ml-2 h-4 w-4" />
+          <ArrowUpDown className="ml-1 h-3 w-3" />
         </Button>
       ),
       cell: ({ row }) => {
         const price = row.original.price2;
         return (
-          <div className="text-xs text-gray-700 tabular-nums">
+          <div className={priceColumnStyle}>
             {price < 1
               ? (price * 100).toFixed(1) + '¢'
               : '$' + price.toFixed(3)}
@@ -595,10 +818,10 @@ export function TerminalPriceTable() {
       header: ({ column }) => (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
+          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent p-0.5"
         >
-          24h Change
-          <ArrowUpDown className="ml-2 h-4 w-4" />
+          24h
+          <ArrowUpDown className="ml-1 h-3 w-3" />
         </Button>
       ),
       cell: ({ row }) => {
@@ -606,7 +829,7 @@ export function TerminalPriceTable() {
         const color =
           change > 0 ? 'text-green-600' : change < 0 ? 'text-red-600' : '';
         return (
-          <div className={`text-xs ${color} tabular-nums`}>
+          <div className={`text-xs ${color} tabular-nums px-0.5`}>
             {change > 0 ? '+' : ''}
             {change.toLocaleString('en-US', {
               minimumFractionDigits: 1,
@@ -623,80 +846,72 @@ export function TerminalPriceTable() {
 
   return (
     <>
-      <h2 className="text-2xl font-bold mb-4 text-gray-900">Current Prices</h2>
-
-      {/* Add filters section */}
-      <div className="mb-6">
-        {/* First row: Events, Markets, Outcomes */}
-        <div className="flex flex-col md:flex-row gap-4 mb-4">
-          <div className="w-full md:w-1/3">
-            <EventFilter
-              events={uniqueEvents}
-              selectedEvents={selectedEvents}
-              onSelect={setSelectedEvents}
-              className="w-full"
-            />
-          </div>
-          <div className="w-full md:w-1/3">
-            <MarketFilter
-              markets={uniqueMarkets}
-              selectedMarkets={selectedMarkets}
-              onSelect={setSelectedMarkets}
-              className="w-full"
-            />
-          </div>
-          <div className="w-full md:w-1/3">
-            <OutcomeFilter
-              outcomes={uniqueOutcomes}
-              selectedOutcomes={selectedOutcomes}
-              onSelect={setSelectedOutcomes}
-              className="w-full"
-            />
-          </div>
-        </div>
-
-        {/* Second row: Search, Price Range, 24h Change */}
-        <div className="flex flex-col md:flex-row gap-4">
-          <div className="w-full md:w-1/3">
-            <input
-              type="search"
-              placeholder="Search..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none text-gray-900 text-sm transition-colors"
-            />
-          </div>
-          <div className="w-full md:w-1/3">
-            <PriceRangeFilter
-              minPrice={priceRangeExtents.min}
-              maxPrice={priceRangeExtents.max}
-              currentRange={priceRange}
-              onRangeChange={setPriceRange}
-              className="w-full"
-            />
-          </div>
-          <div className="w-full md:w-1/3">
-            <ChangeRangeFilter
-              minChange={changeRangeExtents.min}
-              maxChange={changeRangeExtents.max}
-              currentRange={changeRange}
-              onRangeChange={setChangeRange}
-              className="w-full"
-            />
-          </div>
-        </div>
-      </div>
-
-      <div className="mb-6">
-        <DataTable
-          columns={columns}
-          data={processedData}
-          sorting={sorting}
-          onSortingChange={setSorting}
-          pageSize={pageSize}
-          onPageSizeChange={setPageSize}
-          isLoading={isLoading}
+      <div className="relative min-h-[calc(100vh-8rem)]">
+        {/* Sidebar */}
+        <TerminalSidebar
+          isOpen={isSidebarOpen}
+          onToggle={() => setIsSidebarOpen(!isSidebarOpen)}
+          selectedEvents={selectedEvents}
+          setSelectedEvents={setSelectedEvents}
+          selectedMarkets={selectedMarkets}
+          setSelectedMarkets={setSelectedMarkets}
+          selectedOutcomes={selectedOutcomes}
+          setSelectedOutcomes={setSelectedOutcomes}
+          selectedTags={selectedTags}
+          setSelectedTags={setSelectedTags}
+          uniqueTags={uniqueTags}
+          priceRange={priceRange}
+          setPriceRange={setPriceRange}
+          changeRange={changeRange}
+          setChangeRange={setChangeRange}
+          uniqueEvents={uniqueEvents}
+          uniqueMarkets={uniqueMarkets}
+          uniqueOutcomes={uniqueOutcomes}
+          priceRangeExtents={priceRangeExtents}
+          changeRangeExtents={changeRangeExtents}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          selectedStatus={selectedStatus}
+          setSelectedStatus={setSelectedStatus}
+          startDateRange={startDateRange}
+          setStartDateRange={setStartDateRange}
+          endDateRange={endDateRange}
+          setEndDateRange={setEndDateRange}
         />
+
+        {/* Main content */}
+        <div
+          className={`transition-all duration-300 ease-in-out ${
+            isSidebarOpen ? 'ml-96' : 'ml-0'
+          }`}
+        >
+          <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div className="flex flex-col space-y-6">
+              {/* Header */}
+              <div>
+                <h1 className="text-3xl font-bold text-gray-900">
+                  The Terminal
+                </h1>
+                <p className="text-gray-600 mt-2">
+                  Near real-time price data for Polymarket prediction markets.
+                </p>
+              </div>
+
+              {/* Table */}
+              <div>
+                <DataTable
+                  columns={columns}
+                  data={processedData}
+                  sorting={sorting}
+                  onSortingChange={setSorting}
+                  pageSize={pageSize}
+                  onPageSizeChange={setPageSize}
+                  isLoading={isLoading}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Login Dialog */}

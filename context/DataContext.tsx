@@ -509,7 +509,8 @@ export function usePolymarketData() {
           return {
             ...price,
             event_id: String(price.event_id),
-            isFavorite: isFav
+            isFavorite: isFav,
+            status: price.status || 'Active' // Ensure status is preserved
           };
         }) || []
       );
@@ -630,7 +631,8 @@ export function usePolymarketData() {
             return {
               ...price,
               event_id: String(price.event_id),
-              isFavorite: isFav
+              isFavorite: isFav,
+              status: price.status || 'Active' // Ensure status is preserved
             };
           }) || []
       };
@@ -1161,6 +1163,74 @@ export function usePolymarketData() {
     enabled: ready
   });
 
+  // Add new fetchMarketsTerminal function
+  const fetchMarketsTerminal = async (eventId?: string) => {
+    try {
+      const token = await getAccessToken();
+      const [terminalRes, favoritesRes] = await Promise.all([
+        fetch('/api/markets-terminal', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ event_id: eventId })
+        }),
+        user?.id
+          ? fetch(`/api/favorites/prices?userId=${user.id}`, {
+              method: 'GET',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`
+              }
+            }).catch((err) => {
+              console.error('Failed to fetch favorite prices:', err);
+              return null;
+            })
+          : null
+      ]);
+
+      if (!terminalRes.ok) throw new Error('Failed to fetch terminal data');
+
+      const terminalData = await terminalRes.json();
+      let favorites: any[] = [];
+
+      if (favoritesRes && favoritesRes.ok) {
+        favorites = await favoritesRes.json().catch((err) => {
+          console.error('Failed to parse favorites response:', err);
+          return [];
+        });
+      }
+
+      // Process all prices and add isFavorite flag
+      return {
+        data:
+          terminalData.data?.map((item: any) => {
+            // Check if this price is favorited using token_id
+            const isFav = favorites.some(
+              (fav: { priceId: string }) =>
+                fav.priceId?.toString() === item.token_id
+            );
+
+            return {
+              ...item,
+              event_id: String(item.event_id),
+              isFavorite: isFav
+            };
+          }) || []
+      };
+    } catch (error) {
+      console.error('Error fetching terminal data:', error);
+      return { data: [] };
+    }
+  };
+
+  // Add new marketsTerminalQuery
+  const marketsTerminalQuery = (eventId?: string) =>
+    useQuery({
+      queryKey: ['marketsTerminal', eventId, user?.id],
+      queryFn: () => fetchMarketsTerminal(eventId),
+      staleTime: 1000 * 60 * 2, // 2 minutes
+      retry: 1
+    });
+
   return {
     marketQuery,
     priceQuery,
@@ -1184,6 +1254,7 @@ export function usePolymarketData() {
     traderPnlHistoryQuery,
     traderPositionsHistoryQuery,
     creatorDataQuery,
-    tagDataQuery
+    tagDataQuery,
+    marketsTerminalQuery
   };
 }

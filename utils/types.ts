@@ -9,10 +9,10 @@ export interface PriceData {
   pct_change_1h: number;
   pct_change_24h: number;
   enddate: string;
-  tags: string[];
   icon: string;
   event_icon?: string;
   isFavorite: boolean;
+  status?: string;
 }
 
 export interface MarketStats {

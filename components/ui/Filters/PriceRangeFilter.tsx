@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import * as Slider from '@radix-ui/react-slider';
+import { cn } from '@/lib/utils';
 
 interface PriceRangeFilterProps {
   minPrice: number;
@@ -25,7 +26,9 @@ const PriceRangeFilter: React.FC<PriceRangeFilterProps> = ({
 
   // Format price for display
   const formatPrice = (price: number) => {
-    return price < 1 ? `${(price * 100).toFixed(1)}¢` : `$${price.toFixed(2)}`;
+    return price < 100
+      ? `${price.toFixed(1)}¢`
+      : `$${(price / 100).toFixed(2)}`;
   };
 
   const handleValueChange = (newValues: number[]) => {
@@ -35,7 +38,7 @@ const PriceRangeFilter: React.FC<PriceRangeFilterProps> = ({
   };
 
   return (
-    <div className={`w-full ${className}`}>
+    <div className={cn('space-y-4', className)}>
       <div className="mb-2">
         <div className="text-sm font-medium text-gray-700 mb-1">
           Price Range

@@ -1,16 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ChevronsUpDown, Check, X } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface TagFilterProps {
   tags: string[];
   selectedTags: string[];
   onSelect: (tags: string[]) => void;
+  className?: string;
 }
 
 const TagFilter: React.FC<TagFilterProps> = ({
   tags,
   selectedTags,
-  onSelect
+  onSelect,
+  className
 }) => {
   const [query, setQuery] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
@@ -62,10 +65,10 @@ const TagFilter: React.FC<TagFilterProps> = ({
   };
 
   return (
-    <div className="relative w-full">
+    <div className={cn('relative w-full', className)}>
       <button
         onClick={() => setShowDropdown(!showDropdown)}
-        className="w-full p-2 border border-gray-200 text-sm text-gray-900 bg-white flex justify-between items-center hover:bg-gray-50 transition-colors"
+        className="w-full p-2 border border-gray-200 text-xs text-black bg-white flex justify-between items-center hover:bg-gray-50 transition-colors rounded-lg"
       >
         <span className="truncate">{getDisplayText()}</span>
         <div className="flex items-center gap-2">
@@ -81,30 +84,32 @@ const TagFilter: React.FC<TagFilterProps> = ({
       {showDropdown && (
         <div
           ref={dropdownRef}
-          className="absolute z-10 w-full mt-1 bg-white border border-gray-200 shadow-lg max-h-60 overflow-y-auto"
+          className="absolute z-50 w-full mt-1 bg-white border border-gray-200 shadow-lg rounded-lg overflow-hidden"
         >
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search tags..."
-            className="w-full p-2 border-b border-gray-200 text-sm text-gray-900 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#1652f0]"
+            className="w-full p-2 border-b border-gray-200 text-xs text-black bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#1652f0]"
           />
-          {filteredTags.map((tag, index) => (
-            <div
-              key={index}
-              className="p-2 hover:bg-gray-50 cursor-pointer text-sm text-gray-900 flex justify-between items-center"
-              onClick={() => handleSelect(tag)}
-            >
-              <span>{tag}</span>
-              {selectedTags.includes(tag) && (
-                <Check className="h-4 w-4 text-[#1652f0]" />
-              )}
-            </div>
-          ))}
-          {filteredTags.length === 0 && (
-            <div className="p-2 text-sm text-gray-500">No matching tags</div>
-          )}
+          <div className="max-h-60 overflow-y-auto">
+            {filteredTags.map((tag, index) => (
+              <div
+                key={index}
+                className="p-2 hover:bg-gray-50 cursor-pointer text-xs text-black flex justify-between items-center"
+                onClick={() => handleSelect(tag)}
+              >
+                <span>{tag}</span>
+                {selectedTags.includes(tag) && (
+                  <Check className="h-4 w-4 text-[#1652f0]" />
+                )}
+              </div>
+            ))}
+            {filteredTags.length === 0 && (
+              <div className="p-2 text-xs text-gray-500">No matching tags</div>
+            )}
+          </div>
         </div>
       )}
     </div>

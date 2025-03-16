@@ -28,7 +28,7 @@ export function Home() {
       <div className="max-w-7xl mx-auto relative">
         <div className="text-center mb-10">
           <div className="md:text-6xl text-4xl text-white font-bold mb-6">
-            <TextEffect per="char" preset="fade" as="div">
+            <TextEffect per="char" preset="fade">
               Track Every{' '}
               <TextLoop
                 interval={3}
@@ -78,6 +78,7 @@ export function Home() {
                 preset="fade-in-blur"
                 speedReveal={0.9}
                 speedSegment={0.3}
+                as="div"
               >
                 <div className="flex items-center gap-1 bg-white/10 px-3 py-1.5 rounded-full backdrop-blur-sm hover:bg-white/15 transition-colors">
                   <TrendingUp className="h-3.5 w-3.5 text-white" />
@@ -94,6 +95,7 @@ export function Home() {
                 speedReveal={0.9}
                 speedSegment={0.3}
                 delay={0.3}
+                as="div"
               >
                 <div className="flex items-center gap-1 bg-white/10 px-3 py-1.5 rounded-full backdrop-blur-sm hover:bg-white/15 transition-colors">
                   <BarChart3 className="h-3.5 w-3.5 text-white" />
@@ -110,6 +112,7 @@ export function Home() {
                 speedReveal={0.9}
                 speedSegment={0.3}
                 delay={0.8}
+                as="div"
               >
                 <div className="flex items-center gap-1 bg-white/10 px-3 py-1.5 rounded-full backdrop-blur-sm hover:bg-white/15 transition-colors">
                   <Users className="h-3.5 w-3.5 text-white" />

@@ -69,7 +69,7 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
             {isUpdatingFavorite ? (
               <Loader2 className="h-5 w-5 animate-spin" />
             ) : isFavorite ? (
-              <StarIcon className="h-5 w-5 text-yellow-400" />
+              <StarIcon className="h-5 w-5 text-yellow-400 fill-yellow-400" />
             ) : (
               <StarIcon className="h-5 w-5 text-gray-300" />
             )}
@@ -175,6 +175,38 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
     cell: ({ row }) => (
       <div className="text-xs text-gray-700">{row.original.outcome}</div>
     )
+  },
+  {
+    accessorKey: 'status',
+    header: ({ column }) => {
+      return (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
+        >
+          Status
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    },
+    cell: ({ row }) => {
+      const status = row.original.status || 'Active';
+      let badgeClass = 'bg-green-100 text-green-800';
+
+      if (status === 'Closed') {
+        badgeClass = 'bg-red-100 text-red-800';
+      } else if (status === 'Ending Soon') {
+        badgeClass = 'bg-orange-100 text-orange-800';
+      }
+
+      return (
+        <div
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${badgeClass}`}
+        >
+          {status}
+        </div>
+      );
+    }
   },
   {
     accessorKey: 'latest_price',

@@ -31,18 +31,8 @@ export const metadata: Metadata = {
 export default function TerminalPage() {
   return (
     <main className="min-h-screen w-full overflow-x-hidden">
-      <div className="bg-gray-100 py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-3xl font-bold mb-6 text-gray-900">
-            Polymarket Terminal
-          </h1>
-          <p className="text-gray-600 mb-8">
-            Real-time price data and market movements for Polymarket prediction
-            markets. Filter by events, markets, outcomes, and price ranges to
-            find the information you need.
-          </p>
-          <TerminalPriceTable />
-        </div>
+      <div className="bg-gray-100 min-h-screen">
+        <TerminalPriceTable />
       </div>
     </main>
   );

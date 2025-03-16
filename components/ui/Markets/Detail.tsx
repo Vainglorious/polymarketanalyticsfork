@@ -299,7 +299,7 @@ export function Detail({ eventId }: MarketDetailProps) {
                         {isUpdatingFavorite ? (
                           <Loader2 className="h-6 w-6 animate-spin text-white" />
                         ) : isFavorite ? (
-                          <StarIcon className="h-6 w-6 text-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]" />
+                          <StarIcon className="h-6 w-6 text-yellow-500 fill-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]" />
                         ) : (
                           <StarIcon className="h-6 w-6 text-white" />
                         )}

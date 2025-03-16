@@ -11,18 +11,10 @@ interface PriceData {
   pct_change_1h: number;
   pct_change_24h: number;
   enddate: string;
-  tags: string[];
   icon: string;
   event_icon: string;
+  status?: string;
 }
-
-const parseTags = (tags: string | null): string[] => {
-  if (!tags) return [];
-  return tags
-    .split(';')
-    .map((tag) => tag.trim())
-    .filter(Boolean);
-};
 
 export async function POST(request: Request) {
   try {
@@ -41,7 +33,6 @@ export async function POST(request: Request) {
         pct_change_1h,
         pct_change_24h,
         enddate,
-        tags,
         icon,
         event_icon
       FROM polymarket_price_changes
@@ -55,10 +46,23 @@ export async function POST(request: Request) {
     });
 
     const rawPrices = await result.json();
-    const prices = rawPrices.map((price: any) => ({
-      ...price,
-      tags: parseTags(price.tags)
-    })) as PriceData[];
+    const prices = rawPrices.map((price: any) => {
+      // Determine status based on enddate
+      const endDate = new Date(price.enddate);
+      const now = new Date();
+      let status = 'Active';
+
+      if (endDate < now) {
+        status = 'Closed';
+      } else if (endDate.getTime() - now.getTime() < 24 * 60 * 60 * 1000) {
+        status = 'Ending Soon';
+      }
+
+      return {
+        ...price,
+        status
+      };
+    }) as PriceData[];
 
     return Response.json({ data: prices });
   } catch (error) {

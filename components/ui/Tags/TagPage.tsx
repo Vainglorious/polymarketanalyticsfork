@@ -9,7 +9,14 @@ import { TagWinnersLosers } from '@/components/ui/Tags/TagWinnersLosers';
 import { TagStats } from '@/components/ui/Tags/TagStats';
 import { usePolymarketData } from '@/context/DataContext';
 import { usePrivy } from '@privy-io/react-auth';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
 type Props = {
@@ -25,7 +32,7 @@ export default function TagPageClient({ params }: Props) {
   });
 
   const decodedTag = decodeURIComponent(params.tag);
-  const {  
+  const {
     tagPositionsQuery,
     updateFavorite,
     isUpdatingFavorite,
@@ -40,8 +47,8 @@ export default function TagPageClient({ params }: Props) {
 
   // Simple check for favorite status
   const isFavorite = React.useMemo(() => {
-    return tagData?.some((tag: any) => 
-      tag.tag === decodedTag && tag.isFavorite
+    return tagData?.some(
+      (tag: any) => tag.tag === decodedTag && tag.isFavorite
     );
   }, [tagData, decodedTag]);
 
@@ -62,12 +69,16 @@ export default function TagPageClient({ params }: Props) {
   };
 
   const { marketQuery } = usePolymarketData();
-  const { data: marketData = [], isLoading: isLoadingStats, isError: isMarketDataError } = marketQuery;
+  const {
+    data: marketData = [],
+    isLoading: isLoadingStats,
+    isError: isMarketDataError
+  } = marketQuery;
 
-  const { 
+  const {
     data: positionsData = [],
     isLoading: isLoadingPositions,
-    isError: isPositionsError 
+    isError: isPositionsError
   } = tagPositionsQuery(decodedTag);
 
   const positions = positionsData || [];
@@ -85,7 +96,8 @@ export default function TagPageClient({ params }: Props) {
   const handlePositionsSortingChange: OnChangeFn<SortingState> = (updater) => {
     setSortingStates((prev) => ({
       ...prev,
-      positions: typeof updater === 'function' ? updater(prev.positions) : updater
+      positions:
+        typeof updater === 'function' ? updater(prev.positions) : updater
     }));
   };
 
@@ -100,7 +112,7 @@ export default function TagPageClient({ params }: Props) {
                   <h2 className="text-4xl font-display text-white mb-2">
                     {decodedTag}
                   </h2>
-                  <button 
+                  <button
                     onClick={handleFavoriteClick}
                     disabled={isUpdatingFavorite}
                     className="p-1 hover:bg-white/10 rounded-full"
@@ -108,14 +120,16 @@ export default function TagPageClient({ params }: Props) {
                     {isUpdatingFavorite ? (
                       <Loader2 className="h-6 w-6 animate-spin text-white" />
                     ) : isFavorite ? (
-                      <StarIcon className="h-6 w-6 text-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]" />
+                      <StarIcon className="h-6 w-6 text-yellow-500 fill-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]" />
                     ) : (
                       <StarIcon className="h-6 w-6 text-white" />
                     )}
                   </button>
                 </div>
                 {showError ? (
-                  <div className="text-red-500">Error loading data. Please try again later.</div>
+                  <div className="text-red-500">
+                    Error loading data. Please try again later.
+                  </div>
                 ) : (
                   <TagStats
                     marketStats={marketData}
@@ -134,7 +148,9 @@ export default function TagPageClient({ params }: Props) {
         <div className="max-w-7xl mx-auto py-0 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0">
             {showError ? (
-              <div className="text-red-500">Error loading data. Please try again later.</div>
+              <div className="text-red-500">
+                Error loading data. Please try again later.
+              </div>
             ) : (
               <>
                 <TagMarkets

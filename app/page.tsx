@@ -96,7 +96,7 @@ export default function IndexPage() {
 
           <div className="max-w-xl mx-auto px-4 flex flex-col items-center relative z-10">
             <div className="mb-10 w-full max-w-md">
-              <div className="bg-white/10 backdrop-blur-md p-2 rounded-2xl shadow-lg border border-white/20">
+              <div className="bg-white/10 backdrop-blur-md p-1 md:p-2 rounded-2xl shadow-lg border border-white/20">
                 <Search />
                 <span className="sr-only">
                   Search all 1 million plus Traders and Markets, both past and
@@ -125,12 +125,12 @@ export default function IndexPage() {
 
         {/* Citations Section - Moved directly into page.tsx */}
         <div className="container py-8 bg-white">
-          <div className="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-16">
-            <div className="flex items-center gap-4">
+          <div className="flex flex-col items-center justify-center gap-6 md:gap-16 md:flex-row">
+            <div className="flex items-center gap-2 md:gap-4 whitespace-nowrap w-full md:w-auto justify-center md:justify-start py-1">
               <span className="md:text-sm text-xs text-muted-foreground">
                 Cited by:
               </span>
-              <div className="flex items-center gap-6">
+              <div className="flex items-center gap-4 md:gap-6">
                 <a
                   href="https://www.wsj.com/finance/trump-odds-polymarket-election-betting-whale-3d94bed3"
                   target="_blank"
@@ -169,58 +169,55 @@ export default function IndexPage() {
 
             <div className="h-4 w-px bg-border/5 hidden md:block" />
 
-            <div className="flex flex-row items-center justify-center gap-6 w-full md:w-auto">
-              <div className="flex items-center gap-4">
-                <span className="md:text-sm text-xs text-muted-foreground">
-                  Powered by:
+            <div className="flex items-center gap-2 md:gap-4 whitespace-nowrap w-full md:w-auto justify-center md:justify-start py-1">
+              <span className="md:text-sm text-xs text-muted-foreground">
+                Powered by:
+              </span>
+              <a
+                href="https://goldsky.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="relative group flex items-center gap-2"
+              >
+                <img
+                  src="https://goldsky.com/images/favicon.svg"
+                  className="md:h-5 h-4 w-auto"
+                  alt="Goldsky"
+                />
+                <p className="font-mono md:text-xl text-sm font-bold uppercase text-black">
+                  Goldsky
+                </p>
+                <span className="sr-only">
+                  Polymarket Analytics is powered by Goldsky's data
+                  infrastructure, enabling us to update our data every 5 minutes
                 </span>
-                <a
-                  href="https://goldsky.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="relative group flex items-center gap-2"
-                >
-                  <img
-                    src="https://goldsky.com/images/favicon.svg"
-                    className="md:h-5 h-4 w-auto"
-                    alt="Goldsky"
-                  />
-                  <p className="font-mono md:text-xl text-sm font-bold uppercase text-black">
-                    Goldsky
-                  </p>
-                  <span className="sr-only">
-                    Polymarket Analytics is powered by Goldsky's data
-                    infrastructure, enabling us to update our data every 5
-                    minutes
-                  </span>
-                </a>
-              </div>
+              </a>
+            </div>
 
-              <div className="h-4 w-px bg-border/5 hidden md:block" />
+            <div className="h-4 w-px bg-border/5 hidden md:block" />
 
-              <div className="flex items-center gap-4">
-                <span className="md:text-sm text-xs text-muted-foreground">
-                  Supported by:
+            <div className="flex items-center gap-2 md:gap-4 whitespace-nowrap w-full md:w-auto justify-center md:justify-start py-1">
+              <span className="md:text-sm text-xs text-muted-foreground">
+                Supported by:
+              </span>
+              <a
+                href="https://polymarket.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="relative group flex items-center gap-2"
+              >
+                <div className="absolute inset-0 bg-primary/10 blur-lg opacity-0 group-hover:opacity-100 transition-opacity" />
+                <img
+                  src="poly.png"
+                  className="md:h-8 h-6 w-auto"
+                  alt="polymarket"
+                />
+                <span className="sr-only">
+                  Polymarket Analytics is supported by Polymarket, allowing you
+                  to favorite markets, traders, tags, and creators for a
+                  personalized experience
                 </span>
-                <a
-                  href="https://polymarket.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="relative group flex items-center gap-2"
-                >
-                  <div className="absolute inset-0 bg-primary/10 blur-lg opacity-0 group-hover:opacity-100 transition-opacity" />
-                  <img
-                    src="poly.png"
-                    className="md:h-8 h-6 w-auto"
-                    alt="polymarket"
-                  />
-                  <span className="sr-only">
-                    Polymarket Analytics is supported by Polymarket, allowing
-                    you to favorite markets, traders, tags, and creators for a
-                    personalized experience
-                  </span>
-                </a>
-              </div>
+              </a>
             </div>
           </div>
         </div>

@@ -51,7 +51,7 @@ export const CreatorColumns: ColumnDef<CreatorData>[] = [
             {isUpdatingFavorite ? (
               <Loader2 className="h-5 w-5 animate-spin" />
             ) : isFavorite ? (
-              <StarIcon className="h-5 w-5 text-yellow-400" />
+              <StarIcon className="h-5 w-5 text-yellow-400 fill-yellow-400" />
             ) : (
               <StarIcon className="h-5 w-5 text-gray-300" />
             )}

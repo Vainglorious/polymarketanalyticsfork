@@ -89,9 +89,9 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
   const isPaginationDisabled = dataLength <= 10;
 
   return (
-    <div className="rounded-xl overflow-hidden w-full max-w-[95vw] mx-auto">
+    <div className="rounded-xl overflow-hidden w-full max-w-[95vw] mx-auto border-2 border-gray-200 shadow-sm">
       <Table className="border-b-2 border-card-foreground/8 w-full">
-        <TableHeader className="bg-primary/5">
+        <TableHeader className="bg-gray-100">
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow
               key={headerGroup.id}
@@ -102,9 +102,9 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
                   <TableHead
                     key={header.id}
                     className={cn(
-                      'font-bold h-8 px-6 text-left',
+                      'font-bold h-8 px-2 text-left',
                       header.id !== 'favorite'
-                        ? 'hover:bg-primary/20 transition-colors rounded-lg'
+                        ? 'hover:bg-primary/20 transition-colors'
                         : ''
                     )}
                   >
@@ -154,7 +154,7 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
                 {row.getVisibleCells().map((cell) => (
                   <TableCell
                     key={cell.id}
-                    className="text-foreground/80 dark:text-foreground/90 group-hover:text-foreground transition-colors h-8 px-6"
+                    className="text-foreground/80 dark:text-foreground/90 group-hover:text-foreground transition-colors h-8 px-2"
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </TableCell>

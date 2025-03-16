@@ -12,22 +12,38 @@ import { MarketStats } from '@/utils/types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { usePrivy } from '@privy-io/react-auth';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select';
 
 interface MarketViewToastProps {
-  state: "initial" | "naming" | "loading" | "success";
+  state: 'initial' | 'naming' | 'loading' | 'success';
   onSave?: (viewName: string) => void;
   onCancel?: () => void;
 }
 
-function MarketViewToast({ state = "initial", onSave, onCancel }: MarketViewToastProps) {
-  const [viewName, setViewName] = React.useState("");
+function MarketViewToast({
+  state = 'initial',
+  onSave,
+  onCancel
+}: MarketViewToastProps) {
+  const [viewName, setViewName] = React.useState('');
   const inputRef = React.useRef<HTMLInputElement>(null);
 
   React.useEffect(() => {
-    if (state === "naming" && inputRef.current) {
+    if (state === 'naming' && inputRef.current) {
       inputRef.current.focus();
     }
   }, [state]);
@@ -39,9 +55,9 @@ function MarketViewToast({ state = "initial", onSave, onCancel }: MarketViewToas
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter") {
+    if (e.key === 'Enter') {
       handleSave();
-    } else if (e.key === "Escape") {
+    } else if (e.key === 'Escape') {
       if (onCancel) onCancel();
     }
   };
@@ -50,7 +66,7 @@ function MarketViewToast({ state = "initial", onSave, onCancel }: MarketViewToas
     <motion.div
       className="h-10 bg-[#1652f0] rounded-[99px] shadow-sm flex items-center justify-center px-3 min-w-[160px]"
       initial={false}
-      animate={{ width: state === "naming" ? "310px" : "160px" }}
+      animate={{ width: state === 'naming' ? '310px' : '160px' }}
       transition={{ duration: 0.2 }}
     >
       <AnimatePresence mode="wait">
@@ -62,7 +78,7 @@ function MarketViewToast({ state = "initial", onSave, onCancel }: MarketViewToas
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
         >
-          {state === "loading" && (
+          {state === 'loading' && (
             <>
               <div className="animate-spin w-4 h-4">
                 <Loader2 className="w-4 h-4 text-white" />
@@ -70,19 +86,19 @@ function MarketViewToast({ state = "initial", onSave, onCancel }: MarketViewToas
               <div className="text-white text-sm">Saving...</div>
             </>
           )}
-          {state === "success" && (
+          {state === 'success' && (
             <>
               <Check className="w-4 h-4 text-white" />
               <div className="text-white text-sm">Saved</div>
             </>
           )}
-          {state === "initial" && (
+          {state === 'initial' && (
             <>
               <Save className="w-4 h-4 text-white" />
               <div className="text-white text-sm">Save View</div>
             </>
           )}
-          {state === "naming" && (
+          {state === 'naming' && (
             <>
               <input
                 ref={inputRef}
@@ -98,9 +114,12 @@ function MarketViewToast({ state = "initial", onSave, onCancel }: MarketViewToas
         </motion.div>
       </AnimatePresence>
 
-      {state === "naming" && (
+      {state === 'naming' && (
         <div className="flex items-center gap-2 ml-2">
-          <button onClick={onCancel} className="p-1 rounded-full hover:bg-white/10 transition-colors">
+          <button
+            onClick={onCancel}
+            className="p-1 rounded-full hover:bg-white/10 transition-colors"
+          >
             <X className="w-4 h-4 text-white" />
           </button>
           <button
@@ -119,8 +138,8 @@ function MarketViewToast({ state = "initial", onSave, onCancel }: MarketViewToas
 export function Dashboard() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { marketQuery, saveMarketView, savedViewsQuery} = usePolymarketData();
-  const {data:initialMarketData =[], isLoading = true}= marketQuery;
+  const { marketQuery, saveMarketView, savedViewsQuery } = usePolymarketData();
+  const { data: initialMarketData = [], isLoading = true } = marketQuery;
   const savedViews = savedViewsQuery.data || [];
   const { authenticated, login } = usePrivy();
   const [showDialog, setShowDialog] = React.useState(false);
@@ -135,13 +154,15 @@ export function Dashboard() {
   const [selectedCategories, setSelectedCategories] = useState<string[]>(
     searchParams.get('categories')?.split(',').filter(Boolean) || []
   );
-  const [toastState, setToastState] = useState<"initial" | "naming" | "loading" | "success">("initial");
+  const [toastState, setToastState] = useState<
+    'initial' | 'naming' | 'loading' | 'success'
+  >('initial');
   const [pageSize, setPageSize] = useState(10);
 
   useEffect(() => {
     const viewId = searchParams.get('view');
     if (viewId && savedViews) {
-      const view = savedViews.find(v => v.id.toString() === viewId);
+      const view = savedViews.find((v) => v.id.toString() === viewId);
       if (view) {
         setSorting(view.filters.sorting);
         setSearchQuery(view.filters.searchQuery);
@@ -190,142 +211,145 @@ export function Dashboard() {
     };
 
     try {
-      setToastState("loading");
+      setToastState('loading');
       await saveMarketView({ name, filters: currentFilters });
-      setToastState("success");
-      setTimeout(() => setToastState("initial"), 2000);
+      setToastState('success');
+      setTimeout(() => setToastState('initial'), 2000);
     } catch (error) {
       console.error('Failed to save view:', error);
-      setToastState("initial");
+      setToastState('initial');
     }
   };
 
   return (
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
-        <div>
-          <div className="mb-6">
-            <div className="flex items-center gap-4">
-              <div className="flex-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div>
-                  <input
-                    type="search"
-                    placeholder="Search markets..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none text-gray-900 text-sm transition-colors"
-                  />
-                </div>
-                <div>
-                  <StatusFilter
-                    selectedStatuses={selectedStatuses}
-                    onSelect={setSelectedStatuses}
-                    className="w-full"
-                  />
-                </div>
-                <div>
-                  <CategoryFilter
-                    categories={allCategories}
-                    selectedCategories={selectedCategories}
-                    onSelect={setSelectedCategories}
-                    className="w-full"
-                  />
-                </div>
-              </div>
-              <div className="flex items-center gap-4">
-                {authenticated && (
-                  <Select
-                    value={searchParams.get('view') || "all"}
-                    onValueChange={(value) => {
-                      if (value === "all") {
-                        const params = new URLSearchParams();
-                        params.delete('view');
-                        params.delete('q');
-                        params.delete('statusFilter');
-                        params.delete('categories');
-                        params.delete('sort');
+      <div>
+        <div className="mb-6">
+          <div className="flex-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <input
+                type="search"
+                placeholder="Search markets..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none text-gray-900 text-sm transition-colors"
+              />
+            </div>
+            <div>
+              <StatusFilter
+                selectedStatuses={selectedStatuses}
+                onSelect={setSelectedStatuses}
+                className="w-full"
+              />
+            </div>
+            <div>
+              <CategoryFilter
+                categories={allCategories}
+                selectedCategories={selectedCategories}
+                onSelect={setSelectedCategories}
+                className="w-full"
+              />
+            </div>
+            {authenticated && (
+              <div>
+                <Select
+                  value={searchParams.get('view') || 'all'}
+                  onValueChange={(value) => {
+                    if (value === 'all') {
+                      const params = new URLSearchParams();
+                      params.delete('view');
+                      params.delete('q');
+                      params.delete('statusFilter');
+                      params.delete('categories');
+                      params.delete('sort');
+                      router.push(`/markets?${params.toString()}`);
+
+                      setSorting([{ id: 'volume', desc: true }]);
+                      setSearchQuery('');
+                      setSelectedStatuses([]);
+                      setSelectedCategories([]);
+                      setPageSize(10);
+                    } else {
+                      const view = savedViews?.find(
+                        (v) => v.id.toString() === value
+                      );
+                      if (view) {
+                        const params = new URLSearchParams({
+                          view: view.id.toString(),
+                          q: view.filters.searchQuery || '',
+                          statusFilter: view.filters.selectedStatuses.join(','),
+                          categories: view.filters.selectedCategories.join(','),
+                          sort: JSON.stringify(view.filters.sorting)
+                        });
                         router.push(`/markets?${params.toString()}`);
-                        
-                        setSorting([{ id: 'volume', desc: true }]);
-                        setSearchQuery('');
-                        setSelectedStatuses([]);
-                        setSelectedCategories([]);
-                        setPageSize(10);
-                      } else {
-                        const view = savedViews?.find(v => v.id.toString() === value);
-                        if (view) {
-                          const params = new URLSearchParams({
-                            view: view.id.toString(),
-                            q: view.filters.searchQuery || '',
-                            statusFilter: view.filters.selectedStatuses.join(','),
-                            categories: view.filters.selectedCategories.join(','),
-                            sort: JSON.stringify(view.filters.sorting)
-                          });
-                          router.push(`/markets?${params.toString()}`);
-                        }
                       }
-                    }}
-                  >
-                    <SelectTrigger className="w-[200px]">
-                      <SelectValue placeholder="Select a view" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Markets</SelectItem>
-                      {savedViews?.map((view) => (
-                        <SelectItem key={view.id} value={view.id.toString()}>
-                          {view.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-                <div
-                  onClick={toastState === "initial" ? () => setToastState("naming") : undefined}
-                  className={toastState === "initial" ? "cursor-pointer" : ""}
+                    }
+                  }}
                 >
-                  <MarketViewToast
-                    state={toastState}
-                    onSave={handleSaveView}
-                    onCancel={() => setToastState("initial")}
-                  />
-                </div>
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select a view" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Markets</SelectItem>
+                    {savedViews?.map((view) => (
+                      <SelectItem key={view.id} value={view.id.toString()}>
+                        {view.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
+            )}
+            <div
+              className={toastState === 'initial' ? 'cursor-pointer' : ''}
+              onClick={
+                toastState === 'initial'
+                  ? () => setToastState('naming')
+                  : undefined
+              }
+            >
+              <MarketViewToast
+                state={toastState}
+                onSave={handleSaveView}
+                onCancel={() => setToastState('initial')}
+              />
             </div>
           </div>
-
-          <Dialog open={showDialog} onOpenChange={setShowDialog}>
-            <DialogContent className="sm:max-w-[425px] rounded-xl border-2 border-card-foreground/8">
-              <DialogHeader>
-                <DialogTitle>Wanna save this View?</DialogTitle>
-                <DialogDescription>
-                  Just sign up in a few easy steps!
-                </DialogDescription>
-              </DialogHeader>
-              <div className="mt-4">
-                <Button
-                  onClick={() => {
-                    setShowDialog(false);
-                    login();
-                  }}
-                  className="w-full border-border text-card rounded-xl bg-primary hover:bg-primary/90"
-                >
-                  Create an account
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
-          <div>
-            <DataTable
-              columns={DashboardColumns()}
-              data={filteredMarketStats}
-              sorting={sorting}
-              onSortingChange={setSorting}
-              pageSize={pageSize}
-              isLoading={isLoading}
-              onPageSizeChange={setPageSize}
-            />
-          </div>
-
         </div>
+
+        <Dialog open={showDialog} onOpenChange={setShowDialog}>
+          <DialogContent className="sm:max-w-[425px] rounded-xl border-2 border-card-foreground/8">
+            <DialogHeader>
+              <DialogTitle>Wanna save this View?</DialogTitle>
+              <DialogDescription>
+                Just sign up in a few easy steps!
+              </DialogDescription>
+            </DialogHeader>
+            <div className="mt-4">
+              <Button
+                onClick={() => {
+                  setShowDialog(false);
+                  login();
+                }}
+                className="w-full border-border text-card rounded-xl bg-primary hover:bg-primary/90"
+              >
+                Create an account
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+        <div>
+          <DataTable
+            columns={DashboardColumns()}
+            data={filteredMarketStats}
+            sorting={sorting}
+            onSortingChange={setSorting}
+            pageSize={pageSize}
+            isLoading={isLoading}
+            onPageSizeChange={setPageSize}
+          />
+        </div>
+      </div>
     </section>
   );
 }

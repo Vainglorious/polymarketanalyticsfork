@@ -39,7 +39,7 @@ export function Search() {
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Search markets, traders, tags, and creators"
-            className="w-full pl-4 pr-10 py-3 text-sm bg-white/90 border border-white/30 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-gray-900 placeholder-gray-500 shadow-inner backdrop-blur-sm"
+            className="w-full pl-4 pr-10 py-3 text-sm bg-white/90 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-300 focus:border-transparent text-gray-900 placeholder-gray-500 shadow-inner backdrop-blur-sm"
             aria-label="Search markets, traders, tags, and creators"
           />
           <button
@@ -53,7 +53,7 @@ export function Search() {
             aria-label="Submit search"
           >
             <SearchIcon
-              className={`h-5 w-5 ${query.trim().length < 2 ? 'text-gray-400' : 'text-green-600'}`}
+              className={`h-5 w-5 ${query.trim().length < 2 ? 'text-gray-500' : 'text-green-300'}`}
             />
           </button>
         </div>
