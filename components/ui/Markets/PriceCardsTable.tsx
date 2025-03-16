@@ -271,9 +271,9 @@ export function PriceCardsTable({
       }
     );
 
-    // Apply showAllMarkets filter if needed
-    return showAllMarkets ? rows : rows.slice(0, 10);
-  }, [localPrices, showAllMarkets]);
+    // Return all rows without slicing
+    return rows;
+  }, [localPrices]);
 
   // Define columns for the DataTable
   const columns = React.useMemo<ColumnDef<any>[]>(() => {
