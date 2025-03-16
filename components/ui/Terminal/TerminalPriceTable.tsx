@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { usePolymarketData } from '@/context/DataContext';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { SortingState } from '@tanstack/react-table';
@@ -51,6 +51,26 @@ export function TerminalPriceTable() {
 
   // Add sidebar state
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+
+  // Set default sidebar state based on screen size
+  useEffect(() => {
+    const handleResize = () => {
+      // Check if we're on mobile (less than 768px width)
+      const isMobile = window.innerWidth < 768;
+      setIsSidebarOpen(!isMobile);
+    };
+
+    // Set initial state
+    handleResize();
+
+    // Add event listener for window resize
+    window.addEventListener('resize', handleResize);
+
+    // Clean up event listener on component unmount
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
 
   // Track which prices are being favorited to show loading state
   const [favoritingPriceIds, setFavoritingPriceIds] = useState<Set<string>>(
@@ -888,7 +908,7 @@ export function TerminalPriceTable() {
           <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
             <div className="flex flex-col space-y-6">
               {/* Header */}
-              <div>
+              <div className={isSidebarOpen ? '' : 'ml-8'}>
                 <h1 className="text-3xl font-bold text-gray-900">
                   The Terminal
                 </h1>

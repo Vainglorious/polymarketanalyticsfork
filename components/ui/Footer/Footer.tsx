@@ -18,8 +18,8 @@ export default function Footer() {
         >
           <div className="flex items-center text-sm">
             <span>
-              Copyright &copy; {new Date().getFullYear()} Polymarket Analytics.
-              All rights reserved.
+              &copy; {new Date().getFullYear()} Polymarket Analytics. All rights
+              reserved.
             </span>
           </div>
           <div className="flex items-center">

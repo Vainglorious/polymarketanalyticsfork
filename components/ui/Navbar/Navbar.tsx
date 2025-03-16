@@ -70,7 +70,7 @@ export default function Navbar() {
           )}
           <Button
             onClick={authenticated ? logout : login}
-            className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl transition-all duration-200 relative group overflow-hidden"
+            className="hidden md:flex bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl transition-all duration-200 relative group overflow-hidden"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-primary/80 to-primary opacity-0 group-hover:opacity-100 transition-opacity" />
             <span className="relative flex items-center gap-1">
@@ -88,13 +88,13 @@ export default function Navbar() {
             </span>
           </Button>
           <div className="flex items-center md:hidden">
-            <Button
+            <div
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 bg-background text-muted-foreground hover:text-primary transition-colors"
+              className="p-2 cursor-pointer text-muted-foreground hover:text-primary transition-colors"
             >
               <MenuIcon className="h-6 w-6" />
               <span className="sr-only">Open main menu</span>
-            </Button>
+            </div>
           </div>
         </div>
       </div>
@@ -128,6 +128,30 @@ export default function Navbar() {
                 )}
               </Link>
             ))}
+            <div className="px-4 py-2">
+              <Button
+                onClick={() => {
+                  authenticated ? logout() : login();
+                  setMobileMenuOpen(false);
+                }}
+                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl transition-all duration-200 relative group overflow-hidden"
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-primary/80 to-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+                <span className="relative flex items-center justify-center gap-1">
+                  {authenticated ? (
+                    <>
+                      <LogOut className="h-4 w-4" />
+                      <span>Logout</span>
+                    </>
+                  ) : (
+                    <>
+                      <LogIn className="h-4 w-4" />
+                      <span>Login</span>
+                    </>
+                  )}
+                </span>
+              </Button>
+            </div>
           </div>
         </div>
       )}

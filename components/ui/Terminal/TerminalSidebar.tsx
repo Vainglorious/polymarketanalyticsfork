@@ -1,7 +1,13 @@
 'use client';
 
 import React from 'react';
-import { ChevronLeft, ChevronRight, Search, Calendar } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Search,
+  Calendar,
+  Filter
+} from 'lucide-react';
 import EventFilter from '../Filters/EventFilter';
 import MarketFilter from '../Filters/MarketFilter';
 import OutcomeFilter from '../Filters/OutcomeFilter';
@@ -126,238 +132,245 @@ export function TerminalSidebar({
   }, [uniqueOutcomes, selectedEvents, selectedMarkets, selectedStatus]);
 
   return (
-    <div
-      className={`fixed left-0 top-16 h-[calc(100vh-4rem)] bg-white border-r border-gray-200 transition-all duration-300 ease-in-out z-20 ${
-        isOpen ? 'w-96' : 'w-0'
-      }`}
-    >
-      {/* Toggle button */}
+    <>
+      {/* Floating toggle button that's always visible */}
       <button
         onClick={onToggle}
-        className="absolute -right-7 bg-white p-1 rounded-r-lg border border-l-0 border-gray-200 hover:bg-gray-50 transition-colors"
+        className="fixed top-20 left-2 z-40 bg-white p-2 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors shadow-md"
         aria-label={isOpen ? 'Close filters' : 'Open filters'}
       >
-        {isOpen ? (
-          <ChevronLeft className="h-5 w-5 text-gray-600" />
-        ) : (
-          <ChevronRight className="h-5 w-5 text-gray-600" />
-        )}
+        <Filter className="h-5 w-5 text-gray-600" />
       </button>
 
-      {/* Sidebar content */}
       <div
-        className={`h-full overflow-y-auto ${isOpen ? 'opacity-100' : 'opacity-0'}`}
+        className={`fixed left-0 top-16 h-[calc(100vh-4rem)] bg-white border-r border-gray-200 transition-all duration-300 ease-in-out z-20 ${
+          isOpen ? 'w-96' : 'w-0'
+        }`}
       >
-        <div className="p-4 space-y-6">
-          {/* Search input */}
-          <div className="relative">
-            <input
-              type="search"
-              placeholder="Search events, markets, or outcomes..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none text-gray-900 text-sm transition-colors"
-            />
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
-          </div>
+        {/* Sidebar content */}
+        <div
+          className={`h-full overflow-y-auto ${isOpen ? 'opacity-100' : 'opacity-0'}`}
+        >
+          <div className="p-4 space-y-6">
+            {/* Sidebar Title */}
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-lg font-semibold text-gray-900 ml-10 mt-1.5">
+                Filters
+              </h2>
+            </div>
 
-          <div className="space-y-4">
-            <div>
-              <h3 className="text-sm font-medium text-gray-900 mb-3">Events</h3>
-              <EventFilter
-                events={uniqueEvents}
-                selectedEvents={selectedEvents}
-                onSelect={setSelectedEvents}
-                className="w-full"
+            {/* Search input */}
+            <div className="relative">
+              <input
+                type="search"
+                placeholder="Search events, markets, or outcomes..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none text-gray-900 text-sm transition-colors"
               />
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
             </div>
-            <div>
-              <h3 className="text-sm font-medium text-gray-900 mb-3">
-                Markets
-              </h3>
-              <MarketFilter
-                markets={uniqueMarkets}
-                selectedMarkets={selectedMarkets}
-                onSelect={setSelectedMarkets}
-                className="w-full"
-              />
-            </div>
-            <div>
-              <h3 className="text-sm font-medium text-gray-900 mb-3">
-                Outcomes
-              </h3>
-              <OutcomeFilter
-                outcomes={uniqueOutcomes}
-                selectedOutcomes={selectedOutcomes}
-                onSelect={setSelectedOutcomes}
-                className="w-full"
-              />
-            </div>
-            <div>
-              <h3 className="text-sm font-medium text-gray-900 mb-3">Tags</h3>
-              <TagFilter
-                tags={uniqueTags}
-                selectedTags={selectedTags}
-                onSelect={setSelectedTags}
-                className="w-full"
-              />
-            </div>
-          </div>
 
-          {/* Status Filter */}
-          <div>
-            <h3 className="text-sm font-medium text-gray-900 mb-3">Status</h3>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setSelectedStatus('all')}
-                className={`px-3 py-1.5 text-xs rounded-full ${
-                  selectedStatus === 'all'
-                    ? 'bg-gray-900 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                All
-              </button>
-              <button
-                onClick={() => setSelectedStatus('active')}
-                className={`px-3 py-1.5 text-xs rounded-full ${
-                  selectedStatus === 'active'
-                    ? 'bg-green-600 text-white'
-                    : 'bg-green-50 text-green-700 hover:bg-green-100'
-                }`}
-              >
-                Active
-              </button>
-              <button
-                onClick={() => setSelectedStatus('inactive')}
-                className={`px-3 py-1.5 text-xs rounded-full ${
-                  selectedStatus === 'inactive'
-                    ? 'bg-gray-600 text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                Inactive
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <PriceRangeFilter
-              minPrice={priceRangeExtents.min}
-              maxPrice={priceRangeExtents.max}
-              currentRange={priceRange}
-              onRangeChange={setPriceRange}
-              className="w-full"
-            />
-          </div>
-
-          <div>
-            <ChangeRangeFilter
-              minChange={changeRangeExtents.min}
-              maxChange={changeRangeExtents.max}
-              currentRange={changeRange}
-              onRangeChange={setChangeRange}
-              className="w-full"
-            />
-          </div>
-
-          {/* Start Date Filter */}
-          <div>
-            <div className="flex justify-between items-center mb-3">
-              <h3 className="text-sm font-medium text-gray-900">
-                Start Date Range
-              </h3>
-              <button
-                onClick={() => setStartDateRange([null, null])}
-                className="text-xs text-gray-500 hover:text-gray-700 px-2 py-1 rounded-md hover:bg-gray-100"
-              >
-                Clear
-              </button>
-            </div>
-            <div className="flex gap-2">
-              <div className="relative flex-1">
-                <input
-                  type="date"
-                  value={startDateRange[0]?.toISOString().split('T')[0] || ''}
-                  onChange={(e) => {
-                    const newDate = e.target.value
-                      ? new Date(e.target.value)
-                      : null;
-                    setStartDateRange([newDate, startDateRange[1]]);
-                  }}
-                  className="w-full pl-10 pr-2 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none text-xs text-gray-900"
-                  placeholder="From"
+            <div className="space-y-4">
+              <div>
+                <h3 className="text-sm font-medium text-gray-900 mb-3">
+                  Events
+                </h3>
+                <EventFilter
+                  events={uniqueEvents}
+                  selectedEvents={selectedEvents}
+                  onSelect={setSelectedEvents}
+                  className="w-full"
                 />
-                <Calendar className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
               </div>
-              <div className="relative flex-1">
-                <input
-                  type="date"
-                  value={startDateRange[1]?.toISOString().split('T')[0] || ''}
-                  onChange={(e) => {
-                    const newDate = e.target.value
-                      ? new Date(e.target.value)
-                      : null;
-                    setStartDateRange([startDateRange[0], newDate]);
-                  }}
-                  min={startDateRange[0]?.toISOString().split('T')[0]}
-                  className="w-full pl-10 pr-2 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none text-xs text-gray-900"
-                  placeholder="To"
+              <div>
+                <h3 className="text-sm font-medium text-gray-900 mb-3">
+                  Markets
+                </h3>
+                <MarketFilter
+                  markets={uniqueMarkets}
+                  selectedMarkets={selectedMarkets}
+                  onSelect={setSelectedMarkets}
+                  className="w-full"
                 />
-                <Calendar className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+              </div>
+              <div>
+                <h3 className="text-sm font-medium text-gray-900 mb-3">
+                  Outcomes
+                </h3>
+                <OutcomeFilter
+                  outcomes={uniqueOutcomes}
+                  selectedOutcomes={selectedOutcomes}
+                  onSelect={setSelectedOutcomes}
+                  className="w-full"
+                />
+              </div>
+              <div>
+                <h3 className="text-sm font-medium text-gray-900 mb-3">Tags</h3>
+                <TagFilter
+                  tags={uniqueTags}
+                  selectedTags={selectedTags}
+                  onSelect={setSelectedTags}
+                  className="w-full"
+                />
               </div>
             </div>
-          </div>
 
-          {/* End Date Filter */}
-          <div>
-            <div className="flex justify-between items-center mb-3">
-              <h3 className="text-sm font-medium text-gray-900">
-                End Date Range
-              </h3>
-              <button
-                onClick={() => setEndDateRange([null, null])}
-                className="text-xs text-gray-500 hover:text-gray-700 px-2 py-1 rounded-md hover:bg-gray-100"
-              >
-                Clear
-              </button>
-            </div>
-            <div className="flex gap-2">
-              <div className="relative flex-1">
-                <input
-                  type="date"
-                  value={endDateRange[0]?.toISOString().split('T')[0] || ''}
-                  onChange={(e) => {
-                    const newDate = e.target.value
-                      ? new Date(e.target.value)
-                      : null;
-                    setEndDateRange([newDate, endDateRange[1]]);
-                  }}
-                  className="w-full pl-10 pr-2 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none text-xs text-gray-900"
-                  placeholder="From"
-                />
-                <Calendar className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+            {/* Status Filter */}
+            <div>
+              <h3 className="text-sm font-medium text-gray-900 mb-3">Status</h3>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setSelectedStatus('all')}
+                  className={`px-3 py-1.5 text-xs rounded-full ${
+                    selectedStatus === 'all'
+                      ? 'bg-gray-900 text-white'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                >
+                  All
+                </button>
+                <button
+                  onClick={() => setSelectedStatus('active')}
+                  className={`px-3 py-1.5 text-xs rounded-full ${
+                    selectedStatus === 'active'
+                      ? 'bg-green-600 text-white'
+                      : 'bg-green-50 text-green-700 hover:bg-green-100'
+                  }`}
+                >
+                  Active
+                </button>
+                <button
+                  onClick={() => setSelectedStatus('inactive')}
+                  className={`px-3 py-1.5 text-xs rounded-full ${
+                    selectedStatus === 'inactive'
+                      ? 'bg-gray-600 text-white'
+                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  }`}
+                >
+                  Inactive
+                </button>
               </div>
-              <div className="relative flex-1">
-                <input
-                  type="date"
-                  value={endDateRange[1]?.toISOString().split('T')[0] || ''}
-                  onChange={(e) => {
-                    const newDate = e.target.value
-                      ? new Date(e.target.value)
-                      : null;
-                    setEndDateRange([endDateRange[0], newDate]);
-                  }}
-                  min={endDateRange[0]?.toISOString().split('T')[0]}
-                  className="w-full pl-10 pr-2 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none text-xs text-gray-900"
-                  placeholder="To"
-                />
-                <Calendar className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+            </div>
+
+            <div>
+              <PriceRangeFilter
+                minPrice={priceRangeExtents.min}
+                maxPrice={priceRangeExtents.max}
+                currentRange={priceRange}
+                onRangeChange={setPriceRange}
+                className="w-full"
+              />
+            </div>
+
+            <div>
+              <ChangeRangeFilter
+                minChange={changeRangeExtents.min}
+                maxChange={changeRangeExtents.max}
+                currentRange={changeRange}
+                onRangeChange={setChangeRange}
+                className="w-full"
+              />
+            </div>
+
+            {/* Start Date Filter */}
+            <div>
+              <div className="flex justify-between items-center mb-3">
+                <h3 className="text-sm font-medium text-gray-900">
+                  Start Date Range
+                </h3>
+                <button
+                  onClick={() => setStartDateRange([null, null])}
+                  className="text-xs text-gray-500 hover:text-gray-700 px-2 py-1 rounded-md hover:bg-gray-100"
+                >
+                  Clear
+                </button>
+              </div>
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <input
+                    type="date"
+                    value={startDateRange[0]?.toISOString().split('T')[0] || ''}
+                    onChange={(e) => {
+                      const newDate = e.target.value
+                        ? new Date(e.target.value)
+                        : null;
+                      setStartDateRange([newDate, startDateRange[1]]);
+                    }}
+                    className="w-full pl-10 pr-2 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none text-xs text-gray-900"
+                    placeholder="From"
+                  />
+                  <Calendar className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+                </div>
+                <div className="relative flex-1">
+                  <input
+                    type="date"
+                    value={startDateRange[1]?.toISOString().split('T')[0] || ''}
+                    onChange={(e) => {
+                      const newDate = e.target.value
+                        ? new Date(e.target.value)
+                        : null;
+                      setStartDateRange([startDateRange[0], newDate]);
+                    }}
+                    min={startDateRange[0]?.toISOString().split('T')[0]}
+                    className="w-full pl-10 pr-2 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none text-xs text-gray-900"
+                    placeholder="To"
+                  />
+                  <Calendar className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+                </div>
+              </div>
+            </div>
+
+            {/* End Date Filter */}
+            <div>
+              <div className="flex justify-between items-center mb-3">
+                <h3 className="text-sm font-medium text-gray-900">
+                  End Date Range
+                </h3>
+                <button
+                  onClick={() => setEndDateRange([null, null])}
+                  className="text-xs text-gray-500 hover:text-gray-700 px-2 py-1 rounded-md hover:bg-gray-100"
+                >
+                  Clear
+                </button>
+              </div>
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <input
+                    type="date"
+                    value={endDateRange[0]?.toISOString().split('T')[0] || ''}
+                    onChange={(e) => {
+                      const newDate = e.target.value
+                        ? new Date(e.target.value)
+                        : null;
+                      setEndDateRange([newDate, endDateRange[1]]);
+                    }}
+                    className="w-full pl-10 pr-2 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none text-xs text-gray-900"
+                    placeholder="From"
+                  />
+                  <Calendar className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+                </div>
+                <div className="relative flex-1">
+                  <input
+                    type="date"
+                    value={endDateRange[1]?.toISOString().split('T')[0] || ''}
+                    onChange={(e) => {
+                      const newDate = e.target.value
+                        ? new Date(e.target.value)
+                        : null;
+                      setEndDateRange([endDateRange[0], newDate]);
+                    }}
+                    min={endDateRange[0]?.toISOString().split('T')[0]}
+                    className="w-full pl-10 pr-2 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none text-xs text-gray-900"
+                    placeholder="To"
+                  />
+                  <Calendar className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

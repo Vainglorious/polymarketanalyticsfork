@@ -141,7 +141,7 @@ function SearchPageContent() {
         value={activeTab}
         onValueChange={setActiveTab}
       >
-        <TabsList className="mb-6 bg-transparent flex gap-2 justify-start w-full flex-wrap">
+        <TabsList className="mb-20 md:mb-6 bg-transparent flex gap-2 justify-start w-full flex-wrap">
           <TabsTrigger
             value="markets"
             className={cn(
