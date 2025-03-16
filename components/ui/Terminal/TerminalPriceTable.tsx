@@ -913,7 +913,8 @@ export function TerminalPriceTable() {
                   The Terminal
                 </h1>
                 <p className="text-gray-600 mt-2">
-                  Near real-time price data for Polymarket prediction markets.
+                  Filter, search, and sort through all Polymarket prediction
+                  market prices.
                 </p>
               </div>
 
