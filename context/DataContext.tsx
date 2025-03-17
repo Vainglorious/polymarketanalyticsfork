@@ -763,7 +763,7 @@ export function usePolymarketData() {
   const marketQuery = useQuery({
     queryKey: ['marketData', user?.id],
     queryFn: fetchMarketData,
-    staleTime: 1000 * 60 * 2
+    staleTime: 1000 * 60 * 5
   });
 
   const priceQuery = useQuery({
@@ -855,7 +855,7 @@ export function usePolymarketData() {
     useQuery({
       queryKey: ['tagPositions', tag],
       queryFn: () => fetchTagPositions(tag),
-      staleTime: 1000 * 60 * 1,
+      staleTime: 1000 * 60 * 5,
       enabled: !!tag,
       retry: 1
     });
