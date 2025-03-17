@@ -1229,11 +1229,6 @@ export function usePolymarketData() {
       retry: 1
     });
 
-  // Add function to clear the cache
-  const clearQueryCache = () => {
-    queryClient.clear();
-  };
-
   return {
     marketQuery,
     priceQuery,
@@ -1258,7 +1253,6 @@ export function usePolymarketData() {
     traderPositionsHistoryQuery,
     creatorDataQuery,
     tagDataQuery,
-    marketsTerminalQuery,
-    clearQueryCache
+    marketsTerminalQuery
   };
 }
