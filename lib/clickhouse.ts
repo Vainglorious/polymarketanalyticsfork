@@ -11,4 +11,4 @@ export const clickhouseClient = createClient({
   username: process.env.CLICKHOUSE_USER,
   password: process.env.CLICKHOUSE_PASSWORD,
   database: process.env.CLICKHOUSE_DB
-}); 
+});
