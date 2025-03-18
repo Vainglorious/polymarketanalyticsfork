@@ -1225,7 +1225,11 @@ export function usePolymarketData() {
     useQuery({
       queryKey: ['marketsTerminal', eventId, user?.id],
       queryFn: () => fetchMarketsTerminal(eventId),
-      staleTime: 1000 * 60 * 5, // 2 minutes
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      gcTime: 1000 * 60 * 10, // 10 minutes
+      refetchOnWindowFocus: false, // Disable auto-refetching on window focus
+      refetchOnMount: false, // Disable refetching on component mount
+      refetchOnReconnect: false, // Disable refetching on reconnect
       retry: 1
     });
 

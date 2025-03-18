@@ -6,14 +6,27 @@ class RateLimiter {
   private windowMs: number;
   private maxRequests: number;
   private cache: Map<string, { count: number; resetTime: number }>;
+  private cleanupInterval: NodeJS.Timeout | null = null;
 
   constructor(windowMs = 60 * 1000, maxRequests = 60) {
     this.windowMs = windowMs;
     this.maxRequests = maxRequests;
     this.cache = new Map();
 
-    // Clean up expired entries every minute
-    setInterval(() => this.cleanup(), 60 * 1000);
+    // Only set up cleanup interval in environments where it makes sense
+    if (
+      typeof globalThis !== 'undefined' &&
+      typeof setInterval === 'function'
+    ) {
+      // Clean up expired entries every minute, but not more often than half the window time
+      const cleanupTime = Math.max(60 * 1000, this.windowMs / 2);
+      this.cleanupInterval = setInterval(() => this.cleanup(), cleanupTime);
+
+      // Prevent keeping the process alive
+      if (this.cleanupInterval && this.cleanupInterval.unref) {
+        this.cleanupInterval.unref();
+      }
+    }
   }
 
   cleanup() {
@@ -29,6 +42,12 @@ class RateLimiter {
   allowRequest(key: string): boolean {
     const now = Date.now();
 
+    // Opportunistic cleanup - check and remove current key if expired
+    const existing = this.cache.get(key);
+    if (existing && now > existing.resetTime) {
+      this.cache.delete(key);
+    }
+
     if (!this.cache.has(key)) {
       this.cache.set(key, {
         count: 1,
@@ -39,18 +58,8 @@ class RateLimiter {
 
     const data = this.cache.get(key)!;
 
-    // Reset if window has expired
-    if (now > data.resetTime) {
-      this.cache.set(key, {
-        count: 1,
-        resetTime: now + this.windowMs
-      });
-      return true;
-    }
-
     // Increment count
     data.count += 1;
-    this.cache.set(key, data);
 
     // Check if over limit
     return data.count <= this.maxRequests;
@@ -59,23 +68,39 @@ class RateLimiter {
   // Gets remaining requests in current window
   getRemainingRequests(key: string): number {
     const data = this.cache.get(key);
-    if (!data) return this.maxRequests;
+    if (!data || Date.now() > data.resetTime) return this.maxRequests;
     return Math.max(0, this.maxRequests - data.count);
   }
 }
 
-// API route rate limiter (more strict)
-const apiLimiter = new RateLimiter(60 * 1000, 60); // 60 requests per minute
+// Create limiters with singleton pattern to ensure they're only created once
+let apiLimiter: RateLimiter;
+let generalLimiter: RateLimiter;
 
-// General routes rate limiter (more permissive)
-const generalLimiter = new RateLimiter(60 * 1000, 15); // 15 requests per minute
+// Initialize the limiters
+function getLimiters() {
+  if (!apiLimiter) {
+    apiLimiter = new RateLimiter(60 * 1000, 60); // 60 requests per minute
+  }
+  if (!generalLimiter) {
+    generalLimiter = new RateLimiter(60 * 1000, 15); // 15 requests per minute
+  }
+  return { apiLimiter, generalLimiter };
+}
 
 export function middleware(request: NextRequest) {
-  // Get IP address
-  const ip = request.ip || '127.0.0.1';
+  // Get IP address with fallbacks
+  const ip =
+    request.ip ||
+    request.headers.get('x-forwarded-for')?.split(',')[0] ||
+    request.headers.get('x-real-ip') ||
+    '127.0.0.1';
 
   // Determine if this is an API request
   const isApiRequest = request.nextUrl.pathname.startsWith('/api/');
+
+  // Get limiters
+  const { apiLimiter, generalLimiter } = getLimiters();
 
   // Choose appropriate limiter
   const limiter = isApiRequest ? apiLimiter : generalLimiter;
@@ -97,7 +122,14 @@ export function middleware(request: NextRequest) {
         status: 429,
         headers: {
           'Content-Type': 'application/json',
-          'Retry-After': '60'
+          'Retry-After': '60',
+          'X-RateLimit-Limit': isApiRequest ? '60' : '15',
+          'X-RateLimit-Remaining': '0',
+          // Add cache control to prevent caching the 429 response
+          'Cache-Control':
+            'no-store, no-cache, must-revalidate, proxy-revalidate',
+          Pragma: 'no-cache',
+          Expires: '0'
         }
       }
     );
@@ -122,14 +154,10 @@ export const config = {
     // Apply to all API routes
     '/api/:path*',
     // Apply to specific pages that might be targeted
-    '/tags',
     '/tags/:path*',
     '/terminal',
-    '/creators',
     '/creators/:path*',
-    '/markets',
     '/markets/:path*',
-    '/traders',
     '/traders/:path*'
   ]
 };

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { usePolymarketData } from '@/context/DataContext';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { SortingState } from '@tanstack/react-table';
@@ -19,7 +19,7 @@ import {
 import { toast } from '@/components/ui/Toasts/use-toast';
 import { TerminalSidebar } from './TerminalSidebar';
 
-export function TerminalPriceTable() {
+function TerminalPriceTable() {
   const { marketsTerminalQuery, updateFavorite } = usePolymarketData();
   const { data: terminalData = { data: [] }, isLoading } =
     marketsTerminalQuery();
@@ -30,10 +30,10 @@ export function TerminalPriceTable() {
   const { authenticated, login } = usePrivy();
 
   // Add pagination state
-  const [pageSize, setPageSize] = useState(100);
+  const [pageSize, setPageSize] = useState(50); // Reduced from 100 to 50
 
   // Use local state for prices to enable optimistic updates
-  const [localPrices, setLocalPrices] = useState<any[]>(terminalData.data);
+  const [localPrices, setLocalPrices] = useState<any[]>([]);
 
   // Add filter states
   const [selectedEvents, setSelectedEvents] = useState<string[]>([]);
@@ -86,15 +86,22 @@ export function TerminalPriceTable() {
     null
   ]);
 
-  // Calculate min and max prices for the slider
-  const priceRangeExtents = React.useMemo(() => {
+  // Calculate min and max prices for the slider - memoized for performance
+  const priceRangeExtents = useMemo(() => {
+    // Initially return default values when no prices are loaded
+    if (localPrices.length === 0) return { min: 0, max: 100 };
+
+    // Don't recalculate for every price to improve performance
+    const sampleSize = Math.min(localPrices.length, 100);
+    const step = Math.max(1, Math.floor(localPrices.length / sampleSize));
+
     const validPrices: number[] = [];
-    localPrices.forEach((price: any) => {
+    for (let i = 0; i < localPrices.length; i += step) {
+      const price = localPrices[i];
       if (typeof price.latest_price === 'number') {
-        // Convert to cents for consistent handling
         validPrices.push(price.latest_price * 100);
       }
-    });
+    }
 
     if (validPrices.length === 0) return { min: 0, max: 100 };
 
@@ -105,23 +112,29 @@ export function TerminalPriceTable() {
   }, [localPrices]);
 
   // Sync local state with terminalData when it changes
-  React.useEffect(() => {
+  useEffect(() => {
     if (terminalData.data.length > 0) {
       setLocalPrices(terminalData.data);
 
-      // Calculate min and max prices from the data
+      // Calculate min and max prices from the data - use sampling to improve performance
+      const sampleSize = Math.min(terminalData.data.length, 100);
+      const step = Math.max(
+        1,
+        Math.floor(terminalData.data.length / sampleSize)
+      );
+
       const validPrices: number[] = [];
       const validChanges: number[] = [];
 
-      terminalData.data.forEach((price: any) => {
+      for (let i = 0; i < terminalData.data.length; i += step) {
+        const price = terminalData.data[i];
         if (typeof price.latest_price === 'number') {
-          // Convert to cents for consistent handling
           validPrices.push(price.latest_price * 100);
         }
         if (typeof price.pct_change_24h === 'number') {
           validChanges.push(price.pct_change_24h);
         }
-      });
+      }
 
       if (validPrices.length > 0) {
         const minPrice = Math.min(...validPrices);
@@ -137,8 +150,8 @@ export function TerminalPriceTable() {
     }
   }, [terminalData.data]);
 
-  // First filter the prices based on status and date ranges
-  const statusFilteredPrices = React.useMemo(() => {
+  // First filter the prices based on status and date ranges - moved to useMemo
+  const statusFilteredPrices = useMemo(() => {
     return localPrices.filter((price) => {
       if (!price) return false;
 
@@ -161,49 +174,69 @@ export function TerminalPriceTable() {
   }, [localPrices, selectedStatus, startDateRange, endDateRange]);
 
   // Extract unique events, markets, and outcomes from filtered prices
-  const uniqueEvents = React.useMemo(() => {
+  const uniqueEvents = useMemo(() => {
+    // Use Set for deduplication for better performance
     const eventSet = new Set<string>();
+
+    // Process all prices to get complete list of events
     statusFilteredPrices.forEach((price) => {
       if (price.market) eventSet.add(price.market);
     });
+
     return Array.from(eventSet).sort();
   }, [statusFilteredPrices]);
 
-  const uniqueMarkets = React.useMemo(() => {
+  const uniqueMarkets = useMemo(() => {
     const marketSet = new Set<string>();
+
+    // Process all prices to get complete list of markets
     statusFilteredPrices.forEach((price) => {
       if (price.sub_market) marketSet.add(price.sub_market);
     });
+
     return Array.from(marketSet).sort();
   }, [statusFilteredPrices]);
 
-  const uniqueOutcomes = React.useMemo(() => {
+  const uniqueOutcomes = useMemo(() => {
     const outcomeSet = new Set<string>();
+
+    // Process all prices to get complete list of outcomes
     statusFilteredPrices.forEach((price) => {
       if (price.outcome) outcomeSet.add(price.outcome);
     });
+
     return Array.from(outcomeSet).sort();
   }, [statusFilteredPrices]);
 
-  // Get unique tags
-  const uniqueTags = React.useMemo(() => {
+  // Get unique tags - process all items for a complete list
+  const uniqueTags = useMemo(() => {
     const tagSet = new Set<string>();
+
     statusFilteredPrices.forEach((price) => {
       if (price.tags) {
         price.tags.forEach((tag: string) => tagSet.add(tag.trim()));
       }
     });
+
     return Array.from(tagSet).sort();
   }, [statusFilteredPrices]);
 
-  // Calculate min and max changes for the slider
-  const changeRangeExtents = React.useMemo(() => {
+  // Calculate min and max changes for the slider - optimized
+  const changeRangeExtents = useMemo(() => {
+    // Skip if no prices are loaded yet
+    if (localPrices.length === 0) return { min: -100, max: 100 };
+
+    // Don't calculate for every price to improve performance
+    const sampleSize = Math.min(localPrices.length, 100);
+    const step = Math.max(1, Math.floor(localPrices.length / sampleSize));
+
     const validChanges: number[] = [];
-    localPrices.forEach((price: any) => {
+    for (let i = 0; i < localPrices.length; i += step) {
+      const price = localPrices[i];
       if (typeof price.pct_change_24h === 'number') {
         validChanges.push(price.pct_change_24h);
       }
-    });
+    }
 
     if (validChanges.length === 0) return { min: -100, max: 100 };
 
@@ -219,7 +252,7 @@ export function TerminalPriceTable() {
   }, [localPrices]);
 
   // Function to handle favoriting an outcome
-  const handleFavoriteClick = React.useCallback(
+  const handleFavoriteClick = useCallback(
     async (price: any) => {
       if (!authenticated) {
         setShowDialog(true);
@@ -280,75 +313,83 @@ export function TerminalPriceTable() {
   );
 
   // Filter prices based on selected filters
-  const filteredPrices = React.useMemo(() => {
-    return statusFilteredPrices.filter((price) => {
-      if (!price) return false;
+  const filteredPrices = useMemo(() => {
+    // Quick return if there's no data
+    if (statusFilteredPrices.length === 0) return [];
 
-      // Filter by search query
-      const matchesSearch =
-        !searchQuery ||
-        (price.market?.toLowerCase() || '').includes(
-          searchQuery.toLowerCase()
-        ) ||
-        (price.sub_market?.toLowerCase() || '').includes(
-          searchQuery.toLowerCase()
-        ) ||
-        (price.outcome?.toLowerCase() || '').includes(
-          searchQuery.toLowerCase()
-        ) ||
-        (price.tags || []).some((tag: string) =>
-          (tag || '').toLowerCase().includes(searchQuery.toLowerCase())
-        );
+    // Apply text search filter first as it's usually most restrictive
+    let filtered = statusFilteredPrices;
 
-      // Filter by selected events
-      const matchesEvent =
-        selectedEvents.length === 0 ||
-        (price.market && selectedEvents.includes(price.market));
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter(
+        (price) =>
+          (price.market?.toLowerCase() || '').includes(query) ||
+          (price.sub_market?.toLowerCase() || '').includes(query) ||
+          (price.outcome?.toLowerCase() || '').includes(query) ||
+          (price.tags || []).some((tag: string) =>
+            (tag || '').toLowerCase().includes(query)
+          )
+      );
+    }
 
-      // Filter by selected markets
-      const matchesMarket =
-        selectedMarkets.length === 0 ||
-        (price.sub_market && selectedMarkets.includes(price.sub_market));
+    // Short-circuit if no results after search
+    if (filtered.length === 0) return [];
 
-      // Filter by selected outcomes
-      const matchesOutcome =
-        selectedOutcomes.length === 0 ||
-        (price.outcome && selectedOutcomes.includes(price.outcome));
+    // Apply remaining filters only if they're active
+    if (selectedEvents.length > 0) {
+      filtered = filtered.filter(
+        (price) => price.market && selectedEvents.includes(price.market)
+      );
+    }
 
-      // Filter by selected tags - using 'some' logic (match any selected tag)
-      const matchesTags =
-        selectedTags.length === 0 ||
-        (price.tags &&
+    if (selectedMarkets.length > 0) {
+      filtered = filtered.filter(
+        (price) =>
+          price.sub_market && selectedMarkets.includes(price.sub_market)
+      );
+    }
+
+    if (selectedOutcomes.length > 0) {
+      filtered = filtered.filter(
+        (price) => price.outcome && selectedOutcomes.includes(price.outcome)
+      );
+    }
+
+    if (selectedTags.length > 0) {
+      filtered = filtered.filter(
+        (price) =>
+          price.tags &&
           Array.isArray(price.tags) &&
           selectedTags.some((selectedTag) =>
             price.tags.some(
               (tag: string) =>
                 selectedTag.toLowerCase() === (tag || '').trim().toLowerCase()
             )
-          ));
-
-      // Filter by price range (convert price to cents for comparison)
-      const matchesPriceRange =
-        typeof price.latest_price === 'number' &&
-        price.latest_price * 100 >= priceRange[0] &&
-        price.latest_price * 100 <= priceRange[1];
-
-      // Filter by change range
-      const matchesChangeRange =
-        typeof price.pct_change_24h === 'number' &&
-        price.pct_change_24h >= changeRange[0] &&
-        price.pct_change_24h <= changeRange[1];
-
-      return (
-        matchesSearch &&
-        matchesEvent &&
-        matchesMarket &&
-        matchesOutcome &&
-        matchesTags &&
-        matchesPriceRange &&
-        matchesChangeRange
+          )
       );
-    });
+    }
+
+    // Apply numeric range filters
+    if (priceRange[0] > 0 || priceRange[1] < 100) {
+      filtered = filtered.filter(
+        (price) =>
+          typeof price.latest_price === 'number' &&
+          price.latest_price * 100 >= priceRange[0] &&
+          price.latest_price * 100 <= priceRange[1]
+      );
+    }
+
+    if (changeRange[0] > -100 || changeRange[1] < 100) {
+      filtered = filtered.filter(
+        (price) =>
+          typeof price.pct_change_24h === 'number' &&
+          price.pct_change_24h >= changeRange[0] &&
+          price.pct_change_24h <= changeRange[1]
+      );
+    }
+
+    return filtered;
   }, [
     statusFilteredPrices,
     searchQuery,
@@ -360,64 +401,34 @@ export function TerminalPriceTable() {
     changeRange
   ]);
 
-  // Process the data to group by sub_market and prepare for display
-  const processedData = React.useMemo(() => {
+  // Process the data to group by sub_market and prepare for display - optimized
+  const processedData = useMemo(() => {
+    // Return early if there's no data to process
+    if (!filteredPrices.length) return [];
+
+    // Use the full filtered dataset without limiting to 1000 records
+    const limitedPrices = filteredPrices;
+
     // First, group by event_id and sub_market to handle cases where the same sub_market
-    // appears in different events
-    const groupedByEventAndSubMarket: Record<string, any[]> = {};
+    // appears in different events - use a more efficient approach
+    const groupedByEventAndSubMarket = new Map<string, any[]>();
 
     // Group prices by event_id and sub_market
-    filteredPrices.forEach((price) => {
+    limitedPrices.forEach((price) => {
       const key = `${price.event_id}_${price.sub_market}`;
-      if (!groupedByEventAndSubMarket[key]) {
-        groupedByEventAndSubMarket[key] = [];
+      if (!groupedByEventAndSubMarket.has(key)) {
+        groupedByEventAndSubMarket.set(key, []);
       }
-      groupedByEventAndSubMarket[key].push(price);
+      groupedByEventAndSubMarket.get(key)?.push(price);
     });
 
     // Process each group to create rows
-    const rows = Object.entries(groupedByEventAndSubMarket).map(
+    const rows = Array.from(groupedByEventAndSubMarket.entries()).map(
       ([key, prices]) => {
-        // Sort outcomes so similar outcomes appear on the same side
-        const sortedPrices = [...prices].sort((a, b) => {
-          if (!a?.outcome || !b?.outcome) {
-            if (!a?.outcome) return 1;
-            if (!b?.outcome) return -1;
-            return 0;
-          }
-
-          const aLower = a.outcome.toLowerCase();
-          const bLower = b.outcome.toLowerCase();
-          // Common binary outcomes to check
-          const yesPatterns = ['yes', 'true', '1'];
-          const noPatterns = ['no', 'false', '0'];
-
-          // Check if outcome matches yes/no patterns
-          const aIsYes = yesPatterns.some((pattern) =>
-            aLower.includes(pattern)
-          );
-          const aIsNo = noPatterns.some((pattern) => aLower.includes(pattern));
-          const bIsYes = yesPatterns.some((pattern) =>
-            bLower.includes(pattern)
-          );
-          const bIsNo = noPatterns.some((pattern) => bLower.includes(pattern));
-
-          // If both match patterns, sort yes first
-          if ((aIsYes || aIsNo) && (bIsYes || bIsNo)) {
-            return aIsYes ? -1 : 1;
-          }
-
-          // If only one matches, put it first
-          if (aIsYes || aIsNo) return -1;
-          if (bIsYes || bIsNo) return 1;
-
-          // Default to alphabetical sorting
-          return aLower.localeCompare(bLower);
-        });
-
-        // Ensure we have at least two prices for binary markets
-        const price1 = sortedPrices[0] || null;
-        const price2 = sortedPrices[1] || null;
+        // Get only the first two outcomes for binary markets
+        // Skip complex sorting and just get the first two
+        const price1 = prices[0] || null;
+        const price2 = prices.length > 1 ? prices[1] : null;
 
         // Create a row with all the necessary data
         return {
@@ -447,7 +458,7 @@ export function TerminalPriceTable() {
   }, [filteredPrices]);
 
   // Update columns to include date columns
-  const columns = React.useMemo<ColumnDef<any>[]>(() => {
+  const columns = useMemo<ColumnDef<any>[]>(() => {
     const cols: ColumnDef<any>[] = [];
 
     // Event column
@@ -960,3 +971,5 @@ export function TerminalPriceTable() {
     </>
   );
 }
+
+export { TerminalPriceTable };
