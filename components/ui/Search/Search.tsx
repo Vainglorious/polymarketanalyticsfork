@@ -38,9 +38,9 @@ export function Search() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Search markets, traders, tags, and creators"
-            className="w-full pl-4 pr-10 py-3 text-sm bg-white/90 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-300 focus:border-transparent text-gray-900 placeholder-gray-500 shadow-inner backdrop-blur-sm"
-            aria-label="Search markets, traders, tags, and creators"
+            placeholder="Search markets, traders, etc..."
+            className="w-full pl-4 pr-10 py-2 text-sm bg-white/90 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-300 focus:border-transparent text-gray-900 placeholder-gray-500 shadow-inner backdrop-blur-sm"
+            aria-label="Search markets, traders, etc..."
           />
           <button
             type="submit"

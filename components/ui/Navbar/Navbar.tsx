@@ -35,28 +35,33 @@ export default function Navbar() {
             </span>
           </Link>
           <nav className="hidden md:flex items-center gap-6">
-            {['Markets', 'Traders', 'Creators', 'Tags', 'Terminal'].map(
-              (item) => (
-                <Link
-                  key={item}
-                  href={`/${item.toLowerCase()}`}
-                  className="relative group text-sm text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {item}
-                  {item === 'Terminal' && (
-                    <span className="absolute -top-2 -right-14 bg-green-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-medium flex items-center gap-0.5">
-                      <Sparkles className="h-2.5 w-2.5" />
-                      NEW
-                    </span>
-                  )}
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300" />
-                </Link>
-              )
-            )}
+            {[
+              'Markets',
+              'Traders',
+              'Creators',
+              'Tags',
+              'Terminal',
+              'Polymarket + Kalshi'
+            ].map((item) => (
+              <Link
+                key={item}
+                href={`/${item === 'Polymarket + Kalshi' ? 'polymarket+kalshi-markets' : item.toLowerCase().replace(' ', '-')}`}
+                className="relative group text-sm text-muted-foreground hover:text-foreground transition-colors"
+              >
+                {item}
+                {item === 'Polymarket + Kalshi' && (
+                  <span className="absolute -top-2 -right-14 bg-green-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-medium flex items-center gap-0.5">
+                    <Sparkles className="h-2.5 w-2.5" />
+                    NEW
+                  </span>
+                )}
+                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300" />
+              </Link>
+            ))}
           </nav>
         </div>
         <div className="flex items-center gap-4">
-          <div className="hidden sm:block w-64 md:w-80 lg:w-96">
+          <div className="hidden sm:block w-52 md:w-64 lg:w-80">
             <Search />
           </div>
           {authenticated && (
@@ -111,16 +116,17 @@ export default function Navbar() {
               'Creators',
               'Tags',
               'Terminal',
+              'Polymarket + Kalshi',
               ...(authenticated ? ['Profile'] : [])
             ].map((item) => (
               <Link
                 key={item}
-                href={`/${item.toLowerCase()}`}
+                href={`/${item === 'Polymarket + Kalshi' ? 'polymarket+kalshi-markets' : item.toLowerCase().replace(' ', '-')}`}
                 className="block px-4 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-background/50 relative"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 {item}
-                {item === 'Terminal' && (
+                {item === 'Polymarket + Kalshi' && (
                   <span className="ml-2 inline-flex items-center gap-0.5 bg-green-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-medium">
                     <Sparkles className="h-2.5 w-2.5" />
                     NEW

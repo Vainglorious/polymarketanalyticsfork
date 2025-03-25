@@ -3,17 +3,10 @@
 import { usePathname } from 'next/navigation';
 
 export default function Footer() {
-  const pathname = usePathname();
-  const isHomePage = pathname === '/';
-
   return (
-    <footer
-      className={`mx-auto max-w-[1920px] px-6 bg-[#1652f0] ${isHomePage ? 'mt-[-1px]' : ''}`}
-    >
-      <div className={`max-w-7xl mx-auto ${isHomePage ? 'pt-0' : 'pt-8'} pb-2`}>
-        <div
-          className={`flex items-center justify-between py-6 text-white/70 ${!isHomePage ? 'border-t border-white/10 mt-6' : ''}`}
-        >
+    <footer className="mx-auto max-w-[1920px] px-6 bg-[#1652f0] mt-[-1px]">
+      <div className="max-w-7xl mx-auto pt-2 pb-2">
+        <div className="flex items-center justify-between py-6 text-white/70">
           <div className="flex items-center text-sm">
             <span>
               &copy; {new Date().getFullYear()} Polymarket Analytics. All rights

@@ -1233,6 +1233,53 @@ export function usePolymarketData() {
       retry: 1
     });
 
+  // Add new fetchCombinedMarkets function
+  const fetchCombinedMarkets = async (
+    searchQuery?: string,
+    selectedStatuses?: string[],
+    selectedSources?: string[]
+  ) => {
+    try {
+      const response = await fetch('/api/combined-markets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          searchQuery,
+          selectedStatuses,
+          selectedSources
+        })
+      });
+
+      if (!response.ok)
+        throw new Error('Failed to fetch combined markets data');
+      const result = await response.json();
+      return result.data || [];
+    } catch (error) {
+      console.error('Error fetching combined markets data:', error);
+      return [];
+    }
+  };
+
+  // Add new combinedMarketsQuery
+  const combinedMarketsQuery = (
+    searchQuery?: string,
+    selectedStatuses?: string[],
+    selectedSources?: string[]
+  ) =>
+    useQuery({
+      queryKey: [
+        'combinedMarkets',
+        searchQuery,
+        selectedStatuses,
+        selectedSources
+      ],
+      queryFn: () =>
+        fetchCombinedMarkets(searchQuery, selectedStatuses, selectedSources),
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      refetchOnWindowFocus: false,
+      retry: 1
+    });
+
   return {
     marketQuery,
     priceQuery,
@@ -1257,6 +1304,7 @@ export function usePolymarketData() {
     traderPositionsHistoryQuery,
     creatorDataQuery,
     tagDataQuery,
-    marketsTerminalQuery
+    marketsTerminalQuery,
+    combinedMarketsQuery
   };
 }

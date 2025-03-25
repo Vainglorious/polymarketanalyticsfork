@@ -82,9 +82,7 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
 
   // Calculate available page sizes based on data length
   const dataLength = data.length;
-  const pageSizes = [10, 50, 100].filter(
-    (size) => size <= dataLength || size === 10
-  );
+  const pageSizes = [10, 50, 100];
   const maxPageSize = Math.max(...pageSizes);
   const isPaginationDisabled = dataLength <= 10;
 
