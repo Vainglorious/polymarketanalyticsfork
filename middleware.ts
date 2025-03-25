@@ -96,6 +96,20 @@ export function middleware(request: NextRequest) {
     request.headers.get('x-real-ip') ||
     '127.0.0.1';
 
+  // Check if request is from Google crawler
+  const userAgent = request.headers.get('user-agent') || '';
+  const isGoogleCrawler =
+    userAgent.toLowerCase().includes('googlebot') ||
+    userAgent.toLowerCase().includes('google-webmaster-tools');
+
+  // If it's a Google crawler, allow the request without rate limiting
+  if (isGoogleCrawler) {
+    const response = NextResponse.next();
+    response.headers.set('X-RateLimit-Limit', 'unlimited');
+    response.headers.set('X-RateLimit-Remaining', 'unlimited');
+    return response;
+  }
+
   // Determine if this is an API request
   const isApiRequest = request.nextUrl.pathname.startsWith('/api/');
 

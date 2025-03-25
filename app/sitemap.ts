@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { getURL } from '@/utils/helpers';
 import { clickhouseClient } from '@/lib/clickhouse';
+import { headers } from 'next/headers';
 
 interface Market {
   event_id: string;
@@ -120,6 +121,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getAllCreators(),
     getAllTags()
   ]);
+
+  // Set cache control headers
+  headers().set('Cache-Control', 'public, max-age=3600, s-maxage=3600');
 
   // Base URLs that are always included
   const routes = [
