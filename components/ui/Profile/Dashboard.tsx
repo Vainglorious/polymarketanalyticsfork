@@ -14,10 +14,13 @@ import { TagStats } from '@/utils/types';
 import { MarketStats } from '@/utils/types';
 import { PriceData } from '@/utils/types';
 import { TraderPnlItem } from '@/utils/types';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/utils/cn';
 
 export default function ProfileDashboard() {
   const {
     savedViewsQuery,
+    savedCombinedViewsQuery,
     marketQuery,
     priceQuery,
     traderPnlQuery,
@@ -27,6 +30,10 @@ export default function ProfileDashboard() {
 
   const { data: savedViews = [], isLoading: isSavedViewsLoading } =
     savedViewsQuery;
+  const {
+    data: savedCombinedViews = [],
+    isLoading: isSavedCombinedViewsLoading
+  } = savedCombinedViewsQuery;
   const { data: marketData = [], isLoading: isMarketsLoading } = marketQuery;
   const { data: priceData = [], isLoading: isPriceLoading } = priceQuery;
   const { data: traderData = [], isLoading: isTradersLoading } =
@@ -37,6 +44,7 @@ export default function ProfileDashboard() {
 
   const isLoading =
     isSavedViewsLoading ||
+    isSavedCombinedViewsLoading ||
     isMarketsLoading ||
     isTradersLoading ||
     isCreatorsLoading ||
@@ -61,7 +69,7 @@ export default function ProfileDashboard() {
     (creatorData as CreatorData[]).some((c) => c.isFavorite) ||
     (tagData as TagStats[]).some((t) => t.isFavorite);
 
-  const hasSavedViews = savedViews.length > 0;
+  const hasSavedViews = savedViews.length > 0 || savedCombinedViews.length > 0;
 
   if (!hasFavorites && !hasSavedViews) {
     return (
@@ -178,52 +186,141 @@ export default function ProfileDashboard() {
         transition={{ delay: 0 }}
         className="rounded-lg py-4"
       >
-        <SavedViews savedViews={savedViews} isLoading={isSavedViewsLoading} />
-      </motion.div>
+        <Tabs defaultValue="saved-views" className="w-full">
+          <TabsList className="mb-20 md:mb-6 bg-transparent flex gap-2 justify-start w-full flex-wrap">
+            <TabsTrigger
+              value="saved-views"
+              className={cn(
+                'relative px-4 py-3 rounded-lg',
+                'data-[state=inactive]:bg-white data-[state=inactive]:border data-[state=inactive]:border-gray-200 data-[state=inactive]:text-gray-500',
+                'data-[state=active]:bg-[#1652f0] data-[state=active]:text-white'
+              )}
+            >
+              <div className="flex items-center">
+                Market Views
+                <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-gray-200 text-gray-500">
+                  {savedViews.length + savedCombinedViews.length}
+                </span>
+              </div>
+            </TabsTrigger>
+            <TabsTrigger
+              value="markets"
+              className={cn(
+                'relative px-4 py-3 rounded-lg',
+                'data-[state=inactive]:bg-white data-[state=inactive]:border data-[state=inactive]:border-gray-200 data-[state=inactive]:text-gray-500',
+                'data-[state=active]:bg-[#1652f0] data-[state=active]:text-white'
+              )}
+            >
+              <div className="flex items-center">
+                Favorite Markets
+                <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-gray-200 text-gray-500">
+                  {
+                    (marketData as MarketStats[]).filter((m) => m.isFavorite)
+                      .length
+                  }
+                </span>
+              </div>
+            </TabsTrigger>
+            <TabsTrigger
+              value="prices"
+              className={cn(
+                'relative px-4 py-3 rounded-lg',
+                'data-[state=inactive]:bg-white data-[state=inactive]:border data-[state=inactive]:border-gray-200 data-[state=inactive]:text-gray-500',
+                'data-[state=active]:bg-[#1652f0] data-[state=active]:text-white'
+              )}
+            >
+              <div className="flex items-center">
+                Favorite Prices
+                <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-gray-200 text-gray-500">
+                  {
+                    (priceData as PriceData[]).filter((p) => p.isFavorite)
+                      .length
+                  }
+                </span>
+              </div>
+            </TabsTrigger>
+            <TabsTrigger
+              value="traders"
+              className={cn(
+                'relative px-4 py-3 rounded-lg',
+                'data-[state=inactive]:bg-white data-[state=inactive]:border data-[state=inactive]:border-gray-200 data-[state=inactive]:text-gray-500',
+                'data-[state=active]:bg-[#1652f0] data-[state=active]:text-white'
+              )}
+            >
+              <div className="flex items-center">
+                Favorite Traders
+                <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-gray-200 text-gray-500">
+                  {
+                    (traderData as TraderPnlItem[]).filter((t) => t.isFavorite)
+                      .length
+                  }
+                </span>
+              </div>
+            </TabsTrigger>
+            <TabsTrigger
+              value="creators"
+              className={cn(
+                'relative px-4 py-3 rounded-lg',
+                'data-[state=inactive]:bg-white data-[state=inactive]:border data-[state=inactive]:border-gray-200 data-[state=inactive]:text-gray-500',
+                'data-[state=active]:bg-[#1652f0] data-[state=active]:text-white'
+              )}
+            >
+              <div className="flex items-center">
+                Favorite Creators
+                <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-gray-200 text-gray-500">
+                  {
+                    (creatorData as CreatorData[]).filter((c) => c.isFavorite)
+                      .length
+                  }
+                </span>
+              </div>
+            </TabsTrigger>
+            <TabsTrigger
+              value="tags"
+              className={cn(
+                'relative px-4 py-3 rounded-lg',
+                'data-[state=inactive]:bg-white data-[state=inactive]:border data-[state=inactive]:border-gray-200 data-[state=inactive]:text-gray-500',
+                'data-[state=active]:bg-[#1652f0] data-[state=active]:text-white'
+              )}
+            >
+              <div className="flex items-center">
+                Favorite Tags
+                <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-gray-200 text-gray-500">
+                  {(tagData as TagStats[]).filter((t) => t.isFavorite).length}
+                </span>
+              </div>
+            </TabsTrigger>
+          </TabsList>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-        className="rounded-lg"
-      >
-        <FavoritesMarkets markets={marketData} />
-      </motion.div>
+          <TabsContent value="saved-views">
+            <SavedViews
+              savedViews={savedViews}
+              combinedViews={savedCombinedViews}
+              isLoading={isSavedViewsLoading}
+              isLoadingCombined={isSavedCombinedViewsLoading}
+            />
+          </TabsContent>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-        className="rounded-lg"
-      >
-        <FavoritePrices prices={priceData} />
-      </motion.div>
+          <TabsContent value="markets">
+            <FavoritesMarkets markets={marketData} />
+          </TabsContent>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
-        className="rounded-lg"
-      >
-        <FavoriteTraders traders={traderData} />
-      </motion.div>
+          <TabsContent value="prices">
+            <FavoritePrices prices={priceData} />
+          </TabsContent>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4 }}
-        className="rounded-lg"
-      >
-        <FavoriteCreators creators={creatorData as CreatorData[]} />
-      </motion.div>
+          <TabsContent value="traders">
+            <FavoriteTraders traders={traderData} />
+          </TabsContent>
 
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5 }}
-        className="rounded-lg"
-      >
-        <FavoriteTags tags={tagData as TagStats[]} />
+          <TabsContent value="creators">
+            <FavoriteCreators creators={creatorData as CreatorData[]} />
+          </TabsContent>
+
+          <TabsContent value="tags">
+            <FavoriteTags tags={tagData as TagStats[]} />
+          </TabsContent>
+        </Tabs>
       </motion.div>
     </section>
   );

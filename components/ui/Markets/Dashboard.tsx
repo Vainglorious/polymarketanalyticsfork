@@ -3,12 +3,12 @@
 import React, { useState, useEffect } from 'react';
 import { SortingState } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
-import { Loader2, Save, Check, X } from 'lucide-react';
+import { Loader2, Save, Check, X, Trash, FilterX } from 'lucide-react';
 import { DashboardColumns } from './DashboardColumns';
 import StatusFilter from '@/components/ui/Filters/StatusFilter';
 import CategoryFilter from '@/components/ui/Filters/CategoryFilter';
 import { usePolymarketData } from '@/context/DataContext';
-import { MarketStats } from '@/utils/types';
+import { MarketStats, SavedMarketView } from '@/utils/types';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { usePrivy } from '@privy-io/react-auth';
@@ -64,9 +64,9 @@ function MarketViewToast({
 
   return (
     <motion.div
-      className="h-10 bg-[#1652f0] rounded-[99px] shadow-sm flex items-center justify-center px-3 min-w-[160px]"
+      className="h-9 bg-[#1652f0] rounded-md shadow-sm flex items-center justify-center px-2 min-w-[140px]"
       initial={false}
-      animate={{ width: state === 'naming' ? '310px' : '160px' }}
+      animate={{ width: state === 'naming' ? '310px' : '140px' }}
       transition={{ duration: 0.2 }}
     >
       <AnimatePresence mode="wait">
@@ -107,7 +107,7 @@ function MarketViewToast({
                 onChange={(e) => setViewName(e.target.value)}
                 onKeyDown={handleKeyDown}
                 placeholder="View name"
-                className="bg-transparent text-white text-sm w-48 focus:outline-none placeholder:text-white/70 border border-white/20 rounded-full px-3 py-1"
+                className="bg-transparent text-white text-sm w-48 focus:outline-none placeholder:text-white/70 border border-white/20 rounded-md px-2 py-1"
               />
             </>
           )}
@@ -118,14 +118,14 @@ function MarketViewToast({
         <div className="flex items-center gap-2 ml-2">
           <button
             onClick={onCancel}
-            className="p-1 rounded-full hover:bg-white/10 transition-colors"
+            className="p-1 rounded-md hover:bg-white/10 transition-colors"
           >
             <X className="w-4 h-4 text-white" />
           </button>
           <button
             onClick={handleSave}
             disabled={!viewName.trim()}
-            className="h-7 px-3 bg-white rounded-[99px] shadow-sm justify-center items-center inline-flex overflow-hidden cursor-pointer hover:bg-gray-100 active:bg-gray-200 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="h-7 px-2 bg-white rounded-md shadow-sm inline-flex items-center justify-center cursor-pointer hover:bg-gray-100 active:bg-gray-200 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <div className="text-[#1652f0] text-sm font-medium">Save</div>
           </button>
@@ -138,7 +138,8 @@ function MarketViewToast({
 export function Dashboard() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { marketQuery, saveMarketView, savedViewsQuery } = usePolymarketData();
+  const { marketQuery, saveMarketView, savedViewsQuery, deleteMarketView } =
+    usePolymarketData();
   const { data: initialMarketData = [], isLoading = true } = marketQuery;
   const savedViews = savedViewsQuery.data || [];
   const { authenticated, login } = usePrivy();
@@ -162,7 +163,9 @@ export function Dashboard() {
   useEffect(() => {
     const viewId = searchParams.get('view');
     if (viewId && savedViews) {
-      const view = savedViews.find((v) => v.id.toString() === viewId);
+      const view = savedViews.find(
+        (v: SavedMarketView) => v.id.toString() === viewId
+      );
       if (view) {
         setSorting(view.filters.sorting);
         setSearchQuery(view.filters.searchQuery);
@@ -225,8 +228,8 @@ export function Dashboard() {
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
       <div>
         <div className="mb-6">
-          <div className="flex-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div>
+          <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="md:col-span-2">
               <input
                 type="search"
                 placeholder="Search markets..."
@@ -251,7 +254,7 @@ export function Dashboard() {
               />
             </div>
             {authenticated && (
-              <div>
+              <div className="flex gap-2">
                 <Select
                   value={searchParams.get('view') || 'all'}
                   onValueChange={(value) => {
@@ -271,7 +274,7 @@ export function Dashboard() {
                       setPageSize(10);
                     } else {
                       const view = savedViews?.find(
-                        (v) => v.id.toString() === value
+                        (v: SavedMarketView) => v.id.toString() === value
                       );
                       if (view) {
                         const params = new URLSearchParams({
@@ -298,21 +301,62 @@ export function Dashboard() {
                     ))}
                   </SelectContent>
                 </Select>
+                {searchParams.get('view') &&
+                  searchParams.get('view') !== 'all' && (
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="hover:text-red-500 hover:border-red-500 text-gray-500"
+                      onClick={() => {
+                        const viewId = searchParams.get('view');
+                        if (viewId) {
+                          deleteMarketView(Number(viewId));
+                          const params = new URLSearchParams();
+                          params.delete('view');
+                          params.delete('q');
+                          params.delete('statusFilter');
+                          params.delete('categories');
+                          params.delete('sort');
+                          router.push(`/markets?${params.toString()}`);
+                        }
+                      }}
+                    >
+                      <Trash className="h-4 w-4" />
+                    </Button>
+                  )}
               </div>
             )}
-            <div
-              className={toastState === 'initial' ? 'cursor-pointer' : ''}
-              onClick={
-                toastState === 'initial'
-                  ? () => setToastState('naming')
-                  : undefined
-              }
-            >
-              <MarketViewToast
-                state={toastState}
-                onSave={handleSaveView}
-                onCancel={() => setToastState('initial')}
-              />
+            <div className="flex items-center gap-2">
+              <div
+                className={toastState === 'initial' ? 'cursor-pointer' : ''}
+                onClick={
+                  toastState === 'initial'
+                    ? () => setToastState('naming')
+                    : undefined
+                }
+              >
+                <MarketViewToast
+                  state={toastState}
+                  onSave={handleSaveView}
+                  onCancel={() => setToastState('initial')}
+                />
+              </div>
+              <Button
+                variant="outline"
+                className="hover:text-red-500 font-thin text-gray-500 hover:border-red-500"
+                size="sm"
+                onClick={() => {
+                  setSearchQuery('');
+                  setSelectedStatuses([]);
+                  setSelectedCategories([]);
+                  setSorting([{ id: 'volume', desc: true }]);
+                  setPageSize(10);
+                  router.push('/markets');
+                }}
+              >
+                <FilterX className="h-4 w-4" />
+                Clear Filters
+              </Button>
             </div>
           </div>
         </div>

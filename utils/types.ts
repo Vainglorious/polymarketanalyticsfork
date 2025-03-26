@@ -28,16 +28,32 @@ export interface MarketStats {
   creator_name: string;
 }
 
-export interface SavedView {
+export interface SavedMarketView {
   id: number;
+  userId: string;
   name: string;
   filters: {
+    sorting: { id: string; desc: boolean }[];
     searchQuery: string;
     selectedStatuses: string[];
     selectedCategories: string[];
-    sorting: { id: string; desc: boolean }[];
-    pageSize: number;
+    pageSize?: number;
   };
+  createdAt: string | Date | null;
+}
+
+export interface SavedCombinedMarketView {
+  id: number;
+  userId: string;
+  name: string;
+  filters: {
+    sorting: { id: string; desc: boolean }[];
+    searchTags: string[];
+    selectedStatuses: string[];
+    selectedSources: string[];
+    pageSize?: number;
+  };
+  createdAt: string | Date | null;
 }
 
 export interface FavoriteParams {

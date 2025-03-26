@@ -6,7 +6,8 @@ import {
   MarketStats,
   PriceData,
   FavoriteParams,
-  SavedView
+  SavedMarketView,
+  SavedCombinedMarketView
 } from '@/utils/types';
 import { toast } from '@/components/ui/Toasts/use-toast';
 
@@ -320,7 +321,13 @@ export function usePolymarketData() {
     });
 
   const { mutateAsync: saveMarketView, isPending: isSavingView } = useMutation({
-    mutationFn: async ({ name, filters }: { name: string; filters: any }) => {
+    mutationFn: async ({
+      name,
+      filters
+    }: {
+      name: string;
+      filters: SavedMarketView['filters'];
+    }) => {
       const token = await getAccessToken();
       const response = await fetch('/api/favorites/market-views', {
         method: 'POST',
@@ -331,10 +338,7 @@ export function usePolymarketData() {
         body: JSON.stringify({
           userId: user?.id,
           name,
-          filters: {
-            ...filters,
-            pageSize: filters.pageSize || 10
-          }
+          filters
         })
       });
       if (!response.ok) {
@@ -402,6 +406,130 @@ export function usePolymarketData() {
         duration: 3000
       });
     }
+  });
+
+  const { mutateAsync: saveCombinedMarketView } = useMutation({
+    mutationFn: async ({
+      name,
+      filters
+    }: {
+      name: string;
+      filters: SavedCombinedMarketView['filters'];
+    }) => {
+      const token = await getAccessToken();
+      const response = await fetch('/api/favorites/combined-market-views', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          userId: user?.id,
+          name,
+          filters
+        })
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to save view');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['savedCombinedViews', user?.id]
+      });
+      toast({
+        title: 'View saved successfully',
+        description: 'Your combined market view has been saved.',
+        duration: 3000
+      });
+    },
+    onError: () => {
+      toast({
+        title: 'Failed to save view',
+        description: 'There was an error saving your combined market view.',
+        variant: 'destructive',
+        duration: 3000
+      });
+    }
+  });
+
+  const { mutateAsync: deleteCombinedMarketView } = useMutation({
+    mutationFn: async (viewId: number) => {
+      const token = await getAccessToken();
+      const response = await fetch('/api/favorites/combined-market-views', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ viewId })
+      });
+      if (!response.ok)
+        throw new Error('Failed to delete combined market view');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['savedCombinedViews'] });
+      toast({
+        title: 'View deleted successfully',
+        description: 'Your combined market view has been deleted.',
+        duration: 3000
+      });
+    },
+    onError: () => {
+      toast({
+        title: 'Failed to delete view',
+        description: 'There was an error deleting your combined market view.',
+        variant: 'destructive',
+        duration: 3000
+      });
+    }
+  });
+
+  const fetchSavedViews = async () => {
+    if (!user?.id || !ready) return [];
+    const token = await getAccessToken();
+    const response = await fetch(
+      `/api/favorites/market-views?userId=${user.id}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+    if (!response.ok) throw new Error('Failed to fetch saved views');
+    const data = await response.json();
+    return data as SavedMarketView[];
+  };
+
+  const fetchSavedCombinedViews = async () => {
+    if (!user?.id || !ready) return [];
+    const token = await getAccessToken();
+    const response = await fetch(
+      `/api/favorites/combined-market-views?userId=${user.id}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+    if (!response.ok) throw new Error('Failed to fetch saved combined views');
+    const data = await response.json();
+    return data as SavedCombinedMarketView[];
+  };
+
+  const savedViewsQuery = useQuery({
+    queryKey: ['savedViews', user?.id],
+    queryFn: fetchSavedViews,
+    enabled: !!user?.id && ready
+  });
+
+  const savedCombinedViewsQuery = useQuery({
+    queryKey: ['savedCombinedViews', user?.id],
+    queryFn: fetchSavedCombinedViews,
+    enabled: !!user?.id && ready
   });
 
   const fetchMarketData = async () => {
@@ -515,26 +643,6 @@ export function usePolymarketData() {
       );
     } catch (error) {
       console.error('Error fetching price data:', error);
-      return [];
-    }
-  };
-
-  const fetchSavedViews = async () => {
-    try {
-      const token = await getAccessToken();
-      const response = await fetch(
-        `/api/favorites/market-views?userId=${user?.id}`,
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`
-          }
-        }
-      );
-      if (!response.ok) throw new Error('Failed to fetch saved views');
-      return await response.json();
-    } catch (error) {
-      console.error('Error fetching saved views:', error);
       return [];
     }
   };
@@ -771,14 +879,6 @@ export function usePolymarketData() {
     queryFn: fetchPriceData,
     staleTime: 1000 * 60 * 5,
     retry: 2
-  });
-
-  const savedViewsQuery = useQuery<SavedView[]>({
-    queryKey: ['savedViews', user?.id],
-    queryFn: fetchSavedViews,
-    enabled: !!user?.id,
-    staleTime: 1000 * 60 * 5,
-    retry: 1
   });
 
   const marketDetailsQuery = (eventId: string) =>
@@ -1305,6 +1405,9 @@ export function usePolymarketData() {
     creatorDataQuery,
     tagDataQuery,
     marketsTerminalQuery,
-    combinedMarketsQuery
+    combinedMarketsQuery,
+    saveCombinedMarketView,
+    deleteCombinedMarketView,
+    savedCombinedViewsQuery
   };
 }
