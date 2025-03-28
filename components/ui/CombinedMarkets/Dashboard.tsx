@@ -165,25 +165,127 @@ export function Dashboard() {
   } = usePolymarketData();
   const { authenticated, login } = usePrivy();
   const [showDialog, setShowDialog] = React.useState(false);
-
-  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([
-    'Active'
-  ]);
-  const [selectedSources, setSelectedSources] = useState<string[]>([]);
-  const [sorting, setSorting] = useState<SortingState>([
-    { id: 'source', desc: true }
-  ]);
-  const [pageSize, setPageSize] = useState(20);
-  const [selectedView, setSelectedView] = useState<string | null>(null);
-  const [toastState, setToastState] = useState<
-    'initial' | 'naming' | 'loading' | 'success'
-  >('initial');
-
   const savedViews = savedCombinedViewsQuery.data || [];
 
   // Memoize the columns to prevent unnecessary re-renders
   const columns = React.useMemo(() => DashboardColumns(), []);
 
+  const [sorting, setSorting] = useState<SortingState>(() => {
+    const viewId = searchParams.get('view');
+    if (viewId && savedViews) {
+      const view = savedViews.find(
+        (v: SavedCombinedMarketView) => v.id.toString() === viewId
+      );
+      return view?.filters.sorting || [{ id: 'source', desc: true }];
+    }
+    return [{ id: 'source', desc: true }];
+  });
+
+  const [searchTags, setSearchTags] = useState<string[]>(() => {
+    const viewId = searchParams.get('view');
+    if (viewId && savedViews) {
+      const view = savedViews.find(
+        (v: SavedCombinedMarketView) => v.id.toString() === viewId
+      );
+      return view?.filters.searchTags || [];
+    }
+    const query = searchParams.get('q');
+    return query ? query.split(',').filter(Boolean) : [];
+  });
+
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>(() => {
+    const viewId = searchParams.get('view');
+    if (viewId && savedViews) {
+      const view = savedViews.find(
+        (v: SavedCombinedMarketView) => v.id.toString() === viewId
+      );
+      return view?.filters.selectedStatuses || ['Active'];
+    }
+    return ['Active'];
+  });
+
+  const [selectedSources, setSelectedSources] = useState<string[]>(() => {
+    const viewId = searchParams.get('view');
+    if (viewId && savedViews) {
+      const view = savedViews.find(
+        (v: SavedCombinedMarketView) => v.id.toString() === viewId
+      );
+      return view?.filters.selectedSources || [];
+    }
+    return [];
+  });
+
+  const [pageSize, setPageSize] = useState(() => {
+    const viewId = searchParams.get('view');
+    if (viewId && savedViews) {
+      const view = savedViews.find(
+        (v: SavedCombinedMarketView) => v.id.toString() === viewId
+      );
+      return view?.filters.pageSize || 20;
+    }
+    return 20;
+  });
+
+  const [toastState, setToastState] = useState<
+    'initial' | 'naming' | 'loading' | 'success'
+  >('initial');
+
+  // Update URL when filters change
+  useEffect(() => {
+    // Skip URL update from filter changes when we're initially loading a view
+    // or if we're performing a direct action like clear filters
+    if (searchParams.has('view')) {
+      return;
+    }
+
+    // Create a reference object for the current search params
+    const currentParams = Object.fromEntries(searchParams.entries());
+
+    // Create new parameters
+    const params = new URLSearchParams();
+
+    const searchQuery = searchTags.join(',');
+    if (searchQuery) {
+      params.set('q', searchQuery);
+    }
+
+    const statusFilter = selectedStatuses.join(',');
+    if (statusFilter && statusFilter !== 'Active') {
+      params.set('statusFilter', statusFilter);
+    }
+
+    const sourcesFilter = selectedSources.join(',');
+    if (sourcesFilter) {
+      params.set('sources', sourcesFilter);
+    }
+
+    if (
+      sorting.length > 0 &&
+      JSON.stringify(sorting) !== JSON.stringify([{ id: 'source', desc: true }])
+    ) {
+      params.set('sort', JSON.stringify(sorting));
+    }
+
+    // Only update URL if parameters have actually changed
+    const newParams = Object.fromEntries(params.entries());
+    if (JSON.stringify(currentParams) !== JSON.stringify(newParams)) {
+      router.push(
+        `/polymarket+kalshi-markets${params.toString() ? '?' + params.toString() : ''}`,
+        {
+          scroll: false
+        }
+      );
+    }
+  }, [
+    searchTags,
+    selectedStatuses,
+    selectedSources,
+    sorting,
+    router,
+    searchParams
+  ]);
+
+  // Handle view changes
   useEffect(() => {
     const viewId = searchParams.get('view');
     if (viewId && savedViews) {
@@ -195,42 +297,10 @@ export function Dashboard() {
         setSearchTags(view.filters.searchTags || []);
         setSelectedStatuses(view.filters.selectedStatuses || ['Active']);
         setSelectedSources(view.filters.selectedSources || []);
-        setPageSize(view.filters.pageSize || 50);
+        setPageSize(view.filters.pageSize || 20);
       }
-    } else {
-      // Set default values when no view is selected
-      setSorting([{ id: 'source', desc: true }]);
-      setSelectedStatuses(['Active']);
-      setSelectedSources([]);
-      setPageSize(20);
     }
   }, [searchParams, savedViews]);
-
-  // Use search tags instead of a single query
-  const [searchTags, setSearchTags] = useState<string[]>(() => {
-    const query = searchParams.get('q');
-    // Preserve the operators in the URL
-    return query ? query.split(',').filter(Boolean) : [];
-  });
-
-  // Update the URL when search tags change
-  useEffect(() => {
-    // Only update after initial render to avoid clearing URL on mount
-    const searchQuery = searchTags.join(',');
-
-    // Create new URLSearchParams object
-    const params = new URLSearchParams(searchParams);
-
-    // Update or remove the 'q' parameter
-    if (searchQuery) {
-      params.set('q', searchQuery);
-    } else {
-      params.delete('q');
-    }
-
-    // Update the URL without refreshing the page
-    router.push(`?${params.toString()}`, { scroll: false });
-  }, [searchTags, router, searchParams]);
 
   // Use the combinedMarketsQuery from DataContext
   const { data: marketData = [], isLoading } = combinedMarketsQuery(
@@ -329,33 +399,35 @@ export function Dashboard() {
             {authenticated && (
               <div className="flex gap-2">
                 <Select
-                  value={selectedView || 'default'}
+                  value={searchParams.get('view') || 'default'}
                   onValueChange={(value) => {
                     if (value === 'default') {
-                      setSelectedView(null);
-                      setSearchTags([]);
-                      setSelectedStatuses([]);
-                      setSelectedSources([]);
+                      // Reset to default values before updating URL
                       setSorting([{ id: 'source', desc: true }]);
+                      setSearchTags([]);
+                      setSelectedStatuses(['Active']);
+                      setSelectedSources([]);
                       setPageSize(20);
-                      router.push('/combined-markets');
+
+                      // Clear all URL params
+                      router.push('/polymarket+kalshi-markets');
                     } else {
-                      setSelectedView(value);
                       const view = savedCombinedViewsQuery.data?.find(
                         (v: SavedCombinedMarketView) =>
                           v.id.toString() === value
                       );
                       if (view) {
+                        // Set the states before updating URL
+                        setSorting(view.filters.sorting);
                         setSearchTags(view.filters.searchTags || []);
                         setSelectedStatuses(
-                          view.filters.selectedStatuses || []
+                          view.filters.selectedStatuses || ['Active']
                         );
                         setSelectedSources(view.filters.selectedSources || []);
-                        setSorting(
-                          view.filters.sorting || [{ id: 'source', desc: true }]
-                        );
                         setPageSize(view.filters.pageSize || 20);
-                        router.push(`/combined-markets?view=${value}`);
+
+                        // Update URL params
+                        router.push(`/polymarket+kalshi-markets?view=${value}`);
                       }
                     }
                   }}
@@ -372,27 +444,31 @@ export function Dashboard() {
                     ))}
                   </SelectContent>
                 </Select>
-                {selectedView && selectedView !== 'default' && (
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="hover:text-red-500 hover:border-red-500 text-gray-500"
-                    onClick={() => {
-                      if (selectedView) {
-                        deleteCombinedMarketView(Number(selectedView));
-                        setSelectedView(null);
-                        setSearchTags([]);
-                        setSelectedStatuses([]);
-                        setSelectedSources([]);
-                        setSorting([{ id: 'source', desc: true }]);
-                        setPageSize(20);
-                        router.push('/combined-markets');
-                      }
-                    }}
-                  >
-                    <Trash className="h-4 w-4" />
-                  </Button>
-                )}
+                {searchParams.get('view') &&
+                  searchParams.get('view') !== 'default' && (
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="hover:text-red-500 hover:border-red-500 text-gray-500"
+                      onClick={() => {
+                        const viewId = searchParams.get('view');
+                        if (viewId) {
+                          deleteCombinedMarketView(Number(viewId));
+                          const params = new URLSearchParams();
+                          params.delete('view');
+                          params.delete('q');
+                          params.delete('statusFilter');
+                          params.delete('sources');
+                          params.delete('sort');
+                          router.push(
+                            `/polymarket+kalshi-markets?${params.toString()}`
+                          );
+                        }
+                      }}
+                    >
+                      <Trash className="h-4 w-4" />
+                    </Button>
+                  )}
               </div>
             )}
             <div className="flex items-center gap-2">
@@ -415,12 +491,15 @@ export function Dashboard() {
                 className="hover:text-red-500 font-thin text-gray-500 hover:border-red-500"
                 size="sm"
                 onClick={() => {
+                  // First update the states to default values
                   setSearchTags([]);
-                  setSelectedStatuses([]);
+                  setSelectedStatuses(['Active']);
                   setSelectedSources([]);
                   setSorting([{ id: 'source', desc: true }]);
                   setPageSize(20);
-                  router.push('/combined-markets');
+
+                  // Then reset the URL with no parameters
+                  router.push('/polymarket+kalshi-markets');
                 }}
               >
                 <FilterX className="h-4 w-4" />

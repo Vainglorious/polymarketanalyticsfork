@@ -6,7 +6,8 @@ import {
   ChevronRight,
   Search,
   Calendar,
-  Filter
+  Filter,
+  X
 } from 'lucide-react';
 import EventFilter from '../Filters/EventFilter';
 import MarketFilter from '../Filters/MarketFilter';
@@ -14,6 +15,8 @@ import OutcomeFilter from '../Filters/OutcomeFilter';
 import PriceRangeFilter from '../Filters/PriceRangeFilter';
 import ChangeRangeFilter from '../Filters/ChangeRangeFilter';
 import TagFilter from '../Filters/TagFilter';
+import { Button } from '@/components/ui/Button/Button';
+import TagsInput from '@/components/ui/Search/TagsInput';
 
 interface TerminalSidebarProps {
   isOpen: boolean;
@@ -36,8 +39,8 @@ interface TerminalSidebarProps {
   uniqueOutcomes: string[];
   priceRangeExtents: { min: number; max: number };
   changeRangeExtents: { min: number; max: number };
-  searchQuery: string;
-  setSearchQuery: (query: string) => void;
+  searchTags: string[];
+  setSearchTags: (tags: string[]) => void;
   selectedStatus: string;
   setSelectedStatus: (status: string) => void;
   startDateRange: [Date | null, Date | null];
@@ -67,8 +70,8 @@ export function TerminalSidebar({
   uniqueOutcomes,
   priceRangeExtents,
   changeRangeExtents,
-  searchQuery,
-  setSearchQuery,
+  searchTags,
+  setSearchTags,
   selectedStatus,
   setSelectedStatus,
   startDateRange,
@@ -157,18 +160,31 @@ export function TerminalSidebar({
               <h2 className="text-lg font-semibold text-gray-900 ml-10 mt-1.5">
                 Filters
               </h2>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onToggle}
+                className="hover:bg-gray-100"
+              >
+                <X className="h-5 w-5" />
+              </Button>
             </div>
 
             {/* Search input */}
             <div className="relative">
-              <input
-                type="search"
-                placeholder="Search events, markets, or outcomes..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none text-gray-900 text-sm transition-colors"
-              />
-              <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+              <div className="relative">
+                <TagsInput
+                  tags={searchTags}
+                  onTagsChange={setSearchTags}
+                  placeholder="Search events, markets, outcomes, tags..."
+                  className="w-full pl-10"
+                />
+                <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+              </div>
+              <div className="mt-2 text-xs text-gray-500">
+                Click on a search term to cycle through AND (+), OR (|), NOT (-)
+                operators.
+              </div>
             </div>
 
             <div className="space-y-4">

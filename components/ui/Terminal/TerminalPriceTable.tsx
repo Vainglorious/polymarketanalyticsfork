@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/dialog';
 import { toast } from '@/components/ui/Toasts/use-toast';
 import { TerminalSidebar } from './TerminalSidebar';
+import TagsInput from '@/components/ui/Search/TagsInput';
 
 function TerminalPriceTable() {
   const { marketsTerminalQuery, updateFavorite } = usePolymarketData();
@@ -40,7 +41,7 @@ function TerminalPriceTable() {
   const [selectedMarkets, setSelectedMarkets] = useState<string[]>([]);
   const [selectedOutcomes, setSelectedOutcomes] = useState<string[]>([]);
   const [selectedStatus, setSelectedStatus] = useState<string>('active'); // Default to active
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchTags, setSearchTags] = useState<string[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
 
   // Add price range filter state
@@ -320,17 +321,49 @@ function TerminalPriceTable() {
     // Apply text search filter first as it's usually most restrictive
     let filtered = statusFilteredPrices;
 
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(
-        (price) =>
-          (price.market?.toLowerCase() || '').includes(query) ||
-          (price.sub_market?.toLowerCase() || '').includes(query) ||
-          (price.outcome?.toLowerCase() || '').includes(query) ||
-          (price.tags || []).some((tag: string) =>
-            (tag || '').toLowerCase().includes(query)
-          )
-      );
+    if (searchTags.length > 0) {
+      // Group tags by operator
+      const andTags: string[] = [];
+      const orTags: string[] = [];
+      const notTags: string[] = [];
+
+      searchTags.forEach((tag) => {
+        if (tag.startsWith('+')) andTags.push(tag.substring(1).trim());
+        else if (tag.startsWith('|')) orTags.push(tag.substring(1).trim());
+        else if (tag.startsWith('-')) notTags.push(tag.substring(1).trim());
+        else andTags.push(tag.trim()); // Default to AND if no operator
+      });
+
+      filtered = filtered.filter((price) => {
+        // Check AND conditions (all must match)
+        const matchesAnd =
+          andTags.length === 0 ||
+          andTags.every((tag) => {
+            const searchText =
+              `${price.market || ''} ${price.sub_market || ''} ${price.outcome || ''} ${(price.tags || []).join(' ')}`.toLowerCase();
+            return searchText.includes(tag.toLowerCase());
+          });
+
+        // Check OR conditions (at least one must match)
+        const matchesOr =
+          orTags.length === 0 ||
+          orTags.some((tag) => {
+            const searchText =
+              `${price.market || ''} ${price.sub_market || ''} ${price.outcome || ''} ${(price.tags || []).join(' ')}`.toLowerCase();
+            return searchText.includes(tag.toLowerCase());
+          });
+
+        // Check NOT conditions (none should match)
+        const matchesNot =
+          notTags.length === 0 ||
+          !notTags.some((tag) => {
+            const searchText =
+              `${price.market || ''} ${price.sub_market || ''} ${price.outcome || ''} ${(price.tags || []).join(' ')}`.toLowerCase();
+            return searchText.includes(tag.toLowerCase());
+          });
+
+        return matchesAnd && matchesOr && matchesNot;
+      });
     }
 
     // Short-circuit if no results after search
@@ -392,7 +425,7 @@ function TerminalPriceTable() {
     return filtered;
   }, [
     statusFilteredPrices,
-    searchQuery,
+    searchTags,
     selectedEvents,
     selectedMarkets,
     selectedOutcomes,
@@ -900,8 +933,8 @@ function TerminalPriceTable() {
           uniqueOutcomes={uniqueOutcomes}
           priceRangeExtents={priceRangeExtents}
           changeRangeExtents={changeRangeExtents}
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
+          searchTags={searchTags}
+          setSearchTags={setSearchTags}
           selectedStatus={selectedStatus}
           setSelectedStatus={setSelectedStatus}
           startDateRange={startDateRange}

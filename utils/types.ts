@@ -34,7 +34,8 @@ export interface SavedMarketView {
   name: string;
   filters: {
     sorting: { id: string; desc: boolean }[];
-    searchQuery: string;
+    searchQuery?: string;
+    searchTags: string[];
     selectedStatuses: string[];
     selectedCategories: string[];
     pageSize?: number;

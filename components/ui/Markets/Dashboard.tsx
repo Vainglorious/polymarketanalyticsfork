@@ -27,6 +27,7 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select';
+import TagsInput from '@/components/ui/Search/TagsInput';
 
 interface MarketViewToastProps {
   state: 'initial' | 'naming' | 'loading' | 'success';
@@ -148,7 +149,17 @@ export function Dashboard() {
     const sortParam = searchParams.get('sort');
     return sortParam ? JSON.parse(sortParam) : [{ id: 'volume', desc: true }];
   });
-  const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
+  const [searchTags, setSearchTags] = useState<string[]>(() => {
+    const viewId = searchParams.get('view');
+    if (viewId && savedViews) {
+      const view = savedViews.find(
+        (v: SavedMarketView) => v.id.toString() === viewId
+      );
+      return view?.filters.searchTags || [];
+    }
+    const query = searchParams.get('q');
+    return query ? query.split(',').filter(Boolean) : [];
+  });
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>(
     searchParams.get('statusFilter')?.split(',').filter(Boolean) || []
   );
@@ -168,7 +179,7 @@ export function Dashboard() {
       );
       if (view) {
         setSorting(view.filters.sorting);
-        setSearchQuery(view.filters.searchQuery);
+        setSearchTags(view.filters.searchTags);
         setSelectedStatuses(view.filters.selectedStatuses);
         setSelectedCategories(view.filters.selectedCategories);
         setPageSize(view.filters.pageSize || 10);
@@ -186,18 +197,90 @@ export function Dashboard() {
 
   const filteredMarketStats = React.useMemo(() => {
     return initialMarketData.filter((market: MarketStats) => {
-      const matchesSearch = market.title
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase());
       const matchesStatus =
         selectedStatuses.length === 0 ||
         selectedStatuses.includes(market.closed ? 'Closed' : 'Active');
       const matchesCategory =
         selectedCategories.length === 0 ||
         selectedCategories.some((category) => market.tags?.includes(category));
-      return matchesSearch && matchesStatus && matchesCategory;
+
+      if (!matchesStatus || !matchesCategory) return false;
+
+      if (searchTags.length === 0) return true;
+
+      const andTags = searchTags
+        .filter((tag) => tag.startsWith('+'))
+        .map((tag) => tag.substring(1).toLowerCase());
+      const orTags = searchTags
+        .filter((tag) => tag.startsWith('|'))
+        .map((tag) => tag.substring(1).toLowerCase());
+      const notTags = searchTags
+        .filter((tag) => tag.startsWith('-'))
+        .map((tag) => tag.substring(1).toLowerCase());
+
+      const marketTitle = market.title.toLowerCase();
+
+      const matchesAnd =
+        andTags.length === 0 ||
+        andTags.every((tag) => marketTitle.includes(tag));
+      const matchesOr =
+        orTags.length === 0 || orTags.some((tag) => marketTitle.includes(tag));
+      const matchesNot =
+        notTags.length === 0 ||
+        !notTags.some((tag) => marketTitle.includes(tag));
+
+      return matchesAnd && matchesOr && matchesNot;
     });
-  }, [initialMarketData, searchQuery, selectedStatuses, selectedCategories]);
+  }, [initialMarketData, searchTags, selectedStatuses, selectedCategories]);
+
+  useEffect(() => {
+    if (searchParams.has('view')) {
+      return;
+    }
+
+    const currentParams = Object.fromEntries(searchParams.entries());
+
+    const params = new URLSearchParams();
+
+    const searchQuery = searchTags.join(',');
+    if (searchQuery) {
+      params.set('q', searchQuery);
+    }
+
+    const statusFilter = selectedStatuses.join(',');
+    if (statusFilter) {
+      params.set('statusFilter', statusFilter);
+    }
+
+    const categoriesFilter = selectedCategories.join(',');
+    if (categoriesFilter) {
+      params.set('categories', categoriesFilter);
+    }
+
+    if (
+      sorting.length > 0 &&
+      JSON.stringify(sorting) !== JSON.stringify([{ id: 'volume', desc: true }])
+    ) {
+      params.set('sort', JSON.stringify(sorting));
+    }
+
+    const newParams = Object.fromEntries(params.entries());
+    if (JSON.stringify(currentParams) !== JSON.stringify(newParams)) {
+      router.push(
+        `/markets${params.toString() ? '?' + params.toString() : ''}`,
+        {
+          scroll: false
+        }
+      );
+    }
+  }, [
+    searchTags,
+    selectedStatuses,
+    selectedCategories,
+    sorting,
+    router,
+    searchParams
+  ]);
 
   const handleSaveView = async (name: string) => {
     if (!authenticated) {
@@ -207,7 +290,7 @@ export function Dashboard() {
 
     const currentFilters = {
       sorting,
-      searchQuery,
+      searchTags,
       selectedStatuses,
       selectedCategories,
       pageSize
@@ -230,13 +313,16 @@ export function Dashboard() {
         <div className="mb-6">
           <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="md:col-span-2">
-              <input
-                type="search"
+              <TagsInput
+                tags={searchTags}
+                onTagsChange={setSearchTags}
                 placeholder="Search markets..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none text-gray-900 text-sm transition-colors"
+                className="w-full"
               />
+              <div className="mt-2 text-xs text-gray-500">
+                Click on a search term to cycle through AND (+), OR (|), NOT (-)
+                operators.
+              </div>
             </div>
             <div>
               <StatusFilter
@@ -268,7 +354,7 @@ export function Dashboard() {
                       router.push(`/markets?${params.toString()}`);
 
                       setSorting([{ id: 'volume', desc: true }]);
-                      setSearchQuery('');
+                      setSearchTags([]);
                       setSelectedStatuses([]);
                       setSelectedCategories([]);
                       setPageSize(10);
@@ -279,7 +365,7 @@ export function Dashboard() {
                       if (view) {
                         const params = new URLSearchParams({
                           view: view.id.toString(),
-                          q: view.filters.searchQuery || '',
+                          q: view.filters.searchTags.join(','),
                           statusFilter: view.filters.selectedStatuses.join(','),
                           categories: view.filters.selectedCategories.join(','),
                           sort: JSON.stringify(view.filters.sorting)
@@ -346,7 +432,7 @@ export function Dashboard() {
                 className="hover:text-red-500 font-thin text-gray-500 hover:border-red-500"
                 size="sm"
                 onClick={() => {
-                  setSearchQuery('');
+                  setSearchTags([]);
                   setSelectedStatuses([]);
                   setSelectedCategories([]);
                   setSorting([{ id: 'volume', desc: true }]);

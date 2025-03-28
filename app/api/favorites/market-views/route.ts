@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     if (
       !filters.sorting ||
       !Array.isArray(filters.sorting) ||
-      typeof filters.searchQuery !== 'string' ||
+      !Array.isArray(filters.searchTags) ||
       !Array.isArray(filters.selectedStatuses) ||
       !Array.isArray(filters.selectedCategories)
     ) {
