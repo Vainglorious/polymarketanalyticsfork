@@ -197,6 +197,7 @@ export function Dashboard() {
 
   const filteredMarketStats = React.useMemo(() => {
     return initialMarketData.filter((market: MarketStats) => {
+      // First apply status and category filters
       const matchesStatus =
         selectedStatuses.length === 0 ||
         selectedStatuses.includes(market.closed ? 'Closed' : 'Active');
@@ -206,8 +207,10 @@ export function Dashboard() {
 
       if (!matchesStatus || !matchesCategory) return false;
 
+      // Then apply search tag filters
       if (searchTags.length === 0) return true;
 
+      // Group tags by operator
       const andTags = searchTags
         .filter((tag) => tag.startsWith('+'))
         .map((tag) => tag.substring(1).toLowerCase());
@@ -219,15 +222,27 @@ export function Dashboard() {
         .map((tag) => tag.substring(1).toLowerCase());
 
       const marketTitle = market.title.toLowerCase();
+      const marketTags = market.tags?.map((tag) => tag.toLowerCase()) || [];
 
+      // Helper function to check if a term matches either title or tags
+      const matchesTerm = (term: string) => {
+        return (
+          marketTitle.includes(term) ||
+          marketTags.some((tag) => tag.includes(term))
+        );
+      };
+
+      // Check AND conditions
       const matchesAnd =
-        andTags.length === 0 ||
-        andTags.every((tag) => marketTitle.includes(tag));
+        andTags.length === 0 || andTags.every((tag) => matchesTerm(tag));
+
+      // Check OR conditions
       const matchesOr =
-        orTags.length === 0 || orTags.some((tag) => marketTitle.includes(tag));
+        orTags.length === 0 || orTags.some((tag) => matchesTerm(tag));
+
+      // Check NOT conditions
       const matchesNot =
-        notTags.length === 0 ||
-        !notTags.some((tag) => marketTitle.includes(tag));
+        notTags.length === 0 || !notTags.some((tag) => matchesTerm(tag));
 
       return matchesAnd && matchesOr && matchesNot;
     });
