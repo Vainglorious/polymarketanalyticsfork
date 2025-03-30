@@ -4,14 +4,14 @@ import { Metadata } from 'next';
 import { getURL } from '@/utils/helpers';
 import { Loader2 } from 'lucide-react';
 
-// Use dynamic import with SSR disabled for better initial load performance
+// Use dynamic import with SSR enabled for better SEO
 const TerminalPriceTable = dynamic(
   () =>
     import('@/components/ui/Terminal/TerminalPriceTable').then((mod) => ({
       default: mod.TerminalPriceTable
     })),
   {
-    ssr: false,
+    ssr: true,
     loading: () => (
       <div className="flex items-center justify-center w-full min-h-screen">
         <div className="flex flex-col items-center gap-2">
@@ -55,20 +55,34 @@ export default function TerminalPage() {
   return (
     <main className="min-h-screen w-full overflow-x-hidden">
       <div className="bg-gray-100 min-h-screen">
-        <Suspense
-          fallback={
-            <div className="flex items-center justify-center w-full min-h-screen">
-              <div className="flex flex-col items-center gap-2">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                <p className="text-sm text-muted-foreground">
-                  Loading terminal data...
-                </p>
-              </div>
+        <div className="max-w-[1600px] px-4 py-4">
+          <div className="flex flex-col">
+            {/* Header */}
+            <div className="sr-only">
+              <h1 className="text-3xl font-bold text-gray-900">The Terminal</h1>
+              <p className="text-gray-600 mt-2">
+                Filter, search, and sort through all Polymarket prediction
+                market prices.
+              </p>
             </div>
-          }
-        >
-          <TerminalPriceTable />
-        </Suspense>
+
+            {/* Terminal Table */}
+            <Suspense
+              fallback={
+                <div className="flex items-center justify-center w-full min-h-[400px]">
+                  <div className="flex flex-col items-center gap-2">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                    <p className="text-sm text-muted-foreground">
+                      Loading terminal data...
+                    </p>
+                  </div>
+                </div>
+              }
+            >
+              <TerminalPriceTable />
+            </Suspense>
+          </div>
+        </div>
       </div>
     </main>
   );

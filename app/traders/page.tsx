@@ -1,6 +1,8 @@
 import { Dashboard as TradersDashboard } from '@/components/ui/Traders/Dashboard';
 import { Metadata } from 'next';
 import { getURL } from '@/utils/helpers';
+import { Suspense } from 'react';
+import { Loader2 } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Traders | Polymarket Analytics',
@@ -55,13 +57,13 @@ export const metadata: Metadata = {
 export default function TradersPage() {
   return (
     <main className="min-h-screen w-full overflow-x-hidden">
-      <div className="w-full pt-12 pb-6 px-4 sm:px-6 lg:px-8 bg-[#1652f0]">
+      <div className="w-full pt-8 pb-4 px-4 sm:px-6 lg:px-8 bg-[#1652f0]">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-8">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-4 sm:mb-6 text-white">
+          <div className="text-center mb-4">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-2 sm:mb-3 text-white">
               Traders
             </h1>
-            <p className="text-xl text-white/80 mb-6">
+            <p className="text-lg text-white/80 mb-2">
               Complete leaderboard of all Polymarket traders
             </p>
           </div>
@@ -69,7 +71,15 @@ export default function TradersPage() {
       </div>
       <div className="bg-gray-100">
         <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
-          <TradersDashboard />
+          <Suspense
+            fallback={
+              <div className="flex justify-center items-center h-64">
+                <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+              </div>
+            }
+          >
+            <TradersDashboard />
+          </Suspense>
         </div>
       </div>
     </main>
