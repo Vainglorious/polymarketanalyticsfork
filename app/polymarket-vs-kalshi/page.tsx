@@ -4,17 +4,17 @@ import { getURL } from '@/utils/helpers';
 import { Suspense } from 'react';
 
 export const metadata: Metadata = {
-  title: 'Polymarket + Kalshi | Prediction Markets',
+  title: 'Polymarket vs. Kalshi | Prediction Markets',
   description:
-    'Explore and analyze combined prediction markets from Polymarket and Kalshi. View market statistics, prices, and historical data.',
+    "Compare prices and analyze 60k+ prediction markets across Polymarket and Kalshi. Get real-time market data and insights from the world's leading platforms.",
   alternates: {
-    canonical: getURL('combined-markets')
+    canonical: getURL('polymarket-vs-kalshi')
   },
   openGraph: {
-    title: 'Polymarket + Kalshi | Prediction Markets',
+    title: 'Polymarket vs. Kalshi | Prediction Markets',
     description:
-      'Explore and analyze combined prediction markets from Polymarket and Kalshi. View market statistics, prices, and historical data.',
-    url: getURL('combined-markets'),
+      "Compare prices and analyze 60k+ prediction markets across Polymarket and Kalshi. Get real-time market data and insights from the world's leading platforms.",
+    url: getURL('polymarket-vs-kalshi'),
     type: 'website',
     images: [
       {
@@ -29,10 +29,10 @@ export const metadata: Metadata = {
     'script:ld+json': JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
-      name: 'Polymarket + Kalshi Markets',
+      name: 'Polymarket vs. Kalshi',
       description:
-        'Explore and analyze combined prediction markets from Polymarket and Kalshi. View market statistics, prices, and historical data.',
-      url: getURL('combined-markets'),
+        "Compare prices and analyze 60k+ prediction markets across Polymarket and Kalshi. Get real-time market data and insights from the world's leading platforms.",
+      url: getURL('polymarket-vs-kalshi'),
       isPartOf: {
         '@type': 'WebSite',
         name: 'Polymarket Analytics',
@@ -60,11 +60,11 @@ export default function CombinedMarketsPage() {
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-4">
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-2 sm:mb-3 text-white">
-              Polymarket + Kalshi Markets
+              Polymarket vs. Kalshi
             </h1>
-            <p className="text-lg text-white/80 mb-2">
-              Explore 60,000+ prediction markets from the world's leading
-              platforms.
+            <p className="text-lg text-white/80 mb-2 px-48">
+              Browse 60k+ prediction markets and compare prices across the
+              world's leading platforms.
             </p>
           </div>
         </div>

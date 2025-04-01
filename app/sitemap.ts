@@ -136,7 +136,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9
     },
     {
-      url: getURL('polymarket+kalshi-markets'),
+      url: getURL('polymarket-vs-kalshi'),
       lastModified: new Date(),
       changeFrequency: 'daily',
       priority: 0.9

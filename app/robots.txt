@@ -13,7 +13,7 @@ Allow: /creators/
 Allow: /tools/
 Allow: /privacy/
 Allow: /sitemap/
-Allow: /polymarket+kalshi-markets/
+Allow: /polymarket-vs-kalshi/
 Allow: /terminal/
 Allow: /sitemap.xml
 Disallow: /api/

@@ -41,11 +41,11 @@ export default function Navbar() {
               'Creators',
               'Tags',
               'Terminal',
-              'Polymarket + Kalshi'
+              'Polymarket vs. Kalshi'
             ].map((item) => (
               <Link
                 key={item}
-                href={`/${item === 'Polymarket + Kalshi' ? 'polymarket+kalshi-markets' : item.toLowerCase().replace(' ', '-')}`}
+                href={`/${item === 'Polymarket vs. Kalshi' ? 'polymarket-vs-kalshi' : item.toLowerCase().replace(' ', '-')}`}
                 className="relative group text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
                 {item}
@@ -115,12 +115,12 @@ export default function Navbar() {
               'Creators',
               'Tags',
               'Terminal',
-              'Polymarket + Kalshi',
+              'Polymarket vs. Kalshi',
               ...(authenticated ? ['Profile'] : [])
             ].map((item) => (
               <Link
                 key={item}
-                href={`/${item === 'Polymarket + Kalshi' ? 'polymarket+kalshi-markets' : item.toLowerCase().replace(' ', '-')}`}
+                href={`/${item === 'Polymarket vs. Kalshi' ? 'polymarket-vs-kalshi' : item.toLowerCase().replace(' ', '-')}`}
                 className="block px-4 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-background/50 relative"
                 onClick={() => setMobileMenuOpen(false)}
               >
