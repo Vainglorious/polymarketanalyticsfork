@@ -16,6 +16,7 @@
     "@clickhouse/client": "^1.10.1",
     "@privy-io/react-auth": "^2.4.5",
     "@privy-io/server-auth": "^1.18.8",
+    "@radix-ui/react-accordion": "^1.2.3",
     "@radix-ui/react-dialog": "^1.1.6",
     "@radix-ui/react-dropdown-menu": "^2.1.6",
     "@radix-ui/react-scroll-area": "^1.2.3",

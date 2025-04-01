@@ -7,7 +7,8 @@ import {
   PriceData,
   FavoriteParams,
   SavedMarketView,
-  SavedCombinedMarketView
+  SavedCombinedMarketView,
+  SavedTraderView
 } from '@/utils/types';
 import { toast } from '@/components/ui/Toasts/use-toast';
 
@@ -504,6 +505,12 @@ export function usePolymarketData() {
     return data as SavedMarketView[];
   };
 
+  const savedViewsQuery = useQuery({
+    queryKey: ['savedViews', user?.id],
+    queryFn: fetchSavedViews,
+    enabled: !!user?.id && ready
+  });
+
   const fetchSavedCombinedViews = async () => {
     if (!user?.id || !ready) return [];
     const token = await getAccessToken();
@@ -519,12 +526,6 @@ export function usePolymarketData() {
     const data = await response.json();
     return data as SavedCombinedMarketView[];
   };
-
-  const savedViewsQuery = useQuery({
-    queryKey: ['savedViews', user?.id],
-    queryFn: fetchSavedViews,
-    enabled: !!user?.id && ready
-  });
 
   const savedCombinedViewsQuery = useQuery({
     queryKey: ['savedCombinedViews', user?.id],
@@ -962,7 +963,14 @@ export function usePolymarketData() {
 
   const fetchTraderData = async (
     search?: string,
-    sorting?: { id: string; desc: boolean }
+    sorting?: { id: string; desc: boolean },
+    pnlRange?: [number, number],
+    activePositionsRange?: [number, number],
+    totalWinsRange?: [number, number],
+    totalLossesRange?: [number, number],
+    winRateRange?: [number, number],
+    currentValueRange?: [number, number],
+    totalPositionsRange?: [number, number]
   ) => {
     try {
       const token = await getAccessToken();
@@ -992,7 +1000,22 @@ export function usePolymarketData() {
           searchQuery: search || undefined,
           sortColumn: sorting?.id || undefined,
           sortDirection: sorting?.desc ? 'DESC' : 'ASC',
-          favoriteTraderIds: favoriteTraderIds
+          // Only include favoriteTraderIds if we're not filtering by PnL range
+          ...(pnlRange ? {} : { favoriteTraderIds }),
+          minPnL: pnlRange?.[0],
+          maxPnL: pnlRange?.[1],
+          minActivePositions: activePositionsRange?.[0],
+          maxActivePositions: activePositionsRange?.[1],
+          minWinAmount: totalWinsRange?.[0],
+          maxWinAmount: totalWinsRange?.[1],
+          minLossAmount: totalLossesRange?.[0],
+          maxLossAmount: totalLossesRange?.[1],
+          minWinRate: winRateRange?.[0],
+          maxWinRate: winRateRange?.[1],
+          minCurrentValue: currentValueRange?.[0],
+          maxCurrentValue: currentValueRange?.[1],
+          minTotalPositions: totalPositionsRange?.[0],
+          maxTotalPositions: totalPositionsRange?.[1]
         })
       });
 
@@ -1021,9 +1044,16 @@ export function usePolymarketData() {
       const result = new Array(traderData.data.length);
       for (let i = 0; i < traderData.data.length; i++) {
         const trader = traderData.data[i];
+        // Only mark as favorite if it's in the favorite set AND within the PnL range
+        const isFavorite = favoriteSet.has(trader.trader);
+        const isInPnLRange =
+          !pnlRange ||
+          (trader.overall_gain >= pnlRange[0] &&
+            trader.overall_gain <= pnlRange[1]);
+
         result[i] = {
           ...trader,
-          isFavorite: favoriteSet.has(trader.trader)
+          isFavorite: isFavorite && isInPnLRange
         };
       }
 
@@ -1036,11 +1066,40 @@ export function usePolymarketData() {
 
   const traderPnlQuery = (
     search?: string,
-    sorting?: { id: string; desc: boolean }
+    sorting?: { id: string; desc: boolean },
+    pnlRange?: [number, number],
+    activePositionsRange?: [number, number],
+    totalWinsRange?: [number, number],
+    totalLossesRange?: [number, number],
+    winRateRange?: [number, number],
+    currentValueRange?: [number, number],
+    totalPositionsRange?: [number, number]
   ) =>
     useQuery({
-      queryKey: ['traderPnl', search, sorting],
-      queryFn: () => fetchTraderData(search, sorting),
+      queryKey: [
+        'traderPnl',
+        search,
+        sorting,
+        pnlRange,
+        activePositionsRange,
+        totalWinsRange,
+        totalLossesRange,
+        winRateRange,
+        currentValueRange,
+        totalPositionsRange
+      ],
+      queryFn: () =>
+        fetchTraderData(
+          search,
+          sorting,
+          pnlRange,
+          activePositionsRange,
+          totalWinsRange,
+          totalLossesRange,
+          winRateRange,
+          currentValueRange,
+          totalPositionsRange
+        ),
       staleTime: 1000 * 60 * 5,
       retry: 1,
       enabled: ready
@@ -1380,14 +1439,130 @@ export function usePolymarketData() {
       retry: 1
     });
 
+  const { mutateAsync: saveTraderView } = useMutation({
+    mutationFn: async ({
+      name,
+      filters
+    }: {
+      name: string;
+      filters: SavedTraderView['filters'];
+    }) => {
+      const token = await getAccessToken();
+      const response = await fetch('/api/favorites/trader-views', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          userId: user?.id,
+          name,
+          filters
+        })
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Failed to save view');
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['savedTraderViews', user?.id]
+      });
+      toast({
+        title: 'View saved',
+        description: 'Your trader view has been saved',
+        variant: 'default',
+        duration: 3000
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: error.message.includes('already exists')
+          ? 'Duplicate View Name'
+          : 'Error',
+        description: error.message.includes('already exists')
+          ? 'A view with this name already exists. Please choose a different name.'
+          : 'Failed to save trader view',
+        variant: 'destructive',
+        duration: 3000
+      });
+    }
+  });
+
+  const { mutateAsync: deleteTraderView } = useMutation({
+    mutationFn: async (viewId: number) => {
+      const token = await getAccessToken();
+      const response = await fetch('/api/favorites/trader-views', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ viewId })
+      });
+      if (!response.ok) throw new Error('Failed to delete trader view');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['savedTraderViews'] });
+      toast({
+        title: 'View deleted successfully',
+        description: 'Your trader view has been deleted.',
+        duration: 3000
+      });
+    },
+    onError: () => {
+      toast({
+        title: 'Failed to delete view',
+        description: 'There was an error deleting your trader view.',
+        variant: 'destructive',
+        duration: 3000
+      });
+    }
+  });
+
+  const fetchSavedTraderViews = async () => {
+    if (!user?.id || !ready) return [];
+    const token = await getAccessToken();
+    const response = await fetch(
+      `/api/favorites/trader-views?userId=${user.id}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
+    if (!response.ok) throw new Error('Failed to fetch saved trader views');
+    const data = await response.json();
+    return data as SavedTraderView[];
+  };
+
+  const savedTraderViewsQuery = useQuery({
+    queryKey: ['savedTraderViews', user?.id],
+    queryFn: fetchSavedTraderViews,
+    enabled: !!user?.id && ready
+  });
+
   return {
     marketQuery,
     priceQuery,
-    isUpdatingFavorite,
+    traderPnlQuery,
+    creatorDataQuery,
+    tagDataQuery,
     updateFavorite,
-    savedViewsQuery,
+    isUpdatingFavorite,
     saveMarketView,
     deleteMarketView,
+    saveCombinedMarketView,
+    deleteCombinedMarketView,
+    savedCombinedViewsQuery,
+    saveTraderView,
+    deleteTraderView,
+    savedTraderViewsQuery,
+    savedViewsQuery,
+    overallStatsQuery,
     marketDetailsQuery,
     marketPositionsQuery,
     marketHoldersQuery,
@@ -1395,19 +1570,12 @@ export function usePolymarketData() {
     currentPricesQuery,
     creatorMarketStatsQuery,
     creatorPositionsQuery,
-    overallStatsQuery,
     tagPositionsQuery,
-    traderPnlQuery,
     traderDetailsQuery,
     traderPositionsQuery,
     traderPnlHistoryQuery,
     traderPositionsHistoryQuery,
-    creatorDataQuery,
-    tagDataQuery,
     marketsTerminalQuery,
-    combinedMarketsQuery,
-    saveCombinedMarketView,
-    deleteCombinedMarketView,
-    savedCombinedViewsQuery
+    combinedMarketsQuery
   };
 }

@@ -20,11 +20,12 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
   {
     id: 'favorite',
     header: '',
-    size: 50,
+    size: 40,
     cell: ({ row }) => {
       const [showDialog, setShowDialog] = React.useState(false);
+      const [isLoading, setIsLoading] = React.useState(false);
       const { authenticated, login } = usePrivy();
-      const { updateFavorite, isUpdatingFavorite } = usePolymarketData();
+      const { updateFavorite } = usePolymarketData();
 
       const isFavorite = row.original.isFavorite ?? false;
 
@@ -34,20 +35,25 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
           return;
         }
 
-        await updateFavorite({
-          traderId: row.original.trader,
-          isFavorite: !isFavorite
-        });
+        setIsLoading(true);
+        try {
+          await updateFavorite({
+            traderId: row.original.trader,
+            isFavorite: !isFavorite
+          });
+        } finally {
+          setIsLoading(false);
+        }
       };
 
       return (
         <>
           <button
             onClick={handleFavoriteClick}
-            disabled={isUpdatingFavorite}
+            disabled={isLoading}
             className="p-1 hover:bg-gray-100 rounded-full disabled:opacity-50"
           >
-            {isUpdatingFavorite ? (
+            {isLoading ? (
               <Loader2 className="h-5 w-5 animate-spin" />
             ) : isFavorite ? (
               <StarIcon className="h-5 w-5 text-yellow-400 fill-yellow-400" />
@@ -94,12 +100,12 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
         </Button>
       );
     },
-    size: 80,
+    size: 60,
     cell: ({ row }) => {
       const rank = row.original.rank;
       const formatted = new Intl.NumberFormat('en-US').format(rank);
       return (
-        <div className={`${tableStyles.cell.base} text-right tabular-nums`}>
+        <div className="text-xs text-right font-medium tabular-nums text-gray-900 pr-4">
           {formatted}
         </div>
       );
@@ -118,14 +124,26 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
         </Button>
       );
     },
-    size: 150,
+    size: 120,
     cell: ({ row }) => {
       const traderId = row.original.trader;
       const traderName = row.original.trader_name;
-      const displayName =
-        traderName.startsWith('0x') && traderName.length >= 16
-          ? `${traderName.slice(0, 6)}...${traderName.slice(-4)}`
-          : traderName;
+      let displayName;
+
+      if (traderName.startsWith('Anon (')) {
+        // Extract the address part and abbreviate it
+        const address = traderName.match(/\((.*?)\)/)?.[1] || '';
+        const abbreviatedAddress =
+          address.length >= 16
+            ? `${address.slice(0, 6)}...${address.slice(-3)}`
+            : address;
+        displayName = `Anon (${abbreviatedAddress})`;
+      } else if (traderName.startsWith('0x') && traderName.length >= 16) {
+        displayName = `${traderName.slice(0, 6)}...${traderName.slice(-4)}`;
+      } else {
+        displayName = traderName;
+      }
+
       return (
         <a href={`/traders/${traderId}`} className={tableStyles.cell.link}>
           {displayName}
@@ -146,12 +164,12 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
         </Button>
       );
     },
-    size: 120,
+    size: 100,
     cell: ({ row }) => {
       const value = row.getValue('total_positions') as number;
       const formatted = new Intl.NumberFormat('en-US').format(value);
       return (
-        <div className={`${tableStyles.cell.base} text-right tabular-nums`}>
+        <div className="text-xs text-right font-medium tabular-nums text-gray-900 pr-4">
           {formatted}
         </div>
       );
@@ -170,13 +188,149 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
         </Button>
       );
     },
-    size: 120,
+    size: 100,
     cell: ({ row }) => {
       const value = row.getValue('active_positions') as number;
       const formatted = new Intl.NumberFormat('en-US').format(value);
       return (
-        <div className={`${tableStyles.cell.base} text-right tabular-nums`}>
+        <div className="text-xs text-right font-medium tabular-nums text-gray-900 pr-4">
           {formatted}
+        </div>
+      );
+    }
+  },
+  {
+    accessorKey: 'win_amount',
+    header: ({ column }) => {
+      return (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className={tableStyles.headerButtonEnd}
+        >
+          Total Wins
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    },
+    size: 160,
+    cell: ({ row, table }) => {
+      const amount = Math.round(parseFloat(row.getValue('win_amount')));
+      const formatted = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0
+      }).format(amount);
+
+      // Get max value for the column
+      const maxValue = Math.max(
+        ...table
+          .getRowModel()
+          .rows.map((row) => parseFloat(row.getValue('win_amount')))
+      );
+      const percentage = (amount / maxValue) * 100;
+
+      return (
+        <div className="flex flex-col gap-1">
+          <div className="relative w-full h-1.5">
+            <div className="absolute inset-0 rounded-full bg-gray-100">
+              <div
+                className="absolute inset-y-0 left-0 bg-emerald-500 rounded-full"
+                style={{ width: `${percentage}%` }}
+              />
+            </div>
+          </div>
+          <div className="text-xs text-right font-medium tabular-nums text-emerald-600 pr-2">
+            {formatted}
+          </div>
+        </div>
+      );
+    }
+  },
+  {
+    accessorKey: 'loss_amount',
+    header: ({ column }) => {
+      return (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className={tableStyles.headerButtonEnd}
+        >
+          Total Losses
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    },
+    size: 160,
+    cell: ({ row, table }) => {
+      const amount = Math.round(parseFloat(row.getValue('loss_amount')));
+      const formatted = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0
+      }).format(amount);
+
+      // Get max value for the column
+      const maxValue = Math.max(
+        ...table
+          .getRowModel()
+          .rows.map((row) => Math.abs(parseFloat(row.getValue('loss_amount'))))
+      );
+      const percentage = (Math.abs(amount) / maxValue) * 100;
+
+      return (
+        <div className="flex flex-col gap-1">
+          <div className="relative w-full h-1.5">
+            <div className="absolute inset-0 rounded-full bg-gray-100">
+              <div
+                className="absolute inset-y-0 left-0 bg-red-500 rounded-full"
+                style={{ width: `${percentage}%` }}
+              />
+            </div>
+          </div>
+          <div className="text-xs text-right font-medium tabular-nums text-red-600 pr-2">
+            {formatted}
+          </div>
+        </div>
+      );
+    }
+  },
+  {
+    accessorKey: 'win_rate',
+    header: ({ column }) => {
+      return (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className={tableStyles.headerButtonEnd}
+        >
+          Win Rate
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    },
+    size: 90,
+    cell: ({ row, table }) => {
+      const value = parseFloat(row.getValue('win_rate')) * 100;
+
+      // Get max and min values for the column
+      const values = table
+        .getRowModel()
+        .rows.map((row) => parseFloat(row.getValue('win_rate')) * 100);
+      const maxValue = Math.max(...values);
+      const minValue = Math.min(...values);
+
+      // Calculate color intensity (0 to 1)
+      const percentage = (value - minValue) / (maxValue - minValue);
+
+      // Create a lighter green background for better text contrast
+      const backgroundColor = `rgba(34, 197, 94, ${0.3 + percentage * 0.7})`; // green-500 with variable opacity
+
+      return (
+        <div className="flex justify-end pr-2">
+          <span
+            className="px-2 py-0.5 rounded text-xs font-semibold text-green-900 bg-opacity-80"
+            style={{ backgroundColor }}
+          >
+            {value.toFixed(1)}%
+          </span>
         </div>
       );
     }
@@ -194,7 +348,7 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
         </Button>
       );
     },
-    size: 130,
+    size: 100,
     cell: ({ row }) => {
       const amount = Math.round(
         parseFloat(row.getValue('total_current_value'))
@@ -205,11 +359,8 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
         maximumFractionDigits: 0
       }).format(amount);
       return (
-        <div
-          className={`${tableStyles.cell.base} text-right tabular-nums flex justify-end`}
-        >
-          <span className="mr-auto">$</span>
-          <span>{formatted.replace('$', '')}</span>
+        <div className="text-xs text-right font-medium tabular-nums text-gray-900 pr-4">
+          {formatted}
         </div>
       );
     }
@@ -222,26 +373,45 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
           className={tableStyles.headerButtonEnd}
         >
-          Overall PnL (USD)
+          Overall PnL
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
     },
     size: 140,
-    cell: ({ row }) => {
+    cell: ({ row, table }) => {
       const amount = Math.round(parseFloat(row.getValue('overall_gain')));
       const formatted = new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: 'USD',
         maximumFractionDigits: 0
       }).format(amount);
+
+      // Get max and min values for the column
+      const values = table
+        .getRowModel()
+        .rows.map((row) => parseFloat(row.getValue('overall_gain')));
+      const maxValue = Math.max(...values);
+      const minValue = Math.min(...values);
+
+      // Calculate color intensity (0 to 1)
+      const percentage = (amount - minValue) / (maxValue - minValue);
+
+      // Create background colors with better text contrast
+      let backgroundColor;
+      if (amount >= 0) {
+        backgroundColor = `rgba(34, 197, 94, ${0.3 + percentage * 0.7})`; // green-500 with variable opacity
+      } else {
+        backgroundColor = `rgba(239, 68, 68, ${0.3 + percentage * 0.7})`; // red-500 with variable opacity
+      }
+
       return (
-        <div className="text-right flex justify-end">
+        <div className="flex justify-end pr-2">
           <span
-            className={`${tableStyles.pnlBadge(amount)} tabular-nums flex justify-end w-full`}
+            className={`px-2 py-0.5 rounded text-xs font-semibold ${amount >= 0 ? 'text-green-900' : 'text-red-900'}`}
+            style={{ backgroundColor }}
           >
-            <span className="mr-auto">$</span>
-            <span>{formatted.replace('$', '')}</span>
+            {formatted}
           </span>
         </div>
       );

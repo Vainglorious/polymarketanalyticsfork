@@ -1,111 +1,795 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { Loader2, Filter, X, Save, Check, Trash } from 'lucide-react';
 import { SortingState } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { DashboardColumns } from './DashboardColumns';
 import { usePolymarketData } from '@/context/DataContext';
+import RangeFilter from '../Filters/RangeFilter';
+import { motion, AnimatePresence } from 'framer-motion';
+import { usePrivy } from '@privy-io/react-auth';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue
+} from '@/components/ui/select';
+import { SavedTraderView } from '@/utils/types';
+import { useSearchParams, useRouter } from 'next/navigation';
+import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent
+} from '@/components/ui/accordion';
+
+interface MarketViewToastProps {
+  state: 'initial' | 'naming' | 'loading' | 'success';
+  onSave?: (viewName: string) => void;
+  onCancel?: () => void;
+}
+
+function MarketViewToast({
+  state = 'initial',
+  onSave,
+  onCancel
+}: MarketViewToastProps) {
+  const [viewName, setViewName] = React.useState('');
+  const inputRef = React.useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    if (state === 'naming' && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [state]);
+
+  const handleSave = () => {
+    if (onSave && viewName.trim()) {
+      onSave(viewName);
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter') {
+      handleSave();
+    } else if (e.key === 'Escape') {
+      if (onCancel) onCancel();
+    }
+  };
+
+  return (
+    <motion.div
+      className="h-9 bg-[#1652f0] rounded-md shadow-sm flex items-center justify-center px-2 min-w-[140px]"
+      initial={false}
+      animate={{ width: state === 'naming' ? '310px' : '140px' }}
+      transition={{ duration: 0.2 }}
+    >
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={state}
+          className="flex items-center justify-center gap-2 w-full"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          {state === 'loading' && (
+            <>
+              <div className="animate-spin w-4 h-4">
+                <Loader2 className="w-4 h-4 text-white" />
+              </div>
+              <div className="text-white text-sm">Saving...</div>
+            </>
+          )}
+          {state === 'success' && (
+            <>
+              <Check className="w-4 h-4 text-white" />
+              <div className="text-white text-sm">Saved</div>
+            </>
+          )}
+          {state === 'initial' && (
+            <>
+              <Save className="w-4 h-4 text-white" />
+              <div className="text-white text-sm">Save View</div>
+            </>
+          )}
+          {state === 'naming' && (
+            <>
+              <input
+                ref={inputRef}
+                type="text"
+                value={viewName}
+                onChange={(e) => setViewName(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="View name"
+                className="bg-transparent text-white text-sm w-48 focus:outline-none placeholder:text-white/70 border border-white/20 rounded-md px-2 py-1"
+              />
+            </>
+          )}
+        </motion.div>
+      </AnimatePresence>
+
+      {state === 'naming' && (
+        <div className="flex items-center gap-2 ml-2">
+          <button
+            onClick={onCancel}
+            className="p-1 rounded-md hover:bg-white/10 transition-colors"
+          >
+            <X className="w-4 h-4 text-white" />
+          </button>
+          <button
+            onClick={handleSave}
+            disabled={!viewName.trim()}
+            className="h-7 px-2 bg-white rounded-md shadow-sm inline-flex items-center justify-center cursor-pointer hover:bg-gray-100 active:bg-gray-200 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <div className="text-[#1652f0] text-sm font-medium">Save</div>
+          </button>
+        </div>
+      )}
+    </motion.div>
+  );
+}
 
 export function Dashboard() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const {
+    traderPnlQuery,
+    saveTraderView,
+    savedTraderViewsQuery,
+    deleteTraderView
+  } = usePolymarketData();
+  const { authenticated, login } = usePrivy();
+  const [showDialog, setShowDialog] = React.useState(false);
+  const [toastState, setToastState] = useState<
+    'initial' | 'naming' | 'loading' | 'success'
+  >('initial');
+  const savedViews = savedTraderViewsQuery.data || [];
+
   const [searchQuery, setSearchQuery] = useState('');
   const [inputValue, setInputValue] = useState('');
   const [traderPnlSorting, setTraderPnlSorting] = useState<SortingState>([
     { id: 'overall_gain', desc: true }
   ]);
 
-  const { traderPnlQuery, updateFavorite } = usePolymarketData();
+  // Initialize ranges with global min/max values
+  const [pnlRange, setPnlRange] = useState<[number, number]>([0, 0]);
+  const [activePositionsRange, setActivePositionsRange] = useState<
+    [number, number]
+  >([0, 0]);
+  const [totalWinsRange, setTotalWinsRange] = useState<[number, number]>([
+    0, 0
+  ]);
+  const [totalLossesRange, setTotalLossesRange] = useState<[number, number]>([
+    0, 0
+  ]);
+  const [winRateRange, setWinRateRange] = useState<[number, number]>([0, 0]);
+  const [currentValueRange, setCurrentValueRange] = useState<[number, number]>([
+    0, 0
+  ]);
+  const [totalPositionsRange, setTotalPositionsRange] = useState<
+    [number, number]
+  >([0, 0]);
+
   const {
     data: traderPnlData,
     isLoading: isLoadingTraderPnl,
     isError
-  } = traderPnlQuery(searchQuery, traderPnlSorting[0]);
+  } = traderPnlQuery(
+    searchQuery,
+    traderPnlSorting[0],
+    pnlRange,
+    activePositionsRange,
+    totalWinsRange,
+    totalLossesRange,
+    winRateRange,
+    currentValueRange,
+    totalPositionsRange
+  );
 
-  const handleSearch = () => {
-    setSearchQuery(inputValue);
+  // Fetch global min/max values
+  const [globalMinPnL, setGlobalMinPnL] = useState<number>(0);
+  const [globalMaxPnL, setGlobalMaxPnL] = useState<number>(0);
+  const [globalMinActivePositions, setGlobalMinActivePositions] =
+    useState<number>(0);
+  const [globalMaxActivePositions, setGlobalMaxActivePositions] =
+    useState<number>(0);
+  const [globalMinWinAmount, setGlobalMinWinAmount] = useState<number>(0);
+  const [globalMaxWinAmount, setGlobalMaxWinAmount] = useState<number>(0);
+  const [globalMinLossAmount, setGlobalMinLossAmount] = useState<number>(0);
+  const [globalMaxLossAmount, setGlobalMaxLossAmount] = useState<number>(0);
+  const [globalMinWinRate, setGlobalMinWinRate] = useState<number>(0);
+  const [globalMaxWinRate, setGlobalMaxWinRate] = useState<number>(0);
+  const [globalMinCurrentValue, setGlobalMinCurrentValue] = useState<number>(0);
+  const [globalMaxCurrentValue, setGlobalMaxCurrentValue] = useState<number>(0);
+  const [globalMinTotalPositions, setGlobalMinTotalPositions] =
+    useState<number>(0);
+  const [globalMaxTotalPositions, setGlobalMaxTotalPositions] =
+    useState<number>(0);
+  const [isLoadingGlobalRange, setIsLoadingGlobalRange] = useState(true);
+
+  useEffect(() => {
+    const fetchGlobalRange = async () => {
+      try {
+        const response = await fetch('/api/traders-dashboard', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            getGlobalRange: true
+          })
+        });
+
+        if (!response.ok) throw new Error('Failed to fetch global range');
+        const data = await response.json();
+        setGlobalMinPnL(data.minPnL);
+        setGlobalMaxPnL(data.maxPnL);
+        setGlobalMinActivePositions(data.minActivePositions);
+        setGlobalMaxActivePositions(data.maxActivePositions);
+        setGlobalMinWinAmount(data.minWinAmount);
+        setGlobalMaxWinAmount(data.maxWinAmount);
+        setGlobalMinLossAmount(data.minLossAmount);
+        setGlobalMaxLossAmount(data.maxLossAmount);
+        setGlobalMinWinRate(data.minWinRate);
+        setGlobalMaxWinRate(data.maxWinRate);
+        setGlobalMinCurrentValue(data.minCurrentValue);
+        setGlobalMaxCurrentValue(data.maxCurrentValue);
+        setGlobalMinTotalPositions(data.minTotalPositions);
+        setGlobalMaxTotalPositions(data.maxTotalPositions);
+      } catch (error) {
+        console.error('Error fetching global range:', error);
+      } finally {
+        setIsLoadingGlobalRange(false);
+      }
+    };
+
+    fetchGlobalRange();
+  }, []);
+
+  useEffect(() => {
+    if (!isLoadingGlobalRange) {
+      setPnlRange([globalMinPnL, globalMaxPnL]);
+      setActivePositionsRange([
+        globalMinActivePositions,
+        globalMaxActivePositions
+      ]);
+      setTotalWinsRange([globalMinWinAmount, globalMaxWinAmount]);
+      setTotalLossesRange([globalMinLossAmount, globalMaxLossAmount]);
+      setWinRateRange([globalMinWinRate, globalMaxWinRate]);
+      setCurrentValueRange([globalMinCurrentValue, globalMaxCurrentValue]);
+      setTotalPositionsRange([
+        globalMinTotalPositions,
+        globalMaxTotalPositions
+      ]);
+    }
+  }, [
+    isLoadingGlobalRange,
+    globalMinPnL,
+    globalMaxPnL,
+    globalMinActivePositions,
+    globalMaxActivePositions,
+    globalMinWinAmount,
+    globalMaxWinAmount,
+    globalMinLossAmount,
+    globalMaxLossAmount,
+    globalMinWinRate,
+    globalMaxWinRate,
+    globalMinCurrentValue,
+    globalMaxCurrentValue,
+    globalMinTotalPositions,
+    globalMaxTotalPositions
+  ]);
+
+  useEffect(() => {
+    const viewId = searchParams.get('view');
+    if (viewId && savedViews) {
+      const view = savedViews.find(
+        (v: SavedTraderView) => v.id.toString() === viewId
+      );
+      if (view) {
+        setTraderPnlSorting(view.filters.sorting);
+        setSearchQuery(view.filters.searchQuery[0] || '');
+        setPnlRange(view.filters.pnlRange);
+        setActivePositionsRange(view.filters.activePositionsRange);
+        setTotalWinsRange(view.filters.totalWinsRange);
+        setTotalLossesRange(view.filters.totalLossesRange);
+        setWinRateRange(view.filters.winRateRange);
+        setCurrentValueRange(view.filters.currentValueRange);
+        setTotalPositionsRange(view.filters.totalPositionsRange);
+      }
+    }
+  }, [searchParams, savedViews]);
+
+  // Combined filter state
+  const [isFiltering, setIsFiltering] = useState(false);
+  const [tempPnlRange, setTempPnlRange] = useState<[number, number]>([0, 0]);
+  const [tempActivePositionsRange, setTempActivePositionsRange] = useState<
+    [number, number]
+  >([0, 0]);
+  const [tempTotalWinsRange, setTempTotalWinsRange] = useState<
+    [number, number]
+  >([0, 0]);
+  const [tempTotalLossesRange, setTempTotalLossesRange] = useState<
+    [number, number]
+  >([0, 0]);
+  const [tempWinRateRange, setTempWinRateRange] = useState<[number, number]>([
+    0, 0
+  ]);
+  const [tempCurrentValueRange, setTempCurrentValueRange] = useState<
+    [number, number]
+  >([0, 0]);
+  const [tempTotalPositionsRange, setTempTotalPositionsRange] = useState<
+    [number, number]
+  >([0, 0]);
+  const [tempInputValue, setTempInputValue] = useState('');
+
+  // Update temp values when global range is loaded
+  useEffect(() => {
+    if (!isLoadingGlobalRange) {
+      setTempPnlRange([globalMinPnL, globalMaxPnL]);
+      setTempActivePositionsRange([
+        globalMinActivePositions,
+        globalMaxActivePositions
+      ]);
+      setTempTotalWinsRange([globalMinWinAmount, globalMaxWinAmount]);
+      setTempTotalLossesRange([globalMinLossAmount, globalMaxLossAmount]);
+      setTempWinRateRange([globalMinWinRate, globalMaxWinRate]);
+      setTempCurrentValueRange([globalMinCurrentValue, globalMaxCurrentValue]);
+      setTempTotalPositionsRange([
+        globalMinTotalPositions,
+        globalMaxTotalPositions
+      ]);
+    }
+  }, [
+    isLoadingGlobalRange,
+    globalMinPnL,
+    globalMaxPnL,
+    globalMinActivePositions,
+    globalMaxActivePositions,
+    globalMinWinAmount,
+    globalMaxWinAmount,
+    globalMinLossAmount,
+    globalMaxLossAmount,
+    globalMinWinRate,
+    globalMaxWinRate,
+    globalMinCurrentValue,
+    globalMaxCurrentValue,
+    globalMinTotalPositions,
+    globalMaxTotalPositions
+  ]);
+
+  const handleFilter = () => {
+    setSearchQuery(tempInputValue);
+    setPnlRange(tempPnlRange);
+    setActivePositionsRange(tempActivePositionsRange);
+    setTotalWinsRange(tempTotalWinsRange);
+    setTotalLossesRange(tempTotalLossesRange);
+    setWinRateRange(tempWinRateRange);
+    setCurrentValueRange(tempCurrentValueRange);
+    setTotalPositionsRange(tempTotalPositionsRange);
+    setIsFiltering(false);
+  };
+
+  const handleReset = () => {
+    setTempInputValue('');
+    setTempPnlRange([globalMinPnL, globalMaxPnL]);
+    setTempActivePositionsRange([
+      globalMinActivePositions,
+      globalMaxActivePositions
+    ]);
+    setTempTotalWinsRange([globalMinWinAmount, globalMaxWinAmount]);
+    setTempTotalLossesRange([globalMinLossAmount, globalMaxLossAmount]);
+    setTempWinRateRange([globalMinWinRate, globalMaxWinRate]);
+    setTempCurrentValueRange([globalMinCurrentValue, globalMaxCurrentValue]);
+    setTempTotalPositionsRange([
+      globalMinTotalPositions,
+      globalMaxTotalPositions
+    ]);
+    setSearchQuery('');
+    setPnlRange([globalMinPnL, globalMaxPnL]);
+    setActivePositionsRange([
+      globalMinActivePositions,
+      globalMaxActivePositions
+    ]);
+    setTotalWinsRange([globalMinWinAmount, globalMaxWinAmount]);
+    setTotalLossesRange([globalMinLossAmount, globalMaxLossAmount]);
+    setWinRateRange([globalMinWinRate, globalMaxWinRate]);
+    setCurrentValueRange([globalMinCurrentValue, globalMaxCurrentValue]);
+    setTotalPositionsRange([globalMinTotalPositions, globalMaxTotalPositions]);
   };
 
   const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
-      handleSearch();
+      handleFilter();
     }
   };
 
-  if (isError) {
-    return (
-      <div className="flex flex-col items-center justify-center h-64">
-        <p className="text-red-500 mb-4">
-          Failed to load trader data. Please try again later.
-        </p>
-        <button
-          onClick={() => window.location.reload()}
-          className="px-4 py-2 bg-[#1652f0] text-white rounded hover:bg-[#1652f0]/90 transition-colors"
-        >
-          Retry
-        </button>
-      </div>
-    );
-  }
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: 0
+    }).format(value);
+  };
 
-  if (isLoadingTraderPnl) {
-    return (
-      <div className="flex justify-center items-center h-64">
-        <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
-      </div>
-    );
-  }
+  const formatInteger = (value: number) => {
+    return new Intl.NumberFormat('en-US', {
+      maximumFractionDigits: 0
+    }).format(value);
+  };
 
-  if (!traderPnlData || traderPnlData.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center h-64">
-        <p className="text-gray-500 mb-4">No trader data available.</p>
-        <button
-          onClick={() => window.location.reload()}
-          className="px-4 py-2 bg-[#1652f0] text-white rounded hover:bg-[#1652f0]/90 transition-colors"
-        >
-          Retry
-        </button>
-      </div>
-    );
-  }
+  const handleSaveView = async (name: string) => {
+    if (!authenticated) {
+      setShowDialog(true);
+      return;
+    }
+
+    const currentFilters = {
+      sorting: traderPnlSorting,
+      searchQuery: [searchQuery],
+      pnlRange,
+      activePositionsRange,
+      totalWinsRange,
+      totalLossesRange,
+      winRateRange,
+      currentValueRange,
+      totalPositionsRange
+    };
+
+    try {
+      setToastState('loading');
+      await saveTraderView({ name, filters: currentFilters });
+      setToastState('success');
+      setTimeout(() => setToastState('initial'), 2000);
+    } catch (error) {
+      console.error('Failed to save view:', error);
+      setToastState('initial');
+    }
+  };
 
   return (
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="mb-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div>
-            <div className="flex gap-2">
-              <input
-                type="search"
-                placeholder="Search by trader name or ID..."
-                value={inputValue}
-                onChange={(e) => {
-                  setInputValue(e.target.value);
-                  setSearchQuery(e.target.value);
-                }}
-                onKeyPress={handleKeyPress}
-                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:outline-none text-gray-900 text-sm [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-cancel-button]:w-4 [&::-webkit-search-cancel-button]:h-4 [&::-webkit-search-cancel-button]:bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20fill%3D%22rgb(22%2C%2082%2C%20240)%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M19%206.41L17.59%205%2012%2010.59%206.41%205%205%206.41%2010.59%2012%205%2017.59%206.41%2019%2012%2013.41%2017.59%2019%2019%2017.59%2013.41%2012z%22%2F%3E%3C%2Fsvg%3E')] [&::-webkit-search-cancel-button]:bg-contain [&::-webkit-search-cancel-button]:cursor-pointer"
-              />
-              <button
-                onClick={handleSearch}
-                className="px-4 py-2 bg-[#1652f0] text-white text-sm font-medium rounded-lg hover:bg-[#1652f0]/90 focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50"
-              >
-                Search
-              </button>
-            </div>
+      {isError ? (
+        <div className="flex flex-col justify-center items-center h-64">
+          <p className="text-red-500 mb-4">
+            Error loading data. Please try refreshing the page.
+          </p>
+          <button
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 bg-[#1652f0] text-white text-sm font-medium rounded-lg hover:bg-[#1652f0]/90 focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50"
+          >
+            Refresh
+          </button>
+        </div>
+      ) : (
+        <div>
+          <div className="mb-6 space-y-4">
+            <Accordion type="single" collapsible defaultValue="filters">
+              <AccordionItem value="filters">
+                <AccordionTrigger className="hover:no-underline">
+                  <div className="flex items-center gap-2">
+                    <Filter className="h-4 w-4" />
+                    <span>Filters</span>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent>
+                  <div className="bg-white rounded-lg border border-gray-200 space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4">
+                      <RangeFilter
+                        min={globalMinPnL}
+                        max={globalMaxPnL}
+                        currentRange={tempPnlRange}
+                        onRangeChange={setTempPnlRange}
+                        className="w-full"
+                        title="Overall PnL"
+                        formatValue={formatCurrency}
+                      />
+                      <RangeFilter
+                        min={globalMinCurrentValue}
+                        max={globalMaxCurrentValue}
+                        currentRange={tempCurrentValueRange}
+                        onRangeChange={setTempCurrentValueRange}
+                        className="w-full"
+                        title="Current Value"
+                        formatValue={formatCurrency}
+                      />
+                      <RangeFilter
+                        min={globalMinActivePositions}
+                        max={globalMaxActivePositions}
+                        currentRange={tempActivePositionsRange}
+                        onRangeChange={setTempActivePositionsRange}
+                        className="w-full"
+                        title="Active Positions"
+                        formatValue={formatInteger}
+                      />
+                      <RangeFilter
+                        min={globalMinWinAmount}
+                        max={globalMaxWinAmount}
+                        currentRange={tempTotalWinsRange}
+                        onRangeChange={setTempTotalWinsRange}
+                        className="w-full"
+                        title="Total Wins"
+                        formatValue={formatCurrency}
+                      />
+                      <RangeFilter
+                        min={globalMinLossAmount}
+                        max={globalMaxLossAmount}
+                        currentRange={tempTotalLossesRange}
+                        onRangeChange={setTempTotalLossesRange}
+                        className="w-full"
+                        title="Total Losses"
+                        formatValue={formatCurrency}
+                      />
+                      <RangeFilter
+                        min={globalMinTotalPositions}
+                        max={globalMaxTotalPositions}
+                        currentRange={tempTotalPositionsRange}
+                        onRangeChange={setTempTotalPositionsRange}
+                        className="w-full"
+                        title="Total Positions"
+                        formatValue={formatInteger}
+                      />
+                      <RangeFilter
+                        min={globalMinWinRate}
+                        max={globalMaxWinRate}
+                        currentRange={tempWinRateRange}
+                        onRangeChange={setTempWinRateRange}
+                        className="w-full"
+                        title="Win Rate (%)"
+                        formatValue={(value) => `${Math.round(value)}%`}
+                      />
+                    </div>
+                    <div className="flex flex-col md:flex-row gap-2 items-center p-4">
+                      <input
+                        type="search"
+                        placeholder="Search by trader name or ID..."
+                        value={tempInputValue}
+                        onChange={(e) => setTempInputValue(e.target.value)}
+                        onKeyPress={handleKeyPress}
+                        className="w-full md:w-1/3 px-3 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:outline-none text-gray-900 text-sm [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-cancel-button]:w-4 [&::-webkit-search-cancel-button]:h-4 [&::-webkit-search-cancel-button]:bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20fill%3D%22rgb(22%2C%2082%2C%20240)%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M19%206.41L17.59%205%2012%2010.59%206.41%205%205%206.41%2010.59%2012%205%2017.59%206.41%2019%2012%2013.41%2017.59%2019%2019%2017.59%2013.41%2012z%22%2F%3E%3C%2Fsvg%3E')] [&::-webkit-search-cancel-button]:bg-contain [&::-webkit-search-cancel-button]:cursor-pointer"
+                      />
+                      <div className="flex gap-2 w-full md:w-auto">
+                        <button
+                          onClick={handleFilter}
+                          className="flex-1 md:flex-none px-4 py-2 bg-[#1652f0] text-white text-sm font-medium rounded-lg hover:bg-[#1652f0]/90 focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50 flex items-center justify-center gap-2"
+                        >
+                          <Filter className="h-4 w-4" />
+                          Apply Filters
+                        </button>
+                        <button
+                          onClick={handleReset}
+                          className="flex-1 md:flex-none px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500/50 flex items-center justify-center gap-2"
+                        >
+                          <X className="h-4 w-4" />
+                          Clear Filters
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+
+            {authenticated && (
+              <div className="flex flex-col md:flex-row gap-2 items-center">
+                <div className="flex gap-2 w-full md:w-1/3">
+                  <Select
+                    value={searchParams.get('view') || 'all'}
+                    onValueChange={(value) => {
+                      if (value === 'all') {
+                        const params = new URLSearchParams();
+                        params.delete('view');
+                        router.push(`/traders?${params.toString()}`);
+
+                        setTraderPnlSorting([
+                          { id: 'overall_gain', desc: true }
+                        ]);
+                        setSearchQuery('');
+                        setPnlRange([globalMinPnL, globalMaxPnL]);
+                        setActivePositionsRange([
+                          globalMinActivePositions,
+                          globalMaxActivePositions
+                        ]);
+                        setTotalWinsRange([
+                          globalMinWinAmount,
+                          globalMaxWinAmount
+                        ]);
+                        setTotalLossesRange([
+                          globalMinLossAmount,
+                          globalMaxLossAmount
+                        ]);
+                        setWinRateRange([globalMinWinRate, globalMaxWinRate]);
+                        setCurrentValueRange([
+                          globalMinCurrentValue,
+                          globalMaxCurrentValue
+                        ]);
+                        setTotalPositionsRange([
+                          globalMinTotalPositions,
+                          globalMaxTotalPositions
+                        ]);
+
+                        // Reset temporary filter values
+                        setTempInputValue('');
+                        setTempPnlRange([globalMinPnL, globalMaxPnL]);
+                        setTempActivePositionsRange([
+                          globalMinActivePositions,
+                          globalMaxActivePositions
+                        ]);
+                        setTempTotalWinsRange([
+                          globalMinWinAmount,
+                          globalMaxWinAmount
+                        ]);
+                        setTempTotalLossesRange([
+                          globalMinLossAmount,
+                          globalMaxLossAmount
+                        ]);
+                        setTempWinRateRange([
+                          globalMinWinRate,
+                          globalMaxWinRate
+                        ]);
+                        setTempCurrentValueRange([
+                          globalMinCurrentValue,
+                          globalMaxCurrentValue
+                        ]);
+                        setTempTotalPositionsRange([
+                          globalMinTotalPositions,
+                          globalMaxTotalPositions
+                        ]);
+                      } else {
+                        const view = savedViews?.find(
+                          (v: SavedTraderView) => v.id.toString() === value
+                        );
+                        if (view) {
+                          const params = new URLSearchParams({
+                            view: view.id.toString()
+                          });
+                          router.push(`/traders?${params.toString()}`);
+
+                          // Update main filter values
+                          setTraderPnlSorting(view.filters.sorting);
+                          setSearchQuery(view.filters.searchQuery[0] || '');
+                          setPnlRange(view.filters.pnlRange);
+                          setActivePositionsRange(
+                            view.filters.activePositionsRange
+                          );
+                          setTotalWinsRange(view.filters.totalWinsRange);
+                          setTotalLossesRange(view.filters.totalLossesRange);
+                          setWinRateRange(view.filters.winRateRange);
+                          setCurrentValueRange(view.filters.currentValueRange);
+                          setTotalPositionsRange(
+                            view.filters.totalPositionsRange
+                          );
+
+                          // Update temporary filter values
+                          setTempInputValue(view.filters.searchQuery[0] || '');
+                          setTempPnlRange(view.filters.pnlRange);
+                          setTempActivePositionsRange(
+                            view.filters.activePositionsRange
+                          );
+                          setTempTotalWinsRange(view.filters.totalWinsRange);
+                          setTempTotalLossesRange(
+                            view.filters.totalLossesRange
+                          );
+                          setTempWinRateRange(view.filters.winRateRange);
+                          setTempCurrentValueRange(
+                            view.filters.currentValueRange
+                          );
+                          setTempTotalPositionsRange(
+                            view.filters.totalPositionsRange
+                          );
+                        }
+                      }
+                    }}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select a view" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Traders</SelectItem>
+                      {savedViews?.map((view) => (
+                        <SelectItem key={view.id} value={view.id.toString()}>
+                          {view.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {searchParams.get('view') &&
+                    searchParams.get('view') !== 'all' && (
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        className="hover:text-red-500 hover:border-red-500 text-gray-500"
+                        onClick={() => {
+                          const viewId = searchParams.get('view');
+                          if (viewId) {
+                            deleteTraderView(Number(viewId));
+                            const params = new URLSearchParams();
+                            params.delete('view');
+                            router.push(`/traders?${params.toString()}`);
+                          }
+                        }}
+                      >
+                        <Trash className="h-4 w-4" />
+                      </Button>
+                    )}
+                </div>
+                <div
+                  className={toastState === 'initial' ? 'cursor-pointer' : ''}
+                  onClick={
+                    toastState === 'initial'
+                      ? () => setToastState('naming')
+                      : undefined
+                  }
+                >
+                  <MarketViewToast
+                    state={toastState}
+                    onSave={handleSaveView}
+                    onCancel={() => setToastState('initial')}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          <Dialog open={showDialog} onOpenChange={setShowDialog}>
+            <DialogContent className="sm:max-w-[425px] rounded-xl border-2 border-card-foreground/8">
+              <DialogHeader>
+                <DialogTitle>Wanna save this View?</DialogTitle>
+                <DialogDescription>
+                  Just sign up in a few easy steps!
+                </DialogDescription>
+              </DialogHeader>
+              <div className="mt-4">
+                <Button
+                  onClick={() => {
+                    setShowDialog(false);
+                    login();
+                  }}
+                  className="w-full border-border text-card rounded-xl bg-primary hover:bg-primary/90"
+                >
+                  Create an account
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+
+          <DataTable
+            columns={DashboardColumns}
+            data={traderPnlData || []}
+            sorting={traderPnlSorting}
+            onSortingChange={setTraderPnlSorting}
+            isLoading={isLoadingTraderPnl}
+          />
+          <div className="text-xs italic text-gray-500 mt-4">
+            Showing {formatInteger(traderPnlData?.length || 0)} results{' '}
+            {(searchQuery ||
+              pnlRange[0] !== globalMinPnL ||
+              pnlRange[1] !== globalMaxPnL ||
+              activePositionsRange[0] !== globalMinActivePositions ||
+              activePositionsRange[1] !== globalMaxActivePositions ||
+              totalWinsRange[0] !== globalMinWinAmount ||
+              totalWinsRange[1] !== globalMaxWinAmount ||
+              totalLossesRange[0] !== globalMinLossAmount ||
+              totalLossesRange[1] !== globalMaxLossAmount ||
+              winRateRange[0] !== globalMinWinRate ||
+              winRateRange[1] !== globalMaxWinRate ||
+              currentValueRange[0] !== globalMinCurrentValue ||
+              currentValueRange[1] !== globalMaxCurrentValue ||
+              totalPositionsRange[0] !== globalMinTotalPositions ||
+              totalPositionsRange[1] !== globalMaxTotalPositions) &&
+              'matching your filters'}
           </div>
         </div>
-      </div>
-      <DataTable
-        columns={DashboardColumns}
-        data={traderPnlData}
-        sorting={traderPnlSorting}
-        onSortingChange={setTraderPnlSorting}
-      />
-      <div className="text-xs italic text-gray-500 mt-4">
-        Showing {traderPnlData?.length || 0} results{' '}
-        {searchQuery && 'matching your search'}
-      </div>
+      )}
     </section>
   );
 }

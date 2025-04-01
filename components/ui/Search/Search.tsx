@@ -12,19 +12,22 @@ export function Search() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (query.trim().length >= 2) {
-      router.push(`/search?q=${encodeURIComponent(query.trim())}`);
-      setQuery('');
-    }
+    submitSearch();
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      if (query.trim().length >= 2) {
-        router.push(`/search?q=${encodeURIComponent(query.trim())}`);
-        setQuery('');
-      }
+      submitSearch();
+    }
+  };
+
+  const submitSearch = () => {
+    const trimmedQuery = query.trim();
+    if (trimmedQuery.length >= 2) {
+      setIsLoading(true);
+      router.push(`/search?q=${encodeURIComponent(trimmedQuery)}`);
+      setQuery('');
     }
   };
 

@@ -49,10 +49,9 @@ export default function Navbar() {
                 className="relative group text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
                 {item}
-                {item === 'Polymarket + Kalshi' && (
-                  <span className="absolute -top-2 -right-14 bg-green-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-medium flex items-center gap-0.5">
+                {item === 'Traders' && (
+                  <span className="absolute -top-2 -right-4 bg-green-500 text-white text-[10px] px-1 py-1 rounded-full font-medium flex items-center gap-0.5">
                     <Sparkles className="h-2.5 w-2.5" />
-                    NEW
                   </span>
                 )}
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300" />
@@ -126,10 +125,9 @@ export default function Navbar() {
                 onClick={() => setMobileMenuOpen(false)}
               >
                 {item}
-                {item === 'Polymarket + Kalshi' && (
-                  <span className="ml-2 inline-flex items-center gap-0.5 bg-green-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-medium">
+                {item === 'Traders' && (
+                  <span className="ml-2 inline-flex items-center gap-0.5 bg-green-500 text-white text-[10px] px-1 py-1 rounded-full font-medium">
                     <Sparkles className="h-2.5 w-2.5" />
-                    NEW
                   </span>
                 )}
               </Link>

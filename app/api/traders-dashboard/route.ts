@@ -20,12 +20,89 @@ interface QueryParams {
   sortColumn?: string;
   sortDirection?: string;
   favoriteTraderIds?: string[];
+  getGlobalRange?: boolean;
+  minPnL?: number;
+  maxPnL?: number;
+  minActivePositions?: number;
+  maxActivePositions?: number;
+  minWinAmount?: number;
+  maxWinAmount?: number;
+  minLossAmount?: number;
+  maxLossAmount?: number;
+  minWinRate?: number;
+  maxWinRate?: number;
+  minCurrentValue?: number;
+  maxCurrentValue?: number;
+  minTotalPositions?: number;
+  maxTotalPositions?: number;
+}
+
+interface GlobalRange {
+  minPnL: number;
+  maxPnL: number;
+  minActivePositions: number;
+  maxActivePositions: number;
+  minWinAmount: number;
+  maxWinAmount: number;
+  minLossAmount: number;
+  maxLossAmount: number;
+  minWinRate: number;
+  maxWinRate: number;
+  minCurrentValue: number;
+  maxCurrentValue: number;
+  minTotalPositions: number;
+  maxTotalPositions: number;
 }
 
 export async function POST(request: Request) {
   try {
     // Parse and sanitize request parameters
     const params = await parseAndSanitizeParams(request);
+
+    // If requesting global range, return min/max values
+    if (params.getGlobalRange) {
+      const result = await clickhouseClient.query({
+        query: `
+          SELECT 
+            min(overall_gain) as minPnL,
+            max(overall_gain) as maxPnL,
+            min(active_positions) as minActivePositions,
+            max(active_positions) as maxActivePositions,
+            min(win_amount) as minWinAmount,
+            max(win_amount) as maxWinAmount,
+            min(loss_amount) as minLossAmount,
+            max(loss_amount) as maxLossAmount,
+            min(win_rate * 100) as minWinRate,
+            max(win_rate * 100) as maxWinRate,
+            min(total_current_value) as minCurrentValue,
+            max(total_current_value) as maxCurrentValue,
+            min(total_positions) as minTotalPositions,
+            max(total_positions) as maxTotalPositions
+          FROM polymarket_trader_leaderboard
+          where win_amount < 25000000
+        `,
+        format: 'JSONEachRow'
+      });
+
+      const range = (await result.json()) as GlobalRange[];
+      return NextResponse.json({
+        minPnL: range[0].minPnL,
+        maxPnL: range[0].maxPnL,
+        minActivePositions: range[0].minActivePositions,
+        maxActivePositions: range[0].maxActivePositions,
+        minWinAmount: range[0].minWinAmount,
+        maxWinAmount: range[0].maxWinAmount,
+        minLossAmount: range[0].minLossAmount,
+        maxLossAmount: range[0].maxLossAmount,
+        minWinRate: range[0].minWinRate,
+        maxWinRate: range[0].maxWinRate,
+        minCurrentValue: range[0].minCurrentValue,
+        maxCurrentValue: range[0].maxCurrentValue,
+        minTotalPositions: range[0].minTotalPositions,
+        maxTotalPositions: range[0].maxTotalPositions,
+        success: true
+      });
+    }
 
     // Fetch main trader data (top 1000)
     const mainTraderData = await fetchMainTraderData(params);
@@ -103,12 +180,71 @@ async function parseAndSanitizeParams(request: Request): Promise<QueryParams> {
       ? body.favoriteTraderIds
       : defaultParams.favoriteTraderIds;
 
+    const getGlobalRange =
+      typeof body.getGlobalRange === 'boolean' ? body.getGlobalRange : false;
+
+    const minPnL = typeof body.minPnL === 'number' ? body.minPnL : undefined;
+    const maxPnL = typeof body.maxPnL === 'number' ? body.maxPnL : undefined;
+    const minActivePositions =
+      typeof body.minActivePositions === 'number'
+        ? body.minActivePositions
+        : undefined;
+    const maxActivePositions =
+      typeof body.maxActivePositions === 'number'
+        ? body.maxActivePositions
+        : undefined;
+
+    const minWinAmount =
+      typeof body.minWinAmount === 'number' ? body.minWinAmount : undefined;
+    const maxWinAmount =
+      typeof body.maxWinAmount === 'number' ? body.maxWinAmount : undefined;
+    const minLossAmount =
+      typeof body.minLossAmount === 'number' ? body.minLossAmount : undefined;
+    const maxLossAmount =
+      typeof body.maxLossAmount === 'number' ? body.maxLossAmount : undefined;
+    const minWinRate =
+      typeof body.minWinRate === 'number' ? body.minWinRate : undefined;
+    const maxWinRate =
+      typeof body.maxWinRate === 'number' ? body.maxWinRate : undefined;
+    const minCurrentValue =
+      typeof body.minCurrentValue === 'number'
+        ? body.minCurrentValue
+        : undefined;
+    const maxCurrentValue =
+      typeof body.maxCurrentValue === 'number'
+        ? body.maxCurrentValue
+        : undefined;
+
+    const minTotalPositions =
+      typeof body.minTotalPositions === 'number'
+        ? body.minTotalPositions
+        : undefined;
+    const maxTotalPositions =
+      typeof body.maxTotalPositions === 'number'
+        ? body.maxTotalPositions
+        : undefined;
+
     return {
       searchQuery,
       trader_id,
       sortColumn,
       sortDirection,
-      favoriteTraderIds
+      favoriteTraderIds,
+      getGlobalRange,
+      minPnL,
+      maxPnL,
+      minActivePositions,
+      maxActivePositions,
+      minWinAmount,
+      maxWinAmount,
+      minLossAmount,
+      maxLossAmount,
+      minWinRate,
+      maxWinRate,
+      minCurrentValue,
+      maxCurrentValue,
+      minTotalPositions,
+      maxTotalPositions
     };
   } catch (error) {
     // If JSON parsing fails, return default parameters
@@ -143,33 +279,86 @@ async function fetchMainTraderData(params: QueryParams): Promise<TraderData[]> {
     let query = '';
     let queryParams: Record<string, any> = {};
 
+    // Base query conditions
+    const conditions = [];
     if (params.trader_id) {
-      query = `
-        SELECT *
-        FROM polymarket_trader_leaderboard
-        WHERE trader = {trader_id:String}
-        ORDER BY ${dbColumn} ${params.sortDirection}
-        LIMIT 1000
-      `;
-      queryParams = { trader_id: params.trader_id };
-    } else if (params.searchQuery) {
-      query = `
-        SELECT *
-        FROM polymarket_trader_leaderboard
-        WHERE trader_name ILIKE {search_pattern:String}
-        OR trader ILIKE {search_pattern:String}
-        ORDER BY ${dbColumn} ${params.sortDirection}
-        LIMIT 1000
-      `;
-      queryParams = { search_pattern: `%${params.searchQuery}%` };
-    } else {
-      query = `
-        SELECT *
-        FROM polymarket_trader_leaderboard
-        ORDER BY ${dbColumn} ${params.sortDirection}
-        LIMIT 1000
-      `;
+      conditions.push('trader = {trader_id:String}');
+      queryParams.trader_id = params.trader_id;
     }
+    if (params.searchQuery) {
+      conditions.push(
+        '(trader_name ILIKE {search_pattern:String} OR trader ILIKE {search_pattern:String})'
+      );
+      queryParams.search_pattern = `%${params.searchQuery}%`;
+    }
+    if (params.minPnL !== undefined) {
+      conditions.push('overall_gain >= {minPnL:Float64}');
+      queryParams.minPnL = params.minPnL;
+    }
+    if (params.maxPnL !== undefined) {
+      conditions.push('overall_gain <= {maxPnL:Float64}');
+      queryParams.maxPnL = params.maxPnL;
+    }
+    if (params.minActivePositions !== undefined) {
+      conditions.push('active_positions >= {minActivePositions:Int32}');
+      queryParams.minActivePositions = params.minActivePositions;
+    }
+    if (params.maxActivePositions !== undefined) {
+      conditions.push('active_positions <= {maxActivePositions:Int32}');
+      queryParams.maxActivePositions = params.maxActivePositions;
+    }
+    if (params.minWinAmount !== undefined) {
+      conditions.push('win_amount >= {minWinAmount:Float64}');
+      queryParams.minWinAmount = params.minWinAmount;
+    }
+    if (params.maxWinAmount !== undefined) {
+      conditions.push('win_amount <= {maxWinAmount:Float64}');
+      queryParams.maxWinAmount = params.maxWinAmount;
+    }
+    if (params.minLossAmount !== undefined) {
+      conditions.push('loss_amount >= {minLossAmount:Float64}');
+      queryParams.minLossAmount = params.minLossAmount;
+    }
+    if (params.maxLossAmount !== undefined) {
+      conditions.push('loss_amount <= {maxLossAmount:Float64}');
+      queryParams.maxLossAmount = params.maxLossAmount;
+    }
+    if (params.minWinRate !== undefined) {
+      conditions.push('win_rate * 100 >= {minWinRate:Float64}');
+      queryParams.minWinRate = params.minWinRate;
+    }
+    if (params.maxWinRate !== undefined) {
+      conditions.push('win_rate * 100 <= {maxWinRate:Float64}');
+      queryParams.maxWinRate = params.maxWinRate;
+    }
+    if (params.minCurrentValue !== undefined) {
+      conditions.push('total_current_value >= {minCurrentValue:Float64}');
+      queryParams.minCurrentValue = params.minCurrentValue;
+    }
+    if (params.maxCurrentValue !== undefined) {
+      conditions.push('total_current_value <= {maxCurrentValue:Float64}');
+      queryParams.maxCurrentValue = params.maxCurrentValue;
+    }
+    if (params.minTotalPositions !== undefined) {
+      conditions.push('total_positions >= {minTotalPositions:Int32}');
+      queryParams.minTotalPositions = params.minTotalPositions;
+    }
+    if (params.maxTotalPositions !== undefined) {
+      conditions.push('total_positions <= {maxTotalPositions:Int32}');
+      queryParams.maxTotalPositions = params.maxTotalPositions;
+    }
+
+    // Build the WHERE clause
+    const whereClause =
+      conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+
+    query = `
+      SELECT *
+      FROM polymarket_trader_leaderboard
+      ${whereClause}
+      ORDER BY ${dbColumn} ${params.sortDirection}
+      LIMIT 10000
+    `;
 
     const result = await clickhouseClient.query({
       query,

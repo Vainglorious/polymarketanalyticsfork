@@ -3,13 +3,12 @@ import { usePolymarketData } from '@/context/DataContext';
 import React from 'react';
 import { motion } from 'framer-motion';
 import { FavoriteTags } from './FavoriteTags';
-import { FavoriteCreators } from './FavoriteCreators';
 import { FavoriteTraders } from './FavoriteTraders';
 import { FavoritePrices } from './FavoritePrices';
 import { FavoritesMarkets } from './FavoriteMarkets';
 import { SavedViews } from './SavedViews';
+import { SavedTraderViews } from './SavedTraderViews';
 import { Loader2 } from 'lucide-react';
-import { CreatorData } from '@/utils/types';
 import { TagStats } from '@/utils/types';
 import { MarketStats } from '@/utils/types';
 import { PriceData } from '@/utils/types';
@@ -21,10 +20,10 @@ export default function ProfileDashboard() {
   const {
     savedViewsQuery,
     savedCombinedViewsQuery,
+    savedTraderViewsQuery,
     marketQuery,
     priceQuery,
     traderPnlQuery,
-    creatorDataQuery,
     tagDataQuery
   } = usePolymarketData();
 
@@ -34,20 +33,20 @@ export default function ProfileDashboard() {
     data: savedCombinedViews = [],
     isLoading: isSavedCombinedViewsLoading
   } = savedCombinedViewsQuery;
+  const { data: savedTraderViews = [], isLoading: isSavedTraderViewsLoading } =
+    savedTraderViewsQuery;
   const { data: marketData = [], isLoading: isMarketsLoading } = marketQuery;
   const { data: priceData = [], isLoading: isPriceLoading } = priceQuery;
   const { data: traderData = [], isLoading: isTradersLoading } =
     traderPnlQuery('');
-  const { data: creatorData = [], isLoading: isCreatorsLoading } =
-    creatorDataQuery();
   const { data: tagData = [], isLoading: isTagsLoading } = tagDataQuery;
 
   const isLoading =
     isSavedViewsLoading ||
     isSavedCombinedViewsLoading ||
+    isSavedTraderViewsLoading ||
     isMarketsLoading ||
     isTradersLoading ||
-    isCreatorsLoading ||
     isTagsLoading ||
     isPriceLoading;
 
@@ -66,10 +65,12 @@ export default function ProfileDashboard() {
     (marketData as MarketStats[]).some((m) => m.isFavorite) ||
     (priceData as PriceData[]).some((p) => p.isFavorite) ||
     (traderData as TraderPnlItem[]).some((t) => t.isFavorite) ||
-    (creatorData as CreatorData[]).some((c) => c.isFavorite) ||
     (tagData as TagStats[]).some((t) => t.isFavorite);
 
-  const hasSavedViews = savedViews.length > 0 || savedCombinedViews.length > 0;
+  const hasSavedViews =
+    savedViews.length > 0 ||
+    savedCombinedViews.length > 0 ||
+    savedTraderViews.length > 0;
 
   if (!hasFavorites && !hasSavedViews) {
     return (
@@ -110,7 +111,7 @@ export default function ProfileDashboard() {
                 </h2>
                 <p className="text-muted-foreground text-lg max-w-lg">
                   Start exploring and save your favorite markets, traders,
-                  prices, creators, and tags to see them here.
+                  prices, and tags to see them here.
                 </p>
               </div>
 
@@ -204,6 +205,21 @@ export default function ProfileDashboard() {
               </div>
             </TabsTrigger>
             <TabsTrigger
+              value="trader-views"
+              className={cn(
+                'relative px-4 py-3 rounded-lg',
+                'data-[state=inactive]:bg-white data-[state=inactive]:border data-[state=inactive]:border-gray-200 data-[state=inactive]:text-gray-500',
+                'data-[state=active]:bg-[#1652f0] data-[state=active]:text-white'
+              )}
+            >
+              <div className="flex items-center">
+                Trader Views
+                <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-gray-200 text-gray-500">
+                  {savedTraderViews.length}
+                </span>
+              </div>
+            </TabsTrigger>
+            <TabsTrigger
               value="markets"
               className={cn(
                 'relative px-4 py-3 rounded-lg',
@@ -258,24 +274,6 @@ export default function ProfileDashboard() {
               </div>
             </TabsTrigger>
             <TabsTrigger
-              value="creators"
-              className={cn(
-                'relative px-4 py-3 rounded-lg',
-                'data-[state=inactive]:bg-white data-[state=inactive]:border data-[state=inactive]:border-gray-200 data-[state=inactive]:text-gray-500',
-                'data-[state=active]:bg-[#1652f0] data-[state=active]:text-white'
-              )}
-            >
-              <div className="flex items-center">
-                Favorite Creators
-                <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-gray-200 text-gray-500">
-                  {
-                    (creatorData as CreatorData[]).filter((c) => c.isFavorite)
-                      .length
-                  }
-                </span>
-              </div>
-            </TabsTrigger>
-            <TabsTrigger
               value="tags"
               className={cn(
                 'relative px-4 py-3 rounded-lg',
@@ -301,6 +299,13 @@ export default function ProfileDashboard() {
             />
           </TabsContent>
 
+          <TabsContent value="trader-views">
+            <SavedTraderViews
+              savedViews={savedTraderViews}
+              isLoading={isSavedTraderViewsLoading}
+            />
+          </TabsContent>
+
           <TabsContent value="markets">
             <FavoritesMarkets markets={marketData} />
           </TabsContent>
@@ -311,10 +316,6 @@ export default function ProfileDashboard() {
 
           <TabsContent value="traders">
             <FavoriteTraders traders={traderData} />
-          </TabsContent>
-
-          <TabsContent value="creators">
-            <FavoriteCreators creators={creatorData as CreatorData[]} />
           </TabsContent>
 
           <TabsContent value="tags">

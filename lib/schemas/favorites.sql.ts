@@ -85,3 +85,15 @@ export const savedCombinedMarketViews = pgTable(
   },
   (t) => [uniqueIndex('unique_combined_market_view').on(t.userId, t.name)]
 );
+
+export const savedTraderViews = pgTable(
+  'saved_trader_views',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    name: text('name').notNull(),
+    filters: jsonb('filters').notNull(),
+    createdAt: timestamp('created_at').defaultNow()
+  },
+  (t) => [uniqueIndex('unique_trader_view').on(t.userId, t.name)]
+);

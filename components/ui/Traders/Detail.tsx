@@ -98,22 +98,6 @@ const pieChartConfigShares = {
   }
 } satisfies ChartConfig;
 
-const useTotalGainsLosses = (filteredItems: Item[]) => {
-  return useMemo(() => {
-    const totalGains = filteredItems.reduce((sum, item) => {
-      const gain = Number(item.overall_gain_usd || 0);
-      return gain > 0 ? sum + gain : sum;
-    }, 0);
-
-    const totalLosses = filteredItems.reduce((sum, item) => {
-      const gain = Number(item.overall_gain_usd || 0);
-      return gain < 0 ? sum + Math.abs(gain) : sum;
-    }, 0);
-
-    return { totalGains, totalLosses };
-  }, [filteredItems]);
-};
-
 const Tabs = TabsPrimitive.Root;
 
 const TabsList = React.forwardRef<
@@ -170,12 +154,28 @@ const Detail = ({ traderId }: Props) => {
   const [activeTab, setActiveTab] = useState<string>('current');
   const { authenticated, login } = usePrivy();
   const [showDialog, setShowDialog] = React.useState(false);
-  const { updateFavorite, isUpdatingFavorite, traderPnlQuery } =
+  const { updateFavorite, traderDetailsQuery, traderPnlQuery } =
     usePolymarketData();
-  const { data: traderPnlData } = traderPnlQuery('', {
-    id: 'overall_gain',
-    desc: true
-  });
+  const { data: traderData } = traderDetailsQuery(traderId);
+  const { data: traderPnlData } = traderPnlQuery();
+  const [isPendingFavorite, setIsPendingFavorite] = useState(false);
+
+  // Get trader data from leaderboard
+  const traderInfo = useMemo(() => {
+    if (!traderData?.data?.[0]) return null;
+    return traderData.data[0];
+  }, [traderData]);
+
+  // Check if trader is favorited
+  const isFavorite = useMemo(() => {
+    if (!traderPnlData) return false;
+
+    return (
+      traderPnlData?.some(
+        (trader: any) => trader.trader === traderId && trader.isFavorite
+      ) || false
+    );
+  }, [traderPnlData, traderId]);
 
   // Memoize URL param parsing
   const initialEventTitles = useMemo(() => {
@@ -196,7 +196,6 @@ const Detail = ({ traderId }: Props) => {
   // Group related state
   const [items, setItems] = useState<Item[]>([]);
   const [selectedTraderName, setSelectedTraderName] = useState<string>('');
-  const [traderRank, setTraderRank] = useState<number | null>(null);
 
   // Group loading states
   const [loadingStates, setLoadingStates] = useState({
@@ -282,14 +281,6 @@ const Detail = ({ traderId }: Props) => {
       filterStates.tags
     )();
 
-  const totalRealizedGains = useTotalGains(filteredItems, 'realized_gain_usd');
-  const totalUnrealizedGains = useTotalGains(
-    filteredItems,
-    'unrealized_gain_usd'
-  );
-
-  const totalGains = totalRealizedGains + totalUnrealizedGains;
-
   const currentValuePieChartData = usePieData(
     filteredItems,
     'current_value',
@@ -333,15 +324,6 @@ const Detail = ({ traderId }: Props) => {
   const winningTagsData = useTagBarData(filteredItems, true, filterStates.tags);
   const losingTagsData = useTagBarData(filteredItems, false, filterStates.tags);
 
-  const { totalGains: allPositionsGains, totalLosses: allPositionsLosses } =
-    useTotalGainsLosses(filteredItems);
-
-  const isFavorite = React.useMemo(() => {
-    return traderPnlData?.some(
-      (trader: any) => trader.trader === traderId && trader.isFavorite
-    );
-  }, [traderPnlData, traderId]);
-
   const handleFavoriteClick = async () => {
     if (!authenticated) {
       setShowDialog(true);
@@ -349,12 +331,27 @@ const Detail = ({ traderId }: Props) => {
     }
 
     try {
+      setIsPendingFavorite(true);
+
+      // Call the API
       await updateFavorite({
         traderId: traderId,
         isFavorite: !isFavorite
       });
+
+      // Manually update any traderPnlData to get immediate UI feedback
+      if (traderPnlData) {
+        const found = traderPnlData.findIndex(
+          (trader: any) => trader.trader === traderId
+        );
+        if (found >= 0) {
+          traderPnlData[found].isFavorite = !isFavorite;
+        }
+      }
     } catch (error) {
       console.error('Error updating favorite:', error);
+    } finally {
+      setIsPendingFavorite(false);
     }
   };
 
@@ -399,7 +396,6 @@ const Detail = ({ traderId }: Props) => {
         setSelectedTraderName(
           usernameData.name || traderInfo.trader_name || traderId
         );
-        setTraderRank(traderInfo.rank || null);
         setDataStates((prev) => ({
           ...prev,
           polymarketPnL: pnlData.amount,
@@ -505,20 +501,20 @@ const Detail = ({ traderId }: Props) => {
   return (
     <main>
       <div className="flex-grow bg-[#1652f0]">
-        <div className="max-w-7xl mx-auto pt-2 sm:px-6 lg:px-8">
-          <div className="px-4 pb-4 sm:px-0">
-            <div className="flex flex-col gap-4">
+        <div className="max-w-7xl mx-auto pt-6 pb-8 sm:px-6 lg:px-8">
+          <div className="px-4 sm:px-0">
+            <div className="flex flex-col gap-6">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="flex items-center gap-4">
-                  <h1 className="text-5xl font-display text-white my-0 py-0 pt-2">
+                  <h1 className="text-4xl sm:text-5xl font-display text-white font-bold tracking-tight">
                     {selectedTraderName}
                   </h1>
                   <button
                     onClick={handleFavoriteClick}
-                    disabled={isUpdatingFavorite}
-                    className="p-1 hover:bg-white/10 rounded-full"
+                    disabled={isPendingFavorite}
+                    className="p-2 hover:bg-white/10 rounded-full transition-colors"
                   >
-                    {isUpdatingFavorite ? (
+                    {isPendingFavorite ? (
                       <Loader2 className="h-6 w-6 animate-spin text-white" />
                     ) : isFavorite ? (
                       <StarIcon className="h-6 w-6 text-yellow-500 fill-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]" />
@@ -532,121 +528,140 @@ const Detail = ({ traderId }: Props) => {
                   href={`https://polymarket.com/profile/${traderId}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 border border-white/20 px-2 py-1 rounded-lg hover:bg-white/20 transition-colors w-fit"
+                  className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl hover:bg-white/20 transition-colors w-fit border border-white/20"
                 >
                   <img
                     src="/polymarket.svg"
                     alt="Polymarket"
                     className="h-5 w-5 drop-shadow-xl"
                   />
-                  <span className="text-white text-xs">View on Polymarket</span>
+                  <span className="text-white text-sm font-medium">
+                    View on Polymarket
+                  </span>
                 </a>
               </div>
 
               {!loadingStates.markets &&
                 !loadingStates.pnl &&
                 !loadingStates.value && (
-                  <div className="flex flex-wrap gap-3 items-start">
-                    {traderRank !== null && (
-                      <div className="bg-amber-500 px-3 py-1 rounded-full border border-amber-400 shadow-sm">
-                        <span className="text-white text-sm font-medium">
-                          <b>Rank:</b> #{traderRank.toLocaleString()}
-                        </span>
+                  <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+                    {traderInfo?.rank !== undefined && (
+                      <div className="bg-gradient-to-br from-amber-400 to-amber-500 rounded-2xl p-4 shadow-lg border border-amber-400/20">
+                        <div className="flex flex-col">
+                          <span className="text-white/80 text-sm font-medium mb-1">
+                            Rank PnL
+                          </span>
+                          <span className="text-white text-2xl font-bold">
+                            #{traderInfo.rank.toLocaleString()}
+                          </span>
+                        </div>
                       </div>
                     )}
-                    <div className="flex flex-col items-start">
-                      <div
-                        className={`${totalGains > 0 ? 'bg-green-500/90' : totalGains < 0 ? 'bg-red-500/90' : 'bg-white/10'} px-3 py-1 rounded-full min-w-[100px]`}
-                      >
-                        <span className="text-white/90 text-sm">
-                          <b>Overall PnL:</b> $
-                          {totalGains.toLocaleString(undefined, {
+
+                    <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-4 shadow-lg border border-blue-400/20">
+                      <div className="flex flex-col">
+                        <span className="text-white/80 text-sm font-medium mb-1">
+                          Overall PnL
+                        </span>
+                        <span className="text-white text-2xl font-bold">
+                          $
+                          {traderInfo?.overall_gain.toLocaleString(undefined, {
                             minimumFractionDigits: 0,
                             maximumFractionDigits: 0
                           })}
                         </span>
+                        {dataStates.polymarketPnL !== null &&
+                          dataStates.polymarketPnL !== 0 && (
+                            <span className="text-white/70 text-xs mt-1">
+                              {(
+                                (traderInfo?.overall_gain /
+                                  dataStates.polymarketPnL -
+                                  1) *
+                                100
+                              ).toFixed(1) === '-0.0'
+                                ? '0.0'
+                                : (
+                                    (traderInfo?.overall_gain /
+                                      dataStates.polymarketPnL -
+                                      1) *
+                                    100
+                                  ).toFixed(1)}
+                              % diff from Polymarket
+                            </span>
+                          )}
                       </div>
-                      {dataStates.polymarketPnL !== null &&
-                        dataStates.polymarketPnL !== 0 && (
-                          <span className="text-white/70 text-xs italic mt-1 ml-1">
-                            (
-                            {(
-                              (totalGains / dataStates.polymarketPnL - 1) *
-                              100
-                            ).toFixed(1) === '-0.0'
-                              ? '0.0'
-                              : (
-                                  (totalGains / dataStates.polymarketPnL - 1) *
-                                  100
-                                ).toFixed(1)}
-                            % diff from Polymarket)
-                          </span>
-                        )}
                     </div>
-                    <div className="flex flex-col items-start">
-                      <div className="bg-green-500/90 px-3 py-1 rounded-full min-w-[100px]">
-                        <span className="text-white/90 text-sm">
-                          <b>Total Gains:</b> $
-                          {Math.round(allPositionsGains).toLocaleString()}
+
+                    <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-2xl p-4 shadow-lg border border-green-400/20">
+                      <div className="flex flex-col">
+                        <span className="text-white/80 text-sm font-medium mb-1">
+                          Total Gains
                         </span>
-                      </div>
-                    </div>
-                    <div className="flex flex-col items-start">
-                      <div className="bg-red-500/90 px-3 py-1 rounded-full min-w-[100px]">
-                        <span className="text-white/90 text-sm">
-                          <b>Total Losses:</b> $
-                          {Math.round(allPositionsLosses).toLocaleString()}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex flex-col items-start">
-                      <div className="bg-white/10 px-3 py-1 rounded-full min-w-[100px]">
-                        <span className="text-white/90 text-sm">
-                          <b>Current Value:</b> $
+                        <span className="text-white text-2xl font-bold">
+                          $
                           {Math.round(
-                            filteredItems.reduce((sum, item) => {
-                              const value = parseFloat(
-                                (item.current_value ?? 0).toString()
-                              );
-                              return sum + (isNaN(value) ? 0 : value);
-                            }, 0)
+                            traderInfo?.win_amount || 0
                           ).toLocaleString()}
                         </span>
                       </div>
-                      {dataStates.polymarketValue !== null &&
-                        dataStates.polymarketValue !== 0 && (
-                          <span className="text-white/70 text-xs italic mt-1 ml-1">
-                            (
-                            {(
-                              (filteredItems.reduce(
-                                (sum, item) =>
-                                  sum +
-                                  (parseFloat(
-                                    (item.current_value ?? 0).toString()
-                                  ) || 0),
-                                0
-                              ) /
-                                dataStates.polymarketValue -
-                                1) *
-                              100
-                            ).toFixed(1) === '-0.0'
-                              ? '0.0'
-                              : (
-                                  (filteredItems.reduce(
-                                    (sum, item) =>
-                                      sum +
-                                      (parseFloat(
-                                        (item.current_value ?? 0).toString()
-                                      ) || 0),
-                                    0
-                                  ) /
-                                    dataStates.polymarketValue -
-                                    1) *
-                                  100
-                                ).toFixed(1)}
-                            % diff from Polymarket)
-                          </span>
-                        )}
+                    </div>
+
+                    <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-2xl p-4 shadow-lg border border-red-400/20">
+                      <div className="flex flex-col">
+                        <span className="text-white/80 text-sm font-medium mb-1">
+                          Total Losses
+                        </span>
+                        <span className="text-white text-2xl font-bold">
+                          $
+                          {Math.round(
+                            traderInfo?.loss_amount || 0
+                          ).toLocaleString()}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-4 shadow-lg border border-blue-400/20">
+                      <div className="flex flex-col">
+                        <span className="text-white/80 text-sm font-medium mb-1">
+                          Win Rate
+                        </span>
+                        <span className="text-white text-2xl font-bold">
+                          {((traderInfo?.win_rate || 0) * 100).toFixed(1)}%
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-4 shadow-lg border border-blue-400/20">
+                      <div className="flex flex-col">
+                        <span className="text-white/80 text-sm font-medium mb-1">
+                          Current Value
+                        </span>
+                        <span className="text-white text-2xl font-bold">
+                          $
+                          {Math.round(
+                            traderInfo?.total_current_value || 0
+                          ).toLocaleString()}
+                        </span>
+                        {dataStates.polymarketValue !== null &&
+                          dataStates.polymarketValue !== 0 && (
+                            <span className="text-white/70 text-xs mt-1">
+                              {(
+                                (traderInfo?.total_current_value /
+                                  dataStates.polymarketValue -
+                                  1) *
+                                100
+                              ).toFixed(1) === '-0.0'
+                                ? '0.0'
+                                : (
+                                    (traderInfo?.total_current_value /
+                                      dataStates.polymarketValue -
+                                      1) *
+                                    100
+                                  ).toFixed(1)}
+                              % diff from Polymarket
+                            </span>
+                          )}
+                      </div>
                     </div>
                   </div>
                 )}
@@ -1033,15 +1048,6 @@ const useTotalGainsLossesBarChartData = (
 
     return { gains, losses };
   }, [filteredItems]);
-};
-
-const useTotalGains = (filteredItems: Item[], gainType: keyof Item) => {
-  return useMemo(() => {
-    return filteredItems.reduce(
-      (acc: number, item: Item) => acc + Number(item[gainType] || 0),
-      0
-    );
-  }, [filteredItems, gainType]);
 };
 
 const usePieData = (

@@ -90,11 +90,12 @@ export const DetailColumns: ColumnDef<Item>[] = [
       );
     },
     cell: ({ row }) => {
-      const amount = Math.round(parseFloat(row.getValue('current_value')));
+      const amount = parseFloat(row.getValue('current_value'));
       const formatted = new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: 'USD',
-        maximumFractionDigits: 0
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
       }).format(amount);
       return (
         <div
@@ -106,36 +107,37 @@ export const DetailColumns: ColumnDef<Item>[] = [
       );
     }
   },
-  // {
-  //   accessorKey: 'invested_usd',
-  //   header: ({ column }) => {
-  //     return (
-  //       <Button
-  //         onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-  //         className={tableStyles.headerButtonEnd}
-  //       >
-  //         Investment (USD)
-  //         <ArrowUpDown className="ml-2 h-4 w-4" />
-  //       </Button>
-  //     );
-  //   },
-  //   cell: ({ row }) => {
-  //     const amount = Math.round(parseFloat(row.getValue('invested_usd')));
-  //     const formatted = new Intl.NumberFormat('en-US', {
-  //       style: 'currency',
-  //       currency: 'USD',
-  //       maximumFractionDigits: 0
-  //     }).format(amount);
-  //     return (
-  //       <div
-  //         className={`${tableStyles.cell.base} text-right tabular-nums flex justify-end`}
-  //       >
-  //         <span className="mr-auto">$</span>
-  //         <span>{formatted.replace('$', '')}</span>
-  //       </div>
-  //     );
-  //   }
-  // },
+  {
+    accessorKey: 'invested_usd',
+    header: ({ column }) => {
+      return (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className={tableStyles.headerButtonEnd}
+        >
+          Invested
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    },
+    cell: ({ row }) => {
+      const amount = parseFloat(row.getValue('invested_usd'));
+      const formatted = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(amount);
+      return (
+        <div
+          className={`${tableStyles.cell.base} text-right tabular-nums flex justify-end`}
+        >
+          <span className="mr-auto">$</span>
+          <span>{formatted.replace('$', '')}</span>
+        </div>
+      );
+    }
+  },
   {
     accessorKey: 'realized_gain_usd',
     header: ({ column }) => {
@@ -144,17 +146,18 @@ export const DetailColumns: ColumnDef<Item>[] = [
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
           className={tableStyles.headerButtonEnd}
         >
-          Realized PnL (USD)
+          Realized PnL
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
     },
     cell: ({ row }) => {
-      const amount = Math.round(parseFloat(row.getValue('realized_gain_usd')));
+      const amount = parseFloat(row.getValue('realized_gain_usd'));
       const formatted = new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: 'USD',
-        maximumFractionDigits: 0
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
       }).format(amount);
       return (
         <div className="text-right flex justify-end">
@@ -181,19 +184,18 @@ export const DetailColumns: ColumnDef<Item>[] = [
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
           className={tableStyles.headerButtonEnd}
         >
-          Unrealized PnL (USD)
+          Unrealized PnL
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
     },
     cell: ({ row }) => {
-      const amount = Math.round(
-        parseFloat(row.getValue('unrealized_gain_usd'))
-      );
+      const amount = parseFloat(row.getValue('unrealized_gain_usd'));
       const formatted = new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: 'USD',
-        maximumFractionDigits: 0
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
       }).format(amount);
       return (
         <div className="text-right flex justify-end">
@@ -215,17 +217,18 @@ export const DetailColumns: ColumnDef<Item>[] = [
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
           className={tableStyles.headerButtonEnd}
         >
-          Overall PnL (USD)
+          Overall PnL
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
     },
     cell: ({ row }) => {
-      const amount = Math.round(parseFloat(row.getValue('overall_gain_usd')));
+      const amount = parseFloat(row.getValue('overall_gain_usd'));
       const formatted = new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: 'USD',
-        maximumFractionDigits: 0
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
       }).format(amount);
       return (
         <div className="text-right flex justify-end">

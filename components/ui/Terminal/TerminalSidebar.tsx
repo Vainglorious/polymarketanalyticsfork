@@ -134,6 +134,18 @@ export function TerminalSidebar({
     });
   }, [uniqueOutcomes, selectedEvents, selectedMarkets, selectedStatus]);
 
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: 0
+    }).format(value);
+  };
+
+  const formatPercentage = (value: number) => {
+    return `${value.toFixed(1)}%`;
+  };
+
   return (
     <>
       {/* Floating toggle button that's always visible */}

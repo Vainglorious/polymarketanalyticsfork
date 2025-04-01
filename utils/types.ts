@@ -43,6 +43,24 @@ export interface SavedMarketView {
   createdAt: string | Date | null;
 }
 
+export interface SavedTraderView {
+  id: number;
+  userId: string;
+  name: string;
+  filters: {
+    sorting: { id: string; desc: boolean }[];
+    searchQuery: string[];
+    pnlRange: [number, number];
+    activePositionsRange: [number, number];
+    totalWinsRange: [number, number];
+    totalLossesRange: [number, number];
+    winRateRange: [number, number];
+    currentValueRange: [number, number];
+    totalPositionsRange: [number, number];
+  };
+  createdAt: string | Date | null;
+}
+
 export interface SavedCombinedMarketView {
   id: number;
   userId: string;
@@ -105,6 +123,9 @@ export interface TraderPnlItem {
   total_positions: number;
   active_positions: number;
   total_current_value: number;
+  win_amount: number;
+  loss_amount: number;
+  win_rate: number;
   isFavorite?: boolean;
 }
 
