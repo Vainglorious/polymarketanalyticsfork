@@ -80,7 +80,7 @@ export function SavedViewCard({ view, index, type }: SavedViewCardProps) {
       if (view.filters.sorting.length > 0) {
         params.set('sort', JSON.stringify(view.filters.sorting));
       }
-      router.push(`/polymarket+kalshi-markets?${params.toString()}`);
+      router.push(`/polymarket-vs-kalshi?${params.toString()}`);
     }
   };
 

@@ -270,7 +270,7 @@ export function Dashboard() {
     const newParams = Object.fromEntries(params.entries());
     if (JSON.stringify(currentParams) !== JSON.stringify(newParams)) {
       router.push(
-        `/polymarket+kalshi-markets${params.toString() ? '?' + params.toString() : ''}`,
+        `/polymarket-vs-kalshi${params.toString() ? '?' + params.toString() : ''}`,
         {
           scroll: false
         }
@@ -410,7 +410,7 @@ export function Dashboard() {
                       setPageSize(20);
 
                       // Clear all URL params
-                      router.push('/polymarket+kalshi-markets');
+                      router.push('/polymarket-vs-kalshi');
                     } else {
                       const view = savedCombinedViewsQuery.data?.find(
                         (v: SavedCombinedMarketView) =>
@@ -427,7 +427,7 @@ export function Dashboard() {
                         setPageSize(view.filters.pageSize || 20);
 
                         // Update URL params
-                        router.push(`/polymarket+kalshi-markets?view=${value}`);
+                        router.push(`/polymarket-vs-kalshi?view=${value}`);
                       }
                     }
                   }}
@@ -461,7 +461,7 @@ export function Dashboard() {
                           params.delete('sources');
                           params.delete('sort');
                           router.push(
-                            `/polymarket+kalshi-markets?${params.toString()}`
+                            `/polymarket-vs-kalshi?${params.toString()}`
                           );
                         }
                       }}
@@ -499,7 +499,7 @@ export function Dashboard() {
                   setPageSize(20);
 
                   // Then reset the URL with no parameters
-                  router.push('/polymarket+kalshi-markets');
+                  router.push('/polymarket-vs-kalshi');
                 }}
               >
                 <FilterX className="h-4 w-4" />
