@@ -62,7 +62,7 @@ export default function CombinedMarketsPage() {
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-2 sm:mb-3 text-white">
               Polymarket vs. Kalshi
             </h1>
-            <p className="text-lg text-white/80 mb-2 px-48">
+            <p className="text-lg text-white/80 mb-2">
               Browse 60k+ prediction markets and compare prices across the
               world's leading platforms.
             </p>

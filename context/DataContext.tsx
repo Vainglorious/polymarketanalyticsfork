@@ -16,6 +16,66 @@ export function usePolymarketData() {
   const { user, getAccessToken, ready } = usePrivy();
   const queryClient = useQueryClient();
 
+  // Helper function for fetching with retry logic for rate limiting
+  const fetchWithRetry = async (
+    url: string,
+    options: RequestInit,
+    errorMsg: string,
+    maxRetries = 3,
+    initialDelay = 1000
+  ): Promise<Response> => {
+    let retries = 0;
+    let delay = initialDelay;
+    let response: Response | null = null;
+
+    while (retries <= maxRetries) {
+      try {
+        response = await fetch(url, options);
+
+        // Success or not a rate limiting issue
+        if (response.ok || response.status !== 429) {
+          return response;
+        }
+
+        // If we get a 429, increment retry counter
+        retries++;
+
+        if (retries <= maxRetries) {
+          console.log(
+            `Rate limited (${url}), retrying in ${delay}ms... (Attempt ${retries}/${maxRetries})`
+          );
+          // Wait before retrying
+          await new Promise((resolve) => setTimeout(resolve, delay));
+          // Exponential backoff
+          delay *= 2;
+        }
+      } catch (error) {
+        console.error(`Network error (${url}):`, error);
+        retries++;
+        if (retries <= maxRetries) {
+          await new Promise((resolve) => setTimeout(resolve, delay));
+          delay *= 2;
+        } else {
+          throw new Error(
+            `Network request failed after ${maxRetries} attempts: ${errorMsg}`
+          );
+        }
+      }
+    }
+
+    // If we've exhausted all retries and still have an error
+    if (!response || !response.ok) {
+      const errorData = response ? await response.json().catch(() => ({})) : {};
+      throw new Error(
+        `${errorMsg}: ${response ? response.statusText : 'No response'} ${
+          errorData.message ? `- ${errorData.message}` : ''
+        }`
+      );
+    }
+
+    return response;
+  };
+
   const { mutateAsync: updateFavorite, isPending: isUpdatingFavorite } =
     useMutation({
       mutationFn: async ({
@@ -751,27 +811,32 @@ export function usePolymarketData() {
 
   const fetchCreatorMarketStats = async (creator: string) => {
     const token = await getAccessToken();
-    const [creatorRes, favoritesRes] = await Promise.all([
-      fetch('/api/markets-dashboard', {
+
+    // Fetch creator market stats with retry
+    const creatorRes = await fetchWithRetry(
+      '/api/markets-dashboard',
+      {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ creator })
-      }),
-      user?.id
-        ? fetch(`/api/favorites/creators?userId=${user.id}`, {
-            method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`
-            }
-          })
-        : null
-    ]);
+      },
+      'Failed to fetch creator market stats'
+    );
 
-    if (!creatorRes.ok) throw new Error('Failed to fetch creator market stats');
+    // Fetch favorites (not using retry here as this is less likely to be rate-limited)
+    const favoritesRes = user?.id
+      ? await fetch(`/api/favorites/creators?userId=${user.id}`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          }
+        }).catch(() => null)
+      : null;
 
     const creatorData = await creatorRes.json();
-    const favorites = favoritesRes ? await favoritesRes.json() : [];
+    const favorites =
+      favoritesRes && favoritesRes.ok ? await favoritesRes.json() : [];
 
     return (
       creatorData.data?.map((market: MarketStats) => ({
@@ -817,22 +882,28 @@ export function usePolymarketData() {
   };
 
   const fetchTraderDetails = async (traderId: string) => {
-    const response = await fetch('/api/traders-dashboard', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ trader_id: traderId })
-    });
-    if (!response.ok) throw new Error('Failed to fetch trader details');
+    const response = await fetchWithRetry(
+      '/api/traders-dashboard',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trader_id: traderId })
+      },
+      'Failed to fetch trader details'
+    );
     return response.json();
   };
 
   const fetchTraderPositions = async (traderId: string) => {
-    const response = await fetch('/api/traders-positions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ trader_id: traderId })
-    });
-    if (!response.ok) throw new Error('Failed to fetch trader positions');
+    const response = await fetchWithRetry(
+      '/api/traders-positions',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trader_id: traderId })
+      },
+      'Failed to fetch trader positions'
+    );
     return response.json();
   };
 
@@ -840,15 +911,18 @@ export function usePolymarketData() {
     traderId: string,
     eventTitle: string | null
   ) => {
-    const response = await fetch('/api/traders-pnl-history', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        trader_id: traderId,
-        event_title: eventTitle
-      })
-    });
-    if (!response.ok) throw new Error('Failed to fetch trader PnL history');
+    const response = await fetchWithRetry(
+      '/api/traders-pnl-history',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          trader_id: traderId,
+          event_title: eventTitle
+        })
+      },
+      'Failed to fetch trader PnL history'
+    );
     return response.json();
   };
 
@@ -856,16 +930,19 @@ export function usePolymarketData() {
     traderId: string,
     eventTitle: string | null
   ) => {
-    const response = await fetch('/api/traders-positions-history', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        trader_id: traderId,
-        event_title: eventTitle
-      })
-    });
-    if (!response.ok)
-      throw new Error('Failed to fetch trader positions history');
+    const response = await fetchWithRetry(
+      '/api/traders-positions-history',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          trader_id: traderId,
+          event_title: eventTitle
+        })
+      },
+      'Failed to fetch trader positions history'
+    );
+
     return response.json();
   };
 
@@ -992,38 +1069,38 @@ export function usePolymarketData() {
         .map((fav: { traderId: string }) => fav.traderId)
         .filter(Boolean);
 
-      // Then fetch trader data with favorite IDs included
-      const tradersResponse = await fetch('/api/traders-dashboard', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          searchQuery: search || undefined,
-          sortColumn: sorting?.id || undefined,
-          sortDirection: sorting?.desc ? 'DESC' : 'ASC',
-          // Only include favoriteTraderIds if we're not filtering by PnL range
-          ...(pnlRange ? {} : { favoriteTraderIds }),
-          minPnL: pnlRange?.[0],
-          maxPnL: pnlRange?.[1],
-          minActivePositions: activePositionsRange?.[0],
-          maxActivePositions: activePositionsRange?.[1],
-          minWinAmount: totalWinsRange?.[0],
-          maxWinAmount: totalWinsRange?.[1],
-          minLossAmount: totalLossesRange?.[0],
-          maxLossAmount: totalLossesRange?.[1],
-          minWinRate: winRateRange?.[0],
-          maxWinRate: winRateRange?.[1],
-          minCurrentValue: currentValueRange?.[0],
-          maxCurrentValue: currentValueRange?.[1],
-          minTotalPositions: totalPositionsRange?.[0],
-          maxTotalPositions: totalPositionsRange?.[1]
-        })
-      });
-
-      if (!tradersResponse.ok) {
-        throw new Error(
-          `Failed to fetch trader data: ${tradersResponse.statusText}`
-        );
-      }
+      // Use the fetchWithRetry helper
+      const tradersResponse = await fetchWithRetry(
+        '/api/traders-dashboard',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            searchQuery: search || undefined,
+            sortColumn: sorting?.id || undefined,
+            sortDirection: sorting?.desc ? 'DESC' : 'ASC',
+            // Only include favoriteTraderIds if we're not filtering by PnL range
+            ...(pnlRange ? {} : { favoriteTraderIds }),
+            minPnL: pnlRange?.[0],
+            maxPnL: pnlRange?.[1],
+            minActivePositions: activePositionsRange?.[0],
+            maxActivePositions: activePositionsRange?.[1],
+            minWinAmount: totalWinsRange?.[0],
+            maxWinAmount: totalWinsRange?.[1],
+            minLossAmount: totalLossesRange?.[0],
+            maxLossAmount: totalLossesRange?.[1],
+            minWinRate: winRateRange?.[0],
+            maxWinRate: winRateRange?.[1],
+            minCurrentValue: currentValueRange?.[0],
+            maxCurrentValue: currentValueRange?.[1],
+            minTotalPositions: totalPositionsRange?.[0],
+            maxTotalPositions: totalPositionsRange?.[1]
+          })
+        },
+        'Failed to fetch trader data',
+        4, // Increase max retries for this critical endpoint
+        1500 // Slightly longer initial delay
+      );
 
       const traderData = await tradersResponse.json();
 
@@ -1100,8 +1177,10 @@ export function usePolymarketData() {
           currentValueRange,
           totalPositionsRange
         ),
-      staleTime: 1000 * 60 * 5,
-      retry: 1,
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      gcTime: 1000 * 60 * 10, // 10 minutes cache
+      retry: 3,
+      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000), // Exponential backoff with max 30s
       enabled: ready
     });
 
@@ -1110,7 +1189,10 @@ export function usePolymarketData() {
       queryKey: ['traderDetails', traderId],
       queryFn: () => fetchTraderDetails(traderId),
       enabled: !!traderId,
-      staleTime: 1000 * 60 * 5 // 5 minutes
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      gcTime: 1000 * 60 * 15, // 15 minutes
+      retry: 3,
+      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000)
     });
 
   const traderPositionsQuery = (traderId: string) =>
@@ -1118,7 +1200,10 @@ export function usePolymarketData() {
       queryKey: ['traderPositions', traderId],
       queryFn: () => fetchTraderPositions(traderId),
       enabled: !!traderId,
-      staleTime: 1000 * 60 * 5 // 5 minutes
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      gcTime: 1000 * 60 * 15, // 15 minutes
+      retry: 3,
+      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000)
     });
 
   const traderPnlHistoryQuery = (traderId: string, eventTitle: string | null) =>
@@ -1126,7 +1211,10 @@ export function usePolymarketData() {
       queryKey: ['traderPnlHistory', traderId, eventTitle],
       queryFn: () => fetchTraderPnlHistory(traderId, eventTitle),
       enabled: !!traderId,
-      staleTime: 1000 * 60 * 5 // 5 minutes
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      gcTime: 1000 * 60 * 15, // 15 minutes
+      retry: 3,
+      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000)
     });
 
   const traderPositionsHistoryQuery = (

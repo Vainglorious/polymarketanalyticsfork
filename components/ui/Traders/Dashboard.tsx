@@ -1,7 +1,15 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
-import { Loader2, Filter, X, Save, Check, Trash } from 'lucide-react';
+import {
+  Loader2,
+  Filter,
+  X,
+  Save,
+  Check,
+  Trash,
+  AlertCircle
+} from 'lucide-react';
 import { SortingState } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { DashboardColumns } from './DashboardColumns';
@@ -9,6 +17,7 @@ import { usePolymarketData } from '@/context/DataContext';
 import RangeFilter from '../Filters/RangeFilter';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePrivy } from '@privy-io/react-auth';
+import { toast } from '@/components/ui/Toasts/use-toast';
 import {
   Dialog,
   DialogContent,
@@ -161,6 +170,9 @@ export function Dashboard() {
   const [traderPnlSorting, setTraderPnlSorting] = useState<SortingState>([
     { id: 'overall_gain', desc: true }
   ]);
+  const [pageSize, setPageSize] = useState<number>(
+    Number(searchParams.get('pageSize')) || 10
+  );
 
   // Initialize ranges with global min/max values
   const [pnlRange, setPnlRange] = useState<[number, number]>([0, 0]);
@@ -184,7 +196,8 @@ export function Dashboard() {
   const {
     data: traderPnlData,
     isLoading: isLoadingTraderPnl,
-    isError
+    isError,
+    error
   } = traderPnlQuery(
     searchQuery,
     traderPnlSorting[0],
@@ -289,25 +302,122 @@ export function Dashboard() {
     globalMaxTotalPositions
   ]);
 
+  // Modify the useEffect that handles URL parameters to handle both view-based and direct URL parameters
   useEffect(() => {
-    const viewId = searchParams.get('view');
-    if (viewId && savedViews) {
-      const view = savedViews.find(
-        (v: SavedTraderView) => v.id.toString() === viewId
-      );
-      if (view) {
-        setTraderPnlSorting(view.filters.sorting);
-        setSearchQuery(view.filters.searchQuery[0] || '');
-        setPnlRange(view.filters.pnlRange);
-        setActivePositionsRange(view.filters.activePositionsRange);
-        setTotalWinsRange(view.filters.totalWinsRange);
-        setTotalLossesRange(view.filters.totalLossesRange);
-        setWinRateRange(view.filters.winRateRange);
-        setCurrentValueRange(view.filters.currentValueRange);
-        setTotalPositionsRange(view.filters.totalPositionsRange);
+    if (!isLoadingGlobalRange) {
+      // Get all parameters from URL
+      const search = searchParams.get('search') || '';
+      const pnlMin = searchParams.has('pnlMin')
+        ? Number(searchParams.get('pnlMin'))
+        : globalMinPnL;
+      const pnlMax = searchParams.has('pnlMax')
+        ? Number(searchParams.get('pnlMax'))
+        : globalMaxPnL;
+      const activePositionsMin = searchParams.has('activePositionsMin')
+        ? Number(searchParams.get('activePositionsMin'))
+        : globalMinActivePositions;
+      const activePositionsMax = searchParams.has('activePositionsMax')
+        ? Number(searchParams.get('activePositionsMax'))
+        : globalMaxActivePositions;
+      const winsMin = searchParams.has('winsMin')
+        ? Number(searchParams.get('winsMin'))
+        : globalMinWinAmount;
+      const winsMax = searchParams.has('winsMax')
+        ? Number(searchParams.get('winsMax'))
+        : globalMaxWinAmount;
+      const lossesMin = searchParams.has('lossesMin')
+        ? Number(searchParams.get('lossesMin'))
+        : globalMinLossAmount;
+      const lossesMax = searchParams.has('lossesMax')
+        ? Number(searchParams.get('lossesMax'))
+        : globalMaxLossAmount;
+      const winRateMin = searchParams.has('winRateMin')
+        ? Number(searchParams.get('winRateMin'))
+        : globalMinWinRate;
+      const winRateMax = searchParams.has('winRateMax')
+        ? Number(searchParams.get('winRateMax'))
+        : globalMaxWinRate;
+      const currentValueMin = searchParams.has('currentValueMin')
+        ? Number(searchParams.get('currentValueMin'))
+        : globalMinCurrentValue;
+      const currentValueMax = searchParams.has('currentValueMax')
+        ? Number(searchParams.get('currentValueMax'))
+        : globalMaxCurrentValue;
+      const totalPositionsMin = searchParams.has('totalPositionsMin')
+        ? Number(searchParams.get('totalPositionsMin'))
+        : globalMinTotalPositions;
+      const totalPositionsMax = searchParams.has('totalPositionsMax')
+        ? Number(searchParams.get('totalPositionsMax'))
+        : globalMaxTotalPositions;
+
+      // Get sorting parameters
+      const sortBy = searchParams.get('sortBy');
+      const sortDesc = searchParams.get('sortDesc');
+
+      // Update all filter states
+      setSearchQuery(search);
+      setTempInputValue(search);
+      setPnlRange([pnlMin, pnlMax]);
+      setTempPnlRange([pnlMin, pnlMax]);
+      setActivePositionsRange([activePositionsMin, activePositionsMax]);
+      setTempActivePositionsRange([activePositionsMin, activePositionsMax]);
+      setTotalWinsRange([winsMin, winsMax]);
+      setTempTotalWinsRange([winsMin, winsMax]);
+      setTotalLossesRange([lossesMin, lossesMax]);
+      setTempTotalLossesRange([lossesMin, lossesMax]);
+      setWinRateRange([winRateMin, winRateMax]);
+      setTempWinRateRange([winRateMin, winRateMax]);
+      setCurrentValueRange([currentValueMin, currentValueMax]);
+      setTempCurrentValueRange([currentValueMin, currentValueMax]);
+      setTotalPositionsRange([totalPositionsMin, totalPositionsMax]);
+      setTempTotalPositionsRange([totalPositionsMin, totalPositionsMax]);
+
+      // Update sorting if present
+      if (sortBy) {
+        setTraderPnlSorting([{ id: sortBy, desc: sortDesc === 'true' }]);
+      } else {
+        setTraderPnlSorting([{ id: 'overall_gain', desc: true }]);
       }
+
+      // Check if there are any active filters
+      const hasActiveFilters =
+        !!search ||
+        pnlMin !== globalMinPnL ||
+        pnlMax !== globalMaxPnL ||
+        activePositionsMin !== globalMinActivePositions ||
+        activePositionsMax !== globalMaxActivePositions ||
+        winsMin !== globalMinWinAmount ||
+        winsMax !== globalMaxWinAmount ||
+        lossesMin !== globalMinLossAmount ||
+        lossesMax !== globalMaxLossAmount ||
+        winRateMin !== globalMinWinRate ||
+        winRateMax !== globalMaxWinRate ||
+        currentValueMin !== globalMinCurrentValue ||
+        currentValueMax !== globalMaxCurrentValue ||
+        totalPositionsMin !== globalMinTotalPositions ||
+        totalPositionsMax !== globalMaxTotalPositions;
+
+      // Set isFiltering to true if we have URL parameters
+      setIsFiltering(hasActiveFilters);
     }
-  }, [searchParams, savedViews]);
+  }, [
+    searchParams,
+    isLoadingGlobalRange,
+    globalMinPnL,
+    globalMaxPnL,
+    globalMinActivePositions,
+    globalMaxActivePositions,
+    globalMinWinAmount,
+    globalMaxWinAmount,
+    globalMinLossAmount,
+    globalMaxLossAmount,
+    globalMinWinRate,
+    globalMaxWinRate,
+    globalMinCurrentValue,
+    globalMaxCurrentValue,
+    globalMinTotalPositions,
+    globalMaxTotalPositions
+  ]);
 
   // Combined filter state
   const [isFiltering, setIsFiltering] = useState(false);
@@ -331,6 +441,11 @@ export function Dashboard() {
     [number, number]
   >([0, 0]);
   const [tempInputValue, setTempInputValue] = useState('');
+
+  // Update tempInputValue when searchQuery changes
+  useEffect(() => {
+    setTempInputValue(searchQuery);
+  }, [searchQuery]);
 
   // Update temp values when global range is loaded
   useEffect(() => {
@@ -368,6 +483,7 @@ export function Dashboard() {
   ]);
 
   const handleFilter = () => {
+    // Update the actual filter values with the temporary ones
     setSearchQuery(tempInputValue);
     setPnlRange(tempPnlRange);
     setActivePositionsRange(tempActivePositionsRange);
@@ -377,6 +493,35 @@ export function Dashboard() {
     setCurrentValueRange(tempCurrentValueRange);
     setTotalPositionsRange(tempTotalPositionsRange);
     setIsFiltering(false);
+
+    // Update URL with filter parameters
+    const params = new URLSearchParams(searchParams.toString());
+    if (tempInputValue) params.set('search', tempInputValue);
+    else params.delete('search');
+
+    // Add filter parameters - ensure all values are set explicitly, even if they're 0
+    params.set('pnlMin', tempPnlRange[0].toString());
+    params.set('pnlMax', tempPnlRange[1].toString());
+    params.set('activePositionsMin', tempActivePositionsRange[0].toString());
+    params.set('activePositionsMax', tempActivePositionsRange[1].toString());
+    params.set('winsMin', tempTotalWinsRange[0].toString());
+    params.set('winsMax', tempTotalWinsRange[1].toString());
+    params.set('lossesMin', tempTotalLossesRange[0].toString());
+    params.set('lossesMax', tempTotalLossesRange[1].toString());
+    params.set('winRateMin', tempWinRateRange[0].toString());
+    params.set('winRateMax', tempWinRateRange[1].toString());
+    params.set('currentValueMin', tempCurrentValueRange[0].toString());
+    params.set('currentValueMax', tempCurrentValueRange[1].toString());
+    params.set('totalPositionsMin', tempTotalPositionsRange[0].toString());
+    params.set('totalPositionsMax', tempTotalPositionsRange[1].toString());
+
+    // Add sorting parameters
+    if (traderPnlSorting.length > 0) {
+      params.set('sortBy', traderPnlSorting[0].id);
+      params.set('sortDesc', traderPnlSorting[0].desc.toString());
+    }
+
+    router.push(`/traders?${params.toString()}`);
   };
 
   const handleReset = () => {
@@ -394,6 +539,7 @@ export function Dashboard() {
       globalMinTotalPositions,
       globalMaxTotalPositions
     ]);
+
     setSearchQuery('');
     setPnlRange([globalMinPnL, globalMaxPnL]);
     setActivePositionsRange([
@@ -405,13 +551,59 @@ export function Dashboard() {
     setWinRateRange([globalMinWinRate, globalMaxWinRate]);
     setCurrentValueRange([globalMinCurrentValue, globalMaxCurrentValue]);
     setTotalPositionsRange([globalMinTotalPositions, globalMaxTotalPositions]);
+
+    // Clear URL parameters except for view
+    const params = new URLSearchParams();
+    const viewId = searchParams.get('view');
+    if (viewId) params.set('view', viewId);
+    router.push(`/traders?${params.toString()}`);
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      handleFilter();
+  // Add effect to update URL when sorting changes
+  useEffect(() => {
+    if (traderPnlSorting.length > 0) {
+      const params = new URLSearchParams(searchParams.toString());
+      params.set('sortBy', traderPnlSorting[0].id);
+      params.set('sortDesc', traderPnlSorting[0].desc.toString());
+      router.push(`/traders?${params.toString()}`, { scroll: false });
     }
-  };
+  }, [traderPnlSorting]);
+
+  // Add effect to update URL when page size changes
+  useEffect(() => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('pageSize', pageSize.toString());
+    router.push(`/traders?${params.toString()}`, { scroll: false });
+  }, [pageSize]);
+
+  // Handle rate limit errors with better user feedback
+  useEffect(() => {
+    if (isError) {
+      const errorMessage =
+        error instanceof Error ? error.message : 'An unknown error occurred';
+
+      // Check if this is a rate limiting error
+      if (
+        errorMessage.includes('Too many requests') ||
+        errorMessage.includes('rate limit')
+      ) {
+        toast({
+          title: 'Rate limit reached',
+          description:
+            "The system is experiencing high traffic. We're retrying your request automatically.",
+          variant: 'default',
+          duration: 5000
+        });
+      } else if (errorMessage) {
+        toast({
+          title: 'Error loading data',
+          description: errorMessage,
+          variant: 'destructive',
+          duration: 5000
+        });
+      }
+    }
+  }, [isError, error]);
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -473,7 +665,29 @@ export function Dashboard() {
       ) : (
         <div>
           <div className="mb-6 space-y-4">
-            <Accordion type="single" collapsible defaultValue="filters">
+            <Accordion
+              type="single"
+              collapsible
+              defaultValue={
+                searchQuery ||
+                pnlRange[0] !== globalMinPnL ||
+                pnlRange[1] !== globalMaxPnL ||
+                activePositionsRange[0] !== globalMinActivePositions ||
+                activePositionsRange[1] !== globalMaxActivePositions ||
+                totalWinsRange[0] !== globalMinWinAmount ||
+                totalWinsRange[1] !== globalMaxWinAmount ||
+                totalLossesRange[0] !== globalMinLossAmount ||
+                totalLossesRange[1] !== globalMaxLossAmount ||
+                winRateRange[0] !== globalMinWinRate ||
+                winRateRange[1] !== globalMaxWinRate ||
+                currentValueRange[0] !== globalMinCurrentValue ||
+                currentValueRange[1] !== globalMaxCurrentValue ||
+                totalPositionsRange[0] !== globalMinTotalPositions ||
+                totalPositionsRange[1] !== globalMaxTotalPositions
+                  ? 'filters'
+                  : undefined
+              }
+            >
               <AccordionItem value="filters">
                 <AccordionTrigger className="hover:no-underline">
                   <div className="flex items-center gap-2">
@@ -487,7 +701,7 @@ export function Dashboard() {
                       <RangeFilter
                         min={globalMinPnL}
                         max={globalMaxPnL}
-                        currentRange={tempPnlRange}
+                        currentRange={pnlRange}
                         onRangeChange={setTempPnlRange}
                         className="w-full"
                         title="Overall PnL"
@@ -496,7 +710,7 @@ export function Dashboard() {
                       <RangeFilter
                         min={globalMinCurrentValue}
                         max={globalMaxCurrentValue}
-                        currentRange={tempCurrentValueRange}
+                        currentRange={currentValueRange}
                         onRangeChange={setTempCurrentValueRange}
                         className="w-full"
                         title="Current Value"
@@ -505,7 +719,7 @@ export function Dashboard() {
                       <RangeFilter
                         min={globalMinActivePositions}
                         max={globalMaxActivePositions}
-                        currentRange={tempActivePositionsRange}
+                        currentRange={activePositionsRange}
                         onRangeChange={setTempActivePositionsRange}
                         className="w-full"
                         title="Active Positions"
@@ -514,7 +728,7 @@ export function Dashboard() {
                       <RangeFilter
                         min={globalMinWinAmount}
                         max={globalMaxWinAmount}
-                        currentRange={tempTotalWinsRange}
+                        currentRange={totalWinsRange}
                         onRangeChange={setTempTotalWinsRange}
                         className="w-full"
                         title="Total Wins"
@@ -523,7 +737,7 @@ export function Dashboard() {
                       <RangeFilter
                         min={globalMinLossAmount}
                         max={globalMaxLossAmount}
-                        currentRange={tempTotalLossesRange}
+                        currentRange={totalLossesRange}
                         onRangeChange={setTempTotalLossesRange}
                         className="w-full"
                         title="Total Losses"
@@ -532,7 +746,7 @@ export function Dashboard() {
                       <RangeFilter
                         min={globalMinTotalPositions}
                         max={globalMaxTotalPositions}
-                        currentRange={tempTotalPositionsRange}
+                        currentRange={totalPositionsRange}
                         onRangeChange={setTempTotalPositionsRange}
                         className="w-full"
                         title="Total Positions"
@@ -541,7 +755,7 @@ export function Dashboard() {
                       <RangeFilter
                         min={globalMinWinRate}
                         max={globalMaxWinRate}
-                        currentRange={tempWinRateRange}
+                        currentRange={winRateRange}
                         onRangeChange={setTempWinRateRange}
                         className="w-full"
                         title="Win Rate (%)"
@@ -554,7 +768,11 @@ export function Dashboard() {
                         placeholder="Search by trader name or ID..."
                         value={tempInputValue}
                         onChange={(e) => setTempInputValue(e.target.value)}
-                        onKeyPress={handleKeyPress}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            handleFilter();
+                          }
+                        }}
                         className="w-full md:w-1/3 px-3 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:outline-none text-gray-900 text-sm [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-cancel-button]:w-4 [&::-webkit-search-cancel-button]:h-4 [&::-webkit-search-cancel-button]:bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20fill%3D%22rgb(22%2C%2082%2C%20240)%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M19%206.41L17.59%205%2012%2010.59%206.41%205%205%206.41%2010.59%2012%205%2017.59%206.41%2019%2012%2013.41%2017.59%2019%2019%2017.59%2013.41%2012z%22%2F%3E%3C%2Fsvg%3E')] [&::-webkit-search-cancel-button]:bg-contain [&::-webkit-search-cancel-button]:cursor-pointer"
                       />
                       <div className="flex gap-2 w-full md:w-auto">
@@ -586,106 +804,102 @@ export function Dashboard() {
                     value={searchParams.get('view') || 'all'}
                     onValueChange={(value) => {
                       if (value === 'all') {
-                        const params = new URLSearchParams();
-                        params.delete('view');
-                        router.push(`/traders?${params.toString()}`);
-
-                        setTraderPnlSorting([
-                          { id: 'overall_gain', desc: true }
-                        ]);
-                        setSearchQuery('');
-                        setPnlRange([globalMinPnL, globalMaxPnL]);
-                        setActivePositionsRange([
-                          globalMinActivePositions,
-                          globalMaxActivePositions
-                        ]);
-                        setTotalWinsRange([
-                          globalMinWinAmount,
-                          globalMaxWinAmount
-                        ]);
-                        setTotalLossesRange([
-                          globalMinLossAmount,
-                          globalMaxLossAmount
-                        ]);
-                        setWinRateRange([globalMinWinRate, globalMaxWinRate]);
-                        setCurrentValueRange([
-                          globalMinCurrentValue,
-                          globalMaxCurrentValue
-                        ]);
-                        setTotalPositionsRange([
-                          globalMinTotalPositions,
-                          globalMaxTotalPositions
-                        ]);
-
-                        // Reset temporary filter values
-                        setTempInputValue('');
-                        setTempPnlRange([globalMinPnL, globalMaxPnL]);
-                        setTempActivePositionsRange([
-                          globalMinActivePositions,
-                          globalMaxActivePositions
-                        ]);
-                        setTempTotalWinsRange([
-                          globalMinWinAmount,
-                          globalMaxWinAmount
-                        ]);
-                        setTempTotalLossesRange([
-                          globalMinLossAmount,
-                          globalMaxLossAmount
-                        ]);
-                        setTempWinRateRange([
-                          globalMinWinRate,
-                          globalMaxWinRate
-                        ]);
-                        setTempCurrentValueRange([
-                          globalMinCurrentValue,
-                          globalMaxCurrentValue
-                        ]);
-                        setTempTotalPositionsRange([
-                          globalMinTotalPositions,
-                          globalMaxTotalPositions
-                        ]);
+                        router.push('/traders');
                       } else {
                         const view = savedViews?.find(
                           (v: SavedTraderView) => v.id.toString() === value
                         );
                         if (view) {
-                          const params = new URLSearchParams({
-                            view: view.id.toString()
-                          });
+                          const params = new URLSearchParams();
+
+                          // Add view ID for reference (optional)
+                          params.set('view', value);
+
+                          // Add all filter parameters
+                          if (view.filters.searchQuery[0]) {
+                            params.set('search', view.filters.searchQuery[0]);
+                          }
+
+                          // PnL range
+                          params.set(
+                            'pnlMin',
+                            view.filters.pnlRange[0].toString()
+                          );
+                          params.set(
+                            'pnlMax',
+                            view.filters.pnlRange[1].toString()
+                          );
+
+                          // Active positions range
+                          params.set(
+                            'activePositionsMin',
+                            view.filters.activePositionsRange[0].toString()
+                          );
+                          params.set(
+                            'activePositionsMax',
+                            view.filters.activePositionsRange[1].toString()
+                          );
+
+                          // Wins range
+                          params.set(
+                            'winsMin',
+                            view.filters.totalWinsRange[0].toString()
+                          );
+                          params.set(
+                            'winsMax',
+                            view.filters.totalWinsRange[1].toString()
+                          );
+
+                          // Losses range
+                          params.set(
+                            'lossesMin',
+                            view.filters.totalLossesRange[0].toString()
+                          );
+                          params.set(
+                            'lossesMax',
+                            view.filters.totalLossesRange[1].toString()
+                          );
+
+                          // Win rate range
+                          params.set(
+                            'winRateMin',
+                            view.filters.winRateRange[0].toString()
+                          );
+                          params.set(
+                            'winRateMax',
+                            view.filters.winRateRange[1].toString()
+                          );
+
+                          // Current value range
+                          params.set(
+                            'currentValueMin',
+                            view.filters.currentValueRange[0].toString()
+                          );
+                          params.set(
+                            'currentValueMax',
+                            view.filters.currentValueRange[1].toString()
+                          );
+
+                          // Total positions range
+                          params.set(
+                            'totalPositionsMin',
+                            view.filters.totalPositionsRange[0].toString()
+                          );
+                          params.set(
+                            'totalPositionsMax',
+                            view.filters.totalPositionsRange[1].toString()
+                          );
+
+                          // Sorting
+                          if (view.filters.sorting.length > 0) {
+                            params.set('sortBy', view.filters.sorting[0].id);
+                            params.set(
+                              'sortDesc',
+                              view.filters.sorting[0].desc.toString()
+                            );
+                          }
+
                           router.push(`/traders?${params.toString()}`);
-
-                          // Update main filter values
-                          setTraderPnlSorting(view.filters.sorting);
-                          setSearchQuery(view.filters.searchQuery[0] || '');
-                          setPnlRange(view.filters.pnlRange);
-                          setActivePositionsRange(
-                            view.filters.activePositionsRange
-                          );
-                          setTotalWinsRange(view.filters.totalWinsRange);
-                          setTotalLossesRange(view.filters.totalLossesRange);
-                          setWinRateRange(view.filters.winRateRange);
-                          setCurrentValueRange(view.filters.currentValueRange);
-                          setTotalPositionsRange(
-                            view.filters.totalPositionsRange
-                          );
-
-                          // Update temporary filter values
-                          setTempInputValue(view.filters.searchQuery[0] || '');
-                          setTempPnlRange(view.filters.pnlRange);
-                          setTempActivePositionsRange(
-                            view.filters.activePositionsRange
-                          );
-                          setTempTotalWinsRange(view.filters.totalWinsRange);
-                          setTempTotalLossesRange(
-                            view.filters.totalLossesRange
-                          );
-                          setTempWinRateRange(view.filters.winRateRange);
-                          setTempCurrentValueRange(
-                            view.filters.currentValueRange
-                          );
-                          setTempTotalPositionsRange(
-                            view.filters.totalPositionsRange
-                          );
                         }
                       }
                     }}
@@ -768,6 +982,8 @@ export function Dashboard() {
             sorting={traderPnlSorting}
             onSortingChange={setTraderPnlSorting}
             isLoading={isLoadingTraderPnl}
+            pageSize={pageSize}
+            onPageSizeChange={setPageSize}
           />
           <div className="text-xs italic text-gray-500 mt-4">
             Showing {formatInteger(traderPnlData?.length || 0)} results{' '}

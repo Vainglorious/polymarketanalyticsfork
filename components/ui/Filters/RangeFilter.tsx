@@ -22,6 +22,10 @@ const RangeFilter: React.FC<RangeFilterProps> = ({
   formatValue = (value: number) => value.toString()
 }) => {
   const [localRange, setLocalRange] = useState<[number, number]>(currentRange);
+  const [minInputValue, setMinInputValue] = useState<string>('');
+  const [maxInputValue, setMaxInputValue] = useState<string>('');
+  const [minInputFocused, setMinInputFocused] = useState(false);
+  const [maxInputFocused, setMaxInputFocused] = useState(false);
 
   // Update local state when props change
   useEffect(() => {
@@ -34,6 +38,36 @@ const RangeFilter: React.FC<RangeFilterProps> = ({
     onRangeChange(newRange);
   };
 
+  // Helper to extract numeric value from input
+  const extractNumericValue = (inputValue: string): number | null => {
+    // Remove all non-numeric characters except minus sign and decimal point
+    const cleanedValue = inputValue.replace(/[^-\d.]/g, '');
+    if (cleanedValue === '') return null;
+
+    const numValue = Number(cleanedValue);
+    return isNaN(numValue) ? null : numValue;
+  };
+
+  // Handle min input validation
+  const handleMinInputValidation = () => {
+    setMinInputFocused(false);
+    // Revert to current value if input is empty or invalid
+    const numValue = extractNumericValue(minInputValue);
+    if (numValue === null) {
+      setMinInputValue(localRange[0].toString());
+    }
+  };
+
+  // Handle max input validation
+  const handleMaxInputValidation = () => {
+    setMaxInputFocused(false);
+    // Revert to current value if input is empty or invalid
+    const numValue = extractNumericValue(maxInputValue);
+    if (numValue === null) {
+      setMaxInputValue(localRange[1].toString());
+    }
+  };
+
   return (
     <div className={cn('space-y-4', className)}>
       <div className="mb-2">
@@ -42,32 +76,64 @@ const RangeFilter: React.FC<RangeFilterProps> = ({
           <div className="flex items-center gap-2">
             <input
               type="text"
-              value={formatValue(localRange[0])}
+              value={
+                minInputFocused ? minInputValue : formatValue(localRange[0])
+              }
               onChange={(e) => {
-                const value = e.target.value.replace(/[^-\d]/g, '');
-                if (value) {
-                  const numValue = parseInt(value);
-                  if (numValue >= min && numValue <= localRange[1]) {
-                    handleValueChange([numValue, localRange[1]]);
-                  }
+                const value = e.target.value;
+                setMinInputValue(value);
+
+                const numValue = extractNumericValue(value);
+                if (
+                  numValue !== null &&
+                  numValue >= min &&
+                  numValue <= localRange[1]
+                ) {
+                  handleValueChange([numValue, localRange[1]]);
                 }
               }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  handleMinInputValidation();
+                }
+              }}
+              onFocus={() => {
+                setMinInputFocused(true);
+                setMinInputValue(localRange[0].toString());
+              }}
+              onBlur={handleMinInputValidation}
               className="w-24 px-2 py-1 border border-gray-200 rounded text-xs focus:border-[#1652f0]/50 focus:outline-none"
             />
           </div>
           <div className="flex items-center gap-2">
             <input
               type="text"
-              value={formatValue(localRange[1])}
+              value={
+                maxInputFocused ? maxInputValue : formatValue(localRange[1])
+              }
               onChange={(e) => {
-                const value = e.target.value.replace(/[^-\d]/g, '');
-                if (value) {
-                  const numValue = parseInt(value);
-                  if (numValue >= localRange[0] && numValue <= max) {
-                    handleValueChange([localRange[0], numValue]);
-                  }
+                const value = e.target.value;
+                setMaxInputValue(value);
+
+                const numValue = extractNumericValue(value);
+                if (
+                  numValue !== null &&
+                  numValue >= localRange[0] &&
+                  numValue <= max
+                ) {
+                  handleValueChange([localRange[0], numValue]);
                 }
               }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  handleMaxInputValidation();
+                }
+              }}
+              onFocus={() => {
+                setMaxInputFocused(true);
+                setMaxInputValue(localRange[1].toString());
+              }}
+              onBlur={handleMaxInputValidation}
               className="w-24 px-2 py-1 border border-gray-200 rounded text-xs focus:border-[#1652f0]/50 focus:outline-none"
             />
           </div>
