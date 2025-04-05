@@ -38,7 +38,7 @@ export default function Navbar() {
             {[
               'Markets',
               'Price Terminal',
-              'Trader Research',
+              'Trader Leaderboard',
               'Polymarket vs Kalshi'
             ].map((item) => (
               <Link
@@ -48,7 +48,7 @@ export default function Navbar() {
                     ? 'polymarket-vs-kalshi'
                     : item === 'Price Terminal'
                       ? 'terminal'
-                      : item === 'Trader Research'
+                      : item === 'Trader Leaderboard'
                         ? 'traders'
                         : item.toLowerCase().replace(' ', '-')
                 }`}
@@ -113,7 +113,7 @@ export default function Navbar() {
             {[
               'Markets',
               'Price Terminal',
-              'Trader Research',
+              'Trader Leaderboard',
               'Polymarket vs Kalshi',
               ...(authenticated ? ['Profile'] : [])
             ].map((item) => (
@@ -124,7 +124,7 @@ export default function Navbar() {
                     ? 'polymarket-vs-kalshi'
                     : item === 'Price Terminal'
                       ? 'terminal'
-                      : item === 'Trader Research'
+                      : item === 'Trader Leaderboard'
                         ? 'traders'
                         : item.toLowerCase().replace(' ', '-')
                 }`}
