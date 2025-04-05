@@ -13,6 +13,8 @@ export interface MarketStats {
   creator_name: string;
 }
 
+export const dynamic = 'force-dynamic'; // Disable caching for this route
+
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
@@ -55,7 +57,14 @@ export async function POST(request: Request) {
         : []
     })) as MarketStats[];
 
-    return Response.json({ data: stats });
+    return Response.json(
+      { data: stats },
+      {
+        headers: {
+          'Cache-Control': 'no-store'
+        }
+      }
+    );
   } catch (error) {
     console.error('Error running query:', error);
     return Response.json(

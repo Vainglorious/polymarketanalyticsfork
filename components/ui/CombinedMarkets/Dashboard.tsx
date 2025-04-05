@@ -364,7 +364,7 @@ export function Dashboard() {
   };
 
   return (
-    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+    <section className="w-full max-w-7xl py-5">
       <div>
         <div className="mb-6">
           <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4">

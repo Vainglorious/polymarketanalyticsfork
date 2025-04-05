@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { MenuIcon, User, LogOut, LogIn, Sparkles } from 'lucide-react';
+import { MenuIcon, User, LogOut, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
 import { Search } from '@/components/ui/Search/Search';
 import { usePrivy } from '@privy-io/react-auth';
@@ -37,23 +37,24 @@ export default function Navbar() {
           <nav className="hidden md:flex items-center gap-6">
             {[
               'Markets',
-              'Traders',
-              'Creators',
-              'Tags',
-              'Terminal',
-              'Polymarket vs. Kalshi'
+              'Price Terminal',
+              'Trader Research',
+              'Polymarket vs Kalshi'
             ].map((item) => (
               <Link
                 key={item}
-                href={`/${item === 'Polymarket vs. Kalshi' ? 'polymarket-vs-kalshi' : item.toLowerCase().replace(' ', '-')}`}
+                href={`/${
+                  item === 'Polymarket vs Kalshi'
+                    ? 'polymarket-vs-kalshi'
+                    : item === 'Price Terminal'
+                      ? 'terminal'
+                      : item === 'Trader Research'
+                        ? 'traders'
+                        : item.toLowerCase().replace(' ', '-')
+                }`}
                 className="relative group text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
                 {item}
-                {item === 'Traders' && (
-                  <span className="absolute -top-2 -right-4 bg-green-500 text-white text-[10px] px-1 py-1 rounded-full font-medium flex items-center gap-0.5">
-                    <Sparkles className="h-2.5 w-2.5" />
-                  </span>
-                )}
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300" />
               </Link>
             ))}
@@ -111,25 +112,26 @@ export default function Navbar() {
             </div>
             {[
               'Markets',
-              'Traders',
-              'Creators',
-              'Tags',
-              'Terminal',
-              'Polymarket vs. Kalshi',
+              'Price Terminal',
+              'Trader Research',
+              'Polymarket vs Kalshi',
               ...(authenticated ? ['Profile'] : [])
             ].map((item) => (
               <Link
                 key={item}
-                href={`/${item === 'Polymarket vs. Kalshi' ? 'polymarket-vs-kalshi' : item.toLowerCase().replace(' ', '-')}`}
+                href={`/${
+                  item === 'Polymarket vs Kalshi'
+                    ? 'polymarket-vs-kalshi'
+                    : item === 'Price Terminal'
+                      ? 'terminal'
+                      : item === 'Trader Research'
+                        ? 'traders'
+                        : item.toLowerCase().replace(' ', '-')
+                }`}
                 className="block px-4 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-background/50 relative"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 {item}
-                {item === 'Traders' && (
-                  <span className="ml-2 inline-flex items-center gap-0.5 bg-green-500 text-white text-[10px] px-1 py-1 rounded-full font-medium">
-                    <Sparkles className="h-2.5 w-2.5" />
-                  </span>
-                )}
               </Link>
             ))}
             <div className="px-4 py-2">

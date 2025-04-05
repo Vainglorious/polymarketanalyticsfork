@@ -649,7 +649,7 @@ export function Dashboard() {
   };
 
   return (
-    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <section className="w-full py-4">
       {isError ? (
         <div className="flex flex-col justify-center items-center h-64">
           <p className="text-red-500 mb-4">
