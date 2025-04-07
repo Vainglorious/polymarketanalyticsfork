@@ -28,6 +28,7 @@ import {
   SelectValue
 } from '@/components/ui/select';
 import TagsInput from '@/components/ui/Search/TagsInput';
+import CreatorFilter from '@/components/ui/Filters/CreatorFilter';
 
 interface MarketViewToastProps {
   state: 'initial' | 'naming' | 'loading' | 'success';
@@ -166,6 +167,9 @@ export function Dashboard() {
   const [selectedCategories, setSelectedCategories] = useState<string[]>(
     searchParams.get('categories')?.split(',').filter(Boolean) || []
   );
+  const [selectedCreators, setSelectedCreators] = useState<string[]>(
+    searchParams.get('creators')?.split(',').filter(Boolean) || []
+  );
   const [toastState, setToastState] = useState<
     'initial' | 'naming' | 'loading' | 'success'
   >('initial');
@@ -182,6 +186,7 @@ export function Dashboard() {
         setSearchTags(view.filters.searchTags);
         setSelectedStatuses(view.filters.selectedStatuses);
         setSelectedCategories(view.filters.selectedCategories);
+        setSelectedCreators(view.filters.selectedCreators || []);
         setPageSize(view.filters.pageSize || 10);
       }
     }
@@ -195,6 +200,16 @@ export function Dashboard() {
     return Array.from(categorySet).sort();
   }, [initialMarketData]);
 
+  const allCreators = React.useMemo(() => {
+    const creatorSet = new Set<string>();
+    initialMarketData.forEach((market: MarketStats) => {
+      if (market.creator_name) {
+        creatorSet.add(market.creator_name);
+      }
+    });
+    return Array.from(creatorSet).sort();
+  }, [initialMarketData]);
+
   const filteredMarketStats = React.useMemo(() => {
     return initialMarketData.filter((market: MarketStats) => {
       // First apply status and category filters
@@ -204,8 +219,11 @@ export function Dashboard() {
       const matchesCategory =
         selectedCategories.length === 0 ||
         selectedCategories.some((category) => market.tags?.includes(category));
+      const matchesCreator =
+        selectedCreators.length === 0 ||
+        selectedCreators.includes(market.creator_name);
 
-      if (!matchesStatus || !matchesCategory) return false;
+      if (!matchesStatus || !matchesCategory || !matchesCreator) return false;
 
       // Then apply search tag filters
       if (searchTags.length === 0) return true;
@@ -228,7 +246,8 @@ export function Dashboard() {
       const matchesTerm = (term: string) => {
         return (
           marketTitle.includes(term) ||
-          marketTags.some((tag) => tag.includes(term))
+          marketTags.some((tag) => tag.includes(term)) ||
+          market.creator_name.toLowerCase().includes(term)
         );
       };
 
@@ -246,7 +265,13 @@ export function Dashboard() {
 
       return matchesAnd && matchesOr && matchesNot;
     });
-  }, [initialMarketData, searchTags, selectedStatuses, selectedCategories]);
+  }, [
+    initialMarketData,
+    searchTags,
+    selectedStatuses,
+    selectedCategories,
+    selectedCreators
+  ]);
 
   useEffect(() => {
     if (searchParams.has('view')) {
@@ -272,6 +297,11 @@ export function Dashboard() {
       params.set('categories', categoriesFilter);
     }
 
+    const creatorsFilter = selectedCreators.join(',');
+    if (creatorsFilter) {
+      params.set('creators', creatorsFilter);
+    }
+
     if (
       sorting.length > 0 &&
       JSON.stringify(sorting) !== JSON.stringify([{ id: 'volume', desc: true }])
@@ -292,6 +322,7 @@ export function Dashboard() {
     searchTags,
     selectedStatuses,
     selectedCategories,
+    selectedCreators,
     sorting,
     router,
     searchParams
@@ -308,6 +339,7 @@ export function Dashboard() {
       searchTags,
       selectedStatuses,
       selectedCategories,
+      selectedCreators,
       pageSize
     };
 
@@ -326,8 +358,8 @@ export function Dashboard() {
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
       <div>
         <div className="mb-6">
-          <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="md:col-span-2">
+          <div className="flex-1 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="md:col-span-1">
               <TagsInput
                 tags={searchTags}
                 onTagsChange={setSearchTags}
@@ -339,69 +371,90 @@ export function Dashboard() {
                 operators.
               </div>
             </div>
-            <div>
-              <StatusFilter
-                selectedStatuses={selectedStatuses}
-                onSelect={setSelectedStatuses}
-                className="w-full"
-              />
-            </div>
-            <div>
-              <CategoryFilter
-                categories={allCategories}
-                selectedCategories={selectedCategories}
-                onSelect={setSelectedCategories}
-                className="w-full"
-              />
+            <div className="grid grid-cols-3 gap-4">
+              <div>
+                <StatusFilter
+                  selectedStatuses={selectedStatuses}
+                  onSelect={setSelectedStatuses}
+                  className="w-full"
+                />
+              </div>
+              <div>
+                <CategoryFilter
+                  categories={allCategories}
+                  selectedCategories={selectedCategories}
+                  onSelect={setSelectedCategories}
+                  className="w-full"
+                />
+              </div>
+              <div>
+                <CreatorFilter
+                  creators={allCreators}
+                  selectedCreators={selectedCreators}
+                  onSelect={setSelectedCreators}
+                  className="w-full"
+                />
+              </div>
             </div>
             {authenticated && (
-              <div className="flex gap-2">
-                <Select
-                  value={searchParams.get('view') || 'all'}
-                  onValueChange={(value) => {
-                    if (value === 'all') {
-                      const params = new URLSearchParams();
-                      params.delete('view');
-                      params.delete('q');
-                      params.delete('statusFilter');
-                      params.delete('categories');
-                      params.delete('sort');
-                      router.push(`/markets?${params.toString()}`);
-
-                      setSorting([{ id: 'volume', desc: true }]);
-                      setSearchTags([]);
-                      setSelectedStatuses([]);
-                      setSelectedCategories([]);
-                      setPageSize(10);
-                    } else {
-                      const view = savedViews?.find(
-                        (v: SavedMarketView) => v.id.toString() === value
-                      );
-                      if (view) {
-                        const params = new URLSearchParams({
-                          view: view.id.toString(),
-                          q: view.filters.searchTags.join(','),
-                          statusFilter: view.filters.selectedStatuses.join(','),
-                          categories: view.filters.selectedCategories.join(','),
-                          sort: JSON.stringify(view.filters.sorting)
-                        });
+              <div className="flex gap-2 items-center">
+                <div className="w-[200px]">
+                  <Select
+                    value={searchParams.get('view') || 'all'}
+                    onValueChange={(value) => {
+                      if (value === 'all') {
+                        const params = new URLSearchParams();
+                        params.delete('view');
+                        params.delete('q');
+                        params.delete('statusFilter');
+                        params.delete('categories');
+                        params.delete('sort');
                         router.push(`/markets?${params.toString()}`);
+
+                        setSorting([{ id: 'volume', desc: true }]);
+                        setSearchTags([]);
+                        setSelectedStatuses([]);
+                        setSelectedCategories([]);
+                        setSelectedCreators([]);
+                        setPageSize(10);
+                      } else {
+                        const view = savedViews?.find(
+                          (v: SavedMarketView) => v.id.toString() === value
+                        );
+                        if (view) {
+                          const params = new URLSearchParams({
+                            view: view.id.toString(),
+                            q: view.filters.searchTags.join(','),
+                            statusFilter:
+                              view.filters.selectedStatuses.join(','),
+                            categories:
+                              view.filters.selectedCategories.join(','),
+                            sort: JSON.stringify(view.filters.sorting)
+                          });
+                          if (view.filters.selectedCreators) {
+                            params.set(
+                              'creators',
+                              view.filters.selectedCreators.join(',')
+                            );
+                          }
+                          router.push(`/markets?${params.toString()}`);
+                        }
                       }
-                    }
-                  }}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select a view" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Markets</SelectItem>
-                    {savedViews?.map((view) => (
-                      <SelectItem key={view.id} value={view.id.toString()}>
-                        {view.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                    }}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select a view" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Markets</SelectItem>
+                      {savedViews?.map((view) => (
+                        <SelectItem key={view.id} value={view.id.toString()}>
+                          {view.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
                 {searchParams.get('view') &&
                   searchParams.get('view') !== 'all' && (
                     <Button
@@ -425,40 +478,39 @@ export function Dashboard() {
                       <Trash className="h-4 w-4" />
                     </Button>
                   )}
+                <div
+                  className={toastState === 'initial' ? 'cursor-pointer' : ''}
+                  onClick={
+                    toastState === 'initial'
+                      ? () => setToastState('naming')
+                      : undefined
+                  }
+                >
+                  <MarketViewToast
+                    state={toastState}
+                    onSave={handleSaveView}
+                    onCancel={() => setToastState('initial')}
+                  />
+                </div>
+                <Button
+                  variant="outline"
+                  className="hover:text-red-500 font-thin text-gray-500 hover:border-red-500"
+                  size="sm"
+                  onClick={() => {
+                    setSearchTags([]);
+                    setSelectedStatuses([]);
+                    setSelectedCategories([]);
+                    setSelectedCreators([]);
+                    setSorting([{ id: 'volume', desc: true }]);
+                    setPageSize(10);
+                    router.push('/markets');
+                  }}
+                >
+                  <FilterX className="h-4 w-4" />
+                  Clear Filters
+                </Button>
               </div>
             )}
-            <div className="flex items-center gap-2">
-              <div
-                className={toastState === 'initial' ? 'cursor-pointer' : ''}
-                onClick={
-                  toastState === 'initial'
-                    ? () => setToastState('naming')
-                    : undefined
-                }
-              >
-                <MarketViewToast
-                  state={toastState}
-                  onSave={handleSaveView}
-                  onCancel={() => setToastState('initial')}
-                />
-              </div>
-              <Button
-                variant="outline"
-                className="hover:text-red-500 font-thin text-gray-500 hover:border-red-500"
-                size="sm"
-                onClick={() => {
-                  setSearchTags([]);
-                  setSelectedStatuses([]);
-                  setSelectedCategories([]);
-                  setSorting([{ id: 'volume', desc: true }]);
-                  setPageSize(10);
-                  router.push('/markets');
-                }}
-              >
-                <FilterX className="h-4 w-4" />
-                Clear Filters
-              </Button>
-            </div>
           </div>
         </div>
 

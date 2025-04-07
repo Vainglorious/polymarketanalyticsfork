@@ -293,5 +293,32 @@ export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
       const b = (rowB.getValue(columnId) as string[]) || [];
       return a.join(',').localeCompare(b.join(','));
     }
+  },
+  {
+    accessorKey: 'creator_name',
+    header: ({ column }) => {
+      return (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
+        >
+          Creator
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    },
+    cell: ({ row }) => {
+      const creator = row.getValue('creator_name') as string;
+      return (
+        <div className="text-xs text-gray-700">
+          <a
+            href={`/creators/${encodeURIComponent(creator)}`}
+            className="text-[#1652f0] hover:underline"
+          >
+            {creator}
+          </a>
+        </div>
+      );
+    }
   }
 ];

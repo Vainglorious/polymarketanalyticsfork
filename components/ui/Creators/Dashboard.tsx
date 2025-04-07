@@ -20,20 +20,22 @@ export function Dashboard() {
   const [sorting, setSorting] = useState<SortingState>([
     { id: 'total_volume', desc: true }
   ]);
-  const [selectedCreator, setSelectedCreator] = useState<string | null>(null);
-  
-  // Use the new creatorDataQuery
-  const { 
-    data: creatorData = [], 
-    isLoading: isLoadingCreators 
-  } = usePolymarketData().creatorDataQuery(
-    selectedCreator || undefined, 
-    sorting.length > 0 ? sorting[0] : undefined
-  );
+  const [selectedCreator, setSelectedCreator] = useState<string[]>([]);
 
-  // Get list of all creators 
+  // Use the new creatorDataQuery
+  const { data: creatorData = [], isLoading: isLoadingCreators } =
+    usePolymarketData().creatorDataQuery(
+      selectedCreator.length > 0 ? selectedCreator[0] : undefined,
+      sorting.length > 0 ? sorting[0] : undefined
+    );
+
+  // Get list of all creators
   const allCreators = React.useMemo(() => {
-    return Array.from(new Set((creatorData as CreatorData[]).map(creator => creator.creator_name))).sort();
+    return Array.from(
+      new Set(
+        (creatorData as CreatorData[]).map((creator) => creator.creator_name)
+      )
+    ).sort();
   }, [creatorData]);
 
   return (
@@ -49,7 +51,7 @@ export function Dashboard() {
               <div>
                 <CreatorFilter
                   creators={allCreators}
-                  selectedCreator={selectedCreator}
+                  selectedCreators={selectedCreator}
                   onSelect={setSelectedCreator}
                 />
               </div>

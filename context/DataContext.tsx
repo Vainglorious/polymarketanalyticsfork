@@ -809,6 +809,74 @@ export function usePolymarketData() {
     }
   };
 
+  const fetchMarketStats = async ({
+    tag,
+    creator
+  }: {
+    tag?: string;
+    creator?: string;
+  }) => {
+    const token = await getAccessToken();
+
+    // Fetch market stats with retry
+    const statsRes = await fetchWithRetry(
+      '/api/markets-dashboard',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tag, creator })
+      },
+      'Failed to fetch market stats'
+    );
+
+    // Determine which type of favorites to fetch
+    const favoritesEndpoint = tag
+      ? `/api/favorites/tags?userId=${user?.id}`
+      : `/api/favorites/creators?userId=${user?.id}`;
+
+    // Fetch favorites
+    const favoritesRes = user?.id
+      ? await fetch(favoritesEndpoint, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          }
+        }).catch(() => null)
+      : null;
+
+    const statsData = await statsRes.json();
+    const favorites =
+      favoritesRes && favoritesRes.ok ? await favoritesRes.json() : [];
+
+    return (
+      statsData.data?.map((market: MarketStats) => ({
+        ...market,
+        isFavorite: favorites.some(
+          (fav: { tagName?: string; creatorId?: string }) =>
+            tag
+              ? fav.tagName === tag
+              : fav.creatorId?.toString() === String(market.creator_name)
+        )
+      })) || []
+    );
+  };
+
+  const marketStatsQuery = ({
+    tag,
+    creator
+  }: {
+    tag?: string;
+    creator?: string;
+  }) =>
+    useQuery({
+      queryKey: ['marketStats', tag || creator],
+      queryFn: () => fetchMarketStats({ tag, creator }),
+      enabled: !!(tag || creator),
+      staleTime: 1000 * 60 * 5,
+      retry: 1
+    });
+
   const fetchCreatorMarketStats = async (creator: string) => {
     const token = await getAccessToken();
 
@@ -1098,8 +1166,8 @@ export function usePolymarketData() {
           })
         },
         'Failed to fetch trader data',
-        4, // Increase max retries for this critical endpoint
-        1500 // Slightly longer initial delay
+        4,
+        1500
       );
 
       const traderData = await tradersResponse.json();
@@ -1633,6 +1701,54 @@ export function usePolymarketData() {
     enabled: !!user?.id && ready
   });
 
+  const fetchTagMarketStats = async (tag: string) => {
+    const token = await getAccessToken();
+
+    // Fetch tag market stats with retry
+    const tagRes = await fetchWithRetry(
+      '/api/markets-dashboard',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tag })
+      },
+      'Failed to fetch tag market stats'
+    );
+
+    // Fetch favorites
+    const favoritesRes = user?.id
+      ? await fetch(`/api/favorites/tags?userId=${user.id}`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          }
+        }).catch(() => null)
+      : null;
+
+    const tagData = await tagRes.json();
+    const favorites =
+      favoritesRes && favoritesRes.ok ? await favoritesRes.json() : [];
+
+    return (
+      tagData.data?.map((market: MarketStats) => ({
+        ...market,
+        isFavorite: favorites.some(
+          (fav: { tagName: string }) => fav.tagName === tag
+        )
+      })) || []
+    );
+  };
+
+  const tagMarketStatsQuery = (tag: string) =>
+    useQuery({
+      queryKey: ['tagMarketStats', tag],
+      queryFn: () => fetchTagMarketStats(tag),
+      enabled: !!tag,
+      staleTime: 1000 * 60 * 5,
+      retry: 1
+    });
+
   return {
     marketQuery,
     priceQuery,
@@ -1656,7 +1772,7 @@ export function usePolymarketData() {
     marketHoldersQuery,
     marketPricesQuery,
     currentPricesQuery,
-    creatorMarketStatsQuery,
+    marketStatsQuery,
     creatorPositionsQuery,
     tagPositionsQuery,
     traderDetailsQuery,
@@ -1664,6 +1780,7 @@ export function usePolymarketData() {
     traderPnlHistoryQuery,
     traderPositionsHistoryQuery,
     marketsTerminalQuery,
-    combinedMarketsQuery
+    combinedMarketsQuery,
+    tagMarketStatsQuery
   };
 }

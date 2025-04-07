@@ -35,29 +35,26 @@ export default function Navbar() {
             </span>
           </Link>
           <nav className="hidden md:flex items-center gap-6">
-            {[
-              'Markets',
-              'Price Terminal',
-              'Trader Leaderboard',
-              'Polymarket vs Kalshi'
-            ].map((item) => (
-              <Link
-                key={item}
-                href={`/${
-                  item === 'Polymarket vs Kalshi'
-                    ? 'polymarket-vs-kalshi'
-                    : item === 'Price Terminal'
-                      ? 'terminal'
-                      : item === 'Trader Leaderboard'
-                        ? 'traders'
-                        : item.toLowerCase().replace(' ', '-')
-                }`}
-                className="relative group text-sm text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {item}
-                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300" />
-              </Link>
-            ))}
+            {['Markets', 'Prices', 'Traders', 'Polymarket vs Kalshi'].map(
+              (item) => (
+                <Link
+                  key={item}
+                  href={`/${
+                    item === 'Polymarket vs Kalshi'
+                      ? 'polymarket-vs-kalshi'
+                      : item === 'Prices'
+                        ? 'terminal'
+                        : item === 'Traders'
+                          ? 'traders'
+                          : item.toLowerCase().replace(' ', '-')
+                  }`}
+                  className="relative group text-sm text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  {item}
+                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300" />
+                </Link>
+              )
+            )}
           </nav>
         </div>
         <div className="flex items-center gap-4">
@@ -112,8 +109,8 @@ export default function Navbar() {
             </div>
             {[
               'Markets',
-              'Price Terminal',
-              'Trader Leaderboard',
+              'Prices',
+              'Traders',
               'Polymarket vs Kalshi',
               ...(authenticated ? ['Profile'] : [])
             ].map((item) => (
@@ -122,9 +119,9 @@ export default function Navbar() {
                 href={`/${
                   item === 'Polymarket vs Kalshi'
                     ? 'polymarket-vs-kalshi'
-                    : item === 'Price Terminal'
+                    : item === 'Prices'
                       ? 'terminal'
-                      : item === 'Trader Leaderboard'
+                      : item === 'Traders'
                         ? 'traders'
                         : item.toLowerCase().replace(' ', '-')
                 }`}

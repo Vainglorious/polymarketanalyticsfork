@@ -1,4 +1,4 @@
-import { clickhouseClient } from "@/lib/clickhouse";
+import { clickhouseClient } from '@/lib/clickhouse';
 
 interface Position {
   trader_id: string;
@@ -28,9 +28,9 @@ export async function POST(request: Request) {
     if (event_id) {
       whereClause = `WHERE t.event_id = '${event_id}'`;
     } else if (creator) {
-      whereClause = `WHERE e.creator_name = '${creator}'`;
+      whereClause = `WHERE e.creator_name ilike '${creator}'`;
     } else if (decodedTag) {
-      whereClause = `WHERE e.tags LIKE '%${decodedTag}%'`;
+      whereClause = `WHERE e.tags ilike '%${decodedTag}%'`;
     }
 
     const sqlQuery = `

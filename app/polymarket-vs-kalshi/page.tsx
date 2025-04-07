@@ -70,13 +70,12 @@ export default function CombinedMarketsPage() {
       <div className="w-full pt-8 pb-4 px-4 sm:px-6 lg:px-8 bg-[#1652f0]">
         <div className="max-w-7xl mx-auto">
           <div className="text-center">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 text-white leading-tight">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-2 sm:mb-3 text-white">
               Polymarket vs Kalshi
-              <div className="h-2"></div>
-              <span className="text-gray-200 text-2xl sm:text-3xl font-normal">
-                Prediction Market Price Comparison Tool
-              </span>
             </h1>
+            <p className="text-lg text-white/80 mb-2">
+              Prediction market directory & price comparison tool
+            </p>
           </div>
         </div>
       </div>

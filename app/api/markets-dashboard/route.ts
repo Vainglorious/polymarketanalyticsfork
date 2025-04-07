@@ -35,8 +35,9 @@ export async function POST(request: Request) {
         , tags
         , creator_name
       from polymarket_events
-      ${decodedTag ? `where tags like '%${decodedTag}%'` : ''}
-      ${creator ? `where creator_name = '${creator}'` : ''}
+      where 1=1
+      ${decodedTag ? `AND tags ilike '%${decodedTag}%'` : ''}
+      ${creator ? `AND creator_name ilike '${creator}'` : ''}
     `;
 
     const result = await clickhouseClient.query({

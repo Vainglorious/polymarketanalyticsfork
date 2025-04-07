@@ -38,6 +38,7 @@ export interface SavedMarketView {
     searchTags: string[];
     selectedStatuses: string[];
     selectedCategories: string[];
+    selectedCreators: string[];
     pageSize?: number;
   };
   createdAt: string | Date | null;

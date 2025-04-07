@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { SortingState, OnChangeFn } from '@tanstack/react-table';
 import { StarIcon, Loader2 } from 'lucide-react';
-import { TagMarkets } from '@/components/ui/Tags/TagMarkets';
+import { CreatorMarkets } from '@/components/ui/Creators/CreatorMarkets';
 import { TagPositions } from '@/components/ui/Tags/TagPositions';
 import { TagWinnersLosers } from '@/components/ui/Tags/TagWinnersLosers';
 import { TagStats } from '@/components/ui/Tags/TagStats';
@@ -28,11 +28,11 @@ type Props = {
 export default function CreatorPageClient({ params }: Props) {
   const decodedCreator = decodeURIComponent(params.creator);
   const {
-    creatorMarketStatsQuery,
     creatorPositionsQuery,
     updateFavorite,
     isUpdatingFavorite,
-    creatorDataQuery
+    creatorDataQuery,
+    marketStatsQuery
   } = usePolymarketData();
 
   const [showDialog, setShowDialog] = useState(false);
@@ -66,16 +66,19 @@ export default function CreatorPageClient({ params }: Props) {
   };
 
   const {
-    data: marketStatsData,
+    data: marketStatsData = [],
     isLoading: isLoadingStats,
     isError: isMarketDataError
-  } = creatorMarketStatsQuery(decodedCreator);
+  } = marketStatsQuery({ creator: decodedCreator });
 
   const {
-    data: positionsData,
+    data: positionsData = [],
     isLoading: isLoadingPositions,
     isError: isPositionsError
   } = creatorPositionsQuery(decodedCreator);
+
+  // Extract positions array from response data
+  const positions = positionsData?.data || [];
 
   const [sortingStates, setSortingStates] = useState({
     markets: [{ id: 'volume', desc: true }] as SortingState,
@@ -125,8 +128,8 @@ export default function CreatorPageClient({ params }: Props) {
                   </button>
                 </div>
                 <TagStats
-                  marketStats={marketStatsData?.data || []}
-                  positions={positionsData?.data || []}
+                  marketStats={marketStatsData}
+                  positions={positions}
                   isLoadingStats={isLoadingStats}
                   isLoadingPositions={isLoadingPositions}
                 />
@@ -145,19 +148,19 @@ export default function CreatorPageClient({ params }: Props) {
               </div>
             ) : (
               <>
-                <TagMarkets
-                  tag={decodedCreator}
+                <CreatorMarkets
+                  creator={decodedCreator}
                   isLoadingStats={isLoadingStats}
                   marketsSorting={sortingStates.markets}
                   setMarketsSorting={handleMarketsSortingChange}
                 />
                 <TagWinnersLosers
-                  positions={positionsData?.data || []}
+                  positions={positions}
                   isLoading={isLoadingPositions}
                   tag={decodedCreator}
                 />
                 <TagPositions
-                  positions={positionsData?.data || []}
+                  positions={positions}
                   isLoadingPositions={isLoadingPositions}
                   positionsSorting={sortingStates.positions}
                   setPositionsSorting={handlePositionsSortingChange}

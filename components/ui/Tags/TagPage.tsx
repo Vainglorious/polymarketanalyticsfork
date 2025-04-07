@@ -36,7 +36,8 @@ export default function TagPageClient({ params }: Props) {
     tagPositionsQuery,
     updateFavorite,
     isUpdatingFavorite,
-    tagDataQuery
+    tagDataQuery,
+    marketStatsQuery
   } = usePolymarketData();
 
   const [showDialog, setShowDialog] = useState(false);
@@ -68,12 +69,11 @@ export default function TagPageClient({ params }: Props) {
     }
   };
 
-  const { marketQuery } = usePolymarketData();
   const {
-    data: marketData = [],
+    data: marketStatsData = [],
     isLoading: isLoadingStats,
     isError: isMarketDataError
-  } = marketQuery;
+  } = marketStatsQuery({ tag: decodedTag });
 
   const {
     data: positionsData = [],
@@ -132,7 +132,7 @@ export default function TagPageClient({ params }: Props) {
                   </div>
                 ) : (
                   <TagStats
-                    marketStats={marketData}
+                    marketStats={marketStatsData}
                     positions={positions}
                     isLoadingStats={isLoadingStats}
                     isLoadingPositions={isLoadingPositions}
