@@ -18,12 +18,8 @@ export function Home() {
   } = overallStatsQuery;
 
   return (
-    <section className="w-full py-12 px-4 sm:px-6 lg:px-8 bg-blue-600 relative overflow-hidden">
+    <section className="w-full py-12 lg:pt-24 lg:pb-12 px-4 sm:px-6 lg:px-8 bg-blue-600 relative overflow-hidden">
       {/* Background decorative elements */}
-      <div className="absolute overflow-hidden">
-        <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-white/20 blur-3xl"></div>
-        <div className="absolute top-1/2 -left-24 w-80 h-80 rounded-full bg-white/20 blur-3xl"></div>
-      </div>
 
       <div className="max-w-7xl mx-auto relative">
         <div className="text-center mb-10">

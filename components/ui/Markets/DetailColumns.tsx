@@ -24,12 +24,35 @@ export const DetailColumns: ColumnDef<Item>[] = [
       const traderName = row.getValue('trader_name') as string;
       const traderId = row.original.trader_id;
       const displayName =
-        traderName.length > 15
-          ? `${traderName.slice(0, 3)}...${traderName.slice(-3)}`
+        traderName.length > 18
+          ? `${traderName.slice(0, 4)}...${traderName.slice(-4)}`
           : traderName;
       return (
         <a href={`/traders/${traderId}`} className={tableStyles.cell.link}>
           {displayName}
+        </a>
+      );
+    }
+  },
+  {
+    accessorKey: 'event_title',
+    header: ({ column }) => {
+      return (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className={tableStyles.headerButton}
+        >
+          Event
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    },
+    cell: ({ row }) => {
+      const eventTitle = row.getValue('event_title') as string;
+      const eventId = row.original.event_id;
+      return (
+        <a href={`/markets/${eventId}`} className={tableStyles.cell.link}>
+          {eventTitle}
         </a>
       );
     }
