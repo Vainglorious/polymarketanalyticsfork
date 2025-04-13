@@ -15,6 +15,7 @@ Allow: /privacy/
 Allow: /sitemap/
 Allow: /polymarket-vs-kalshi/
 Allow: /terminal/
+Allow: /research/
 Allow: /sitemap.xml
 Disallow: /api/
 
