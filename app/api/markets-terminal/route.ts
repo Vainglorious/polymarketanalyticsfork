@@ -46,7 +46,7 @@ export async function POST(request: Request) {
         enddate,
         startdate,
         tags
-      FROM markets_terminal
+      FROM polymarket_price_changes
       ${event_id ? `WHERE event_id = '${event_id}'` : ''}
       ORDER BY pct_change_24h desc
     `;
