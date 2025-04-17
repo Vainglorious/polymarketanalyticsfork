@@ -204,7 +204,7 @@ export default async function ResearchPage() {
                         </CardHeader>
                       </Link>
                       <div className="px-6 pb-4">
-                        <p className="text-sm flex items-center">
+                        <div className="text-sm flex items-center">
                           <div className="flex items-center">
                             {post.authorImage ? (
                               <img
@@ -237,7 +237,7 @@ export default async function ResearchPage() {
                               </span>
                             )}
                           </div>
-                        </p>
+                        </div>
                       </div>
                     </Card>
                   </div>

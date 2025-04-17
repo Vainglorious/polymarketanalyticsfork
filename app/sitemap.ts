@@ -1,6 +1,9 @@
 import { MetadataRoute } from 'next';
 import { getURL } from '@/utils/helpers';
 import { clickhouseClient } from '@/lib/clickhouse';
+import fs from 'fs';
+import path from 'path';
+import matter from 'gray-matter';
 
 interface Market {
   event_id: string;
@@ -15,6 +18,11 @@ interface Creator {
 interface Tag {
   tag_name: string;
   timestamp: string;
+}
+
+interface Post {
+  slug: string;
+  date: string;
 }
 
 async function getAllMarkets(): Promise<Market[]> {
@@ -114,11 +122,44 @@ async function getAllTags(): Promise<Tag[]> {
   return [];
 }
 
+async function getResearchPosts(): Promise<Post[]> {
+  const postsDirectory = path.join(process.cwd(), 'app/research/posts');
+
+  // Check if directory exists to handle build environments where it might not
+  if (!fs.existsSync(postsDirectory)) {
+    return [];
+  }
+
+  const files = fs.readdirSync(postsDirectory);
+
+  const posts = files.map((filename) => {
+    const filePath = path.join(postsDirectory, filename);
+    const fileContents = fs.readFileSync(filePath, 'utf8');
+    const { data } = matter(fileContents);
+
+    return {
+      slug: filename.replace(/\.mdx$/, ''),
+      date: data.date
+    } as Post;
+  });
+
+  // Filter posts to only include those with dates <= today
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  return posts.filter((post) => {
+    const postDate = new Date(post.date);
+    postDate.setHours(0, 0, 0, 0);
+    return postDate <= today;
+  });
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [markets, creators, tags] = await Promise.all([
+  const [markets, creators, tags, researchPosts] = await Promise.all([
     getAllMarkets(),
     getAllCreators(),
-    getAllTags()
+    getAllTags(),
+    getResearchPosts()
   ]);
 
   // Base URLs that are always included
@@ -209,5 +250,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8
   }));
 
-  return [...routes, ...marketRoutes, ...creatorRoutes, ...tagRoutes];
+  // Add research post URLs
+  const researchPostRoutes = researchPosts.map((post) => ({
+    url: getURL(`research/${post.slug}`),
+    lastModified: new Date(post.date),
+    changeFrequency: 'monthly' as const,
+    priority: 0.8
+  }));
+
+  return [
+    ...routes,
+    ...marketRoutes,
+    ...creatorRoutes,
+    ...tagRoutes,
+    ...researchPostRoutes
+  ];
 }
