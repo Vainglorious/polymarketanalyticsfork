@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { SortingState } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { DashboardColumns } from '@/components/ui/CombinedMarkets/DashboardColumns';
@@ -28,6 +28,17 @@ import {
   SelectValue
 } from '@/components/ui/select';
 import { SavedCombinedMarketView } from '@/utils/types';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  Cell,
+  LabelList
+} from 'recharts';
+import Image from 'next/image';
 
 interface MarketViewToastProps {
   state: 'initial' | 'naming' | 'loading' | 'success';
@@ -152,7 +163,46 @@ interface CombinedMarketData {
   event_icon: string;
   event_slug: string;
   source: string;
+  market_volume: number;
+  market_open_interest: number;
 }
+
+// Simple currency formatting function (replace with your actual one if available)
+const formatCurrency = (value: number): string => {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0
+  }).format(value);
+};
+
+// Custom Tick Component for Y-Axis Logos
+const CustomYAxisTick = (props: any) => {
+  const { x, y, payload } = props;
+  const logoSize = 20;
+  const adjustedX = 2; // Further reduced X position to minimize space
+
+  let logoSrc = '';
+  let logoWidth = logoSize;
+  if (payload.value === 'Polymarket') {
+    logoSrc = '/polymarket-logo.png';
+    logoWidth = logoSize * 4; // Wider Polymarket logo
+  } else if (payload.value === 'Kalshi') {
+    logoSrc = '/kalshi.svg';
+    logoWidth = logoSize * 2; // Kalshi logo aspect ratio
+  }
+
+  if (logoSrc) {
+    return (
+      <g transform={`translate(${adjustedX},${y - logoSize / 2})`}>
+        <image href={logoSrc} height={logoSize} width={logoWidth} />
+      </g>
+    );
+  }
+
+  return null;
+};
 
 export function Dashboard() {
   const searchParams = useSearchParams();
@@ -176,9 +226,11 @@ export function Dashboard() {
       const view = savedViews.find(
         (v: SavedCombinedMarketView) => v.id.toString() === viewId
       );
-      return view?.filters.sorting || [{ id: 'source', desc: true }];
+      return (
+        view?.filters.sorting || [{ id: 'market_open_interest', desc: true }]
+      );
     }
-    return [{ id: 'source', desc: true }];
+    return [{ id: 'market_open_interest', desc: true }];
   });
 
   const [searchTags, setSearchTags] = useState<string[]>(() => {
@@ -261,7 +313,8 @@ export function Dashboard() {
 
     if (
       sorting.length > 0 &&
-      JSON.stringify(sorting) !== JSON.stringify([{ id: 'source', desc: true }])
+      JSON.stringify(sorting) !==
+        JSON.stringify([{ id: 'market_open_interest', desc: true }])
     ) {
       params.set('sort', JSON.stringify(sorting));
     }
@@ -302,12 +355,78 @@ export function Dashboard() {
     }
   }, [searchParams, savedViews]);
 
-  // Use the combinedMarketsQuery from DataContext
   const { data: marketData = [], isLoading } = combinedMarketsQuery(
     searchTags.length > 0 ? searchTags.join(',') : undefined,
     selectedStatuses.length > 0 ? selectedStatuses : undefined,
     selectedSources.length > 0 ? selectedSources : undefined
   );
+
+  // Calculate aggregate metrics and prepare data for charts
+  const { marketChartData, volumeChartData, oiChartData, totalMetrics } =
+    useMemo(() => {
+      let polymarketCount = 0;
+      let kalshiCount = 0;
+      let polymarketVolume = 0;
+      let kalshiVolume = 0;
+      let polymarketOpenInterest = 0;
+      let kalshiOpenInterest = 0;
+
+      marketData.forEach((market: CombinedMarketData) => {
+        const sourceLower = market.source?.toLowerCase();
+        const volume = market.market_volume || 0;
+        const openInterest = market.market_open_interest || 0;
+
+        if (sourceLower === 'polymarket') {
+          polymarketCount++;
+          polymarketVolume += volume;
+          polymarketOpenInterest += openInterest;
+        } else if (sourceLower === 'kalshi') {
+          kalshiCount++;
+          kalshiVolume += volume;
+          kalshiOpenInterest += openInterest;
+        }
+      });
+
+      // Separate data for each chart
+      const marketChartData = [
+        {
+          name: 'Polymarket',
+          value: polymarketCount
+        },
+        {
+          name: 'Kalshi',
+          value: kalshiCount
+        }
+      ];
+      const volumeChartData = [
+        {
+          name: 'Polymarket',
+          value: polymarketVolume
+        },
+        {
+          name: 'Kalshi',
+          value: kalshiVolume
+        }
+      ];
+      const oiChartData = [
+        {
+          name: 'Polymarket',
+          value: polymarketOpenInterest
+        },
+        {
+          name: 'Kalshi',
+          value: kalshiOpenInterest
+        }
+      ];
+
+      const totalMetrics = {
+        totalCount: polymarketCount + kalshiCount,
+        totalVolume: polymarketVolume + kalshiVolume,
+        totalOpenInterest: polymarketOpenInterest + kalshiOpenInterest
+      };
+
+      return { marketChartData, volumeChartData, oiChartData, totalMetrics };
+    }, [marketData]);
 
   // Get all unique sources for filtering
   const allSources = React.useMemo(() => {
@@ -363,6 +482,39 @@ export function Dashboard() {
     }
   };
 
+  const formatNumber = (value: number) => value.toLocaleString();
+  const formatCurrencyTooltip = (value: number) => formatCurrency(value);
+
+  // Custom formatter for labels to ensure consistency and fit
+  const formatLabelValue = (value: number, isCount = false) => {
+    let formattedValue;
+
+    if (value >= 1000000000) {
+      formattedValue = `${(value / 1000000000).toFixed(1)}B`;
+    } else if (value >= 1000000) {
+      formattedValue = `${(value / 1000000).toFixed(1)}M`;
+    } else if (value >= 1000) {
+      formattedValue = `${(value / 1000).toFixed(1)}K`;
+    } else {
+      formattedValue = value.toFixed(1);
+    }
+
+    // Remove .0 for market counts
+    if (isCount && formattedValue.endsWith('.0')) {
+      formattedValue = formattedValue.replace('.0', '');
+    }
+
+    return `${isCount ? '' : '$'}${formattedValue}`;
+  };
+
+  const barColors: { [key: string]: string } = {
+    Polymarket: '#3b82f6',
+    Kalshi: '#10b981'
+  };
+
+  const newBarSize = 30;
+  const chartLeftMargin = 50; // Further reduced margin to minimize space
+
   return (
     <section className="w-full max-w-7xl py-5">
       <div>
@@ -403,7 +555,7 @@ export function Dashboard() {
                   onValueChange={(value) => {
                     if (value === 'default') {
                       // Reset to default values before updating URL
-                      setSorting([{ id: 'source', desc: true }]);
+                      setSorting([{ id: 'market_open_interest', desc: true }]);
                       setSearchTags([]);
                       setSelectedStatuses(['Active']);
                       setSelectedSources([]);
@@ -495,7 +647,7 @@ export function Dashboard() {
                   setSearchTags([]);
                   setSelectedStatuses(['Active']);
                   setSelectedSources([]);
-                  setSorting([{ id: 'source', desc: true }]);
+                  setSorting([{ id: 'market_open_interest', desc: true }]);
                   setPageSize(20);
 
                   // Then reset the URL with no parameters
@@ -506,6 +658,156 @@ export function Dashboard() {
                 Clear Filters
               </Button>
             </div>
+          </div>
+        </div>
+
+        {/* Aggregate Metrics Charts */}
+        <div className="grid gap-6 md:grid-cols-3 mb-6">
+          {/* Market Count Chart */}
+          <div className="p-4 border rounded-lg shadow-sm">
+            <h3 className="text-sm font-medium text-center mb-1 text-gray-700">
+              Market Count
+            </h3>
+            <p className="text-center text-lg font-bold mb-3 text-gray-800">
+              {totalMetrics.totalCount.toLocaleString()}
+            </p>
+            <ResponsiveContainer width="100%" height={80}>
+              <BarChart
+                data={marketChartData}
+                layout="vertical"
+                margin={{ top: 5, right: 60, left: chartLeftMargin, bottom: 5 }}
+                barCategoryGap="20%"
+              >
+                <XAxis type="number" hide={true} />
+                <YAxis
+                  type="category"
+                  dataKey="name"
+                  axisLine={false}
+                  tickLine={false}
+                  width={chartLeftMargin - 10}
+                  tick={<CustomYAxisTick />}
+                />
+                <Tooltip
+                  cursor={{ fill: 'rgba(230, 230, 230, 0.5)' }}
+                  formatter={formatNumber}
+                  contentStyle={{
+                    fontSize: '12px',
+                    borderRadius: '4px',
+                    padding: '4px 8px'
+                  }}
+                />
+                <Bar dataKey="value" barSize={newBarSize} radius={[4, 4, 4, 4]}>
+                  {marketChartData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={barColors[entry.name]} />
+                  ))}
+                  <LabelList
+                    dataKey="value"
+                    position="right"
+                    formatter={(value: number) => formatLabelValue(value, true)}
+                    style={{ fontSize: '10px', fill: '#374151' }}
+                    offset={8}
+                  />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Volume Chart */}
+          <div className="p-4 border rounded-lg shadow-sm">
+            <h3 className="text-sm font-medium text-center mb-1 text-gray-700">
+              Total Volume
+            </h3>
+            <p className="text-center text-lg font-bold mb-3 text-gray-800">
+              {formatCurrency(totalMetrics.totalVolume)}
+            </p>
+            <ResponsiveContainer width="100%" height={80}>
+              <BarChart
+                data={volumeChartData}
+                layout="vertical"
+                margin={{ top: 5, right: 60, left: chartLeftMargin, bottom: 5 }}
+                barCategoryGap="20%"
+              >
+                <XAxis type="number" hide={true} />
+                <YAxis
+                  type="category"
+                  dataKey="name"
+                  axisLine={false}
+                  tickLine={false}
+                  width={chartLeftMargin - 10}
+                  tick={<CustomYAxisTick />}
+                />
+                <Tooltip
+                  cursor={{ fill: 'rgba(230, 230, 230, 0.5)' }}
+                  formatter={formatCurrencyTooltip}
+                  contentStyle={{
+                    fontSize: '12px',
+                    borderRadius: '4px',
+                    padding: '4px 8px'
+                  }}
+                />
+                <Bar dataKey="value" barSize={newBarSize} radius={[4, 4, 4, 4]}>
+                  {volumeChartData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={barColors[entry.name]} />
+                  ))}
+                  <LabelList
+                    dataKey="value"
+                    position="right"
+                    formatter={(value: number) => formatLabelValue(value)}
+                    style={{ fontSize: '10px', fill: '#374151' }}
+                    offset={8}
+                  />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Open Interest Chart */}
+          <div className="p-4 border rounded-lg shadow-sm">
+            <h3 className="text-sm font-medium text-center mb-1 text-gray-700">
+              Total Open Interest
+            </h3>
+            <p className="text-center text-lg font-bold mb-3 text-gray-800">
+              {formatCurrency(totalMetrics.totalOpenInterest)}
+            </p>
+            <ResponsiveContainer width="100%" height={80}>
+              <BarChart
+                data={oiChartData}
+                layout="vertical"
+                margin={{ top: 5, right: 60, left: chartLeftMargin, bottom: 5 }}
+                barCategoryGap="20%"
+              >
+                <XAxis type="number" hide={true} />
+                <YAxis
+                  type="category"
+                  dataKey="name"
+                  axisLine={false}
+                  tickLine={false}
+                  width={chartLeftMargin - 10}
+                  tick={<CustomYAxisTick />}
+                />
+                <Tooltip
+                  cursor={{ fill: 'rgba(230, 230, 230, 0.5)' }}
+                  formatter={formatCurrencyTooltip}
+                  contentStyle={{
+                    fontSize: '12px',
+                    borderRadius: '4px',
+                    padding: '4px 8px'
+                  }}
+                />
+                <Bar dataKey="value" barSize={newBarSize} radius={[4, 4, 4, 4]}>
+                  {oiChartData.map((entry, index) => (
+                    <Cell key={`cell-${index}`} fill={barColors[entry.name]} />
+                  ))}
+                  <LabelList
+                    dataKey="value"
+                    position="right"
+                    formatter={(value: number) => formatLabelValue(value)}
+                    style={{ fontSize: '10px', fill: '#374151' }}
+                    offset={8}
+                  />
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
           </div>
         </div>
 

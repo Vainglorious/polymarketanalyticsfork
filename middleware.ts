@@ -80,10 +80,10 @@ let generalLimiter: RateLimiter;
 // Initialize the limiters
 function getLimiters() {
   if (!apiLimiter) {
-    apiLimiter = new RateLimiter(60 * 1000, 60); // 60 requests per minute
+    apiLimiter = new RateLimiter(60 * 1000, 120); // 120 requests per minute
   }
   if (!generalLimiter) {
-    generalLimiter = new RateLimiter(60 * 1000, 15); // 15 requests per minute
+    generalLimiter = new RateLimiter(60 * 1000, 60); // 60 requests per minute
   }
   return { apiLimiter, generalLimiter };
 }
@@ -136,8 +136,8 @@ export function middleware(request: NextRequest) {
         status: 429,
         headers: {
           'Content-Type': 'application/json',
-          'Retry-After': '60',
-          'X-RateLimit-Limit': isApiRequest ? '60' : '15',
+          'Retry-After': '30',
+          'X-RateLimit-Limit': isApiRequest ? '120' : '60',
           'X-RateLimit-Remaining': '0',
           // Add cache control to prevent caching the 429 response
           'Cache-Control':
@@ -153,7 +153,7 @@ export function middleware(request: NextRequest) {
   const response = NextResponse.next();
 
   // Add headers to show rate limit info
-  response.headers.set('X-RateLimit-Limit', isApiRequest ? '60' : '15');
+  response.headers.set('X-RateLimit-Limit', isApiRequest ? '120' : '60');
   response.headers.set(
     'X-RateLimit-Remaining',
     limiter.getRemainingRequests(key).toString()

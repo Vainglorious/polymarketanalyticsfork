@@ -96,14 +96,29 @@ export const HistoryColumns: ColumnDef<HistoryItem>[] = [
     },
     cell: ({ row }) => {
       const change = row.getValue('day_change') as number;
+      const roundedChange = Math.round(change);
+      const formatted = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      }).format(Math.abs(roundedChange));
+
+      // Apply color based on the sign of the rounded change, black if 0
+      let colorClass;
+      if (roundedChange < 0) {
+        colorClass = 'text-red-600';
+      } else if (roundedChange > 0) {
+        colorClass = 'text-green-600';
+      } else {
+        colorClass = 'text-gray-900'; // Black for zero
+      }
+
       return (
         <div className="text-right">
-          <span className={tableStyles.pnlBadge(change)}>
-            $
-            {Math.abs(change).toLocaleString(undefined, {
-              minimumFractionDigits: 0,
-              maximumFractionDigits: 0
-            })}
+          <span className={`${colorClass} tabular-nums`}>
+            {roundedChange < 0 ? '-$' : '$'}
+            {formatted.replace('$', '')}
           </span>
         </div>
       );

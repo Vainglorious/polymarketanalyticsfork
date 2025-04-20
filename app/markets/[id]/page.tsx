@@ -8,14 +8,17 @@ type Props = {
 };
 
 async function getEventDetails(eventId: string) {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/markets`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ eventId }),
-    next: { revalidate: 3600 }
-  });
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_SITE_URL}/api/markets-dashboard`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ eventId }),
+      next: { revalidate: 3600 }
+    }
+  );
 
   if (!res.ok) {
     return { title: null, description: null };
@@ -24,7 +27,7 @@ async function getEventDetails(eventId: string) {
   const data = await res.json();
   const eventData = data.data[0] || {};
   return {
-    title: eventData.event_title || null,
+    title: eventData.title || null,
     description: eventData.description || null
   };
 }

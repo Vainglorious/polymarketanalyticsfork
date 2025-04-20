@@ -8,7 +8,8 @@ import {
   FavoriteParams,
   SavedMarketView,
   SavedCombinedMarketView,
-  SavedTraderView
+  SavedTraderView,
+  MarketSummaryData
 } from '@/utils/types';
 import { toast } from '@/components/ui/Toasts/use-toast';
 
@@ -708,16 +709,6 @@ export function usePolymarketData() {
     }
   };
 
-  const fetchMarketDetails = async (eventId: string) => {
-    const response = await fetch('/api/markets', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ query: '', eventId })
-    });
-    if (!response.ok) throw new Error('Failed to fetch market details');
-    return response.json();
-  };
-
   const fetchMarketPositions = async (
     eventId: string,
     trader: string | null
@@ -1027,15 +1018,6 @@ export function usePolymarketData() {
     retry: 2
   });
 
-  const marketDetailsQuery = (eventId: string) =>
-    useQuery({
-      queryKey: ['marketDetails', eventId],
-      queryFn: () => fetchMarketDetails(eventId),
-      enabled: !!eventId,
-      staleTime: 1000 * 60 * 5,
-      retry: 1
-    });
-
   const marketPositionsQuery = (eventId: string, trader: string | null) =>
     useQuery({
       queryKey: ['marketPositions', eventId, trader],
@@ -1054,20 +1036,20 @@ export function usePolymarketData() {
       retry: 1
     });
 
-  const marketPricesQuery = (eventId: string) =>
+  const marketPricesQuery = (eventId: string, enabled: boolean = true) =>
     useQuery({
       queryKey: ['marketPrices', eventId],
       queryFn: () => fetchMarketPrices(eventId),
-      enabled: !!eventId,
+      enabled: !!eventId && enabled,
       staleTime: 1000 * 60 * 5,
       retry: 1
     });
 
-  const currentPricesQuery = (eventId: string) =>
+  const currentPricesQuery = (eventId: string, enabled: boolean = true) =>
     useQuery({
       queryKey: ['currentPrices', eventId],
       queryFn: () => fetchCurrentPrices(eventId),
-      enabled: !!eventId,
+      enabled: !!eventId && enabled,
       staleTime: 1000 * 60 * 5,
       retry: 1
     });
@@ -1294,6 +1276,25 @@ export function usePolymarketData() {
       queryFn: () => fetchTraderPositionsHistory(traderId, eventTitle),
       enabled: !!traderId,
       staleTime: 1000 * 60 * 5 // 5 minutes
+    });
+
+  const fetchSingleMarketDetails = async (eventId: string) => {
+    const response = await fetch('/api/markets-dashboard', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ eventId }) // Pass eventId directly
+    });
+    if (!response.ok) throw new Error('Failed to fetch single market details');
+    return response.json();
+  };
+
+  const singleMarketDetailsQuery = (eventId: string) =>
+    useQuery({
+      queryKey: ['singleMarketDetails', eventId],
+      queryFn: () => fetchSingleMarketDetails(eventId),
+      enabled: !!eventId,
+      staleTime: 1000 * 60 * 5,
+      retry: 1
     });
 
   const fetchCreatorData = async (
@@ -1749,6 +1750,53 @@ export function usePolymarketData() {
       retry: 1
     });
 
+  // Add new fetch function for market open interest
+  const fetchMarketOpenInterest = async (eventId: string) => {
+    const response = await fetch('/api/event-open-interest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ event_id: eventId })
+    });
+    if (!response.ok) throw new Error('Failed to fetch market open interest');
+    const data = await response.json();
+    return data; // Assuming the API returns the data directly or in a { data: [...] } structure
+  };
+
+  // Add new query hook for market open interest
+  const marketOpenInterestQuery = (eventId: string, enabled: boolean = true) =>
+    useQuery({
+      queryKey: ['marketOpenInterest', eventId],
+      queryFn: () => fetchMarketOpenInterest(eventId),
+      enabled: !!eventId && enabled,
+      staleTime: 1000 * 60 * 5, // 5 minutes, adjust as needed
+      retry: 1 // Adjust retry logic as needed
+    });
+
+  // START: Add new fetch and query for Market Summary
+  const fetchMarketSummary = async (eventId: string) => {
+    const response = await fetchWithRetry(
+      '/api/market-summary',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ eventId })
+      },
+      'Failed to fetch market summary'
+    );
+    const data = await response.json();
+    return data; // Assuming API returns { data: MarketSummaryData[] }
+  };
+
+  const marketSummaryQuery = (eventId: string) =>
+    useQuery({
+      queryKey: ['marketSummary', eventId],
+      queryFn: () => fetchMarketSummary(eventId),
+      enabled: !!eventId,
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      retry: 1
+    });
+  // END: Add new fetch and query for Market Summary
+
   return {
     marketQuery,
     priceQuery,
@@ -1767,7 +1815,7 @@ export function usePolymarketData() {
     savedTraderViewsQuery,
     savedViewsQuery,
     overallStatsQuery,
-    marketDetailsQuery,
+    singleMarketDetailsQuery,
     marketPositionsQuery,
     marketHoldersQuery,
     marketPricesQuery,
@@ -1781,6 +1829,8 @@ export function usePolymarketData() {
     traderPositionsHistoryQuery,
     marketsTerminalQuery,
     combinedMarketsQuery,
-    tagMarketStatsQuery
+    tagMarketStatsQuery,
+    marketOpenInterestQuery,
+    marketSummaryQuery
   };
 }

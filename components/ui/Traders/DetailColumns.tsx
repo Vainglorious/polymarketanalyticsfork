@@ -148,18 +148,30 @@ export const DetailColumns: ColumnDef<Item>[] = [
     },
     cell: ({ row }) => {
       const amount = parseFloat(row.getValue('realized_gain_usd'));
+      const roundedAmount = Math.round(amount);
       const formatted = new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: 'USD',
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      }).format(amount);
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      }).format(Math.abs(roundedAmount));
+
+      // Apply color based on the sign of the rounded amount, black if 0
+      let colorClass;
+      if (roundedAmount < 0) {
+        colorClass = 'text-red-600';
+      } else if (roundedAmount > 0) {
+        colorClass = 'text-green-600';
+      } else {
+        colorClass = 'text-gray-900'; // Black for zero
+      }
+
       return (
         <div className="text-right flex justify-end">
           <span
-            className={`${tableStyles.pnlBadge(amount)} tabular-nums flex justify-end w-full`}
+            className={`${colorClass} tabular-nums flex justify-end w-full`}
           >
-            <span className="mr-auto">$</span>
+            <span className="mr-auto">{roundedAmount < 0 ? '-$' : '$'}</span>
             <span>{formatted.replace('$', '')}</span>
           </span>
         </div>
@@ -186,18 +198,30 @@ export const DetailColumns: ColumnDef<Item>[] = [
     },
     cell: ({ row }) => {
       const amount = parseFloat(row.getValue('unrealized_gain_usd'));
+      const roundedAmount = Math.round(amount);
       const formatted = new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: 'USD',
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      }).format(amount);
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      }).format(Math.abs(roundedAmount));
+
+      // Apply color based on the sign of the rounded amount, black if 0
+      let colorClass;
+      if (roundedAmount < 0) {
+        colorClass = 'text-red-600';
+      } else if (roundedAmount > 0) {
+        colorClass = 'text-green-600';
+      } else {
+        colorClass = 'text-gray-900'; // Black for zero
+      }
+
       return (
         <div className="text-right flex justify-end">
           <span
-            className={`${tableStyles.pnlBadge(amount)} tabular-nums flex justify-end w-full`}
+            className={`${colorClass} tabular-nums flex justify-end w-full`}
           >
-            <span className="mr-auto">$</span>
+            <span className="mr-auto">{roundedAmount < 0 ? '-$' : '$'}</span>
             <span>{formatted.replace('$', '')}</span>
           </span>
         </div>
@@ -219,18 +243,30 @@ export const DetailColumns: ColumnDef<Item>[] = [
     },
     cell: ({ row }) => {
       const amount = parseFloat(row.getValue('overall_gain_usd'));
+      const roundedAmount = Math.round(amount);
       const formatted = new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: 'USD',
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      }).format(amount);
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      }).format(Math.abs(roundedAmount));
+
+      // Apply color based on the sign of the rounded amount, black if 0
+      let colorClass;
+      if (roundedAmount < 0) {
+        colorClass = 'text-red-600';
+      } else if (roundedAmount > 0) {
+        colorClass = 'text-green-600';
+      } else {
+        colorClass = 'text-gray-900'; // Black for zero
+      }
+
       return (
         <div className="text-right flex justify-end">
           <span
-            className={`${tableStyles.pnlBadge(amount)} tabular-nums flex justify-end w-full`}
+            className={`${colorClass} tabular-nums flex justify-end w-full`}
           >
-            <span className="mr-auto">$</span>
+            <span className="mr-auto">{roundedAmount < 0 ? '-$' : '$'}</span>
             <span>{formatted.replace('$', '')}</span>
           </span>
         </div>

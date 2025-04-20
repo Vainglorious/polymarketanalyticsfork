@@ -148,7 +148,9 @@ export function Dashboard() {
   const [showDialog, setShowDialog] = React.useState(false);
   const [sorting, setSorting] = useState<SortingState>(() => {
     const sortParam = searchParams.get('sort');
-    return sortParam ? JSON.parse(sortParam) : [{ id: 'volume', desc: true }];
+    return sortParam
+      ? JSON.parse(sortParam)
+      : [{ id: 'total_open_interest', desc: true }];
   });
   const [searchTags, setSearchTags] = useState<string[]>(() => {
     const viewId = searchParams.get('view');
@@ -304,7 +306,8 @@ export function Dashboard() {
 
     if (
       sorting.length > 0 &&
-      JSON.stringify(sorting) !== JSON.stringify([{ id: 'volume', desc: true }])
+      JSON.stringify(sorting) !==
+        JSON.stringify([{ id: 'total_open_interest', desc: true }])
     ) {
       params.set('sort', JSON.stringify(sorting));
     }
@@ -411,7 +414,7 @@ export function Dashboard() {
                         params.delete('sort');
                         router.push(`/markets?${params.toString()}`);
 
-                        setSorting([{ id: 'volume', desc: true }]);
+                        setSorting([{ id: 'total_open_interest', desc: true }]);
                         setSearchTags([]);
                         setSelectedStatuses([]);
                         setSelectedCategories([]);
@@ -501,7 +504,7 @@ export function Dashboard() {
                     setSelectedStatuses([]);
                     setSelectedCategories([]);
                     setSelectedCreators([]);
-                    setSorting([{ id: 'volume', desc: true }]);
+                    setSorting([{ id: 'total_open_interest', desc: true }]);
                     setPageSize(10);
                     router.push('/markets');
                   }}

@@ -26,6 +26,8 @@ export interface MarketStats {
   volume: number;
   tags: string[];
   creator_name: string;
+  total_open_interest: number;
+  isFavorite?: boolean;
 }
 
 export interface SavedMarketView {
@@ -42,6 +44,7 @@ export interface SavedMarketView {
     pageSize?: number;
   };
   createdAt: string | Date | null;
+  isFavorite?: boolean;
 }
 
 export interface SavedTraderView {
@@ -143,20 +146,6 @@ export interface MarketDetailProps {
   eventId: string;
 }
 
-export interface MarketStats {
-  event_id: string;
-  slug: string;
-  title: string;
-  startdate: string;
-  enddate: string;
-  icon: string;
-  closed: boolean;
-  volume: number;
-  tags: string[];
-  creator_name: string;
-  isFavorite?: boolean;
-}
-
 export interface TagStats {
   tag: string;
   market_count: number;
@@ -178,4 +167,29 @@ export interface LoadingStates {
   prices: boolean;
   currentPrices: boolean;
   markets: boolean;
+}
+
+export interface MarketSummaryData {
+  name: string;
+  status: string;
+  active: string;
+  price: number;
+  icon_url: string;
+  volume: number;
+  open_interest: number;
+  token_id?: string;
+}
+
+export interface BarChartData {
+  event_title?: string;
+  trader?: string;
+  trader_name?: string;
+  value: number;
+  trader_id?: string;
+  event_id?: string;
+  icon_url?: string;
+}
+
+export interface BarChartCardProps {
+  // ... existing code ...
 }

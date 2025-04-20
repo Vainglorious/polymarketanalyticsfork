@@ -4,6 +4,7 @@ export interface MarketStats {
   event_id: string;
   slug: string;
   title: string;
+  description: string;
   startdate: string;
   enddate: string;
   icon: string;
@@ -11,6 +12,7 @@ export interface MarketStats {
   volume: number;
   tags: string[];
   creator_name: string;
+  total_open_interest: number;
 }
 
 export const dynamic = 'force-dynamic'; // Disable caching for this route
@@ -18,26 +20,45 @@ export const dynamic = 'force-dynamic'; // Disable caching for this route
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
-    const { tag, creator } = body;
+    const { tag, creator, eventId } = body;
 
     const decodedTag = tag ? decodeURIComponent(tag) : null;
 
     const sqlQuery = `
-      select 
-        event_id
-        , slug
-        , title
-        , startdate
-        , enddate
-        , icon
-        , closed
-        , volume
-        , tags
-        , creator_name
-      from polymarket_events
-      where 1=1
-      ${decodedTag ? `AND tags ilike '%${decodedTag}%'` : ''}
-      ${creator ? `AND creator_name ilike '${creator}'` : ''}
+      WITH moi AS (
+        SELECT 
+          m.event_id, 
+          MAX(oi.amount) AS market_open_interest_total
+        FROM polymarket_markets_all m
+        LEFT JOIN polymarket_market_open_interest_latest oi final ON m.condition_id = oi.id
+        GROUP BY m.event_id, m.market_id, m.condition_id
+      ),
+      event_oi AS (
+        SELECT 
+          event_id, 
+          SUM(market_open_interest_total) AS total_open_interest
+        FROM moi
+        GROUP BY event_id
+      )
+      SELECT 
+        e.event_id, 
+        e.slug, 
+        e.title, 
+        e.description, 
+        e.startdate, 
+        e.enddate, 
+        e.icon, 
+        e.closed, 
+        e.volume, 
+        e.tags, 
+        e.creator_name,
+        COALESCE(eo.total_open_interest, 0) AS total_open_interest
+      FROM polymarket_events e
+      LEFT JOIN event_oi eo ON e.event_id = eo.event_id
+      WHERE 1=1
+      ${decodedTag ? `AND e.tags ILIKE '%${decodedTag}%'` : ''}
+      ${creator ? `AND e.creator_name ILIKE '${creator}'` : ''}
+      ${eventId ? `AND e.event_id = '${eventId}'` : ''}
     `;
 
     const result = await clickhouseClient.query({
@@ -53,6 +74,7 @@ export async function POST(request: Request) {
 
     const stats = rawStats.map((stat: any) => ({
       ...stat,
+      total_open_interest: Number(stat.total_open_interest || 0),
       tags: stat.tags
         ? stat.tags.split(';').map((tag: string) => tag.trim())
         : []

@@ -562,7 +562,9 @@ export function PriceCardsTable({
 
   return (
     <>
-      <h2 className="text-2xl font-bold mb-4 text-gray-900">Current Prices</h2>
+      <h2 className="text-2xl font-display mb-6 text-gray-800 border-b pb-2 border-gray-200">
+        Current Prices
+      </h2>
       <div className="mb-6">
         <DataTable
           columns={columns}

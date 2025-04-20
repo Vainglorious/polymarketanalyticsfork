@@ -13,6 +13,7 @@ interface BarChartData {
   value: number;
   trader_id?: string;
   event_id?: string;
+  icon_url?: string;
 }
 
 interface BarChartCardProps {
@@ -21,11 +22,13 @@ interface BarChartCardProps {
   data: BarChartData[];
   isLoss: boolean;
   isMarketDashboard?: boolean;
+  labelKey?: string;
   isPercentage?: boolean;
   barColor?: string;
   selectedTraderName?: string;
   selectedEventTitle?: string;
   isCategory?: boolean;
+  chartHeight?: number;
 }
 
 export function BarChartCard({
@@ -34,16 +37,37 @@ export function BarChartCard({
   data,
   isLoss,
   isMarketDashboard = false,
+  labelKey,
   isPercentage = false,
   barColor,
   selectedTraderName,
   selectedEventTitle,
-  isCategory = false
+  isCategory = false,
+  chartHeight
 }: BarChartCardProps) {
   const chartRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const [isCopying, setIsCopying] = useState(false);
   const [showCheck, setShowCheck] = useState(false);
+
+  // Determine if the copy button should be shown
+  const showCopyButton = ![
+    'Current Prices',
+    'Volume',
+    'Open Interest'
+  ].includes(title);
+
+  const determineBarColor = () => {
+    if (barColor) return barColor;
+    if (title.includes('Top Losers')) return '#ef4444'; // Red
+    if (
+      title.includes('Top Wins') ||
+      title.includes('Top 10 Winners') ||
+      title.includes('Winning Categories')
+    )
+      return '#22c55e'; // Green
+    return isLoss ? '#ef4444' : '#3b82f6'; // Default red for loss, blue otherwise
+  };
 
   const copyChartToClipboard = async () => {
     if (!cardRef.current || isCopying) return;
@@ -178,48 +202,44 @@ export function BarChartCard({
     return lines;
   };
 
-  const truncateName = (name: string) => {
-    if (name.length <= 12) return name;
-    return `${name.slice(0, 11)}...`;
-  };
-
   return (
     <Card
       className="w-full bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow"
       ref={cardRef}
     >
-      <CardHeader className="flex flex-row items-center justify-between">
+      <CardHeader className="flex flex-row items-center justify-between -mb-2">
         <div>
           <CardTitle className="text-lg sm:text-xl text-gray-900">
             {title}
           </CardTitle>
           {subtitle && <div className="text-sm text-gray-600">{subtitle}</div>}
         </div>
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={() => {
-            copyChartToClipboard();
-          }}
-          disabled={isCopying || showCheck}
-          title="Copy chart to clipboard"
-          className="border-gray-200 text-[#1652f0] hover:bg-gray-50"
-        >
-          {isCopying ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : showCheck ? (
-            <Check className="h-4 w-4 text-green-500" />
-          ) : (
-            <Copy className="h-4 w-4" />
-          )}
-        </Button>
+        {showCopyButton && (
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => {
+              copyChartToClipboard();
+            }}
+            disabled={isCopying || showCheck}
+            title="Copy chart to clipboard"
+            className="border-gray-200 text-[#1652f0] hover:bg-gray-50"
+          >
+            {isCopying ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : showCheck ? (
+              <Check className="h-4 w-4 text-green-500" />
+            ) : (
+              <Copy className="h-4 w-4" />
+            )}
+          </Button>
+        )}
       </CardHeader>
       <CardContent>
         <ChartContainer
           config={{}}
-          className={`${
-            isMarketDashboard ? 'h-[300px]' : 'h-[400px]'
-          } w-full overflow-x-auto`}
+          className={`w-full overflow-x-auto ${chartHeight ? '' : isMarketDashboard ? 'h-[300px]' : 'h-[400px]'}`}
+          style={{ height: chartHeight ? `${chartHeight}px` : undefined }}
           ref={chartRef}
         >
           <BarChart
@@ -227,7 +247,7 @@ export function BarChartCard({
             layout="vertical"
             margin={{
               top: 5,
-              right: isMarketDashboard ? 60 : 60,
+              right: 80,
               left: isMarketDashboard ? 30 : 30,
               bottom: 5
             }}
@@ -236,56 +256,118 @@ export function BarChartCard({
           >
             <XAxis type="number" hide />
             <YAxis
-              dataKey={isMarketDashboard ? 'trader' : 'event_title'}
+              dataKey={
+                labelKey || (isMarketDashboard ? 'trader' : 'event_title')
+              }
               type="category"
-              width={isMarketDashboard ? 70 : isCategory ? 120 : 170}
+              width={isMarketDashboard ? 120 : isCategory ? 120 : 170}
               tick={(props) => {
                 const { x, y, payload, index } = props;
                 const item = data[index];
+                const yAxisKey =
+                  labelKey || (isMarketDashboard ? 'trader' : 'event_title');
+                const labelValue =
+                  (item[yAxisKey as keyof BarChartData] as string) || '';
+
+                // Format long 0x or Anon addresses
+                let displayValue = labelValue;
+                if (
+                  displayValue.length > 18 &&
+                  (displayValue.startsWith('0x') ||
+                    displayValue.startsWith('Anon'))
+                ) {
+                  displayValue = `${displayValue.slice(0, 4)}...${displayValue.slice(-4)}`;
+                }
+
+                const iconUrl = item.icon_url;
+                const iconSize = 16;
+                const textOffset = iconUrl ? iconSize + 4 : 0;
+
+                const shouldLink =
+                  (isMarketDashboard && item.trader_id) ||
+                  (!isMarketDashboard && item.event_id);
+                const linkHref =
+                  isMarketDashboard && item.trader_id
+                    ? `/traders/${item.trader_id}`
+                    : !isMarketDashboard && item.event_id
+                      ? `${item.event_id?.startsWith('tags/') ? '/' : '/markets/'}${item.event_id}`
+                      : '#';
+
+                const textProps = {
+                  dy: 4,
+                  textAnchor: 'end' as const,
+                  fill: shouldLink ? '#1652f0' : '#374151',
+                  fontSize: 12,
+                  className: shouldLink
+                    ? 'hover:fill-[#1652f0]/80 underline'
+                    : ''
+                };
 
                 if (isMarketDashboard) {
-                  const truncatedName = truncateName(item.trader || '');
+                  const textElement = (
+                    <text
+                      x={-3 - textOffset}
+                      y={0}
+                      {...textProps}
+                      data-title={labelValue}
+                    >
+                      {displayValue}
+                    </text>
+                  );
+
+                  const clipPathId = `clipCircle-${index}`;
+
                   return (
                     <g transform={`translate(${x},${y})`}>
-                      <a href={`/traders/${item.trader_id}`}>
-                        <text
-                          x={-3}
-                          y={0}
-                          dy={4}
-                          textAnchor="end"
-                          fill="#1652f0"
-                          fontSize={12}
-                          className="hover:fill-[#1652f0]/80 underline"
-                          data-title={item.trader}
-                        >
-                          {truncatedName}
-                        </text>
-                      </a>
+                      {iconUrl && (
+                        <>
+                          <defs>
+                            <clipPath id={clipPathId}>
+                              <circle
+                                cx={-iconSize / 2 - 3}
+                                cy={0}
+                                r={iconSize / 2}
+                              />
+                            </clipPath>
+                          </defs>
+                          <image
+                            href={iconUrl}
+                            x={-iconSize - 3}
+                            y={-(iconSize / 2)}
+                            height={iconSize}
+                            width={iconSize}
+                            clipPath={`url(#${clipPathId})`}
+                          />
+                        </>
+                      )}
+                      {shouldLink ? (
+                        <a href={linkHref}>{textElement}</a>
+                      ) : (
+                        textElement
+                      )}
                     </g>
                   );
                 } else {
                   const maxWidth = isCategory ? 20 : 30;
-                  const lines = wrapText(item.event_title || '', maxWidth);
+                  const lines = wrapText(displayValue, maxWidth);
+                  const textElements = lines.map((line, i) => (
+                    <text
+                      key={i}
+                      x={-3}
+                      y={i * 16 - (lines.length - 1) * 8}
+                      {...textProps}
+                    >
+                      {line}
+                    </text>
+                  ));
+
                   return (
                     <g transform={`translate(${x},${y})`}>
-                      <a
-                        href={`${item.event_id?.startsWith('tags/') ? '/' : '/markets/'}${item.event_id}`}
-                      >
-                        {lines.map((line, i) => (
-                          <text
-                            key={i}
-                            x={-3}
-                            y={i * 16 - (lines.length - 1) * 8}
-                            dy={4}
-                            textAnchor="end"
-                            fill="#1652f0"
-                            fontSize={12}
-                            className="hover:fill-[#1652f0]/80 underline"
-                          >
-                            {line}
-                          </text>
-                        ))}
-                      </a>
+                      {shouldLink ? (
+                        <a href={linkHref}>{textElements}</a>
+                      ) : (
+                        textElements
+                      )}
                     </g>
                   );
                 }
@@ -293,7 +375,7 @@ export function BarChartCard({
             />
             <Bar
               dataKey="value"
-              fill={barColor || (isLoss ? '#ef4444' : '#22c55e')}
+              fill={determineBarColor()}
               radius={[0, 4, 4, 0]}
               label={{
                 position: 'right',

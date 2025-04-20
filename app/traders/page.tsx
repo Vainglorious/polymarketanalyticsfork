@@ -96,10 +96,10 @@ export default function TradersPage() {
       <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
         <div className="bg-white rounded-xl shadow-md overflow-hidden mb-12">
           <div className="px-6 py-8">
-            <h2 className="text-2xl font-bold mb-4 text-gray-900 flex items-center">
+            <h2 className="text-2xl font-bold mb-4 text-gray-900 flex items-center -mb-0">
               Browse Traders
             </h2>
-            <p className="text-gray-700 mb-6">
+            <p className="text-gray-700 sr-only">
               Filter and analyze over 1 million Polymarket traders by PnL, win
               rate, position size and more. Use this comprehensive leaderboard
               to identify top performers and gain insights into successful

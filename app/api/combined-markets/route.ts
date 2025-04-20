@@ -16,6 +16,8 @@ interface CombinedMarketData {
   event_icon: string;
   event_slug: string;
   source: string;
+  market_volume: number;
+  market_open_interest: number;
 }
 
 // Define operator types
@@ -160,7 +162,7 @@ export async function POST(request: Request) {
         market_title,
         event_start_date,
         event_end_date,
-        market_status,
+        if(event_start_date > today(), 'Upcoming', market_status) as market_status,
         outcome_1_title,
         outcome_2_title,
         outcome_1_price,
@@ -168,7 +170,9 @@ export async function POST(request: Request) {
         event_tags,
         event_icon,
         event_slug,
-        source
+        source,
+        market_volume,
+        market_open_interest
       FROM pm_terminal_markets
       ${whereClause}
       ORDER BY event_start_date DESC
@@ -190,7 +194,9 @@ export async function POST(request: Request) {
         : null,
       event_end_date: item.event_end_date
         ? new Date(item.event_end_date).toISOString().split('T')[0]
-        : null
+        : null,
+      market_volume: item.market_volume,
+      market_open_interest: item.market_open_interest
     })) as CombinedMarketData[];
 
     return Response.json({ data });

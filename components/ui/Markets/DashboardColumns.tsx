@@ -130,20 +130,11 @@ export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
       return (
         <div className="text-xs text-gray-700 min-w-[125px]">
           {startdate
-            ? (() => {
-                const utcDate = new Date(startdate);
-                const localDate = new Date(
-                  utcDate.getTime() - utcDate.getTimezoneOffset() * 60000
-                );
-                return localDate.toLocaleString('en-US', {
-                  hour12: false,
-                  year: 'numeric',
-                  month: '2-digit',
-                  day: '2-digit',
-                  hour: '2-digit',
-                  minute: '2-digit'
-                });
-              })()
+            ? new Date(startdate).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+              })
             : ''}
         </div>
       );
@@ -167,20 +158,11 @@ export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
       return (
         <div className="text-xs text-gray-700 min-w-[120px]">
           {enddate
-            ? (() => {
-                const utcDate = new Date(enddate);
-                const localDate = new Date(
-                  utcDate.getTime() - utcDate.getTimezoneOffset() * 60000
-                );
-                return localDate.toLocaleString('en-US', {
-                  hour12: false,
-                  year: 'numeric',
-                  month: '2-digit',
-                  day: '2-digit',
-                  hour: '2-digit',
-                  minute: '2-digit'
-                });
-              })()
+            ? new Date(enddate).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+              })
             : ''}
         </div>
       );
@@ -232,7 +214,41 @@ export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
         maximumFractionDigits: 0
       }).format(amount);
       return (
-        <div className="text-xs text-gray-700 tabular-nums">{formatted}</div>
+        <div className="text-xs text-gray-700 tabular-nums text-right">
+          {formatted}
+        </div>
+      );
+    },
+    sortingFn: (rowA, rowB, columnId) => {
+      const a = rowA.getValue(columnId) as number;
+      const b = rowB.getValue(columnId) as number;
+      return a - b;
+    }
+  },
+  {
+    accessorKey: 'total_open_interest',
+    header: ({ column }) => {
+      return (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
+        >
+          Open Interest
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    },
+    cell: ({ row }) => {
+      const amount = Math.round(row.original.total_open_interest);
+      const formatted = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0
+      }).format(amount);
+      return (
+        <div className="text-xs text-gray-700 tabular-nums text-right">
+          {formatted}
+        </div>
       );
     },
     sortingFn: (rowA, rowB, columnId) => {
@@ -292,33 +308,6 @@ export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
       const a = (rowA.getValue(columnId) as string[]) || [];
       const b = (rowB.getValue(columnId) as string[]) || [];
       return a.join(',').localeCompare(b.join(','));
-    }
-  },
-  {
-    accessorKey: 'creator_name',
-    header: ({ column }) => {
-      return (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
-        >
-          Creator
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const creator = row.getValue('creator_name') as string;
-      return (
-        <div className="text-xs text-gray-700">
-          <a
-            href={`/creators/${encodeURIComponent(creator)}`}
-            className="text-[#1652f0] hover:underline"
-          >
-            {creator}
-          </a>
-        </div>
-      );
     }
   }
 ];

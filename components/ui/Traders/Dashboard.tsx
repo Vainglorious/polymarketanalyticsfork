@@ -494,28 +494,72 @@ export function Dashboard() {
     setTotalPositionsRange(tempTotalPositionsRange);
     setIsFiltering(false);
 
-    // Update URL with filter parameters
-    const params = new URLSearchParams(searchParams.toString());
-    if (tempInputValue) params.set('search', tempInputValue);
-    else params.delete('search');
+    // Update URL with filter parameters, only including non-default values
+    const params = new URLSearchParams();
+    const currentParams = new URLSearchParams(searchParams.toString());
 
-    // Add filter parameters - ensure all values are set explicitly, even if they're 0
-    params.set('pnlMin', tempPnlRange[0].toString());
-    params.set('pnlMax', tempPnlRange[1].toString());
-    params.set('activePositionsMin', tempActivePositionsRange[0].toString());
-    params.set('activePositionsMax', tempActivePositionsRange[1].toString());
-    params.set('winsMin', tempTotalWinsRange[0].toString());
-    params.set('winsMax', tempTotalWinsRange[1].toString());
-    params.set('lossesMin', tempTotalLossesRange[0].toString());
-    params.set('lossesMax', tempTotalLossesRange[1].toString());
-    params.set('winRateMin', tempWinRateRange[0].toString());
-    params.set('winRateMax', tempWinRateRange[1].toString());
-    params.set('currentValueMin', tempCurrentValueRange[0].toString());
-    params.set('currentValueMax', tempCurrentValueRange[1].toString());
-    params.set('totalPositionsMin', tempTotalPositionsRange[0].toString());
-    params.set('totalPositionsMax', tempTotalPositionsRange[1].toString());
+    // Preserve essential non-filter params
+    if (currentParams.has('pageSize'))
+      params.set('pageSize', currentParams.get('pageSize')!);
+    if (currentParams.has('view'))
+      params.set('view', currentParams.get('view')!);
 
-    // Add sorting parameters
+    // Add search query if present
+    if (tempInputValue) {
+      params.set('search', tempInputValue);
+    }
+
+    // Only add parameters if they differ from the global defaults
+    if (tempPnlRange[0] !== globalMinPnL) {
+      params.set('pnlMin', tempPnlRange[0].toString());
+    }
+    if (tempPnlRange[1] !== globalMaxPnL) {
+      params.set('pnlMax', tempPnlRange[1].toString());
+    }
+
+    if (tempActivePositionsRange[0] !== globalMinActivePositions) {
+      params.set('activePositionsMin', tempActivePositionsRange[0].toString());
+    }
+    if (tempActivePositionsRange[1] !== globalMaxActivePositions) {
+      params.set('activePositionsMax', tempActivePositionsRange[1].toString());
+    }
+
+    if (tempTotalWinsRange[0] !== globalMinWinAmount) {
+      params.set('winsMin', tempTotalWinsRange[0].toString());
+    }
+    if (tempTotalWinsRange[1] !== globalMaxWinAmount) {
+      params.set('winsMax', tempTotalWinsRange[1].toString());
+    }
+
+    if (tempTotalLossesRange[0] !== globalMinLossAmount) {
+      params.set('lossesMin', tempTotalLossesRange[0].toString());
+    }
+    if (tempTotalLossesRange[1] !== globalMaxLossAmount) {
+      params.set('lossesMax', tempTotalLossesRange[1].toString());
+    }
+
+    if (tempWinRateRange[0] !== globalMinWinRate) {
+      params.set('winRateMin', tempWinRateRange[0].toString());
+    }
+    if (tempWinRateRange[1] !== globalMaxWinRate) {
+      params.set('winRateMax', tempWinRateRange[1].toString());
+    }
+
+    if (tempCurrentValueRange[0] !== globalMinCurrentValue) {
+      params.set('currentValueMin', tempCurrentValueRange[0].toString());
+    }
+    if (tempCurrentValueRange[1] !== globalMaxCurrentValue) {
+      params.set('currentValueMax', tempCurrentValueRange[1].toString());
+    }
+
+    if (tempTotalPositionsRange[0] !== globalMinTotalPositions) {
+      params.set('totalPositionsMin', tempTotalPositionsRange[0].toString());
+    }
+    if (tempTotalPositionsRange[1] !== globalMaxTotalPositions) {
+      params.set('totalPositionsMax', tempTotalPositionsRange[1].toString());
+    }
+
+    // Add sorting parameters (these should always reflect the current state)
     if (traderPnlSorting.length > 0) {
       params.set('sortBy', traderPnlSorting[0].id);
       params.set('sortDesc', traderPnlSorting[0].desc.toString());

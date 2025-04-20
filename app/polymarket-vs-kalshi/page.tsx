@@ -84,10 +84,10 @@ export default function CombinedMarketsPage() {
       <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
         <div className="bg-white rounded-xl shadow-md overflow-hidden mb-12">
           <div className="px-6 py-8">
-            <h2 className="text-2xl font-bold mb-4 text-gray-900 flex items-center">
+            <h2 className="text-2xl font-bold mb-4 text-gray-900 flex items-center -mb-2">
               Browse Prediction Markets
             </h2>
-            <p className="text-gray-700 mb-6">
+            <p className="text-gray-700 sr-only">
               Search across 60,000+ prediction markets from Polymarket and
               Kalshi in one place. Use our interactive table to find markets,
               discover price differences, and gain insights from the wisdom of

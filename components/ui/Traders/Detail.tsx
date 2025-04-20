@@ -107,7 +107,7 @@ const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      'inline-flex h-12 md:h-14 items-center justify-center p-0.5 bg-white border border-gray-200 shadow-sm w-[95%] md:w-auto overflow-x-auto md:overflow-x-visible',
+      'inline-flex h-9 md:h-11 items-center justify-center p-0.5 bg-white border border-gray-200 shadow-sm w-auto overflow-x-auto md:overflow-x-visible rounded-xl',
       className
     )}
     {...props}
@@ -121,12 +121,14 @@ const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      'inline-flex items-center justify-center whitespace-nowrap px-3 md:px-8 py-2 md:py-3 text-sm md:text-lg font-medium text-gray-600 ring-offset-background transition-all',
+      'inline-flex items-center justify-center whitespace-nowrap px-3 md:px-6 py-1 md:py-2 text-sm font-medium text-gray-600 transition-all duration-200',
       'hover:text-[#1652f0] hover:bg-gray-50',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1652f0] focus-visible:ring-offset-2',
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1652f0] focus-visible:ring-offset-0',
       'disabled:pointer-events-none disabled:opacity-50',
-      'data-[state=active]:bg-[#1652f0]/5 data-[state=active]:text-[#1652f0]',
-      'flex-shrink-0',
+      'data-[state=active]:text-[#1652f0] data-[state=active]:font-semibold',
+      'data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:right-0 data-[state=active]:after:h-[3px] data-[state=active]:after:bg-[#1652f0] data-[state=active]:after:rounded-b-sm',
+      'data-[state=active]:bg-gradient-to-b data-[state=active]:from-[#1652f0]/10 data-[state=active]:to-[#1652f0]/5',
+      'relative flex-shrink-0 rounded-t-md',
       className
     )}
     {...props}
@@ -501,7 +503,7 @@ const Detail = ({ traderId }: Props) => {
   return (
     <main>
       <div className="flex-grow bg-[#1652f0]">
-        <div className="max-w-7xl mx-auto pt-6 pb-8 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto pt-4 pb-6 sm:px-6 lg:px-8">
           <div className="px-4 sm:px-0">
             <div className="flex flex-col gap-6">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -678,9 +680,9 @@ const Detail = ({ traderId }: Props) => {
               className="w-full"
               onValueChange={(value) => setActiveTab(value)}
             >
-              <div className="flex justify-center mb-6">
+              <div className="flex justify-start mb-6">
                 <TabsList className="relative bg-white border border-gray-200">
-                  <TabsTrigger value="current">Current Positions</TabsTrigger>
+                  <TabsTrigger value="current">Positions</TabsTrigger>
                   <TabsTrigger value="historical">Historical PnL</TabsTrigger>
                 </TabsList>
               </div>
@@ -740,6 +742,7 @@ const Detail = ({ traderId }: Props) => {
                         data={totalGainsBarChartData}
                         isLoss={false}
                         selectedTraderName={selectedTraderName}
+                        barColor="#22c55e"
                       />
                       <BarChartCard
                         title="Top 10 Losses"
@@ -751,6 +754,7 @@ const Detail = ({ traderId }: Props) => {
                         data={totalLossesBarChartData}
                         isLoss={true}
                         selectedTraderName={selectedTraderName}
+                        barColor="#ef4444"
                       />
                     </>
                   )}
@@ -888,9 +892,9 @@ const Detail = ({ traderId }: Props) => {
                   <div className="col-span-2 mb-6">
                     {loadingStates.history ? (
                       <div className="flex justify-center items-center h-64">
-                        <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
-                        <span className="text-gray-500 text-sm italic ml-1">
-                          Calculating Historical PnL...
+                        <Loader2 className="h-8 w-8 animate-spin text-[#1652f0] mr-2" />
+                        <span className="text-gray-500 text-sm italic">
+                          Give me 5 seconds
                         </span>
                       </div>
                     ) : (
@@ -905,7 +909,7 @@ const Detail = ({ traderId }: Props) => {
                 </div>
 
                 {/* Position History Table */}
-                <div className="mt-8">
+                <div className="mt-2">
                   <h2 className="text-gray-900 text-2xl font-semibold mb-4">
                     Position History
                   </h2>

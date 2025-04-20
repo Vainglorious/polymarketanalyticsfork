@@ -953,13 +953,9 @@ function TerminalPriceTable() {
             <div className="flex flex-col space-y-6">
               {/* Header */}
               <div className={isSidebarOpen ? '' : 'ml-8'}>
-                <h1 className="text-3xl font-bold text-gray-900">
+                <h1 className="text-3xl font-bold text-gray-900 -mt-2">
                   Price Terminal
                 </h1>
-                <p className="text-gray-600 mt-2">
-                  Filter, search, and sort through all Polymarket prediction
-                  market prices.
-                </p>
               </div>
 
               {/* Table */}

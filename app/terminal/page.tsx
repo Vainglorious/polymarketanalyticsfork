@@ -62,7 +62,7 @@ export default function TerminalPage() {
               <h1 className="text-3xl font-bold text-gray-900">
                 Polymarket Price Terminal
               </h1>
-              <p className="text-gray-600 mt-2">
+              <p className="text-gray-600">
                 Filter, search, and sort through all Polymarket prediction
                 market prices.
               </p>
