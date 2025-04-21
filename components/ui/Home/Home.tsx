@@ -15,7 +15,7 @@ export function Home() {
     data: overallStats,
     isLoading: isLoadingOverallStats,
     isError: isErrorOverallStats
-  } = overallStatsQuery;
+  } = overallStatsQuery(true);
 
   return (
     <section className="w-full py-12 lg:pt-24 lg:pb-12 px-4 sm:px-6 lg:px-8 bg-blue-600 relative overflow-hidden">

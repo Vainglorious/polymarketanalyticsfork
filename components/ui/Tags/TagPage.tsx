@@ -43,8 +43,8 @@ export default function TagPageClient({ params }: Props) {
   const [showDialog, setShowDialog] = useState(false);
   const { authenticated, login } = usePrivy();
 
-  // Get tag data with favorite status
-  const { data: tagData } = tagDataQuery;
+  // Get tag data with favorite status, enabling the query
+  const { data: tagData } = tagDataQuery(true);
 
   // Simple check for favorite status
   const isFavorite = React.useMemo(() => {

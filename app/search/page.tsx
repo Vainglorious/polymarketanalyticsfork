@@ -42,14 +42,18 @@ function SearchPageContent() {
 
   const { marketQuery, traderPnlQuery, tagDataQuery, creatorDataQuery } =
     usePolymarketData();
-  const { data: marketData = [], isLoading: isLoadingMarkets } = marketQuery;
+  const { data: marketData = [], isLoading: isLoadingMarkets } =
+    marketQuery(true);
   const { data: traderData = [], isLoading: isLoadingTraders } = traderPnlQuery(
     query,
     traderSorting[0]
   );
-  const { data: tagData = [], isLoading: isLoadingTags } = tagDataQuery;
-  const { data: creatorData = [], isLoading: isLoadingCreators } =
-    creatorDataQuery();
+  const tagQueryResult = tagDataQuery(true);
+  const tagData = tagQueryResult.data || [];
+  const isLoadingTags = tagQueryResult.isLoading;
+  const creatorQueryResult = creatorDataQuery(query, creatorSorting[0], true);
+  const creatorData = creatorQueryResult.data || [];
+  const isLoadingCreators = creatorQueryResult.isLoading;
 
   // Filter market data based on search query
   const filteredMarketData = React.useMemo(() => {

@@ -35,11 +35,15 @@ export default function ProfileDashboard() {
   } = savedCombinedViewsQuery;
   const { data: savedTraderViews = [], isLoading: isSavedTraderViewsLoading } =
     savedTraderViewsQuery;
-  const { data: marketData = [], isLoading: isMarketsLoading } = marketQuery;
-  const { data: priceData = [], isLoading: isPriceLoading } = priceQuery;
+  const { data: marketData = [], isLoading: isMarketsLoading } =
+    marketQuery(true);
+  const { data: priceData = [], isLoading: isPriceLoading } = priceQuery(true);
   const { data: traderData = [], isLoading: isTradersLoading } =
     traderPnlQuery('');
-  const { data: tagData = [], isLoading: isTagsLoading } = tagDataQuery;
+
+  const tagQueryResult = tagDataQuery(true);
+  const tagData = tagQueryResult.data || [];
+  const isTagsLoading = tagQueryResult.isLoading;
 
   const isLoading =
     isSavedViewsLoading ||

@@ -595,27 +595,14 @@ export function usePolymarketData() {
   });
 
   const fetchMarketData = async () => {
+    console.log('ffffffffffffffffffetching market data');
     try {
-      const token = await getAccessToken();
-      const [marketsRes, favoritesRes] = await Promise.all([
-        fetch('/api/markets-dashboard', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({})
-        }),
-        user?.id
-          ? fetch(`/api/favorites/markets?userId=${user.id}`, {
-              method: 'GET',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`
-              }
-            }).catch((err) => {
-              console.error('Failed to fetch favorites:', err);
-              return null;
-            })
-          : null
-      ]);
+      // Fetch public market data first
+      const marketsRes = await fetch('/api/markets-dashboard', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      });
 
       if (!marketsRes.ok) {
         throw new Error(
@@ -626,11 +613,37 @@ export function usePolymarketData() {
       const marketData = await marketsRes.json();
       let favorites: any[] = [];
 
-      if (favoritesRes && favoritesRes.ok) {
-        favorites = await favoritesRes.json().catch((err) => {
-          console.error('Failed to parse favorites response:', err);
-          return [];
-        });
+      // Fetch favorites only if user is logged in and ready
+      if (user?.id && ready) {
+        try {
+          const token = await getAccessToken(); // Get token only when needed
+          const favoritesRes = await fetch(
+            `/api/favorites/markets?userId=${user.id}`,
+            {
+              method: 'GET',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`
+              }
+            }
+          );
+
+          if (favoritesRes && favoritesRes.ok) {
+            favorites = await favoritesRes.json().catch((err) => {
+              console.error('Failed to parse favorites response:', err);
+              return [];
+            });
+          } else if (favoritesRes) {
+            console.error(
+              'Failed to fetch favorites:',
+              favoritesRes.status,
+              favoritesRes.statusText
+            );
+          }
+        } catch (err) {
+          console.error('Error fetching or parsing favorites:', err);
+          // Continue without favorites if the fetch fails
+        }
       }
 
       if (!Array.isArray(marketData.data)) {
@@ -654,6 +667,7 @@ export function usePolymarketData() {
   };
 
   const fetchPriceData = async () => {
+    console.log('ffffffffffffffffffetching price data');
     try {
       const token = await getAccessToken();
       const [pricesRes, favoritesRes] = await Promise.all([
@@ -708,6 +722,30 @@ export function usePolymarketData() {
       return [];
     }
   };
+
+  const priceQuery = (enabled: boolean = false) =>
+    useQuery({
+      queryKey: ['priceData', user?.id],
+      queryFn: fetchPriceData,
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      retry: 1,
+      enabled: enabled && ready, // Only enable if passed as true AND privy is ready
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
+    });
+
+  const marketQuery = (enabled: boolean = false) =>
+    useQuery({
+      queryKey: ['marketData', user?.id],
+      queryFn: fetchMarketData,
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      retry: 1,
+      enabled: enabled, // Remove dependency on 'ready'
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
+    });
 
   const fetchMarketPositions = async (
     eventId: string,
@@ -864,8 +902,11 @@ export function usePolymarketData() {
       queryKey: ['marketStats', tag || creator],
       queryFn: () => fetchMarketStats({ tag, creator }),
       enabled: !!(tag || creator),
-      staleTime: 1000 * 60 * 5,
-      retry: 1
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      retry: 1,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
     });
 
   const fetchCreatorMarketStats = async (creator: string) => {
@@ -919,6 +960,7 @@ export function usePolymarketData() {
   };
 
   const fetchOverallStats = async () => {
+    console.log('ffffffffffffffffffetching overall stats');
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_SITE_URL}/api/overall-counts`,
       {
@@ -1005,26 +1047,16 @@ export function usePolymarketData() {
     return response.json();
   };
 
-  const marketQuery = useQuery({
-    queryKey: ['marketData', user?.id],
-    queryFn: fetchMarketData,
-    staleTime: 1000 * 60 * 5
-  });
-
-  const priceQuery = useQuery({
-    queryKey: ['priceData', user?.id],
-    queryFn: fetchPriceData,
-    staleTime: 1000 * 60 * 5,
-    retry: 2
-  });
-
   const marketPositionsQuery = (eventId: string, trader: string | null) =>
     useQuery({
       queryKey: ['marketPositions', eventId, trader],
       queryFn: () => fetchMarketPositions(eventId, trader),
       enabled: !!eventId,
-      staleTime: 1000 * 60 * 5,
-      retry: 1
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      retry: 1,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
     });
 
   const marketHoldersQuery = (eventId: string) =>
@@ -1032,8 +1064,11 @@ export function usePolymarketData() {
       queryKey: ['marketHolders', eventId],
       queryFn: () => fetchMarketHolders(eventId),
       enabled: !!eventId,
-      staleTime: 1000 * 60 * 5,
-      retry: 1
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      retry: 1,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
     });
 
   const marketPricesQuery = (eventId: string, enabled: boolean = true) =>
@@ -1041,8 +1076,11 @@ export function usePolymarketData() {
       queryKey: ['marketPrices', eventId],
       queryFn: () => fetchMarketPrices(eventId),
       enabled: !!eventId && enabled,
-      staleTime: 1000 * 60 * 5,
-      retry: 1
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      retry: 1,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
     });
 
   const currentPricesQuery = (eventId: string, enabled: boolean = true) =>
@@ -1050,8 +1088,11 @@ export function usePolymarketData() {
       queryKey: ['currentPrices', eventId],
       queryFn: () => fetchCurrentPrices(eventId),
       enabled: !!eventId && enabled,
-      staleTime: 1000 * 60 * 5,
-      retry: 1
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      retry: 1,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
     });
 
   const creatorMarketStatsQuery = (creator: string) =>
@@ -1059,8 +1100,11 @@ export function usePolymarketData() {
       queryKey: ['creatorMarketStats', creator],
       queryFn: () => fetchCreatorMarketStats(creator),
       enabled: !!creator,
-      staleTime: 1000 * 60 * 5,
-      retry: 1
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      retry: 1,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
     });
 
   const creatorPositionsQuery = (creator: string) =>
@@ -1068,24 +1112,35 @@ export function usePolymarketData() {
       queryKey: ['creatorPositions', creator],
       queryFn: () => fetchCreatorPositions(creator),
       enabled: !!creator,
-      staleTime: 1000 * 60 * 5,
-      retry: 1
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      retry: 1,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
     });
 
-  const overallStatsQuery = useQuery({
-    queryKey: ['overallStats'],
-    queryFn: fetchOverallStats,
-    staleTime: 1000 * 60 * 60,
-    retry: 1
-  });
+  const overallStatsQuery = (enabled: boolean = false) =>
+    useQuery({
+      queryKey: ['overallStats'],
+      queryFn: fetchOverallStats,
+      staleTime: 1000 * 60 * 15, // 15 minutes (was 60)
+      retry: 1,
+      enabled: enabled, // Remove dependency on 'ready'
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
+    });
 
   const tagPositionsQuery = (tag: string) =>
     useQuery({
       queryKey: ['tagPositions', tag],
       queryFn: () => fetchTagPositions(tag),
-      staleTime: 1000 * 60 * 5,
+      staleTime: 1000 * 60 * 15, // 15 minutes
       enabled: !!tag,
-      retry: 1
+      retry: 1,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
     });
 
   const fetchTraderData = async (
@@ -1099,6 +1154,7 @@ export function usePolymarketData() {
     currentValueRange?: [number, number],
     totalPositionsRange?: [number, number]
   ) => {
+    console.log('ffffffffffffffffffetching trader data');
     try {
       const token = await getAccessToken();
 
@@ -1227,11 +1283,12 @@ export function usePolymarketData() {
           currentValueRange,
           totalPositionsRange
         ),
-      staleTime: 1000 * 60 * 5, // 5 minutes
-      gcTime: 1000 * 60 * 10, // 10 minutes cache
-      retry: 3,
-      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000), // Exponential backoff with max 30s
-      enabled: ready
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      retry: 1,
+      enabled: ready,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
     });
 
   const traderDetailsQuery = (traderId: string) =>
@@ -1239,10 +1296,11 @@ export function usePolymarketData() {
       queryKey: ['traderDetails', traderId],
       queryFn: () => fetchTraderDetails(traderId),
       enabled: !!traderId,
-      staleTime: 1000 * 60 * 5, // 5 minutes
-      gcTime: 1000 * 60 * 15, // 15 minutes
-      retry: 3,
-      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000)
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      retry: 1,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
     });
 
   const traderPositionsQuery = (traderId: string) =>
@@ -1250,10 +1308,11 @@ export function usePolymarketData() {
       queryKey: ['traderPositions', traderId],
       queryFn: () => fetchTraderPositions(traderId),
       enabled: !!traderId,
-      staleTime: 1000 * 60 * 5, // 5 minutes
-      gcTime: 1000 * 60 * 15, // 15 minutes
-      retry: 3,
-      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000)
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      retry: 1,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
     });
 
   const traderPnlHistoryQuery = (traderId: string, eventTitle: string | null) =>
@@ -1261,10 +1320,11 @@ export function usePolymarketData() {
       queryKey: ['traderPnlHistory', traderId, eventTitle],
       queryFn: () => fetchTraderPnlHistory(traderId, eventTitle),
       enabled: !!traderId,
-      staleTime: 1000 * 60 * 5, // 5 minutes
-      gcTime: 1000 * 60 * 15, // 15 minutes
-      retry: 3,
-      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000)
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      retry: 1,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
     });
 
   const traderPositionsHistoryQuery = (
@@ -1275,7 +1335,10 @@ export function usePolymarketData() {
       queryKey: ['traderPositionsHistory', traderId, eventTitle],
       queryFn: () => fetchTraderPositionsHistory(traderId, eventTitle),
       enabled: !!traderId,
-      staleTime: 1000 * 60 * 5 // 5 minutes
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
     });
 
   const fetchSingleMarketDetails = async (eventId: string) => {
@@ -1293,14 +1356,18 @@ export function usePolymarketData() {
       queryKey: ['singleMarketDetails', eventId],
       queryFn: () => fetchSingleMarketDetails(eventId),
       enabled: !!eventId,
-      staleTime: 1000 * 60 * 5,
-      retry: 1
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      retry: 1,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
     });
 
   const fetchCreatorData = async (
     search?: string,
     sorting?: { id: string; desc: boolean }
   ) => {
+    console.log('ffffffffffffffffffetching creator data');
     try {
       const token = await getAccessToken();
 
@@ -1391,17 +1458,22 @@ export function usePolymarketData() {
 
   const creatorDataQuery = (
     search?: string,
-    sorting?: { id: string; desc: boolean }
+    sorting?: { id: string; desc: boolean },
+    enabled: boolean = false
   ) =>
     useQuery({
       queryKey: ['creatorData', user?.id, search, sorting],
       queryFn: () => fetchCreatorData(search, sorting),
-      staleTime: 1000 * 60 * 5, // 5 minutes
+      staleTime: 1000 * 60 * 15, // 15 minutes
       retry: 1,
-      enabled: ready
+      enabled: enabled && ready, // Use the passed enabled flag combined with ready
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
     });
 
   const fetchTagData = async () => {
+    console.log('ffffffffffffffffffetching tag data');
     try {
       const token = await getAccessToken();
       const [marketsRes, favoritesRes] = await Promise.all([
@@ -1469,16 +1541,21 @@ export function usePolymarketData() {
     }
   };
 
-  const tagDataQuery = useQuery({
-    queryKey: ['tagData', user?.id],
-    queryFn: fetchTagData,
-    staleTime: 1000 * 60 * 5, // 5 minutes
-    retry: 1,
-    enabled: ready
-  });
+  const tagDataQuery = (enabled: boolean = false) =>
+    useQuery({
+      queryKey: ['tagData', user?.id],
+      queryFn: fetchTagData,
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      retry: 1,
+      enabled: enabled && ready, // Use the passed enabled flag combined with ready
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
+    });
 
   // Add new fetchMarketsTerminal function
   const fetchMarketsTerminal = async (eventId?: string) => {
+    console.log('ffffffffffffffffffetching markets terminal');
     try {
       const token = await getAccessToken();
       const [terminalRes, favoritesRes] = await Promise.all([
@@ -1537,12 +1614,12 @@ export function usePolymarketData() {
   };
 
   // Add new marketsTerminalQuery
-  const marketsTerminalQuery = (eventId?: string) =>
+  const marketsTerminalQuery = (eventId?: string, enabled: boolean = false) =>
     useQuery({
       queryKey: ['marketsTerminal', eventId, user?.id],
       queryFn: () => fetchMarketsTerminal(eventId),
-      staleTime: 1000 * 60 * 5, // 5 minutes
-      gcTime: 1000 * 60 * 10, // 10 minutes
+      enabled: enabled && ready, // Only enable if passed as true AND privy is ready
+      staleTime: 1000 * 60 * 15, // 15 minutes
       refetchOnWindowFocus: false, // Disable auto-refetching on window focus
       refetchOnMount: false, // Disable refetching on component mount
       refetchOnReconnect: false, // Disable refetching on reconnect
@@ -1555,6 +1632,7 @@ export function usePolymarketData() {
     selectedStatuses?: string[],
     selectedSources?: string[]
   ) => {
+    console.log('ffffffffffffffffffetching combined markets');
     try {
       const response = await fetch('/api/combined-markets', {
         method: 'POST',
@@ -1591,8 +1669,10 @@ export function usePolymarketData() {
       ],
       queryFn: () =>
         fetchCombinedMarkets(searchQuery, selectedStatuses, selectedSources),
-      staleTime: 1000 * 60 * 5, // 5 minutes
+      staleTime: 1000 * 60 * 15, // 15 minutes
       refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false,
       retry: 1
     });
 
@@ -1699,7 +1779,12 @@ export function usePolymarketData() {
   const savedTraderViewsQuery = useQuery({
     queryKey: ['savedTraderViews', user?.id],
     queryFn: fetchSavedTraderViews,
-    enabled: !!user?.id && ready
+    enabled: !!user?.id && ready,
+    refetchOnWindowFocus: false,
+    refetchOnMount: false,
+    refetchOnReconnect: false,
+    retry: 1,
+    staleTime: 1000 * 60 * 15
   });
 
   const fetchTagMarketStats = async (tag: string) => {
@@ -1746,7 +1831,10 @@ export function usePolymarketData() {
       queryKey: ['tagMarketStats', tag],
       queryFn: () => fetchTagMarketStats(tag),
       enabled: !!tag,
-      staleTime: 1000 * 60 * 5,
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false,
       retry: 1
     });
 
@@ -1768,8 +1856,11 @@ export function usePolymarketData() {
       queryKey: ['marketOpenInterest', eventId],
       queryFn: () => fetchMarketOpenInterest(eventId),
       enabled: !!eventId && enabled,
-      staleTime: 1000 * 60 * 5, // 5 minutes, adjust as needed
-      retry: 1 // Adjust retry logic as needed
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false,
+      retry: 1
     });
 
   // START: Add new fetch and query for Market Summary
@@ -1792,7 +1883,10 @@ export function usePolymarketData() {
       queryKey: ['marketSummary', eventId],
       queryFn: () => fetchMarketSummary(eventId),
       enabled: !!eventId,
-      staleTime: 1000 * 60 * 5, // 5 minutes
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false,
       retry: 1
     });
   // END: Add new fetch and query for Market Summary

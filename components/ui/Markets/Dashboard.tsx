@@ -142,7 +142,7 @@ export function Dashboard() {
   const router = useRouter();
   const { marketQuery, saveMarketView, savedViewsQuery, deleteMarketView } =
     usePolymarketData();
-  const { data: initialMarketData = [], isLoading = true } = marketQuery;
+  const { data: initialMarketData = [], isLoading = true } = marketQuery(true);
   const savedViews = savedViewsQuery.data || [];
   const { authenticated, login } = usePrivy();
   const [showDialog, setShowDialog] = React.useState(false);

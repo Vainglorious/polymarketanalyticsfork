@@ -189,7 +189,7 @@ export function Detail({ eventId }: MarketDetailProps) {
   const { data: marketSummary, isLoading: marketSummaryLoading } =
     marketSummaryQuery(eventId);
 
-  const { data: marketData = [], isLoading } = marketQuery;
+  const { data: marketData = [], isLoading } = marketQuery(true);
 
   // Add loading states
   const loadingStates = {

@@ -38,8 +38,9 @@ export default function CreatorPageClient({ params }: Props) {
   const [showDialog, setShowDialog] = useState(false);
   const { authenticated, login } = usePrivy();
 
-  // Get creator data with favorite status
-  const { data: creatorData } = creatorDataQuery();
+  // Get creator data with favorite status, enabling the query
+  // Pass undefined for search and sorting as we need the full list here
+  const { data: creatorData } = creatorDataQuery(undefined, undefined, true);
 
   // Simple check for favorite status
   const isFavorite = React.useMemo(() => {

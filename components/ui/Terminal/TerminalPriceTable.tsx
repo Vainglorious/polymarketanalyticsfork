@@ -22,8 +22,10 @@ import TagsInput from '@/components/ui/Search/TagsInput';
 
 function TerminalPriceTable() {
   const { marketsTerminalQuery, updateFavorite } = usePolymarketData();
-  const { data: terminalData = { data: [] }, isLoading } =
-    marketsTerminalQuery();
+  const { data: terminalData = { data: [] }, isLoading } = marketsTerminalQuery(
+    undefined,
+    true
+  );
   const [sorting, setSorting] = useState<SortingState>([
     { id: 'change1', desc: true }
   ]);

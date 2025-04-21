@@ -22,12 +22,14 @@ export function Dashboard() {
   ]);
   const [selectedCreator, setSelectedCreator] = useState<string[]>([]);
 
-  // Use the new creatorDataQuery
-  const { data: creatorData = [], isLoading: isLoadingCreators } =
-    usePolymarketData().creatorDataQuery(
-      selectedCreator.length > 0 ? selectedCreator[0] : undefined,
-      sorting.length > 0 ? sorting[0] : undefined
-    );
+  // Use the new creatorDataQuery, enabling it
+  const creatorQueryResult = usePolymarketData().creatorDataQuery(
+    selectedCreator.length > 0 ? selectedCreator[0] : undefined,
+    sorting.length > 0 ? sorting[0] : undefined,
+    true // Enable the query
+  );
+  const creatorData = creatorQueryResult.data || [];
+  const isLoadingCreators = creatorQueryResult.isLoading;
 
   // Get list of all creators
   const allCreators = React.useMemo(() => {
