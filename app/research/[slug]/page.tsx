@@ -218,7 +218,7 @@ export default async function PostPage({ params }: Props) {
                 <div className="animate-pulse h-96 bg-gray-200 rounded-lg"></div>
               }
             >
-              <article className="prose prose-md prose-blue max-w-none text-gray-800 bg-white rounded-xl shadow-sm p-8 sm:p-10 [&>h1:first-child]:hidden [&_p]:leading-normal [&_p]:my-2.5 [&_ul]:my-2.5 [&_ol]:my-2.5 [&_li]:my-0.5 [&_h2]:mt-6 [&_h2]:mb-2 [&_h3]:mt-4 [&_h3]:mb-1.5 prose-headings:leading-snug prose-li:leading-normal">
+              <article className="prose prose-md prose-blue max-w-none text-gray-800 bg-white rounded-xl shadow-sm px-8 sm:px-10 pb-8 sm:pb-10 pt-4 sm:pt-6 [&>h1:first-child]:hidden [&_p]:leading-normal [&_p]:my-2.5 [&_ul]:my-2.5 [&_ol]:my-2.5 [&_li]:my-0.5 [&_h2]:mt-6 [&_h2]:mb-2 [&_h3]:mt-4 [&_h3]:mb-1.5 prose-headings:leading-snug prose-li:leading-normal">
                 <MDXRemote source={post.content} />
               </article>
             </Suspense>
