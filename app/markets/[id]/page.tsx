@@ -15,8 +15,7 @@ async function getEventDetails(eventId: string) {
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ eventId }),
-      next: { revalidate: 3600 }
+      body: JSON.stringify({ eventId })
     }
   );
 
