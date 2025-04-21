@@ -1,6 +1,5 @@
 'use client';
 
-import Sitemap from './Sitemap';
 import { usePathname } from 'next/navigation';
 
 export default function Footer() {
@@ -8,9 +7,8 @@ export default function Footer() {
 
   return (
     <footer className="mx-auto max-w-[1920px] px-6 bg-[#1652f0]">
-      <div className="max-w-7xl mx-auto pt-8 pb-2">
-        <Sitemap />
-        <div className="flex items-center justify-between py-6 text-white/70 border-t border-white/10 mt-6">
+      <div className="max-w-7xl mx-auto">
+        <div className="flex items-center justify-between py-6 text-white/70 border-t border-white/10">
           <div className="flex items-center text-sm">
             <span>
               &copy; {new Date().getFullYear()} Polymarket Analytics. All rights
@@ -18,12 +16,6 @@ export default function Footer() {
             </span>
           </div>
           <div className="flex items-center">
-            <a
-              href="/sitemap"
-              className="text-white/70 hover:text-white text-sm mr-4 transition-colors"
-            >
-              Sitemap
-            </a>
             <a
               href="https://x.com/poly_data"
               aria-label="Primo Data Link"
