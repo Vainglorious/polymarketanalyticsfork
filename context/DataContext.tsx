@@ -595,7 +595,6 @@ export function usePolymarketData() {
   });
 
   const fetchMarketData = async () => {
-    console.log('ffffffffffffffffffetching market data');
     try {
       // Fetch public market data first
       const marketsRes = await fetch('/api/markets-dashboard', {
@@ -667,7 +666,6 @@ export function usePolymarketData() {
   };
 
   const fetchPriceData = async () => {
-    console.log('ffffffffffffffffffetching price data');
     try {
       const token = await getAccessToken();
       const [pricesRes, favoritesRes] = await Promise.all([
@@ -960,7 +958,6 @@ export function usePolymarketData() {
   };
 
   const fetchOverallStats = async () => {
-    console.log('ffffffffffffffffffetching overall stats');
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_SITE_URL}/api/overall-counts`,
       {
@@ -1154,7 +1151,6 @@ export function usePolymarketData() {
     currentValueRange?: [number, number],
     totalPositionsRange?: [number, number]
   ) => {
-    console.log('ffffffffffffffffffetching trader data');
     try {
       const token = await getAccessToken();
 
@@ -1367,7 +1363,6 @@ export function usePolymarketData() {
     search?: string,
     sorting?: { id: string; desc: boolean }
   ) => {
-    console.log('ffffffffffffffffffetching creator data');
     try {
       const token = await getAccessToken();
 
@@ -1473,7 +1468,6 @@ export function usePolymarketData() {
     });
 
   const fetchTagData = async () => {
-    console.log('ffffffffffffffffffetching tag data');
     try {
       const token = await getAccessToken();
       const [marketsRes, favoritesRes] = await Promise.all([
@@ -1555,7 +1549,6 @@ export function usePolymarketData() {
 
   // Add new fetchMarketsTerminal function
   const fetchMarketsTerminal = async (eventId?: string) => {
-    console.log('ffffffffffffffffffetching markets terminal');
     try {
       const token = await getAccessToken();
       const [terminalRes, favoritesRes] = await Promise.all([
@@ -1632,7 +1625,6 @@ export function usePolymarketData() {
     selectedStatuses?: string[],
     selectedSources?: string[]
   ) => {
-    console.log('ffffffffffffffffffetching combined markets');
     try {
       const response = await fetch('/api/combined-markets', {
         method: 'POST',
