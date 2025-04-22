@@ -30,7 +30,7 @@ export default function Navbar() {
                 className="relative"
               />
             </div>
-            <span className="font-semibold tracking-tight text-[#0961ac]">
+            <span className="font-semibold tracking-tight text-[#155cdeff]">
               Polymarket Analytics
             </span>
           </Link>

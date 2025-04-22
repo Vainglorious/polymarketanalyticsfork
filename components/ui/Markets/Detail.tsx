@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
 import { Loader2, StarIcon } from 'lucide-react';
 import { SortingState } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
@@ -129,8 +130,38 @@ const TabsContent = React.forwardRef<
 ));
 TabsContent.displayName = TabsPrimitive.Content.displayName;
 
+// Define valid tabs for type safety and validation
+const VALID_MARKET_TABS = ['overview', 'prices', 'positions', 'openInterest'];
+
 export function Detail({ eventId }: MarketDetailProps) {
-  const [activeTab, setActiveTab] = useState<string>('overview');
+  const router = useRouter();
+  const pathname = usePathname();
+
+  // Function to get tab from hash or default
+  const getTabFromHash = () => {
+    if (typeof window !== 'undefined') {
+      const hash = window.location.hash.substring(1);
+      if (VALID_MARKET_TABS.includes(hash)) {
+        return hash;
+      }
+    }
+    return 'overview'; // Default tab
+  };
+
+  const [activeTab, setActiveTab] = useState<string>(getTabFromHash);
+
+  // Effect to set initial tab based on hash after mount
+  useEffect(() => {
+    setActiveTab(getTabFromHash());
+  }, [pathname]); // Re-run if pathname changes (though hash changes don't trigger this)
+
+  // Handler to update state and URL hash
+  const handleTabChange = (value: string) => {
+    if (VALID_MARKET_TABS.includes(value)) {
+      setActiveTab(value);
+      router.push(`${pathname}#${value}`, { scroll: false });
+    }
+  };
 
   // Group event-related states
   const [eventStates, setEventStates] = useState({
@@ -434,9 +465,9 @@ export function Detail({ eventId }: MarketDetailProps) {
                   <div className="flex-1">
                     <div className="flex items-center gap-4 justify-between">
                       <div className="flex items-center gap-4">
-                        <h2 className="text-4xl font-display text-white">
+                        <h1 className="text-4xl font-display text-white">
                           {eventStates.title || 'Market Details'}
-                        </h2>
+                        </h1>
                         <button
                           onClick={handleFavoriteClick}
                           disabled={isUpdatingFavorite}
@@ -477,41 +508,71 @@ export function Detail({ eventId }: MarketDetailProps) {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-3 items-center mb-3">
-                  {/* Metadata pills */}
-                  <div className="bg-white/10 px-3 py-1 rounded-full">
-                    <span className="text-white/90 text-sm">
-                      <b>Volume:</b> $
-                      {Math.round(Number(eventStates.volume)).toLocaleString()}
-                    </span>
+                <div className="flex flex-col sm:flex-row flex-wrap gap-3 mt-4 mb-4">
+                  {/* Volume Card */}
+                  <div className="flex flex-col w-full sm:w-auto">
+                    <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
+                      <div>
+                        <span className="text-white/70 text-xs">Volume</span>
+                        <div className="text-white font-semibold">
+                          $
+                          {Math.round(
+                            Number(eventStates.volume)
+                          ).toLocaleString()}
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <div className="bg-white/10 px-3 py-1 rounded-full">
-                    <span className="text-white/90 text-sm">
-                      <b>Open Interest:</b> $
-                      {Math.round(
-                        Number(eventStates.totalOpenInterest)
-                      ).toLocaleString()}
-                    </span>
+
+                  {/* Open Interest Card */}
+                  <div className="flex flex-col w-full sm:w-auto">
+                    <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
+                      <div>
+                        <span className="text-white/70 text-xs">
+                          Open Interest
+                        </span>
+                        <div className="text-white font-semibold">
+                          $
+                          {Math.round(
+                            Number(eventStates.totalOpenInterest)
+                          ).toLocaleString()}
+                        </div>
+                      </div>
+                    </div>
                   </div>
+
+                  {/* End Date Card */}
                   {eventStates.endDate && (
-                    <div className="bg-white/10 px-3 py-1 rounded-full">
-                      <span className="text-white/90 text-sm">
-                        <b>Ends:</b>{' '}
-                        {new Date(eventStates.endDate).toLocaleDateString()}
-                      </span>
+                    <div className="flex flex-col w-full sm:w-auto">
+                      <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
+                        <div>
+                          <span className="text-white/70 text-xs">Ends</span>
+                          <div className="text-white font-semibold">
+                            {new Date(eventStates.endDate).toLocaleDateString()}
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   )}
+
+                  {/* Creator Card */}
                   {eventStates.creator && eventStates.creator !== 'None' && (
-                    <div className="bg-white/10 px-3 py-1 rounded-full">
-                      <span className="text-white/90 text-sm">
-                        <b>Created by:</b>{' '}
-                        <a
-                          href={`/creators/${encodeURIComponent(eventStates.creator)}`}
-                          className="hover:text-white transition-colors"
-                        >
-                          {eventStates.creator}
-                        </a>
-                      </span>
+                    <div className="flex flex-col w-full sm:w-auto">
+                      <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
+                        <div>
+                          <span className="text-white/70 text-xs">
+                            Created by
+                          </span>
+                          <div className="text-white font-semibold">
+                            <a
+                              href={`/creators/${encodeURIComponent(eventStates.creator)}`}
+                              className="hover:text-blue-300 transition-colors"
+                            >
+                              {eventStates.creator}
+                            </a>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -581,9 +642,9 @@ export function Detail({ eventId }: MarketDetailProps) {
         <div className="max-w-7xl mx-auto py-0 sm:px-6 lg:px-8">
           <div className="px-4 py-6 mb-8 sm:px-0">
             <Tabs
-              defaultValue="overview"
+              value={activeTab}
               className="w-full"
-              onValueChange={(value) => setActiveTab(value)}
+              onValueChange={handleTabChange}
             >
               <div className="flex justify-start mb-6">
                 <TabsList className="relative bg-white border border-gray-200">

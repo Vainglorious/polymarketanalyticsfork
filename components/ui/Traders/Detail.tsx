@@ -1,8 +1,14 @@
 'use client';
 
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { CalculatorIcon, Loader2, DollarSign, StarIcon } from 'lucide-react';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
+import {
+  CalculatorIcon,
+  Loader2,
+  DollarSign,
+  StarIcon,
+  TrophyIcon
+} from 'lucide-react';
 import { SortingState } from '@tanstack/react-table';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { cn } from '@/lib/utils';
@@ -152,9 +158,40 @@ const TabsContent = React.forwardRef<
 ));
 TabsContent.displayName = TabsPrimitive.Content.displayName;
 
+// Define valid tabs for type safety and validation
+const VALID_TRADER_TABS = ['overview', 'positions', 'historical'];
+
 const Detail = ({ traderId, initialTraderData }: Props) => {
   const searchParams = useSearchParams();
-  const [activeTab, setActiveTab] = useState<string>('current');
+  const router = useRouter(); // Get router instance
+  const pathname = usePathname(); // Get current pathname
+
+  // Function to get tab from hash or default
+  const getTabFromHash = () => {
+    if (typeof window !== 'undefined') {
+      const hash = window.location.hash.substring(1);
+      if (VALID_TRADER_TABS.includes(hash)) {
+        return hash;
+      }
+    }
+    return 'overview'; // Default tab
+  };
+
+  const [activeTab, setActiveTab] = useState<string>(getTabFromHash);
+
+  // Effect to set initial tab based on hash after mount
+  useEffect(() => {
+    setActiveTab(getTabFromHash());
+  }, [pathname]);
+
+  // Handler to update state and URL hash
+  const handleTabChange = (value: string) => {
+    if (VALID_TRADER_TABS.includes(value)) {
+      setActiveTab(value);
+      router.push(`${pathname}#${value}`, { scroll: false });
+    }
+  };
+
   const { authenticated, login } = usePrivy();
   const [showDialog, setShowDialog] = React.useState(false);
   const { updateFavorite, traderPnlQuery } = usePolymarketData();
@@ -219,6 +256,9 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
   });
 
   const [tradersSorting, setTradersSorting] = useState<SortingState>([
+    { id: 'overall_gain_usd', desc: true }
+  ]);
+  const [positionsSorting, setPositionsSorting] = useState<SortingState>([
     { id: 'overall_gain_usd', desc: true }
   ]);
   const [historySorting, setHistorySorting] = useState<SortingState>([
@@ -350,7 +390,8 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
 
   useEffect(() => {
     const fetchCurrentTabData = async () => {
-      if (!traderId || activeTab !== 'current') return;
+      if (!traderId || (activeTab !== 'overview' && activeTab !== 'positions'))
+        return;
 
       try {
         setLoadingStates((prev) => ({
@@ -471,18 +512,19 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
   return (
     <main>
       <div className="flex-grow bg-[#1652f0]">
-        <div className="max-w-7xl mx-auto pt-4 pb-6 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto pt-6 pb-8 sm:px-6 lg:px-8">
           <div className="px-4 sm:px-0">
-            <div className="flex flex-col gap-6">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <h1 className="text-4xl sm:text-5xl font-display text-white font-bold tracking-tight">
+            <div className="flex flex-col gap-4">
+              {/* Trader Name and Star Button */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <h1 className="text-4xl font-display text-white">
                     {selectedTraderName}
                   </h1>
                   <button
                     onClick={handleFavoriteClick}
                     disabled={isPendingFavorite}
-                    className="p-2 hover:bg-white/10 rounded-full transition-colors"
+                    className="p-1 hover:bg-white/10 rounded-full transition-colors"
                   >
                     {isPendingFavorite ? (
                       <Loader2 className="h-6 w-6 animate-spin text-white" />
@@ -493,7 +535,6 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
                     )}
                   </button>
                 </div>
-
                 <a
                   href={`https://polymarket.com/profile/${traderId}`}
                   target="_blank"
@@ -511,130 +552,140 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
                 </a>
               </div>
 
-              {traderInfo && (
-                <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-                  {traderInfo.rank !== undefined && (
-                    <div className="bg-gradient-to-br from-amber-400 to-amber-500 rounded-2xl p-4 shadow-lg border border-amber-400/20">
-                      <div className="flex flex-col">
-                        <span className="text-white/80 text-sm font-medium mb-1">
-                          Rank PnL
-                        </span>
-                        <span className="text-white text-2xl font-bold">
-                          #{traderInfo.rank.toLocaleString()}
-                        </span>
+              {/* Key Metrics Bar */}
+
+              <div className="flex flex-col sm:flex-row flex-wrap gap-3 mt-1">
+                {traderInfo?.rank !== undefined && (
+                  <div className="flex flex-col w-full sm:w-auto">
+                    <div className="bg-amber-500/30 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-amber-500/50">
+                      <div className="flex items-center gap-2">
+                        <TrophyIcon className="h-4 w-4 text-amber-400" />
+                        <div>
+                          <span className="text-white/70 text-xs">Rank</span>
+                          <div className="text-white font-semibold">
+                            #{traderInfo.rank.toLocaleString()}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Overall PnL Container */}
+                <div className="flex flex-col w-full sm:w-auto">
+                  {traderInfo && (
+                    <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3 shadow border border-white/10 flex-grow md:flex-grow-0">
+                      <div className="grid grid-cols-3 gap-4">
+                        <div className="col-span-3 md:col-span-1">
+                          <div className="text-white/70 text-xs">
+                            Overall PnL
+                          </div>
+                          <div className="text-white font-semibold">
+                            $
+                            {traderInfo.overall_gain?.toLocaleString(
+                              undefined,
+                              {
+                                minimumFractionDigits: 0,
+                                maximumFractionDigits: 0
+                              }
+                            ) ?? 'N/A'}
+                          </div>
+                        </div>
+
+                        <div className="md:col-span-1 col-span-3 sm:col-span-1">
+                          <div className="text-white/70 text-xs">
+                            Total Gains
+                          </div>
+                          <div className="text-green-300 font-semibold">
+                            +$
+                            {Math.round(
+                              traderInfo.win_amount || 0
+                            ).toLocaleString()}
+                          </div>
+                        </div>
+
+                        <div className="md:col-span-1 col-span-3 sm:col-span-1">
+                          <div className="text-white/70 text-xs">
+                            Total Losses
+                          </div>
+                          <div className="text-red-300 font-semibold">
+                            -$
+                            {Math.round(
+                              traderInfo.loss_amount || 0
+                            ).toLocaleString()}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   )}
-
-                  <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-4 shadow-lg border border-blue-400/20">
-                    <div className="flex flex-col">
-                      <span className="text-white/80 text-sm font-medium mb-1">
-                        Overall PnL
-                      </span>
-                      <span className="text-white text-2xl font-bold">
-                        $
-                        {traderInfo.overall_gain?.toLocaleString(undefined, {
-                          minimumFractionDigits: 0,
-                          maximumFractionDigits: 0
-                        }) ?? 'N/A'}
-                      </span>
-                      {dataStates.polymarketPnL !== null &&
-                        dataStates.polymarketPnL !== 0 &&
-                        traderInfo?.overall_gain !== undefined && (
-                          <span className="text-white/70 text-xs mt-1">
-                            {(
+                  {dataStates.polymarketPnL !== null &&
+                    dataStates.polymarketPnL !== 0 &&
+                    traderInfo?.overall_gain !== undefined && (
+                      <span className="mt-1 text-white/70 text-xs pl-1">
+                        {(
+                          (traderInfo.overall_gain / dataStates.polymarketPnL -
+                            1) *
+                          100
+                        ).toFixed(1) === '-0.0'
+                          ? '0.0'
+                          : (
                               (traderInfo.overall_gain /
                                 dataStates.polymarketPnL -
                                 1) *
                               100
-                            ).toFixed(1) === '-0.0'
-                              ? '0.0'
-                              : (
-                                  (traderInfo.overall_gain /
-                                    dataStates.polymarketPnL -
-                                    1) *
-                                  100
-                                ).toFixed(1)}
-                            % diff from Polymarket
-                          </span>
-                        )}
+                            ).toFixed(1)}
+                        % diff from Polymarket
+                      </span>
+                    )}
+                </div>
+
+                <div className="flex flex-col w-full sm:w-auto">
+                  <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
+                    <div>
+                      <span className="text-white/70 text-xs">Win Rate</span>
+                      <div className="text-white font-semibold">
+                        {((traderInfo?.win_rate || 0) * 100).toFixed(1)}%
+                      </div>
                     </div>
                   </div>
+                </div>
 
-                  <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-2xl p-4 shadow-lg border border-green-400/20">
-                    <div className="flex flex-col">
-                      <span className="text-white/80 text-sm font-medium mb-1">
-                        Total Gains
-                      </span>
-                      <span className="text-white text-2xl font-bold">
-                        $
-                        {Math.round(
-                          traderInfo.win_amount || 0
-                        ).toLocaleString()}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-2xl p-4 shadow-lg border border-red-400/20">
-                    <div className="flex flex-col">
-                      <span className="text-white/80 text-sm font-medium mb-1">
-                        Total Losses
-                      </span>
-                      <span className="text-white text-2xl font-bold">
-                        $
-                        {Math.round(
-                          traderInfo.loss_amount || 0
-                        ).toLocaleString()}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-4 shadow-lg border border-blue-400/20">
-                    <div className="flex flex-col">
-                      <span className="text-white/80 text-sm font-medium mb-1">
-                        Win Rate
-                      </span>
-                      <span className="text-white text-2xl font-bold">
-                        {((traderInfo.win_rate || 0) * 100).toFixed(1)}%
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-4 shadow-lg border border-blue-400/20">
-                    <div className="flex flex-col">
-                      <span className="text-white/80 text-sm font-medium mb-1">
+                <div className="flex flex-col w-full sm:w-auto">
+                  <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
+                    <div>
+                      <span className="text-white/70 text-xs">
                         Current Value
                       </span>
-                      <span className="text-white text-2xl font-bold">
+                      <div className="text-white font-semibold">
                         $
                         {Math.round(
-                          traderInfo.total_current_value || 0
+                          traderInfo?.total_current_value || 0
                         ).toLocaleString()}
-                      </span>
-                      {dataStates.polymarketValue !== null &&
-                        dataStates.polymarketValue !== 0 &&
-                        traderInfo?.total_current_value !== undefined && (
-                          <span className="text-white/70 text-xs mt-1">
-                            {(
+                      </div>
+                    </div>
+                  </div>
+                  {dataStates.polymarketValue !== null &&
+                    dataStates.polymarketValue !== 0 &&
+                    traderInfo?.total_current_value !== undefined && (
+                      <span className="mt-1 text-white/70 text-xs pl-1">
+                        {(
+                          (traderInfo.total_current_value /
+                            dataStates.polymarketValue -
+                            1) *
+                          100
+                        ).toFixed(1) === '-0.0'
+                          ? '0.0'
+                          : (
                               (traderInfo.total_current_value /
                                 dataStates.polymarketValue -
                                 1) *
                               100
-                            ).toFixed(1) === '-0.0'
-                              ? '0.0'
-                              : (
-                                  (traderInfo.total_current_value /
-                                    dataStates.polymarketValue -
-                                    1) *
-                                  100
-                                ).toFixed(1)}
-                            % diff from Polymarket
-                          </span>
-                        )}
-                    </div>
-                  </div>
+                            ).toFixed(1)}
+                        % diff from Polymarket
+                      </span>
+                    )}
                 </div>
-              )}
+              </div>
             </div>
           </div>
         </div>
@@ -644,30 +695,29 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
         <div className="max-w-7xl mx-auto py-0 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0">
             <Tabs
-              defaultValue="current"
+              value={activeTab}
               className="w-full"
-              onValueChange={(value) => setActiveTab(value)}
+              onValueChange={handleTabChange}
             >
               <div className="flex justify-start mb-6">
                 <TabsList className="relative bg-white border border-gray-200">
-                  <TabsTrigger value="current">Positions</TabsTrigger>
+                  <TabsTrigger value="overview">Overview</TabsTrigger>
+                  <TabsTrigger value="positions">Positions</TabsTrigger>
                   <TabsTrigger value="historical">Historical PnL</TabsTrigger>
                 </TabsList>
               </div>
 
-              <TabsContent value="current">
+              <TabsContent value="overview">
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
                   {loadingStates.markets ? (
-                    <>
-                      <div className="flex justify-center items-center h-64">
-                        <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
-                      </div>
-                      <div className="flex justify-center items-center h-64">
-                        <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
-                      </div>
-                    </>
+                    <div className="flex justify-center items-center h-64 col-span-2">
+                      <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                    </div>
                   ) : (
                     <>
+                      <h2 className="text-2xl font-display mb-2 text-gray-800 border-b pb-2 border-gray-200 col-span-2">
+                        Holdings
+                      </h2>
                       <PieChartCard
                         title="Current Value by Position"
                         icon={DollarSign}
@@ -688,16 +738,14 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
 
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
                   {loadingStates.markets ? (
-                    <>
-                      <div className="flex justify-center items-center h-64">
-                        <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
-                      </div>
-                      <div className="flex justify-center items-center h-64">
-                        <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
-                      </div>
-                    </>
+                    <div className="flex justify-center items-center h-64 col-span-2">
+                      <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                    </div>
                   ) : (
                     <>
+                      <h2 className="text-2xl font-display my-2 text-gray-800 border-b pb-2 border-gray-200 col-span-2">
+                        Wins &amp; Losses
+                      </h2>
                       <BarChartCard
                         title="Top 10 Wins"
                         subtitle={
@@ -728,33 +776,29 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
 
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
                   {loadingStates.markets ? (
-                    <>
-                      <div className="flex justify-center items-center h-64">
-                        <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
-                      </div>
-                      <div className="flex justify-center items-center h-64">
-                        <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
-                      </div>
-                    </>
+                    <div className="flex justify-center items-center h-64 col-span-2">
+                      <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                    </div>
                   ) : (
                     <>
                       <BarChartCard
-                        title="Top Winning Categories"
+                        title="Top Winning Tags"
                         subtitle={
                           <div className="text-sm text-gray-600">
-                            <div>Largest net gains by market category</div>
+                            <div>Largest net gains by market tag</div>
                           </div>
                         }
                         data={winningTagsData}
                         isLoss={false}
                         selectedTraderName={selectedTraderName}
                         isCategory={true}
+                        barColor="#22c55e"
                       />
                       <BarChartCard
-                        title="Top Losing Categories"
+                        title="Top Losing Tags"
                         subtitle={
                           <div className="text-sm text-gray-600">
-                            <div>Largest net losses by market category</div>
+                            <div>Largest net losses by market tag</div>
                           </div>
                         }
                         data={losingTagsData}
@@ -765,9 +809,11 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
                     </>
                   )}
                 </div>
+              </TabsContent>
 
+              <TabsContent value="positions">
                 <div>
-                  <h2 className="text-gray-900 text-2xl font-semibold mb-4">
+                  <h2 className="text-2xl font-display mt-2 mb-4 text-gray-800 border-b pb-2 border-gray-200 col-span-2">
                     Positions
                   </h2>
                   <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mb-6">
@@ -796,14 +842,14 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
                   <div>
                     {loadingStates.markets ? (
                       <div className="flex justify-center items-center h-64">
-                        <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+                        <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
                       </div>
                     ) : (
                       <DataTable
                         columns={DetailColumns}
                         data={filteredItems}
-                        sorting={tradersSorting}
-                        onSortingChange={setTradersSorting}
+                        sorting={positionsSorting}
+                        onSortingChange={setPositionsSorting}
                       />
                     )}
                   </div>
@@ -812,6 +858,9 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
 
               <TabsContent value="historical">
                 <div className="grid gap-4 grid-cols-1 md:grid-cols-2 mb-6">
+                  <h2 className="text-2xl font-display mb-2 text-gray-800 border-b pb-2 border-gray-200 col-span-2">
+                    PnL Over Time
+                  </h2>
                   <div>
                     <h2 className="text-gray-900 text-lg font-semibold mb-2">
                       Date Range
@@ -852,10 +901,10 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
                   <div className="col-span-2 mb-6">
                     {loadingStates.history ? (
-                      <div className="flex justify-center items-center h-64">
-                        <Loader2 className="h-8 w-8 animate-spin text-[#1652f0] mr-2" />
-                        <span className="text-gray-500 text-sm italic">
-                          Give me 5 seconds
+                      <div className="flex justify-center items-center h-64 flex-col">
+                        <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                        <span className="text-gray-500 mt-4">
+                          Give me 5 seconds...
                         </span>
                       </div>
                     ) : (
@@ -870,13 +919,13 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
                 </div>
 
                 <div className="mt-2">
-                  <h2 className="text-gray-900 text-2xl font-semibold mb-4">
-                    Position History
+                  <h2 className="text-2xl font-display mt-2 mb-4 text-gray-800 border-b pb-2 border-gray-200 col-span-2">
+                    Daily PnL By Position
                   </h2>
                   <div>
                     {loadingStates.history ? (
                       <div className="flex justify-center items-center h-64">
-                        <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+                        <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
                       </div>
                     ) : (
                       <DataTable

@@ -146,7 +146,8 @@ export const DetailColumns: ColumnDef<Item>[] = [
         </Button>
       );
     },
-    cell: ({ row }) => {
+    size: 150,
+    cell: ({ row, table }) => {
       const amount = parseFloat(row.getValue('realized_gain_usd'));
       const roundedAmount = Math.round(amount);
       const formatted = new Intl.NumberFormat('en-US', {
@@ -156,24 +157,44 @@ export const DetailColumns: ColumnDef<Item>[] = [
         maximumFractionDigits: 0
       }).format(Math.abs(roundedAmount));
 
-      // Apply color based on the sign of the rounded amount, black if 0
-      let colorClass;
-      if (roundedAmount < 0) {
-        colorClass = 'text-red-600';
-      } else if (roundedAmount > 0) {
-        colorClass = 'text-green-600';
-      } else {
-        colorClass = 'text-gray-900'; // Black for zero
-      }
+      // Calculate max absolute value for the column
+      const allValues = table
+        .getRowModel()
+        .rows.map((r) => parseFloat(r.getValue('realized_gain_usd')));
+      const maxAbsValue = Math.max(...allValues.map(Math.abs));
+      const percentage =
+        maxAbsValue > 0 ? (Math.abs(roundedAmount) / maxAbsValue) * 100 : 0;
+
+      const barColor =
+        roundedAmount > 0
+          ? 'bg-emerald-500'
+          : roundedAmount < 0
+            ? 'bg-red-500'
+            : 'bg-gray-200';
+      const textColor =
+        roundedAmount > 0
+          ? 'text-emerald-600'
+          : roundedAmount < 0
+            ? 'text-red-600'
+            : 'text-gray-600';
 
       return (
-        <div className="text-right flex justify-end">
-          <span
-            className={`${colorClass} tabular-nums flex justify-end w-full`}
+        <div className="flex flex-col gap-1">
+          <div className="relative w-full h-1.5">
+            <div className="absolute inset-0 rounded-full bg-gray-100">
+              {percentage > 0 && (
+                <div
+                  className={`absolute inset-y-0 left-0 rounded-full ${barColor}`}
+                  style={{ width: `${percentage}%` }}
+                />
+              )}
+            </div>
+          </div>
+          <div
+            className={`text-xs text-right font-medium tabular-nums pr-2 ${textColor}`}
           >
-            <span className="mr-auto">{roundedAmount < 0 ? '-$' : '$'}</span>
-            <span>{formatted.replace('$', '')}</span>
-          </span>
+            {roundedAmount < 0 ? '-' : ''}${formatted.replace('$', '')}
+          </div>
         </div>
       );
     },
@@ -196,7 +217,8 @@ export const DetailColumns: ColumnDef<Item>[] = [
         </Button>
       );
     },
-    cell: ({ row }) => {
+    size: 150,
+    cell: ({ row, table }) => {
       const amount = parseFloat(row.getValue('unrealized_gain_usd'));
       const roundedAmount = Math.round(amount);
       const formatted = new Intl.NumberFormat('en-US', {
@@ -206,24 +228,44 @@ export const DetailColumns: ColumnDef<Item>[] = [
         maximumFractionDigits: 0
       }).format(Math.abs(roundedAmount));
 
-      // Apply color based on the sign of the rounded amount, black if 0
-      let colorClass;
-      if (roundedAmount < 0) {
-        colorClass = 'text-red-600';
-      } else if (roundedAmount > 0) {
-        colorClass = 'text-green-600';
-      } else {
-        colorClass = 'text-gray-900'; // Black for zero
-      }
+      // Calculate max absolute value for the column
+      const allValues = table
+        .getRowModel()
+        .rows.map((r) => parseFloat(r.getValue('unrealized_gain_usd')));
+      const maxAbsValue = Math.max(...allValues.map(Math.abs));
+      const percentage =
+        maxAbsValue > 0 ? (Math.abs(roundedAmount) / maxAbsValue) * 100 : 0;
+
+      const barColor =
+        roundedAmount > 0
+          ? 'bg-emerald-500'
+          : roundedAmount < 0
+            ? 'bg-red-500'
+            : 'bg-gray-200';
+      const textColor =
+        roundedAmount > 0
+          ? 'text-emerald-600'
+          : roundedAmount < 0
+            ? 'text-red-600'
+            : 'text-gray-600';
 
       return (
-        <div className="text-right flex justify-end">
-          <span
-            className={`${colorClass} tabular-nums flex justify-end w-full`}
+        <div className="flex flex-col gap-1">
+          <div className="relative w-full h-1.5">
+            <div className="absolute inset-0 rounded-full bg-gray-100">
+              {percentage > 0 && (
+                <div
+                  className={`absolute inset-y-0 left-0 rounded-full ${barColor}`}
+                  style={{ width: `${percentage}%` }}
+                />
+              )}
+            </div>
+          </div>
+          <div
+            className={`text-xs text-right font-medium tabular-nums pr-2 ${textColor}`}
           >
-            <span className="mr-auto">{roundedAmount < 0 ? '-$' : '$'}</span>
-            <span>{formatted.replace('$', '')}</span>
-          </span>
+            {roundedAmount < 0 ? '-' : ''}${formatted.replace('$', '')}
+          </div>
         </div>
       );
     }
@@ -241,7 +283,8 @@ export const DetailColumns: ColumnDef<Item>[] = [
         </Button>
       );
     },
-    cell: ({ row }) => {
+    size: 150,
+    cell: ({ row, table }) => {
       const amount = parseFloat(row.getValue('overall_gain_usd'));
       const roundedAmount = Math.round(amount);
       const formatted = new Intl.NumberFormat('en-US', {
@@ -251,24 +294,44 @@ export const DetailColumns: ColumnDef<Item>[] = [
         maximumFractionDigits: 0
       }).format(Math.abs(roundedAmount));
 
-      // Apply color based on the sign of the rounded amount, black if 0
-      let colorClass;
-      if (roundedAmount < 0) {
-        colorClass = 'text-red-600';
-      } else if (roundedAmount > 0) {
-        colorClass = 'text-green-600';
-      } else {
-        colorClass = 'text-gray-900'; // Black for zero
-      }
+      // Calculate max absolute value for the column
+      const allValues = table
+        .getRowModel()
+        .rows.map((r) => parseFloat(r.getValue('overall_gain_usd')));
+      const maxAbsValue = Math.max(...allValues.map(Math.abs));
+      const percentage =
+        maxAbsValue > 0 ? (Math.abs(roundedAmount) / maxAbsValue) * 100 : 0;
+
+      const barColor =
+        roundedAmount > 0
+          ? 'bg-emerald-500'
+          : roundedAmount < 0
+            ? 'bg-red-500'
+            : 'bg-gray-200';
+      const textColor =
+        roundedAmount > 0
+          ? 'text-emerald-600'
+          : roundedAmount < 0
+            ? 'text-red-600'
+            : 'text-gray-600';
 
       return (
-        <div className="text-right flex justify-end">
-          <span
-            className={`${colorClass} tabular-nums flex justify-end w-full`}
+        <div className="flex flex-col gap-1">
+          <div className="relative w-full h-1.5">
+            <div className="absolute inset-0 rounded-full bg-gray-100">
+              {percentage > 0 && (
+                <div
+                  className={`absolute inset-y-0 left-0 rounded-full ${barColor}`}
+                  style={{ width: `${percentage}%` }}
+                />
+              )}
+            </div>
+          </div>
+          <div
+            className={`text-xs text-right font-medium tabular-nums pr-2 ${textColor}`}
           >
-            <span className="mr-auto">{roundedAmount < 0 ? '-$' : '$'}</span>
-            <span>{formatted.replace('$', '')}</span>
-          </span>
+            {roundedAmount < 0 ? '-' : ''}${formatted.replace('$', '')}
+          </div>
         </div>
       );
     }
