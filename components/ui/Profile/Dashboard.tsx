@@ -28,13 +28,13 @@ export default function ProfileDashboard() {
   } = usePolymarketData();
 
   const { data: savedViews = [], isLoading: isSavedViewsLoading } =
-    savedViewsQuery;
+    savedViewsQuery(true);
   const {
     data: savedCombinedViews = [],
     isLoading: isSavedCombinedViewsLoading
-  } = savedCombinedViewsQuery;
+  } = savedCombinedViewsQuery(true);
   const { data: savedTraderViews = [], isLoading: isSavedTraderViewsLoading } =
-    savedTraderViewsQuery;
+    savedTraderViewsQuery(true);
   const { data: marketData = [], isLoading: isMarketsLoading } =
     marketQuery(true);
   const { data: priceData = [], isLoading: isPriceLoading } = priceQuery(true);

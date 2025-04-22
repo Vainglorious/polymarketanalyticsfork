@@ -142,8 +142,8 @@ export function Dashboard() {
   const router = useRouter();
   const { marketQuery, saveMarketView, savedViewsQuery, deleteMarketView } =
     usePolymarketData();
-  const { data: initialMarketData = [], isLoading = true } = marketQuery(true);
-  const savedViews = savedViewsQuery.data || [];
+  const { data: markets, isLoading: isMarketsLoading } = marketQuery(true);
+  const savedViews = savedViewsQuery(true).data || [];
   const { authenticated, login } = usePrivy();
   const [showDialog, setShowDialog] = React.useState(false);
   const [sorting, setSorting] = useState<SortingState>(() => {
@@ -176,6 +176,7 @@ export function Dashboard() {
     'initial' | 'naming' | 'loading' | 'success'
   >('initial');
   const [pageSize, setPageSize] = useState(10);
+  const [isSavedViewsModalOpen, setIsSavedViewsModalOpen] = useState(false);
 
   useEffect(() => {
     const viewId = searchParams.get('view');
@@ -196,24 +197,29 @@ export function Dashboard() {
 
   const allCategories = React.useMemo(() => {
     const categorySet = new Set<string>();
-    initialMarketData.forEach((market: MarketStats) => {
-      market.tags?.forEach((tag) => categorySet.add(tag));
-    });
+    if (markets) {
+      markets.forEach((market: MarketStats) => {
+        market.tags?.forEach((tag) => categorySet.add(tag));
+      });
+    }
     return Array.from(categorySet).sort();
-  }, [initialMarketData]);
+  }, [markets]);
 
   const allCreators = React.useMemo(() => {
     const creatorSet = new Set<string>();
-    initialMarketData.forEach((market: MarketStats) => {
-      if (market.creator_name) {
-        creatorSet.add(market.creator_name);
-      }
-    });
+    if (markets) {
+      markets.forEach((market: MarketStats) => {
+        if (market.creator_name) {
+          creatorSet.add(market.creator_name);
+        }
+      });
+    }
     return Array.from(creatorSet).sort();
-  }, [initialMarketData]);
+  }, [markets]);
 
   const filteredMarketStats = React.useMemo(() => {
-    return initialMarketData.filter((market: MarketStats) => {
+    if (!markets) return [];
+    return markets.filter((market: MarketStats) => {
       // First apply status and category filters
       const matchesStatus =
         selectedStatuses.length === 0 ||
@@ -268,7 +274,7 @@ export function Dashboard() {
       return matchesAnd && matchesOr && matchesNot;
     });
   }, [
-    initialMarketData,
+    markets,
     searchTags,
     selectedStatuses,
     selectedCategories,
@@ -545,7 +551,7 @@ export function Dashboard() {
             sorting={sorting}
             onSortingChange={setSorting}
             pageSize={pageSize}
-            isLoading={isLoading}
+            isLoading={isMarketsLoading}
             onPageSizeChange={setPageSize}
           />
         </div>

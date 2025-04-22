@@ -566,11 +566,17 @@ export function usePolymarketData() {
     return data as SavedMarketView[];
   };
 
-  const savedViewsQuery = useQuery({
-    queryKey: ['savedViews', user?.id],
-    queryFn: fetchSavedViews,
-    enabled: !!user?.id && ready
-  });
+  const savedViewsQuery = (enabled: boolean = false) =>
+    useQuery({
+      queryKey: ['savedViews', user?.id],
+      queryFn: fetchSavedViews,
+      enabled: !!user?.id && ready && enabled,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false,
+      retry: 1,
+      staleTime: 1000 * 60 * 15
+    });
 
   const fetchSavedCombinedViews = async () => {
     if (!user?.id || !ready) return [];
@@ -588,11 +594,17 @@ export function usePolymarketData() {
     return data as SavedCombinedMarketView[];
   };
 
-  const savedCombinedViewsQuery = useQuery({
-    queryKey: ['savedCombinedViews', user?.id],
-    queryFn: fetchSavedCombinedViews,
-    enabled: !!user?.id && ready
-  });
+  const savedCombinedViewsQuery = (enabled: boolean = false) =>
+    useQuery({
+      queryKey: ['savedCombinedViews', user?.id],
+      queryFn: fetchSavedCombinedViews,
+      enabled: !!user?.id && ready && enabled,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false,
+      retry: 1,
+      staleTime: 1000 * 60 * 15
+    });
 
   const fetchMarketData = async () => {
     try {
@@ -1768,16 +1780,17 @@ export function usePolymarketData() {
     return data as SavedTraderView[];
   };
 
-  const savedTraderViewsQuery = useQuery({
-    queryKey: ['savedTraderViews', user?.id],
-    queryFn: fetchSavedTraderViews,
-    enabled: !!user?.id && ready,
-    refetchOnWindowFocus: false,
-    refetchOnMount: false,
-    refetchOnReconnect: false,
-    retry: 1,
-    staleTime: 1000 * 60 * 15
-  });
+  const savedTraderViewsQuery = (enabled: boolean = false) =>
+    useQuery({
+      queryKey: ['savedTraderViews', user?.id],
+      queryFn: fetchSavedTraderViews,
+      enabled: !!user?.id && ready && enabled,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false,
+      retry: 1,
+      staleTime: 1000 * 60 * 15
+    });
 
   const fetchTagMarketStats = async (tag: string) => {
     const token = await getAccessToken();

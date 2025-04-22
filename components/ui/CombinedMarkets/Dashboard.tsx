@@ -210,12 +210,14 @@ export function Dashboard() {
   const {
     combinedMarketsQuery,
     saveCombinedMarketView,
+    deleteCombinedMarketView,
     savedCombinedViewsQuery,
-    deleteCombinedMarketView
+    combinedMarketsQuery: usePolymarketDataCombinedMarketsQuery
   } = usePolymarketData();
   const { authenticated, login } = usePrivy();
   const [showDialog, setShowDialog] = React.useState(false);
-  const savedViews = savedCombinedViewsQuery.data || [];
+  const { data: savedViews = [], isLoading: isSavedViewsLoading } =
+    savedCombinedViewsQuery(true);
 
   // Memoize the columns to prevent unnecessary re-renders
   const columns = React.useMemo(() => DashboardColumns(), []);
@@ -355,11 +357,12 @@ export function Dashboard() {
     }
   }, [searchParams, savedViews]);
 
-  const { data: marketData = [], isLoading } = combinedMarketsQuery(
-    searchTags.length > 0 ? searchTags.join(',') : undefined,
-    selectedStatuses.length > 0 ? selectedStatuses : undefined,
-    selectedSources.length > 0 ? selectedSources : undefined
-  );
+  const { data: marketData = [], isLoading: marketDataLoading } =
+    usePolymarketDataCombinedMarketsQuery(
+      searchTags.length > 0 ? searchTags.join(',') : undefined,
+      selectedStatuses.length > 0 ? selectedStatuses : undefined,
+      selectedSources.length > 0 ? selectedSources : undefined
+    );
 
   // Calculate aggregate metrics and prepare data for charts
   const { marketChartData, volumeChartData, oiChartData, totalMetrics } =
@@ -551,9 +554,9 @@ export function Dashboard() {
             {authenticated && (
               <div className="flex gap-2">
                 <Select
-                  value={searchParams.get('view') || 'default'}
+                  value={searchParams.get('view') || 'all'}
                   onValueChange={(value) => {
-                    if (value === 'default') {
+                    if (value === 'all') {
                       // Reset to default values before updating URL
                       setSorting([{ id: 'market_open_interest', desc: true }]);
                       setSearchTags([]);
@@ -564,7 +567,7 @@ export function Dashboard() {
                       // Clear all URL params
                       router.push('/polymarket-vs-kalshi');
                     } else {
-                      const view = savedCombinedViewsQuery.data?.find(
+                      const view = savedViews?.find(
                         (v: SavedCombinedMarketView) =>
                           v.id.toString() === value
                       );
@@ -588,8 +591,8 @@ export function Dashboard() {
                     <SelectValue placeholder="Select a view" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="default">Default View</SelectItem>
-                    {savedCombinedViewsQuery.data?.map((view) => (
+                    <SelectItem value="all">All Markets</SelectItem>
+                    {savedViews?.map((view: SavedCombinedMarketView) => (
                       <SelectItem key={view.id} value={view.id.toString()}>
                         {view.name}
                       </SelectItem>
@@ -597,7 +600,7 @@ export function Dashboard() {
                   </SelectContent>
                 </Select>
                 {searchParams.get('view') &&
-                  searchParams.get('view') !== 'default' && (
+                  searchParams.get('view') !== 'all' && (
                     <Button
                       variant="outline"
                       size="icon"
@@ -840,7 +843,7 @@ export function Dashboard() {
             sorting={sorting}
             onSortingChange={setSorting}
             pageSize={pageSize}
-            isLoading={isLoading}
+            isLoading={marketDataLoading}
             onPageSizeChange={setPageSize}
           />
           <p className="mt-6 text-xs text-gray-500 italic">

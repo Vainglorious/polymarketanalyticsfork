@@ -155,15 +155,17 @@ export function Dashboard() {
   const {
     traderPnlQuery,
     saveTraderView,
+    deleteTraderView,
     savedTraderViewsQuery,
-    deleteTraderView
+    overallStatsQuery
   } = usePolymarketData();
   const { authenticated, login } = usePrivy();
   const [showDialog, setShowDialog] = React.useState(false);
   const [toastState, setToastState] = useState<
     'initial' | 'naming' | 'loading' | 'success'
   >('initial');
-  const savedViews = savedTraderViewsQuery.data || [];
+  const { data: savedViews = [], isLoading: isSavedViewsLoading } =
+    savedTraderViewsQuery(true);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [inputValue, setInputValue] = useState('');
@@ -953,7 +955,7 @@ export function Dashboard() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All Traders</SelectItem>
-                      {savedViews?.map((view) => (
+                      {savedViews?.map((view: SavedTraderView) => (
                         <SelectItem key={view.id} value={view.id.toString()}>
                           {view.name}
                         </SelectItem>
