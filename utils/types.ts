@@ -193,3 +193,19 @@ export interface BarChartData {
 export interface BarChartCardProps {
   // ... existing code ...
 }
+
+export interface TraderData {
+  trader: string;
+  trader_id?: string; // Can be same as trader
+  trader_name: string;
+  rank: number;
+  total_positions: number;
+  active_positions: number;
+  total_current_value: number;
+  overall_gain: number;
+  win_amount?: number;
+  loss_amount?: number;
+  win_rate?: number;
+  // Add other potential fields from the API if known
+  [key: string]: any; // Allow other properties
+}
