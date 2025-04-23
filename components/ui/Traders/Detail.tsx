@@ -516,7 +516,7 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
           <div className="px-4 sm:px-0">
             <div className="flex flex-col gap-4">
               {/* Trader Name and Star Button */}
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center sm:justify-between gap-2 sm:gap-4">
                 <div className="flex items-center gap-3">
                   <h1 className="text-4xl font-display text-white">
                     {selectedTraderName}
@@ -554,9 +554,9 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
 
               {/* Key Metrics Bar */}
 
-              <div className="flex flex-col sm:flex-row flex-wrap gap-3 mt-1">
+              <div className="grid grid-cols-2 sm:grid-cols-2 md:flex md:flex-row flex-wrap gap-3 mt-1">
                 {traderInfo?.rank !== undefined && (
-                  <div className="flex flex-col w-full sm:w-auto">
+                  <div className="flex flex-col w-full sm:w-auto col-span-1">
                     <div className="bg-amber-500/30 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-amber-500/50">
                       <div className="flex items-center gap-2">
                         <TrophyIcon className="h-4 w-4 text-amber-400" />
@@ -570,13 +570,14 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
                     </div>
                   </div>
                 )}
-
+                <div className="col-span-1 md:hidden"></div>{' '}
+                {/* Spacer for mobile grid */}
                 {/* Overall PnL Container */}
-                <div className="flex flex-col w-full sm:w-auto">
+                <div className="flex flex-col w-full sm:w-auto col-span-2">
                   {traderInfo && (
                     <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3 shadow border border-white/10 flex-grow md:flex-grow-0">
                       <div className="grid grid-cols-3 gap-4">
-                        <div className="col-span-3 md:col-span-1">
+                        <div className="col-span-1">
                           <div className="text-white/70 text-xs">
                             Overall PnL
                           </div>
@@ -592,7 +593,7 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
                           </div>
                         </div>
 
-                        <div className="md:col-span-1 col-span-3 sm:col-span-1">
+                        <div className="col-span-1">
                           <div className="text-white/70 text-xs">
                             Total Gains
                           </div>
@@ -604,7 +605,7 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
                           </div>
                         </div>
 
-                        <div className="md:col-span-1 col-span-3 sm:col-span-1">
+                        <div className="col-span-1">
                           <div className="text-white/70 text-xs">
                             Total Losses
                           </div>
@@ -638,7 +639,6 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
                       </span>
                     )}
                 </div>
-
                 <div className="flex flex-col w-full sm:w-auto">
                   <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
                     <div>
@@ -649,7 +649,6 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
                     </div>
                   </div>
                 </div>
-
                 <div className="flex flex-col w-full sm:w-auto">
                   <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
                     <div>
@@ -710,12 +709,12 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
               <TabsContent value="overview">
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
                   {loadingStates.markets ? (
-                    <div className="flex justify-center items-center h-64 col-span-2">
+                    <div className="flex justify-center items-center h-64 col-span-1 sm:col-span-2">
                       <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
                     </div>
                   ) : (
                     <>
-                      <h2 className="text-2xl font-display mb-2 text-gray-800 border-b pb-2 border-gray-200 col-span-2">
+                      <h2 className="text-2xl font-display mb-2 text-gray-800 border-b pb-2 border-gray-200 col-span-1 sm:col-span-2">
                         Holdings
                       </h2>
                       <PieChartCard
@@ -738,12 +737,12 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
 
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
                   {loadingStates.markets ? (
-                    <div className="flex justify-center items-center h-64 col-span-2">
+                    <div className="flex justify-center items-center h-64 col-span-1 sm:col-span-2">
                       <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
                     </div>
                   ) : (
                     <>
-                      <h2 className="text-2xl font-display my-2 text-gray-800 border-b pb-2 border-gray-200 col-span-2">
+                      <h2 className="text-2xl font-display my-2 text-gray-800 border-b pb-2 border-gray-200 col-span-1 sm:col-span-2">
                         Wins &amp; Losses
                       </h2>
                       <BarChartCard
@@ -776,7 +775,7 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
 
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
                   {loadingStates.markets ? (
-                    <div className="flex justify-center items-center h-64 col-span-2">
+                    <div className="flex justify-center items-center h-64 col-span-1 sm:col-span-2">
                       <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
                     </div>
                   ) : (
@@ -857,14 +856,11 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
               </TabsContent>
 
               <TabsContent value="historical">
-                <div className="grid gap-4 grid-cols-1 md:grid-cols-2 mb-6">
-                  <h2 className="text-2xl font-display mb-2 text-gray-800 border-b pb-2 border-gray-200 col-span-2">
+                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
+                  <h2 className="text-2xl font-display mb-2 text-gray-800 border-b pb-2 border-gray-200 col-span-1 sm:col-span-2">
                     PnL Over Time
                   </h2>
                   <div>
-                    <h2 className="text-gray-900 text-lg font-semibold mb-2">
-                      Date Range
-                    </h2>
                     <DateRangeFilter
                       startDate={filterStates.startDate}
                       endDate={filterStates.endDate}
@@ -878,9 +874,6 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
                     />
                   </div>
                   <div>
-                    <h2 className="text-gray-900 text-lg font-semibold mb-2">
-                      Event
-                    </h2>
                     <EventTitleFilter
                       eventTitles={getUniqueEventTitles}
                       selectedEventTitles={
