@@ -19,7 +19,8 @@ async function getTraderDetails(traderId: string): Promise<TraderData | null> {
       },
       body: JSON.stringify({ trader_id: traderId }),
       // Revalidate data periodically, adjust as needed
-      next: { revalidate: 300 } // Revalidate every 5 minutes
+      // next: { revalidate: 300 } // Revalidate every 5 minutes
+      cache: 'no-store' // Fetch fresh data on every request
     }
   );
 

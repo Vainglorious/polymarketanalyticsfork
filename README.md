@@ -10,6 +10,7 @@
 
 
 ## To Dos
+* Make sure Trader data re-pulls every page load, sometimes data is stale
 * Add category leaderboard
 * Hide the tabs
 
