@@ -34,13 +34,70 @@ import {
   SelectValue
 } from '@/components/ui/select';
 import { SavedTraderView } from '@/utils/types';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import {
   Accordion,
   AccordionItem,
   AccordionTrigger,
   AccordionContent
 } from '@/components/ui/accordion';
+import * as TabsPrimitive from '@radix-ui/react-tabs';
+import { cn } from '@/lib/utils';
+
+const Tabs = TabsPrimitive.Root;
+
+const TabsList = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.List>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
+>(({ className, ...props }, ref) => (
+  <TabsPrimitive.List
+    ref={ref}
+    className={cn(
+      'inline-flex h-9 md:h-11 items-center justify-center p-0.5 bg-white border border-gray-200 shadow-sm w-auto overflow-x-auto md:overflow-x-visible rounded-xl',
+      className
+    )}
+    {...props}
+  />
+));
+TabsList.displayName = TabsPrimitive.List.displayName;
+
+const TabsTrigger = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.Trigger>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
+>(({ className, ...props }, ref) => (
+  <TabsPrimitive.Trigger
+    ref={ref}
+    className={cn(
+      'inline-flex items-center justify-center whitespace-nowrap px-3 md:px-6 py-1 md:py-2 text-sm font-medium text-gray-600 transition-all duration-200',
+      'hover:text-[#1652f0] hover:bg-gray-50',
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1652f0] focus-visible:ring-offset-0',
+      'disabled:pointer-events-none disabled:opacity-50',
+      'data-[state=active]:text-[#1652f0] data-[state=active]:font-semibold',
+      'data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:right-0 data-[state=active]:after:h-[3px] data-[state=active]:after:bg-[#1652f0] data-[state=active]:after:rounded-b-sm',
+      'data-[state=active]:bg-gradient-to-b data-[state=active]:from-[#1652f0]/10 data-[state=active]:to-[#1652f0]/5',
+      'relative flex-shrink-0 rounded-t-md',
+      className
+    )}
+    {...props}
+  />
+));
+TabsTrigger.displayName = TabsPrimitive.Trigger.displayName;
+
+const TabsContent = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
+>(({ className, ...props }, ref) => (
+  <TabsPrimitive.Content
+    ref={ref}
+    className={cn(
+      'mt-6 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1652f0] focus-visible:ring-offset-2',
+      'animate-in fade-in-50 slide-in-from-bottom-1 duration-200',
+      className
+    )}
+    {...props}
+  />
+));
+TabsContent.displayName = TabsPrimitive.Content.displayName;
 
 interface MarketViewToastProps {
   state: 'initial' | 'naming' | 'loading' | 'success';
@@ -152,6 +209,7 @@ function MarketViewToast({
 export function Dashboard() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const pathname = usePathname();
   const {
     traderPnlQuery,
     saveTraderView,
@@ -694,6 +752,36 @@ export function Dashboard() {
     }
   };
 
+  // --- Tab State Logic (similar to Detail.tsx) ---
+  const VALID_DASHBOARD_TABS = ['overall', 'categories'];
+
+  const getTabFromHash = () => {
+    if (typeof window !== 'undefined') {
+      const hash = window.location.hash.substring(1);
+      if (VALID_DASHBOARD_TABS.includes(hash)) {
+        return hash;
+      }
+    }
+    return 'overall'; // Default tab
+  };
+
+  const [activeTab, setActiveTab] = useState<string>(getTabFromHash);
+
+  useEffect(() => {
+    setActiveTab(getTabFromHash());
+  }, [pathname]);
+
+  const handleTabChange = (value: string) => {
+    if (VALID_DASHBOARD_TABS.includes(value)) {
+      setActiveTab(value);
+      // Update URL without page reload
+      router.push(`${pathname}?${searchParams.toString()}#${value}`, {
+        scroll: false
+      });
+    }
+  };
+  // --- End Tab State Logic ---
+
   return (
     <section className="w-full py-4">
       {isError ? (
@@ -709,13 +797,323 @@ export function Dashboard() {
           </button>
         </div>
       ) : (
-        <div>
-          <div className="mb-6 space-y-4">
-            <Accordion
-              type="single"
-              collapsible
-              defaultValue={
-                searchQuery ||
+        <Tabs
+          value={activeTab}
+          className="w-full"
+          onValueChange={handleTabChange}
+        >
+          <div className="flex justify-start mb-6">
+            <TabsList className="relative bg-white border border-gray-200">
+              <TabsTrigger value="overall">Overall Leaderboard</TabsTrigger>
+              {/* <TabsTrigger value="categories">
+                Category Leaderboards
+              </TabsTrigger> */}
+            </TabsList>
+          </div>
+
+          <TabsContent value="overall">
+            <div className="mb-6 space-y-4">
+              <Accordion
+                type="single"
+                collapsible
+                defaultValue={
+                  searchQuery ||
+                  pnlRange[0] !== globalMinPnL ||
+                  pnlRange[1] !== globalMaxPnL ||
+                  activePositionsRange[0] !== globalMinActivePositions ||
+                  activePositionsRange[1] !== globalMaxActivePositions ||
+                  totalWinsRange[0] !== globalMinWinAmount ||
+                  totalWinsRange[1] !== globalMaxWinAmount ||
+                  totalLossesRange[0] !== globalMinLossAmount ||
+                  totalLossesRange[1] !== globalMaxLossAmount ||
+                  winRateRange[0] !== globalMinWinRate ||
+                  winRateRange[1] !== globalMaxWinRate ||
+                  currentValueRange[0] !== globalMinCurrentValue ||
+                  currentValueRange[1] !== globalMaxCurrentValue ||
+                  totalPositionsRange[0] !== globalMinTotalPositions ||
+                  totalPositionsRange[1] !== globalMaxTotalPositions
+                    ? 'filters'
+                    : undefined
+                }
+              >
+                <AccordionItem value="filters">
+                  <AccordionTrigger className="hover:no-underline">
+                    <div className="flex items-center gap-2">
+                      <Filter className="h-4 w-4" />
+                      <span>Filters</span>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <div className="bg-white rounded-lg border border-gray-200 space-y-4">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4">
+                        <RangeFilter
+                          min={globalMinPnL}
+                          max={globalMaxPnL}
+                          currentRange={pnlRange}
+                          onRangeChange={setTempPnlRange}
+                          className="w-full"
+                          title="Overall PnL"
+                          formatValue={formatCurrency}
+                        />
+                        <RangeFilter
+                          min={globalMinCurrentValue}
+                          max={globalMaxCurrentValue}
+                          currentRange={currentValueRange}
+                          onRangeChange={setTempCurrentValueRange}
+                          className="w-full"
+                          title="Current Value"
+                          formatValue={formatCurrency}
+                        />
+                        <RangeFilter
+                          min={globalMinActivePositions}
+                          max={globalMaxActivePositions}
+                          currentRange={activePositionsRange}
+                          onRangeChange={setTempActivePositionsRange}
+                          className="w-full"
+                          title="Active Positions"
+                          formatValue={formatInteger}
+                        />
+                        <RangeFilter
+                          min={globalMinWinAmount}
+                          max={globalMaxWinAmount}
+                          currentRange={totalWinsRange}
+                          onRangeChange={setTempTotalWinsRange}
+                          className="w-full"
+                          title="Total Wins"
+                          formatValue={formatCurrency}
+                        />
+                        <RangeFilter
+                          min={globalMinLossAmount}
+                          max={globalMaxLossAmount}
+                          currentRange={totalLossesRange}
+                          onRangeChange={setTempTotalLossesRange}
+                          className="w-full"
+                          title="Total Losses"
+                          formatValue={formatCurrency}
+                        />
+                        <RangeFilter
+                          min={globalMinTotalPositions}
+                          max={globalMaxTotalPositions}
+                          currentRange={totalPositionsRange}
+                          onRangeChange={setTempTotalPositionsRange}
+                          className="w-full"
+                          title="Total Positions"
+                          formatValue={formatInteger}
+                        />
+                        <RangeFilter
+                          min={globalMinWinRate}
+                          max={globalMaxWinRate}
+                          currentRange={winRateRange}
+                          onRangeChange={setTempWinRateRange}
+                          className="w-full"
+                          title="Win Rate (%)"
+                          formatValue={(value) => `${Math.round(value)}%`}
+                        />
+                      </div>
+                      <div className="flex flex-col md:flex-row gap-2 items-center p-4">
+                        <input
+                          type="search"
+                          placeholder="Search by trader name or ID..."
+                          value={tempInputValue}
+                          onChange={(e) => setTempInputValue(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              handleFilter();
+                            }
+                          }}
+                          className="w-full md:w-1/3 px-3 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:outline-none text-gray-900 text-sm [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-cancel-button]:w-4 [&::-webkit-search-cancel-button]:h-4 [&::-webkit-search-cancel-button]:bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20fill%3D%22rgb(22%2C%2082%2C%20240)%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M19%206.41L17.59%205%2012%2010.59%206.41%205%205%206.41%2010.59%2012%205%2017.59%206.41%2019%2012%2013.41%2017.59%2019%2019%2017.59%2013.41%2012z%22%2F%3E%3C%2Fsvg%3E')] [&::-webkit-search-cancel-button]:bg-contain [&::-webkit-search-cancel-button]:cursor-pointer"
+                        />
+                        <div className="flex gap-2 w-full md:w-auto">
+                          <button
+                            onClick={handleFilter}
+                            className="flex-1 md:flex-none px-4 py-2 bg-[#1652f0] text-white text-sm font-medium rounded-lg hover:bg-[#1652f0]/90 focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50 flex items-center justify-center gap-2"
+                          >
+                            <Filter className="h-4 w-4" />
+                            Apply Filters
+                          </button>
+                          <button
+                            onClick={handleReset}
+                            className="flex-1 md:flex-none px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500/50 flex items-center justify-center gap-2"
+                          >
+                            <X className="h-4 w-4" />
+                            Clear Filters
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+
+              {authenticated && (
+                <div className="flex flex-col md:flex-row gap-2 items-center">
+                  <div className="flex gap-2 w-full md:w-1/3">
+                    <Select
+                      value={searchParams.get('view') || 'all'}
+                      onValueChange={(value) => {
+                        if (value === 'all') {
+                          router.push('/traders');
+                        } else {
+                          const view = savedViews?.find(
+                            (v: SavedTraderView) => v.id.toString() === value
+                          );
+                          if (view) {
+                            const params = new URLSearchParams();
+
+                            // Add view ID for reference (optional)
+                            params.set('view', value);
+
+                            // Add all filter parameters
+                            if (view.filters.searchQuery[0]) {
+                              params.set('search', view.filters.searchQuery[0]);
+                            }
+
+                            // PnL range
+                            params.set(
+                              'pnlMin',
+                              view.filters.pnlRange[0].toString()
+                            );
+                            params.set(
+                              'pnlMax',
+                              view.filters.pnlRange[1].toString()
+                            );
+
+                            // Active positions range
+                            params.set(
+                              'activePositionsMin',
+                              view.filters.activePositionsRange[0].toString()
+                            );
+                            params.set(
+                              'activePositionsMax',
+                              view.filters.activePositionsRange[1].toString()
+                            );
+
+                            // Wins range
+                            params.set(
+                              'winsMin',
+                              view.filters.totalWinsRange[0].toString()
+                            );
+                            params.set(
+                              'winsMax',
+                              view.filters.totalWinsRange[1].toString()
+                            );
+
+                            // Losses range
+                            params.set(
+                              'lossesMin',
+                              view.filters.totalLossesRange[0].toString()
+                            );
+                            params.set(
+                              'lossesMax',
+                              view.filters.totalLossesRange[1].toString()
+                            );
+
+                            // Win rate range
+                            params.set(
+                              'winRateMin',
+                              view.filters.winRateRange[0].toString()
+                            );
+                            params.set(
+                              'winRateMax',
+                              view.filters.winRateRange[1].toString()
+                            );
+
+                            // Current value range
+                            params.set(
+                              'currentValueMin',
+                              view.filters.currentValueRange[0].toString()
+                            );
+                            params.set(
+                              'currentValueMax',
+                              view.filters.currentValueRange[1].toString()
+                            );
+
+                            // Total positions range
+                            params.set(
+                              'totalPositionsMin',
+                              view.filters.totalPositionsRange[0].toString()
+                            );
+                            params.set(
+                              'totalPositionsMax',
+                              view.filters.totalPositionsRange[1].toString()
+                            );
+
+                            // Sorting
+                            if (view.filters.sorting.length > 0) {
+                              params.set('sortBy', view.filters.sorting[0].id);
+                              params.set(
+                                'sortDesc',
+                                view.filters.sorting[0].desc.toString()
+                              );
+                            }
+
+                            router.push(`/traders?${params.toString()}`);
+                          }
+                        }
+                      }}
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Select a view" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Traders</SelectItem>
+                        {savedViews?.map((view: SavedTraderView) => (
+                          <SelectItem key={view.id} value={view.id.toString()}>
+                            {view.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {searchParams.get('view') &&
+                      searchParams.get('view') !== 'all' && (
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          className="hover:text-red-500 hover:border-red-500 text-gray-500"
+                          onClick={() => {
+                            const viewId = searchParams.get('view');
+                            if (viewId) {
+                              deleteTraderView(Number(viewId));
+                              const params = new URLSearchParams();
+                              params.delete('view');
+                              router.push(`/traders?${params.toString()}`);
+                            }
+                          }}
+                        >
+                          <Trash className="h-4 w-4" />
+                        </Button>
+                      )}
+                  </div>
+                  <div
+                    className={toastState === 'initial' ? 'cursor-pointer' : ''}
+                    onClick={
+                      toastState === 'initial'
+                        ? () => setToastState('naming')
+                        : undefined
+                    }
+                  >
+                    <MarketViewToast
+                      state={toastState}
+                      onSave={handleSaveView}
+                      onCancel={() => setToastState('initial')}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <DataTable
+              columns={DashboardColumns}
+              data={traderPnlData || []}
+              sorting={traderPnlSorting}
+              onSortingChange={setTraderPnlSorting}
+              isLoading={isLoadingTraderPnl}
+              pageSize={pageSize}
+              onPageSizeChange={setPageSize}
+            />
+            <div className="text-xs italic text-gray-500 mt-4">
+              Showing {formatInteger(traderPnlData?.length || 0)} results{' '}
+              {(searchQuery ||
                 pnlRange[0] !== globalMinPnL ||
                 pnlRange[1] !== globalMaxPnL ||
                 activePositionsRange[0] !== globalMinActivePositions ||
@@ -729,328 +1127,19 @@ export function Dashboard() {
                 currentValueRange[0] !== globalMinCurrentValue ||
                 currentValueRange[1] !== globalMaxCurrentValue ||
                 totalPositionsRange[0] !== globalMinTotalPositions ||
-                totalPositionsRange[1] !== globalMaxTotalPositions
-                  ? 'filters'
-                  : undefined
-              }
-            >
-              <AccordionItem value="filters">
-                <AccordionTrigger className="hover:no-underline">
-                  <div className="flex items-center gap-2">
-                    <Filter className="h-4 w-4" />
-                    <span>Filters</span>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="bg-white rounded-lg border border-gray-200 space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-4">
-                      <RangeFilter
-                        min={globalMinPnL}
-                        max={globalMaxPnL}
-                        currentRange={pnlRange}
-                        onRangeChange={setTempPnlRange}
-                        className="w-full"
-                        title="Overall PnL"
-                        formatValue={formatCurrency}
-                      />
-                      <RangeFilter
-                        min={globalMinCurrentValue}
-                        max={globalMaxCurrentValue}
-                        currentRange={currentValueRange}
-                        onRangeChange={setTempCurrentValueRange}
-                        className="w-full"
-                        title="Current Value"
-                        formatValue={formatCurrency}
-                      />
-                      <RangeFilter
-                        min={globalMinActivePositions}
-                        max={globalMaxActivePositions}
-                        currentRange={activePositionsRange}
-                        onRangeChange={setTempActivePositionsRange}
-                        className="w-full"
-                        title="Active Positions"
-                        formatValue={formatInteger}
-                      />
-                      <RangeFilter
-                        min={globalMinWinAmount}
-                        max={globalMaxWinAmount}
-                        currentRange={totalWinsRange}
-                        onRangeChange={setTempTotalWinsRange}
-                        className="w-full"
-                        title="Total Wins"
-                        formatValue={formatCurrency}
-                      />
-                      <RangeFilter
-                        min={globalMinLossAmount}
-                        max={globalMaxLossAmount}
-                        currentRange={totalLossesRange}
-                        onRangeChange={setTempTotalLossesRange}
-                        className="w-full"
-                        title="Total Losses"
-                        formatValue={formatCurrency}
-                      />
-                      <RangeFilter
-                        min={globalMinTotalPositions}
-                        max={globalMaxTotalPositions}
-                        currentRange={totalPositionsRange}
-                        onRangeChange={setTempTotalPositionsRange}
-                        className="w-full"
-                        title="Total Positions"
-                        formatValue={formatInteger}
-                      />
-                      <RangeFilter
-                        min={globalMinWinRate}
-                        max={globalMaxWinRate}
-                        currentRange={winRateRange}
-                        onRangeChange={setTempWinRateRange}
-                        className="w-full"
-                        title="Win Rate (%)"
-                        formatValue={(value) => `${Math.round(value)}%`}
-                      />
-                    </div>
-                    <div className="flex flex-col md:flex-row gap-2 items-center p-4">
-                      <input
-                        type="search"
-                        placeholder="Search by trader name or ID..."
-                        value={tempInputValue}
-                        onChange={(e) => setTempInputValue(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') {
-                            handleFilter();
-                          }
-                        }}
-                        className="w-full md:w-1/3 px-3 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:outline-none text-gray-900 text-sm [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-cancel-button]:w-4 [&::-webkit-search-cancel-button]:h-4 [&::-webkit-search-cancel-button]:bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20fill%3D%22rgb(22%2C%2082%2C%20240)%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M19%206.41L17.59%205%2012%2010.59%206.41%205%205%206.41%2010.59%2012%205%2017.59%206.41%2019%2012%2013.41%2017.59%2019%2019%2017.59%2013.41%2012z%22%2F%3E%3C%2Fsvg%3E')] [&::-webkit-search-cancel-button]:bg-contain [&::-webkit-search-cancel-button]:cursor-pointer"
-                      />
-                      <div className="flex gap-2 w-full md:w-auto">
-                        <button
-                          onClick={handleFilter}
-                          className="flex-1 md:flex-none px-4 py-2 bg-[#1652f0] text-white text-sm font-medium rounded-lg hover:bg-[#1652f0]/90 focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50 flex items-center justify-center gap-2"
-                        >
-                          <Filter className="h-4 w-4" />
-                          Apply Filters
-                        </button>
-                        <button
-                          onClick={handleReset}
-                          className="flex-1 md:flex-none px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500/50 flex items-center justify-center gap-2"
-                        >
-                          <X className="h-4 w-4" />
-                          Clear Filters
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
+                totalPositionsRange[1] !== globalMaxTotalPositions) &&
+                'matching your filters'}
+            </div>
+          </TabsContent>
 
-            {authenticated && (
-              <div className="flex flex-col md:flex-row gap-2 items-center">
-                <div className="flex gap-2 w-full md:w-1/3">
-                  <Select
-                    value={searchParams.get('view') || 'all'}
-                    onValueChange={(value) => {
-                      if (value === 'all') {
-                        router.push('/traders');
-                      } else {
-                        const view = savedViews?.find(
-                          (v: SavedTraderView) => v.id.toString() === value
-                        );
-                        if (view) {
-                          const params = new URLSearchParams();
-
-                          // Add view ID for reference (optional)
-                          params.set('view', value);
-
-                          // Add all filter parameters
-                          if (view.filters.searchQuery[0]) {
-                            params.set('search', view.filters.searchQuery[0]);
-                          }
-
-                          // PnL range
-                          params.set(
-                            'pnlMin',
-                            view.filters.pnlRange[0].toString()
-                          );
-                          params.set(
-                            'pnlMax',
-                            view.filters.pnlRange[1].toString()
-                          );
-
-                          // Active positions range
-                          params.set(
-                            'activePositionsMin',
-                            view.filters.activePositionsRange[0].toString()
-                          );
-                          params.set(
-                            'activePositionsMax',
-                            view.filters.activePositionsRange[1].toString()
-                          );
-
-                          // Wins range
-                          params.set(
-                            'winsMin',
-                            view.filters.totalWinsRange[0].toString()
-                          );
-                          params.set(
-                            'winsMax',
-                            view.filters.totalWinsRange[1].toString()
-                          );
-
-                          // Losses range
-                          params.set(
-                            'lossesMin',
-                            view.filters.totalLossesRange[0].toString()
-                          );
-                          params.set(
-                            'lossesMax',
-                            view.filters.totalLossesRange[1].toString()
-                          );
-
-                          // Win rate range
-                          params.set(
-                            'winRateMin',
-                            view.filters.winRateRange[0].toString()
-                          );
-                          params.set(
-                            'winRateMax',
-                            view.filters.winRateRange[1].toString()
-                          );
-
-                          // Current value range
-                          params.set(
-                            'currentValueMin',
-                            view.filters.currentValueRange[0].toString()
-                          );
-                          params.set(
-                            'currentValueMax',
-                            view.filters.currentValueRange[1].toString()
-                          );
-
-                          // Total positions range
-                          params.set(
-                            'totalPositionsMin',
-                            view.filters.totalPositionsRange[0].toString()
-                          );
-                          params.set(
-                            'totalPositionsMax',
-                            view.filters.totalPositionsRange[1].toString()
-                          );
-
-                          // Sorting
-                          if (view.filters.sorting.length > 0) {
-                            params.set('sortBy', view.filters.sorting[0].id);
-                            params.set(
-                              'sortDesc',
-                              view.filters.sorting[0].desc.toString()
-                            );
-                          }
-
-                          router.push(`/traders?${params.toString()}`);
-                        }
-                      }
-                    }}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select a view" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Traders</SelectItem>
-                      {savedViews?.map((view: SavedTraderView) => (
-                        <SelectItem key={view.id} value={view.id.toString()}>
-                          {view.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {searchParams.get('view') &&
-                    searchParams.get('view') !== 'all' && (
-                      <Button
-                        variant="outline"
-                        size="icon"
-                        className="hover:text-red-500 hover:border-red-500 text-gray-500"
-                        onClick={() => {
-                          const viewId = searchParams.get('view');
-                          if (viewId) {
-                            deleteTraderView(Number(viewId));
-                            const params = new URLSearchParams();
-                            params.delete('view');
-                            router.push(`/traders?${params.toString()}`);
-                          }
-                        }}
-                      >
-                        <Trash className="h-4 w-4" />
-                      </Button>
-                    )}
-                </div>
-                <div
-                  className={toastState === 'initial' ? 'cursor-pointer' : ''}
-                  onClick={
-                    toastState === 'initial'
-                      ? () => setToastState('naming')
-                      : undefined
-                  }
-                >
-                  <MarketViewToast
-                    state={toastState}
-                    onSave={handleSaveView}
-                    onCancel={() => setToastState('initial')}
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-
-          <Dialog open={showDialog} onOpenChange={setShowDialog}>
-            <DialogContent className="sm:max-w-[425px] rounded-xl border-2 border-card-foreground/8">
-              <DialogHeader>
-                <DialogTitle>Wanna save this View?</DialogTitle>
-                <DialogDescription>
-                  Just sign up in a few easy steps!
-                </DialogDescription>
-              </DialogHeader>
-              <div className="mt-4">
-                <Button
-                  onClick={() => {
-                    setShowDialog(false);
-                    login();
-                  }}
-                  className="w-full border-border text-card rounded-xl bg-primary hover:bg-primary/90"
-                >
-                  Create an account
-                </Button>
-              </div>
-            </DialogContent>
-          </Dialog>
-
-          <DataTable
-            columns={DashboardColumns}
-            data={traderPnlData || []}
-            sorting={traderPnlSorting}
-            onSortingChange={setTraderPnlSorting}
-            isLoading={isLoadingTraderPnl}
-            pageSize={pageSize}
-            onPageSizeChange={setPageSize}
-          />
-          <div className="text-xs italic text-gray-500 mt-4">
-            Showing {formatInteger(traderPnlData?.length || 0)} results{' '}
-            {(searchQuery ||
-              pnlRange[0] !== globalMinPnL ||
-              pnlRange[1] !== globalMaxPnL ||
-              activePositionsRange[0] !== globalMinActivePositions ||
-              activePositionsRange[1] !== globalMaxActivePositions ||
-              totalWinsRange[0] !== globalMinWinAmount ||
-              totalWinsRange[1] !== globalMaxWinAmount ||
-              totalLossesRange[0] !== globalMinLossAmount ||
-              totalLossesRange[1] !== globalMaxLossAmount ||
-              winRateRange[0] !== globalMinWinRate ||
-              winRateRange[1] !== globalMaxWinRate ||
-              currentValueRange[0] !== globalMinCurrentValue ||
-              currentValueRange[1] !== globalMaxCurrentValue ||
-              totalPositionsRange[0] !== globalMinTotalPositions ||
-              totalPositionsRange[1] !== globalMaxTotalPositions) &&
-              'matching your filters'}
-          </div>
-        </div>
+          <TabsContent value="categories">
+            <div className="flex justify-center items-center h-64">
+              <p className="text-gray-500">
+                Category Leaderboards - Coming Soon!
+              </p>
+            </div>
+          </TabsContent>
+        </Tabs>
       )}
     </section>
   );

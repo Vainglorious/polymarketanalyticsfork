@@ -10,4 +10,6 @@
 
 
 ## To Dos
-* Check in on partner blog posts
+* Add category leaderboard
+* Hide the tabs
+

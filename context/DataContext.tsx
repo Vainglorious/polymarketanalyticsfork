@@ -1056,6 +1056,21 @@ export function usePolymarketData() {
     return response.json();
   };
 
+  const fetchTraderTagPerformance = async (traderId: string) => {
+    const response = await fetchWithRetry(
+      '/api/traders-tag-performance',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          trader_id: traderId
+        })
+      },
+      'Failed to fetch trader tag performance'
+    );
+    return response.json();
+  };
+
   const marketPositionsQuery = (eventId: string, trader: string | null) =>
     useQuery({
       queryKey: ['marketPositions', eventId, trader],
@@ -1344,6 +1359,18 @@ export function usePolymarketData() {
       queryFn: () => fetchTraderPositionsHistory(traderId, eventTitle),
       enabled: !!traderId,
       staleTime: 1000 * 60 * 15, // 15 minutes
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
+    });
+
+  const traderTagPerformanceQuery = (traderId: string) =>
+    useQuery({
+      queryKey: ['traderTagPerformance', traderId],
+      queryFn: () => fetchTraderTagPerformance(traderId),
+      enabled: !!traderId,
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      retry: 1,
       refetchOnWindowFocus: false,
       refetchOnMount: false,
       refetchOnReconnect: false
@@ -1926,6 +1953,7 @@ export function usePolymarketData() {
     traderPositionsQuery,
     traderPnlHistoryQuery,
     traderPositionsHistoryQuery,
+    traderTagPerformanceQuery,
     marketsTerminalQuery,
     combinedMarketsQuery,
     tagMarketStatsQuery,

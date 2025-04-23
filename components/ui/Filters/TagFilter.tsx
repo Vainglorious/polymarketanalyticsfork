@@ -54,9 +54,9 @@ const TagFilter: React.FC<TagFilterProps> = ({
   };
 
   const getDisplayText = () => {
-    if (selectedTags.length === 0) return 'All Tags';
+    if (selectedTags.length === 0) return 'All Categories';
     if (selectedTags.length === 1) return selectedTags[0];
-    return `${selectedTags.length} Tags Selected`;
+    return `${selectedTags.length} Categories Selected`;
   };
 
   const handleClear = (e: React.MouseEvent) => {
@@ -90,7 +90,7 @@ const TagFilter: React.FC<TagFilterProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search tags..."
+            placeholder="Search categories..."
             className="w-full p-2 border-b border-gray-200 text-xs text-black bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#1652f0]"
           />
           <div className="max-h-60 overflow-y-auto">
@@ -107,7 +107,9 @@ const TagFilter: React.FC<TagFilterProps> = ({
               </div>
             ))}
             {filteredTags.length === 0 && (
-              <div className="p-2 text-xs text-gray-500">No matching tags</div>
+              <div className="p-2 text-xs text-gray-500">
+                No matching categories
+              </div>
             )}
           </div>
         </div>

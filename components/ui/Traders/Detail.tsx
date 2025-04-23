@@ -35,6 +35,7 @@ import {
   DialogDescription
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { CategoryPerformanceColumns } from './TagPerformanceColumns';
 
 interface Props {
   traderId: string;
@@ -159,7 +160,7 @@ const TabsContent = React.forwardRef<
 TabsContent.displayName = TabsPrimitive.Content.displayName;
 
 // Define valid tabs for type safety and validation
-const VALID_TRADER_TABS = ['overview', 'positions', 'historical'];
+const VALID_TRADER_TABS = ['overview', 'positions', 'historical', 'categories'];
 
 const Detail = ({ traderId, initialTraderData }: Props) => {
   const searchParams = useSearchParams();
@@ -236,7 +237,8 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
     markets: true,
     pnl: false,
     value: false,
-    history: true
+    history: true,
+    tagPerformance: false
   });
 
   const [filterStates, setFilterStates] = useState({
@@ -245,14 +247,16 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
     tags: initialTags,
     historicalEventTitle: null as string | null,
     startDate: null as Date | null,
-    endDate: null as Date | null
+    endDate: null as Date | null,
+    tagPerformanceTags: [] as string[]
   });
 
   const [dataStates, setDataStates] = useState({
     polymarketPnL: null as number | null,
     polymarketValue: null as number | null,
     pnlHistory: [] as PnLDataPoint[],
-    historyItems: [] as HistoryItem[]
+    historyItems: [] as HistoryItem[],
+    tagPerformanceItems: [] as any[]
   });
 
   const [tradersSorting, setTradersSorting] = useState<SortingState>([
@@ -264,6 +268,9 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
   const [historySorting, setHistorySorting] = useState<SortingState>([
     { id: 'dt', desc: true }
   ]);
+
+  const [tagPerformanceSorting, setTagPerformanceSorting] =
+    useState<SortingState>([{ id: 'overall_gain', desc: true }]);
 
   const getUniqueEventTitles = useMemo(() => {
     return Array.from(new Set(items.map((item) => item.event_title))).sort();
@@ -299,6 +306,10 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
 
   const handleTagSelect = (tags: string[]) => {
     setFilterStates({ ...filterStates, tags });
+  };
+
+  const handleTagPerformanceTagSelect = (tagPerformanceTags: string[]) => {
+    setFilterStates({ ...filterStates, tagPerformanceTags });
   };
 
   const filteredItems = useFilteredItems(
@@ -358,6 +369,15 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
 
   const winningTagsData = useTagBarData(filteredItems, true, filterStates.tags);
   const losingTagsData = useTagBarData(filteredItems, false, filterStates.tags);
+
+  const filteredTagPerformanceItems = useMemo(() => {
+    return dataStates.tagPerformanceItems.filter((item) => {
+      return (
+        filterStates.tagPerformanceTags.length === 0 ||
+        filterStates.tagPerformanceTags.includes(item.tag)
+      );
+    });
+  }, [dataStates.tagPerformanceItems, filterStates.tagPerformanceTags]);
 
   const handleFavoriteClick = async () => {
     if (!authenticated) {
@@ -509,6 +529,43 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
     fetchPolymarketSpecificData();
   }, [traderId]);
 
+  useEffect(() => {
+    const fetchTagPerformanceData = async () => {
+      if (!traderId || activeTab !== 'categories') return;
+
+      try {
+        setLoadingStates((prev) => ({
+          ...prev,
+          tagPerformance: true
+        }));
+
+        const tagPerformanceResponse = await fetch(
+          '/api/traders-tag-performance',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ trader_id: traderId })
+          }
+        );
+
+        const tagPerformanceData = await tagPerformanceResponse.json();
+        setDataStates((prev) => ({
+          ...prev,
+          tagPerformanceItems: tagPerformanceData.data || []
+        }));
+      } catch (error) {
+        console.error('Error fetching tag performance data:', error);
+      } finally {
+        setLoadingStates((prev) => ({
+          ...prev,
+          tagPerformance: false
+        }));
+      }
+    };
+
+    fetchTagPerformanceData();
+  }, [traderId, activeTab]);
+
   return (
     <main>
       <div className="flex-grow bg-[#1652f0]">
@@ -521,6 +578,18 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
                   <h1 className="text-4xl font-display text-white">
                     {selectedTraderName}
                   </h1>
+                  <a
+                    href={`https://polymarket.com/profile/${traderId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-1 py-1 rounded-lg hover:bg-white/20 transition-colors w-fit border border-white/20"
+                  >
+                    <img
+                      src="/polymarket.svg"
+                      alt="Polymarket"
+                      className="h-5 w-5 drop-shadow-xl"
+                    />
+                  </a>
                   <button
                     onClick={handleFavoriteClick}
                     disabled={isPendingFavorite}
@@ -535,21 +604,6 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
                     )}
                   </button>
                 </div>
-                <a
-                  href={`https://polymarket.com/profile/${traderId}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl hover:bg-white/20 transition-colors w-fit border border-white/20"
-                >
-                  <img
-                    src="/polymarket.svg"
-                    alt="Polymarket"
-                    className="h-5 w-5 drop-shadow-xl"
-                  />
-                  <span className="text-white text-sm font-medium">
-                    View on Polymarket
-                  </span>
-                </a>
               </div>
 
               {/* Key Metrics Bar */}
@@ -703,6 +757,7 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
                   <TabsTrigger value="overview">Overview</TabsTrigger>
                   <TabsTrigger value="positions">Positions</TabsTrigger>
                   <TabsTrigger value="historical">Historical PnL</TabsTrigger>
+                  {/* <TabsTrigger value="categories">Categories</TabsTrigger> */}
                 </TabsList>
               </div>
 
@@ -781,10 +836,10 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
                   ) : (
                     <>
                       <BarChartCard
-                        title="Top Winning Tags"
+                        title="Top Winning Categories"
                         subtitle={
                           <div className="text-sm text-gray-600">
-                            <div>Largest net gains by market tag</div>
+                            <div>Largest net gains by market category</div>
                           </div>
                         }
                         data={winningTagsData}
@@ -794,10 +849,10 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
                         barColor="#22c55e"
                       />
                       <BarChartCard
-                        title="Top Losing Tags"
+                        title="Top Losing Categories"
                         subtitle={
                           <div className="text-sm text-gray-600">
-                            <div>Largest net losses by market tag</div>
+                            <div>Largest net losses by market category</div>
                           </div>
                         }
                         data={losingTagsData}
@@ -926,6 +981,40 @@ const Detail = ({ traderId, initialTraderData }: Props) => {
                         data={filteredHistoryItems}
                         sorting={historySorting}
                         onSortingChange={setHistorySorting}
+                      />
+                    )}
+                  </div>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="categories">
+                <div>
+                  <h2 className="text-2xl font-display mt-2 mb-4 text-gray-800 border-b pb-2 border-gray-200 col-span-2">
+                    Performance by Category
+                  </h2>
+                  <div className="mb-6 w-full md:w-1/3">
+                    <TagFilter
+                      tags={dataStates.tagPerformanceItems
+                        .map((item) => item.tag)
+                        .filter(
+                          (tag, index, self) => self.indexOf(tag) === index
+                        )
+                        .sort((a, b) => a.localeCompare(b))}
+                      selectedTags={filterStates.tagPerformanceTags}
+                      onSelect={handleTagPerformanceTagSelect}
+                    />
+                  </div>
+                  <div>
+                    {loadingStates.tagPerformance ? (
+                      <div className="flex justify-center items-center h-64">
+                        <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                      </div>
+                    ) : (
+                      <DataTable
+                        columns={CategoryPerformanceColumns}
+                        data={filteredTagPerformanceItems}
+                        sorting={tagPerformanceSorting}
+                        onSortingChange={setTagPerformanceSorting}
                       />
                     )}
                   </div>

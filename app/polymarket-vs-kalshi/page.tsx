@@ -75,6 +75,12 @@ export default function CombinedMarketsPage() {
             </h1>
             <p className="text-lg text-white/80 mb-2">
               Prediction market directory & price comparison tool
+            </p>{' '}
+            <p className="text-gray-700 sr-only">
+              Search across 60,000+ prediction markets from Polymarket and
+              Kalshi in one place. Use our interactive table to find markets,
+              discover price differences, and gain insights from the wisdom of
+              crowds across both platforms in near real-time.
             </p>
           </div>
         </div>
@@ -82,29 +88,15 @@ export default function CombinedMarketsPage() {
 
       {/* Dashboard section */}
       <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-xl shadow-md overflow-hidden mb-12">
-          <div className="px-6 py-8">
-            <h2 className="text-2xl font-bold mb-4 text-gray-900 flex items-center -mb-2">
-              Browse Prediction Markets
-            </h2>
-            <p className="text-gray-700 sr-only">
-              Search across 60,000+ prediction markets from Polymarket and
-              Kalshi in one place. Use our interactive table to find markets,
-              discover price differences, and gain insights from the wisdom of
-              crowds across both platforms in near real-time.
-            </p>
-
-            <Suspense
-              fallback={
-                <div className="h-72 w-full bg-gray-100 animate-pulse flex items-center justify-center">
-                  <div className="text-gray-400">Loading dashboard...</div>
-                </div>
-              }
-            >
-              <CombinedMarketsDashboard />
-            </Suspense>
-          </div>
-        </div>
+        <Suspense
+          fallback={
+            <div className="h-72 w-full bg-gray-100 animate-pulse flex items-center justify-center">
+              <div className="text-gray-400">Loading dashboard...</div>
+            </div>
+          }
+        >
+          <CombinedMarketsDashboard />
+        </Suspense>
       </div>
 
       {/* Platform info section */}

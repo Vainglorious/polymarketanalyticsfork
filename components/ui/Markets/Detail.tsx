@@ -454,20 +454,32 @@ export function Detail({ eventId }: MarketDetailProps) {
           <div className="px-4 pb-6 sm:px-0">
             <div className="grid grid-cols-1 gap-4">
               <div>
-                <div className="flex items-center gap-4 mb-2">
+                <div className="flex items-start gap-4 mb-2">
                   {eventStates.icon && (
                     <img
                       src={eventStates.icon}
                       alt="Event Icon"
-                      className="h-12 w-12 rounded-full border-2 border-white"
+                      className="h-8 w-8 sm:h-12 sm:w-12 rounded-full border-2 border-white"
                     />
                   )}
                   <div className="flex-1">
-                    <div className="flex items-center gap-4 justify-between">
-                      <div className="flex items-center gap-4">
-                        <h1 className="text-4xl font-display text-white">
+                    <div className="flex items-start gap-4 justify-between mb-1">
+                      <div className="flex items-start gap-2">
+                        <h1 className="text-2xl sm:text-4xl font-display text-white -mt-1">
                           {eventStates.title || 'Market Details'}
                         </h1>
+                        <a
+                          href={`https://polymarket.com/event/${eventStates.slug}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-1 py-1 rounded-lg hover:bg-white/20 transition-colors w-fit border border-white/20"
+                        >
+                          <img
+                            src="/polymarket.svg"
+                            alt="Polymarket"
+                            className="h-5 w-5 drop-shadow-xl"
+                          />
+                        </a>
                         <button
                           onClick={handleFavoriteClick}
                           disabled={isUpdatingFavorite}
@@ -475,28 +487,13 @@ export function Detail({ eventId }: MarketDetailProps) {
                         >
                           {isUpdatingFavorite ? (
                             <Loader2 className="h-6 w-6 animate-spin text-white" />
-                          ) : isFavorite ? (
-                            <StarIcon className="h-6 w-6 text-yellow-500 fill-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]" />
                           ) : (
-                            <StarIcon className="h-6 w-6 text-white" />
+                            <StarIcon
+                              className={`h-6 w-6 transition-colors ${isFavorite ? 'text-yellow-500 fill-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]' : 'text-white'}`}
+                            />
                           )}
                         </button>
                       </div>
-                      <a
-                        href={`https://polymarket.com/event/${eventStates.slug}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-xl hover:bg-white/20 transition-colors w-fit border border-white/20"
-                      >
-                        <img
-                          src="/polymarket.svg"
-                          alt="Polymarket"
-                          className="h-5 w-5 drop-shadow-xl"
-                        />
-                        <span className="text-white text-sm font-medium">
-                          View on Polymarket
-                        </span>
-                      </a>
                     </div>
                     <div className="flex items-center gap-2 mt-1">
                       <span
@@ -508,9 +505,9 @@ export function Detail({ eventId }: MarketDetailProps) {
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row flex-wrap gap-3 mt-4 mb-4">
+                <div className="grid grid-cols-2 sm:flex sm:flex-row flex-wrap gap-3 mt-4 mb-4">
                   {/* Volume Card */}
-                  <div className="flex flex-col w-full sm:w-auto">
+                  <div className="flex flex-col sm:w-auto">
                     <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
                       <div>
                         <span className="text-white/70 text-xs">Volume</span>
@@ -525,7 +522,7 @@ export function Detail({ eventId }: MarketDetailProps) {
                   </div>
 
                   {/* Open Interest Card */}
-                  <div className="flex flex-col w-full sm:w-auto">
+                  <div className="flex flex-col sm:w-auto">
                     <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
                       <div>
                         <span className="text-white/70 text-xs">
@@ -543,7 +540,7 @@ export function Detail({ eventId }: MarketDetailProps) {
 
                   {/* End Date Card */}
                   {eventStates.endDate && (
-                    <div className="flex flex-col w-full sm:w-auto">
+                    <div className="flex flex-col sm:w-auto">
                       <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
                         <div>
                           <span className="text-white/70 text-xs">Ends</span>
@@ -557,7 +554,7 @@ export function Detail({ eventId }: MarketDetailProps) {
 
                   {/* Creator Card */}
                   {eventStates.creator && eventStates.creator !== 'None' && (
-                    <div className="flex flex-col w-full sm:w-auto">
+                    <div className="flex flex-col sm:w-auto">
                       <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
                         <div>
                           <span className="text-white/70 text-xs">

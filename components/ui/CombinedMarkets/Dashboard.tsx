@@ -519,153 +519,10 @@ export function Dashboard() {
   const chartLeftMargin = 50; // Further reduced margin to minimize space
 
   return (
-    <section className="w-full max-w-7xl py-5">
+    <section className="w-full max-w-7xl">
       <div>
-        <div className="mb-6">
-          <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="md:col-span-2">
-              <TagsInput
-                tags={searchTags}
-                onTagsChange={setSearchTags}
-                placeholder="Search terms..."
-                className="w-full"
-              />
-              <div className="mt-2 text-xs text-gray-500">
-                Click on a search term to cycle through AND (+), OR (|), NOT (-)
-                operators.
-              </div>
-            </div>
-            <div>
-              <SourceFilter
-                sources={allSources}
-                selectedSources={selectedSources}
-                onSelect={setSelectedSources}
-                className="w-full"
-              />
-            </div>
-            <div>
-              <StatusFilter
-                selectedStatuses={selectedStatuses}
-                onSelect={setSelectedStatuses}
-                availableStatuses={allStatuses}
-                className="w-full"
-              />
-            </div>
-            {authenticated && (
-              <div className="flex gap-2">
-                <Select
-                  value={searchParams.get('view') || 'all'}
-                  onValueChange={(value) => {
-                    if (value === 'all') {
-                      // Reset to default values before updating URL
-                      setSorting([{ id: 'market_open_interest', desc: true }]);
-                      setSearchTags([]);
-                      setSelectedStatuses(['Active']);
-                      setSelectedSources([]);
-                      setPageSize(20);
-
-                      // Clear all URL params
-                      router.push('/polymarket-vs-kalshi');
-                    } else {
-                      const view = savedViews?.find(
-                        (v: SavedCombinedMarketView) =>
-                          v.id.toString() === value
-                      );
-                      if (view) {
-                        // Set the states before updating URL
-                        setSorting(view.filters.sorting);
-                        setSearchTags(view.filters.searchTags || []);
-                        setSelectedStatuses(
-                          view.filters.selectedStatuses || ['Active']
-                        );
-                        setSelectedSources(view.filters.selectedSources || []);
-                        setPageSize(view.filters.pageSize || 20);
-
-                        // Update URL params
-                        router.push(`/polymarket-vs-kalshi?view=${value}`);
-                      }
-                    }
-                  }}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select a view" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Markets</SelectItem>
-                    {savedViews?.map((view: SavedCombinedMarketView) => (
-                      <SelectItem key={view.id} value={view.id.toString()}>
-                        {view.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {searchParams.get('view') &&
-                  searchParams.get('view') !== 'all' && (
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      className="hover:text-red-500 hover:border-red-500 text-gray-500"
-                      onClick={() => {
-                        const viewId = searchParams.get('view');
-                        if (viewId) {
-                          deleteCombinedMarketView(Number(viewId));
-                          const params = new URLSearchParams();
-                          params.delete('view');
-                          params.delete('q');
-                          params.delete('statusFilter');
-                          params.delete('sources');
-                          params.delete('sort');
-                          router.push(
-                            `/polymarket-vs-kalshi?${params.toString()}`
-                          );
-                        }
-                      }}
-                    >
-                      <Trash className="h-4 w-4" />
-                    </Button>
-                  )}
-              </div>
-            )}
-            <div className="flex items-center gap-2">
-              <div
-                className={toastState === 'initial' ? 'cursor-pointer' : ''}
-                onClick={
-                  toastState === 'initial'
-                    ? () => setToastState('naming')
-                    : undefined
-                }
-              >
-                <MarketViewToast
-                  state={toastState}
-                  onSave={handleSaveView}
-                  onCancel={() => setToastState('initial')}
-                />
-              </div>
-              <Button
-                variant="outline"
-                className="hover:text-red-500 font-thin text-gray-500 hover:border-red-500"
-                size="sm"
-                onClick={() => {
-                  // First update the states to default values
-                  setSearchTags([]);
-                  setSelectedStatuses(['Active']);
-                  setSelectedSources([]);
-                  setSorting([{ id: 'market_open_interest', desc: true }]);
-                  setPageSize(20);
-
-                  // Then reset the URL with no parameters
-                  router.push('/polymarket-vs-kalshi');
-                }}
-              >
-                <FilterX className="h-4 w-4" />
-                Clear Filters
-              </Button>
-            </div>
-          </div>
-        </div>
-
         {/* Aggregate Metrics Charts */}
-        <div className="grid gap-6 md:grid-cols-3 mb-6">
+        <div className="grid gap-6 md:grid-cols-3 mb-6 -mt-2">
           {/* Market Count Chart */}
           <div className="p-4 border rounded-lg shadow-sm">
             <h3 className="text-sm font-medium text-center mb-1 text-gray-700">
@@ -811,6 +668,152 @@ export function Dashboard() {
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="mb-6">
+          <h2 className="text-2xl font-display text-gray-800 border-b pb-2 border-gray-200 mb-4 mt-6">
+            Browse Markets
+          </h2>
+          <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="md:col-span-2">
+              <TagsInput
+                tags={searchTags}
+                onTagsChange={setSearchTags}
+                placeholder="Search terms..."
+                className="w-full"
+              />
+              <div className="mt-2 text-xs text-gray-500">
+                Click on a search term to cycle through AND (+), OR (|), NOT (-)
+                operators.
+              </div>
+            </div>
+            <div>
+              <SourceFilter
+                sources={allSources}
+                selectedSources={selectedSources}
+                onSelect={setSelectedSources}
+                className="w-full"
+              />
+            </div>
+            <div>
+              <StatusFilter
+                selectedStatuses={selectedStatuses}
+                onSelect={setSelectedStatuses}
+                availableStatuses={allStatuses}
+                className="w-full"
+              />
+            </div>
+            {authenticated && (
+              <div className="flex gap-2">
+                <Select
+                  value={searchParams.get('view') || 'all'}
+                  onValueChange={(value) => {
+                    if (value === 'all') {
+                      // Reset to default values before updating URL
+                      setSorting([{ id: 'market_open_interest', desc: true }]);
+                      setSearchTags([]);
+                      setSelectedStatuses(['Active']);
+                      setSelectedSources([]);
+                      setPageSize(20);
+
+                      // Clear all URL params
+                      router.push('/polymarket-vs-kalshi');
+                    } else {
+                      const view = savedViews?.find(
+                        (v: SavedCombinedMarketView) =>
+                          v.id.toString() === value
+                      );
+                      if (view) {
+                        // Set the states before updating URL
+                        setSorting(view.filters.sorting);
+                        setSearchTags(view.filters.searchTags || []);
+                        setSelectedStatuses(
+                          view.filters.selectedStatuses || ['Active']
+                        );
+                        setSelectedSources(view.filters.selectedSources || []);
+                        setPageSize(view.filters.pageSize || 20);
+
+                        // Update URL params
+                        router.push(`/polymarket-vs-kalshi?view=${value}`);
+                      }
+                    }
+                  }}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue placeholder="Select a view" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Markets</SelectItem>
+                    {savedViews?.map((view: SavedCombinedMarketView) => (
+                      <SelectItem key={view.id} value={view.id.toString()}>
+                        {view.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {searchParams.get('view') &&
+                  searchParams.get('view') !== 'all' && (
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      className="hover:text-red-500 hover:border-red-500 text-gray-500"
+                      onClick={() => {
+                        const viewId = searchParams.get('view');
+                        if (viewId) {
+                          deleteCombinedMarketView(Number(viewId));
+                          const params = new URLSearchParams();
+                          params.delete('view');
+                          params.delete('q');
+                          params.delete('statusFilter');
+                          params.delete('sources');
+                          params.delete('sort');
+                          router.push(
+                            `/polymarket-vs-kalshi?${params.toString()}`
+                          );
+                        }
+                      }}
+                    >
+                      <Trash className="h-4 w-4" />
+                    </Button>
+                  )}
+              </div>
+            )}
+            <div className="flex items-center gap-2">
+              <div
+                className={toastState === 'initial' ? 'cursor-pointer' : ''}
+                onClick={
+                  toastState === 'initial'
+                    ? () => setToastState('naming')
+                    : undefined
+                }
+              >
+                <MarketViewToast
+                  state={toastState}
+                  onSave={handleSaveView}
+                  onCancel={() => setToastState('initial')}
+                />
+              </div>
+              <Button
+                variant="outline"
+                className="hover:text-red-500 font-thin text-gray-500 hover:border-red-500"
+                size="sm"
+                onClick={() => {
+                  // First update the states to default values
+                  setSearchTags([]);
+                  setSelectedStatuses(['Active']);
+                  setSelectedSources([]);
+                  setSorting([{ id: 'market_open_interest', desc: true }]);
+                  setPageSize(20);
+
+                  // Then reset the URL with no parameters
+                  router.push('/polymarket-vs-kalshi');
+                }}
+              >
+                <FilterX className="h-4 w-4" />
+                Clear Filters
+              </Button>
+            </div>
           </div>
         </div>
 

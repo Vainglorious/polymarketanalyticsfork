@@ -86,17 +86,10 @@ export default function TradersPage() {
               Polymarket Traders
             </h1>
             <p className="text-lg text-white/80 mb-2">
-              Leaderboard & Performance Analytics
+              Comprehensive Leaderboards & Detailed Performance Analytics
             </p>
-          </div>
-        </div>
-      </div>
 
-      {/* Dashboard section */}
-      <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-xl shadow-md overflow-hidden mb-12">
-          <div className="px-6 py-8">
-            <h2 className="text-2xl font-bold mb-4 text-gray-900 flex items-center -mb-0">
+            <h2 className="text-2xl font-bold mb-4 text-gray-900 flex items-center -mb-0 sr-only">
               Browse Traders
             </h2>
             <p className="text-gray-700 sr-only">
@@ -105,18 +98,21 @@ export default function TradersPage() {
               to identify top performers and gain insights into successful
               prediction market strategies.
             </p>
-
-            <Suspense
-              fallback={
-                <div className="h-72 w-full bg-gray-100 animate-pulse flex items-center justify-center">
-                  <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
-                </div>
-              }
-            >
-              <TradersDashboard />
-            </Suspense>
           </div>
         </div>
+      </div>
+
+      {/* Dashboard section */}
+      <div className="max-w-7xl mx-auto pt-2 pb-8 px-4 sm:px-6 lg:px-8">
+        <Suspense
+          fallback={
+            <div className="h-72 w-full bg-gray-100 animate-pulse flex items-center justify-center">
+              <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+            </div>
+          }
+        >
+          <TradersDashboard />
+        </Suspense>
       </div>
 
       {/* Trading Insights and Trader Types Section */}
