@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { SortingState, OnChangeFn } from '@tanstack/react-table';
 import { StarIcon, Loader2 } from 'lucide-react';
 import { CreatorMarkets } from '@/components/ui/Creators/CreatorMarkets';
@@ -9,6 +9,9 @@ import { TagWinnersLosers } from '@/components/ui/Tags/TagWinnersLosers';
 import { TagStats } from '@/components/ui/Tags/TagStats';
 import { usePolymarketData } from '@/context/DataContext';
 import { usePrivy } from '@privy-io/react-auth';
+import { usePathname, useRouter } from 'next/navigation';
+import * as TabsPrimitive from '@radix-ui/react-tabs';
+import { cn } from '@/lib/utils';
 import {
   Dialog,
   DialogContent,
@@ -18,12 +21,69 @@ import {
   DialogTitle
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { useQueryClient } from '@tanstack/react-query';
 
 type Props = {
   params: {
     creator: string;
   };
 };
+
+const Tabs = TabsPrimitive.Root;
+
+const TabsList = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.List>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
+>(({ className, ...props }, ref) => (
+  <TabsPrimitive.List
+    ref={ref}
+    className={cn(
+      'inline-flex h-9 md:h-11 items-center justify-center p-0.5 bg-white border border-gray-200 shadow-sm w-auto overflow-x-auto md:overflow-x-visible rounded-xl',
+      className
+    )}
+    {...props}
+  />
+));
+
+const TabsTrigger = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.Trigger>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
+>(({ className, ...props }, ref) => (
+  <TabsPrimitive.Trigger
+    ref={ref}
+    className={cn(
+      'inline-flex items-center justify-center whitespace-nowrap px-3 md:px-6 py-1 md:py-2 text-sm font-medium text-gray-600 transition-all duration-200',
+      'hover:text-[#1652f0] hover:bg-gray-50',
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1652f0] focus-visible:ring-offset-0',
+      'disabled:pointer-events-none disabled:opacity-50',
+      'data-[state=active]:text-[#1652f0] data-[state=active]:font-semibold',
+      'data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:right-0 data-[state=active]:after:h-[3px] data-[state=active]:after:bg-[#1652f0] data-[state=active]:after:rounded-b-sm',
+      'data-[state=active]:bg-gradient-to-b data-[state=active]:from-[#1652f0]/10 data-[state=active]:to-[#1652f0]/5',
+      'relative flex-shrink-0 rounded-t-md',
+      className
+    )}
+    {...props}
+  />
+));
+
+const TabsContent = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
+>(({ className, ...props }, ref) => (
+  <TabsPrimitive.Content
+    ref={ref}
+    className={cn(
+      'mt-6 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1652f0] focus-visible:ring-offset-2',
+      'animate-in fade-in-50 slide-in-from-bottom-1 duration-200',
+      className
+    )}
+    {...props}
+  />
+));
+TabsContent.displayName = TabsPrimitive.Content.displayName;
+
+// Define valid tabs for type safety and validation
+const VALID_CREATOR_TABS = ['markets', 'traders', 'positions'];
 
 export default function CreatorPageClient({ params }: Props) {
   const decodedCreator = decodeURIComponent(params.creator);
@@ -37,6 +97,32 @@ export default function CreatorPageClient({ params }: Props) {
 
   const [showDialog, setShowDialog] = useState(false);
   const { authenticated, login } = usePrivy();
+  const router = useRouter();
+  const pathname = usePathname();
+  const queryClient = useQueryClient();
+
+  // Function to get tab from hash or default
+  const getTabFromHash = () => {
+    if (typeof window !== 'undefined') {
+      const hash = window.location.hash.substring(1);
+      if (VALID_CREATOR_TABS.includes(hash)) {
+        return hash;
+      }
+    }
+    return 'markets'; // Default tab
+  };
+
+  const [activeTab, setActiveTab] = useState<string>(getTabFromHash);
+  const [loadedTabs, setLoadedTabs] = useState<Set<string>>(
+    new Set(['markets'])
+  );
+
+  // Effect to set initial tab based on hash after mount
+  useEffect(() => {
+    const tab = getTabFromHash();
+    setActiveTab(tab);
+    setLoadedTabs((prev) => new Set([...prev, tab]));
+  }, [pathname]);
 
   // Get creator data with favorite status, enabling the query
   // Pass undefined for search and sorting as we need the full list here
@@ -66,11 +152,24 @@ export default function CreatorPageClient({ params }: Props) {
     }
   };
 
+  // Handler to update state and URL hash
+  const handleTabChange = (value: string) => {
+    if (VALID_CREATOR_TABS.includes(value)) {
+      setActiveTab(value);
+      setLoadedTabs((prev) => new Set([...prev, value]));
+      router.push(`${pathname}#${value}`, { scroll: false });
+    }
+  };
+
   const {
     data: marketStatsData = [],
     isLoading: isLoadingStats,
     isError: isMarketDataError
   } = marketStatsQuery({ creator: decodedCreator });
+
+  // Only query positions data if the positions or traders tabs have been viewed
+  const shouldFetchPositions =
+    loadedTabs.has('positions') || loadedTabs.has('traders');
 
   const {
     data: positionsData = [],
@@ -81,12 +180,35 @@ export default function CreatorPageClient({ params }: Props) {
   // Extract positions array from response data
   const positions = positionsData?.data || [];
 
+  // Only load positions data when the relevant tabs are active
+  useEffect(() => {
+    if (shouldFetchPositions && !positions.length && !isLoadingPositions) {
+      queryClient.invalidateQueries({
+        queryKey: ['creatorPositions', decodedCreator]
+      });
+    }
+  }, [
+    shouldFetchPositions,
+    decodedCreator,
+    positions.length,
+    isLoadingPositions
+  ]);
+
   const [sortingStates, setSortingStates] = useState({
-    markets: [{ id: 'volume', desc: true }] as SortingState,
+    markets: [{ id: 'total_open_interest', desc: true }] as SortingState,
     positions: [{ id: 'overall_gain_usd', desc: true }] as SortingState
   });
 
-  const showError = isMarketDataError || isPositionsError;
+  // Ensure markets are sorted by open_interest by default
+  useEffect(() => {
+    setSortingStates((prev) => ({
+      ...prev,
+      markets: [{ id: 'total_open_interest', desc: true }]
+    }));
+  }, []);
+
+  const showError =
+    isMarketDataError || (shouldFetchPositions && isPositionsError);
 
   const handleMarketsSortingChange: OnChangeFn<SortingState> = (updater) => {
     setSortingStates((prev) => ({
@@ -143,31 +265,57 @@ export default function CreatorPageClient({ params }: Props) {
       <div className="flex-grow bg-white">
         <div className="max-w-7xl mx-auto py-0 sm:px-6 lg:px-8">
           <div className="px-4 py-6 sm:px-0">
-            {showError ? (
-              <div className="text-red-500">
-                Error loading data. Please try again later.
+            <Tabs
+              value={activeTab}
+              className="w-full"
+              onValueChange={handleTabChange}
+            >
+              <div className="flex justify-start mb-6">
+                <TabsList className="relative bg-white border border-gray-200">
+                  <TabsTrigger value="markets">Markets</TabsTrigger>
+                  <TabsTrigger value="traders">Traders</TabsTrigger>
+                  <TabsTrigger value="positions">Positions</TabsTrigger>
+                </TabsList>
               </div>
-            ) : (
-              <>
-                <CreatorMarkets
-                  creator={decodedCreator}
-                  isLoadingStats={isLoadingStats}
-                  marketsSorting={sortingStates.markets}
-                  setMarketsSorting={handleMarketsSortingChange}
-                />
-                <TagWinnersLosers
-                  positions={positions}
-                  isLoading={isLoadingPositions}
-                  tag={decodedCreator}
-                />
-                <TagPositions
-                  positions={positions}
-                  isLoadingPositions={isLoadingPositions}
-                  positionsSorting={sortingStates.positions}
-                  setPositionsSorting={handlePositionsSortingChange}
-                />
-              </>
-            )}
+
+              {showError ? (
+                <div className="text-red-500">
+                  Error loading data. Please try again later.
+                </div>
+              ) : (
+                <>
+                  <TabsContent value="markets">
+                    <CreatorMarkets
+                      creator={decodedCreator}
+                      isLoadingStats={isLoadingStats}
+                      marketsSorting={sortingStates.markets}
+                      setMarketsSorting={handleMarketsSortingChange}
+                    />
+                  </TabsContent>
+
+                  <TabsContent value="traders">
+                    {!loadedTabs.has('traders') ? null : (
+                      <TagWinnersLosers
+                        positions={positions}
+                        isLoading={isLoadingPositions}
+                        tag={decodedCreator}
+                      />
+                    )}
+                  </TabsContent>
+
+                  <TabsContent value="positions">
+                    {!loadedTabs.has('positions') ? null : (
+                      <TagPositions
+                        positions={positions}
+                        isLoadingPositions={isLoadingPositions}
+                        positionsSorting={sortingStates.positions}
+                        setPositionsSorting={handlePositionsSortingChange}
+                      />
+                    )}
+                  </TabsContent>
+                </>
+              )}
+            </Tabs>
           </div>
         </div>
       </div>

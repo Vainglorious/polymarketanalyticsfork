@@ -138,7 +138,7 @@ export default function TradersPage() {
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
-                    strokeWidth={1.5}
+                    strokeWidth="1.5"
                     stroke="currentColor"
                     className="w-6 h-6"
                   >
@@ -170,7 +170,7 @@ export default function TradersPage() {
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
-                    strokeWidth={1.5}
+                    strokeWidth="1.5"
                     stroke="currentColor"
                     className="w-6 h-6"
                   >
@@ -206,13 +206,13 @@ export default function TradersPage() {
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
-                    stroke-width="1.5"
+                    strokeWidth="1.5"
                     stroke="currentColor"
                     className="w-5 h-5"
                   >
                     <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                       d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                     />
                   </svg>
@@ -234,13 +234,13 @@ export default function TradersPage() {
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
-                    stroke-width="1.5"
+                    strokeWidth="1.5"
                     stroke="currentColor"
                     className="w-5 h-5"
                   >
                     <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                       d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"
                     />
                   </svg>
@@ -250,8 +250,8 @@ export default function TradersPage() {
                 </h3>
               </div>
               <p className="text-gray-700 leading-relaxed">
-                Percentage of positions that resulted in profit versus total
-                positions.
+                Win Rate shows what percentage of a trader's <u>markets</u>{' '}
+                traded resulted in a net profit.
               </p>
             </div>
 
@@ -262,13 +262,13 @@ export default function TradersPage() {
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
-                    stroke-width="1.5"
+                    strokeWidth="1.5"
                     stroke="currentColor"
                     className="w-5 h-5"
                   >
                     <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                       d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z"
                     />
                   </svg>
@@ -309,14 +309,18 @@ export default function TradersPage() {
                 What does Win Rate tell me?
               </h3>
               <p className="text-gray-700">
-                Win Rate shows what percentage of a trader's <u>positions</u>{' '}
-                ended profitably. A higher win rate (closer to 100%) indicates a
-                trader who consistently makes profitable trades. However, win
-                rate alone doesn't tell the whole story - a trader could have a
-                high win rate with many small wins but a few very large losses.
-                Also, due to Polymarket's negrisk functionality, sharp money
-                trader's often hedge multiple positions within a market so win
-                rate doesn't always reflect their true trading performance.
+                Win Rate shows what percentage of a trader's <u>markets</u>{' '}
+                traded resulted in a net profit. A higher win rate (closer to
+                100%) indicates the trader is profitable in a larger proportion
+                of the markets they participate in. However, win rate alone
+                doesn't capture the magnitude of wins or losses. A trader could
+                have a high win rate by winning small amounts in many markets
+                but lose big in a few, resulting in a net loss overall (negative
+                PnL). Conversely, a trader could have a low win rate but be
+                highly profitable if their wins in a few markets are
+                significantly larger than their losses in many others. It's
+                calculated as: (Number of Markets with Net Profit) / (Total
+                Number of Markets Traded).
               </p>
             </div>
 
@@ -363,6 +367,15 @@ export default function TradersPage() {
               <div className="mt-3 space-y-2 text-gray-700">
                 <ul className="list-disc pl-5">
                   <li>
+                    <strong>Market:</strong> A prediction market on Polymarket.
+                    (e.g., "US Election").
+                  </li>
+                  <li>
+                    <strong>Position:</strong> A specific outcome within a
+                    market (e.g., "Trump Wins - Yes" in the "US Election"
+                    market).
+                  </li>
+                  <li>
                     <strong>Rank:</strong> A trader's position on the
                     leaderboard, determined by their Overall PnL.
                   </li>
@@ -373,8 +386,8 @@ export default function TradersPage() {
                   </li>
                   <li>
                     <strong>Total Positions:</strong> The total number of
-                    prediction market positions this trader has entered across
-                    all time, including both active and resolved positions.
+                    individual outcome shares (positions) this trader has bought
+                    or sold across all markets and all time.
                   </li>
                   <li>
                     <strong>Active Positions:</strong> The number of open market
@@ -382,21 +395,23 @@ export default function TradersPage() {
                     where the trader still has money at stake).
                   </li>
                   <li>
-                    <strong>Total Wins:</strong> The cumulative dollar amount
-                    the trader has won across all <u>positions</u> that resulted
-                    or are currently in profit.
+                    <strong>Total Wins:</strong> The sum of net profits from all
+                    individual markets where the trader's overall PnL for that
+                    specific market was positive. If a trader nets +$75 in one
+                    market and +$50 in another, $125 is added to Total Wins.
                   </li>
                   <li>
-                    <strong>Total Losses:</strong> The cumulative dollar amount
-                    the trader has lost across all <u>positions</u>
-                    that resulted or are currently in a loss.
+                    <strong>Total Losses:</strong> The sum of the absolute
+                    values of net losses from all individual markets where the
+                    trader's overall PnL for that specific market was negative.
+                    If a trader nets -$20 in one market and -$30 in another, $50
+                    is added to Total Losses.
                   </li>
                   <li>
-                    <strong>Win Rate:</strong> The percentage of{' '}
-                    <u>positions</u>
-                    that resulted or are currently in profit versus total
-                    positions, indicating how often a trader makes profitable
-                    trades.
+                    <strong>Win Rate:</strong> The percentage of <u>markets</u>{' '}
+                    traded where the trader achieved a net profit. Calculated as
+                    (Number of Markets with Net Profit) / (Total Number of
+                    Markets Traded).
                   </li>
                   <li>
                     <strong>Current Value:</strong> The total market value of

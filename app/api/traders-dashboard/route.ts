@@ -357,7 +357,7 @@ async function fetchMainTraderData(params: QueryParams): Promise<TraderData[]> {
       FROM polymarket_trader_leaderboard
       ${whereClause}
       ORDER BY ${dbColumn} ${params.sortDirection}
-      LIMIT 10000
+      LIMIT 1000
     `;
 
     const result = await clickhouseClient.query({

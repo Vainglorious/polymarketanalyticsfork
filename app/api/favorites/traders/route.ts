@@ -7,10 +7,11 @@ import { verifyUser } from '@/lib/privyUtils';
 export async function POST(req: Request) {
   try {
     const { userId, traderId } = await req.json();
-    const token = req.headers.get('authorization')?.replace(/^Bearer /, '') || null;
-    
+    const token =
+      req.headers.get('authorization')?.replace(/^Bearer /, '') || null;
+
     await verifyUser(token, userId);
-    
+
     if (!userId || !traderId) {
       return NextResponse.json(
         { error: 'Missing required fields' },
@@ -18,7 +19,23 @@ export async function POST(req: Request) {
       );
     }
 
-    await db.insert(favoriteTraders).values({ userId, traderId });
+    // Check if favorite already exists
+    const existingFavorite = await db
+      .select()
+      .from(favoriteTraders)
+      .where(
+        and(
+          eq(favoriteTraders.userId, userId),
+          eq(favoriteTraders.traderId, traderId)
+        )
+      )
+      .limit(1);
+
+    // Only insert if the favorite doesn't already exist
+    if (existingFavorite.length === 0) {
+      await db.insert(favoriteTraders).values({ userId, traderId });
+    }
+
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('[Favorites] Error in POST:', error);
@@ -32,10 +49,11 @@ export async function POST(req: Request) {
 export async function DELETE(req: Request) {
   try {
     const { userId, traderId } = await req.json();
-    const token = req.headers.get('authorization')?.replace(/^Bearer /, '') || null;
-    
+    const token =
+      req.headers.get('authorization')?.replace(/^Bearer /, '') || null;
+
     await verifyUser(token, userId);
-    
+
     if (!userId || !traderId) {
       return NextResponse.json(
         { error: 'Missing required fields' },
@@ -67,15 +85,16 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const userId = searchParams.get('userId');
     if (!userId) throw new Error('Missing userId');
-    const token = req.headers.get('authorization')?.replace(/^Bearer /, '') || null;
-    
+    const token =
+      req.headers.get('authorization')?.replace(/^Bearer /, '') || null;
+
     await verifyUser(token, userId);
-    
+
     const favorites = await db
       .select({ traderId: favoriteTraders.traderId })
       .from(favoriteTraders)
       .where(eq(favoriteTraders.userId, userId));
-    
+
     return NextResponse.json(favorites);
   } catch (error) {
     console.error('Error fetching favorite traders:', error);
@@ -84,4 +103,4 @@ export async function GET(req: Request) {
       { status: 500 }
     );
   }
-} 
+}

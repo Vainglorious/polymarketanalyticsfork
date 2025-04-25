@@ -19,11 +19,11 @@ const formatCurrency = (value: number | null | undefined): string => {
 };
 
 export interface CategoryPerformanceItem {
-  rank: number;
   tag: string;
-  trader: string;
   total_positions: number;
   active_positions: number;
+  event_ct: number;
+  win_count: number;
   win_rate: number;
   win_amount: number;
   loss_amount: number;
@@ -33,25 +33,6 @@ export interface CategoryPerformanceItem {
 
 export const CategoryPerformanceColumns: ColumnDef<CategoryPerformanceItem>[] =
   [
-    {
-      accessorKey: 'rank',
-      header: ({ column }) => {
-        return (
-          <Button
-            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-            className={tableStyles.headerButton}
-          >
-            Rank
-            <ArrowUpDown className="ml-2 h-4 w-4" />
-          </Button>
-        );
-      },
-      cell: ({ row }) => {
-        const value = row.getValue('rank') as number;
-        const formatted = new Intl.NumberFormat('en-US').format(value);
-        return <div className="text-right text-gray-700">#{formatted}</div>;
-      }
-    },
     {
       accessorKey: 'tag',
       header: ({ column }) => {
@@ -110,6 +91,24 @@ export const CategoryPerformanceColumns: ColumnDef<CategoryPerformanceItem>[] =
       },
       cell: ({ row }) => {
         const value = row.getValue('active_positions') as number;
+        return <div className="text-right text-gray-700">{value}</div>;
+      }
+    },
+    {
+      accessorKey: 'event_ct',
+      header: ({ column }) => {
+        return (
+          <Button
+            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+            className={tableStyles.headerButtonEnd}
+          >
+            Markets
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+          </Button>
+        );
+      },
+      cell: ({ row }) => {
+        const value = row.getValue('event_ct') as number;
         return <div className="text-right text-gray-700">{value}</div>;
       }
     },
@@ -177,6 +176,24 @@ export const CategoryPerformanceColumns: ColumnDef<CategoryPerformanceItem>[] =
             </span>
           </div>
         );
+      }
+    },
+    {
+      accessorKey: 'win_count',
+      header: ({ column }) => {
+        return (
+          <Button
+            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+            className={tableStyles.headerButtonEnd}
+          >
+            Wins
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+          </Button>
+        );
+      },
+      cell: ({ row }) => {
+        const value = row.getValue('win_count') as number;
+        return <div className="text-right text-gray-700">{value}</div>;
       }
     },
     {

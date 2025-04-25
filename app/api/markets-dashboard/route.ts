@@ -4,7 +4,6 @@ export interface MarketStats {
   event_id: string;
   slug: string;
   title: string;
-  description: string;
   startdate: string;
   enddate: string;
   icon: string;
@@ -44,7 +43,6 @@ export async function POST(request: Request) {
         e.event_id, 
         e.slug, 
         e.title, 
-        e.description, 
         e.startdate, 
         e.enddate, 
         e.icon, 

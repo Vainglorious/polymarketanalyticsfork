@@ -144,6 +144,8 @@ export interface PnLDataPoint {
 
 export interface MarketDetailProps {
   eventId: string;
+  eventTitle: string | null;
+  eventDescription: string | null;
 }
 
 export interface TagStats {

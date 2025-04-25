@@ -9,7 +9,7 @@ type Props = {
 
 async function getEventDetails(eventId: string) {
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_SITE_URL}/api/markets-dashboard`,
+    `${process.env.NEXT_PUBLIC_SITE_URL}/api/markets-name`,
     {
       method: 'POST',
       headers: {
@@ -135,7 +135,11 @@ export default async function MarketPage({ params }: Props) {
         )}
       </div>
       <Suspense>
-        <Detail eventId={params.id} />
+        <Detail
+          eventId={params.id}
+          eventTitle={eventTitle}
+          eventDescription={eventDescription}
+        />
       </Suspense>
     </div>
   );

@@ -28,7 +28,9 @@ export function TagMarkets({
 
   return (
     <>
-      <h2 className="text-2xl font-bold mb-4 text-black">Markets</h2>
+      <h2 className="text-2xl font-display mb-6 text-gray-800 border-b pb-2 border-gray-200">
+        All Markets
+      </h2>
       {isLoadingStats ? (
         <div className="flex flex-col justify-center items-center h-64">
           <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />

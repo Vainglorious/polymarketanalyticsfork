@@ -134,7 +134,10 @@ export function usePolymarketData() {
       onMutate: async (variables) => {
         // Only cancel queries that are actually affected
         const queriesToCancel = [];
-        if (variables.traderId) queriesToCancel.push(['traderPnl']);
+        if (variables.traderId) {
+          queriesToCancel.push(['traderPnl']);
+          queriesToCancel.push(['tradersByTag']);
+        }
         if (variables.marketId) queriesToCancel.push(['marketData', user?.id]);
         if (variables.priceId) {
           queriesToCancel.push(['priceData', user?.id]);
@@ -190,6 +193,34 @@ export function usePolymarketData() {
                 return newData;
               }
             );
+          });
+
+          // Also update tradersByTag queries
+          const tradersByTagQueries = queryCache.findAll({
+            queryKey: ['tradersByTag']
+          });
+
+          // Store category data for rollback
+          tradersByTagQueries.forEach((query) => {
+            const key = JSON.stringify(query.queryKey);
+            previousData[key] = queryClient.getQueryData(query.queryKey);
+          });
+
+          // Update all category queries
+          tradersByTagQueries.forEach((query) => {
+            queryClient.setQueryData(query.queryKey, (old: any) => {
+              if (!old || !old.data || !Array.isArray(old.data)) return old;
+
+              const newData = {
+                ...old,
+                data: old.data.map((trader: any) =>
+                  trader.trader === variables.traderId
+                    ? { ...trader, isFavorite: variables.isFavorite }
+                    : trader
+                )
+              };
+              return newData;
+            });
           });
         }
 
@@ -353,7 +384,11 @@ export function usePolymarketData() {
             queryClient.invalidateQueries({ queryKey: query.queryKey });
           });
         } else if (variables.traderId) {
+          // Invalidate traderPnl query
           queryClient.invalidateQueries({ queryKey: ['traderPnl'] });
+
+          // Also invalidate tradersByTag queries for category view
+          queryClient.invalidateQueries({ queryKey: ['tradersByTag'] });
         } else if (variables.tagName) {
           queryClient.invalidateQueries({ queryKey: ['tagData', user?.id] });
         } else if (variables.creatorId) {
@@ -991,19 +1026,6 @@ export function usePolymarketData() {
     return data.data || [];
   };
 
-  const fetchTraderDetails = async (traderId: string) => {
-    const response = await fetchWithRetry(
-      '/api/traders-dashboard',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ trader_id: traderId })
-      },
-      'Failed to fetch trader details'
-    );
-    return response.json();
-  };
-
   const fetchTraderPositions = async (traderId: string) => {
     const response = await fetchWithRetry(
       '/api/traders-positions',
@@ -1069,6 +1091,69 @@ export function usePolymarketData() {
       'Failed to fetch trader tag performance'
     );
     return response.json();
+  };
+
+  // Add new function to fetch traders by tag
+  const fetchTradersByTag = async (
+    tag: string,
+    sorting?: { id: string; desc: boolean }
+  ) => {
+    try {
+      const token = await getAccessToken();
+
+      // Fetch favorites if user is authenticated
+      const favoritesRes = user?.id
+        ? await fetch(`/api/favorites/traders?userId=${user.id}`, {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${token}`
+            }
+          }).catch(() => null)
+        : null;
+
+      // Get favorite trader IDs
+      const favorites =
+        favoritesRes && favoritesRes.ok ? await favoritesRes.json() : [];
+
+      // Make the main API request
+      const response = await fetchWithRetry(
+        '/api/traders-tag-performance',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tag,
+            sortColumn: sorting?.id,
+            sortDirection: sorting?.desc ? 'DESC' : 'ASC'
+          })
+        },
+        'Failed to fetch traders by tag'
+      );
+
+      const result = await response.json();
+
+      // Add isFavorite flag to each trader
+      if (result.data && Array.isArray(result.data)) {
+        // Pre-process favorites into a Set for O(1) lookups
+        const favoriteSet = new Set<string>();
+        for (const fav of favorites) {
+          if (fav.traderId) {
+            favoriteSet.add(fav.traderId);
+          }
+        }
+
+        // Add isFavorite property to each trader
+        for (let i = 0; i < result.data.length; i++) {
+          result.data[i].isFavorite = favoriteSet.has(result.data[i].trader);
+        }
+      }
+
+      return result;
+    } catch (error) {
+      console.error('Error in fetchTradersByTag:', error);
+      return { data: [], success: false };
+    }
   };
 
   const marketPositionsQuery = (eventId: string, trader: string | null) =>
@@ -1155,12 +1240,12 @@ export function usePolymarketData() {
       refetchOnReconnect: false
     });
 
-  const tagPositionsQuery = (tag: string) =>
+  const tagPositionsQuery = (tag: string, options?: { enabled?: boolean }) =>
     useQuery({
       queryKey: ['tagPositions', tag],
       queryFn: () => fetchTagPositions(tag),
       staleTime: 1000 * 60 * 15, // 15 minutes
-      enabled: !!tag,
+      enabled: typeof options?.enabled === 'boolean' ? options.enabled : !!tag,
       retry: 1,
       refetchOnWindowFocus: false,
       refetchOnMount: false,
@@ -1314,18 +1399,6 @@ export function usePolymarketData() {
       refetchOnReconnect: false
     });
 
-  const traderDetailsQuery = (traderId: string) =>
-    useQuery({
-      queryKey: ['traderDetails', traderId],
-      queryFn: () => fetchTraderDetails(traderId),
-      enabled: !!traderId,
-      staleTime: 1000 * 60 * 15, // 15 minutes
-      retry: 1,
-      refetchOnWindowFocus: false,
-      refetchOnMount: false,
-      refetchOnReconnect: false
-    });
-
   const traderPositionsQuery = (traderId: string) =>
     useQuery({
       queryKey: ['traderPositions', traderId],
@@ -1344,7 +1417,6 @@ export function usePolymarketData() {
       queryFn: () => fetchTraderPnlHistory(traderId, eventTitle),
       enabled: !!traderId,
       staleTime: 1000 * 60 * 15, // 15 minutes
-      retry: 1,
       refetchOnWindowFocus: false,
       refetchOnMount: false,
       refetchOnReconnect: false
@@ -1369,6 +1441,23 @@ export function usePolymarketData() {
       queryKey: ['traderTagPerformance', traderId],
       queryFn: () => fetchTraderTagPerformance(traderId),
       enabled: !!traderId,
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      retry: 1,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
+    });
+
+  // Add new query hook for traders by tag
+  const tradersByTagQuery = (
+    tag: string,
+    sorting?: { id: string; desc: boolean },
+    enabled: boolean = true
+  ) =>
+    useQuery({
+      queryKey: ['tradersByTag', tag, sorting],
+      queryFn: () => fetchTradersByTag(tag, sorting),
+      enabled: !!tag && enabled,
       staleTime: 1000 * 60 * 15, // 15 minutes
       retry: 1,
       refetchOnWindowFocus: false,
@@ -1707,6 +1796,85 @@ export function usePolymarketData() {
       retry: 1
     });
 
+  // Add new fetch and query for Market Summary
+  const fetchMarketSummary = async (eventId: string) => {
+    const response = await fetchWithRetry(
+      '/api/market-summary',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ eventId })
+      },
+      'Failed to fetch market summary'
+    );
+    const data = await response.json();
+    return data; // Assuming API returns { data: MarketSummaryData[] }
+  };
+
+  const marketSummaryQuery = (eventId: string) =>
+    useQuery({
+      queryKey: ['marketSummary', eventId],
+      queryFn: () => fetchMarketSummary(eventId),
+      enabled: !!eventId,
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false,
+      retry: 1
+    });
+
+  // Add new fetch function for market open interest
+  const fetchMarketOpenInterest = async (eventId: string) => {
+    const response = await fetch('/api/event-open-interest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ event_id: eventId })
+    });
+    if (!response.ok) throw new Error('Failed to fetch market open interest');
+    const data = await response.json();
+    return data;
+  };
+
+  // Add new query hook for market open interest
+  const marketOpenInterestQuery = (eventId: string, enabled: boolean = true) =>
+    useQuery({
+      queryKey: ['marketOpenInterest', eventId],
+      queryFn: () => fetchMarketOpenInterest(eventId),
+      enabled: !!eventId && enabled,
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false,
+      retry: 1
+    });
+
+  // Add new function to fetch available trader tags
+  const fetchAvailableTraderTags = async () => {
+    const response = await fetchWithRetry(
+      '/api/traders-available-tags',
+      {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' }
+      },
+      'Failed to fetch available trader tags'
+    );
+    return response.json();
+  };
+
+  // Add new query hook for available trader tags
+  const availableTraderTagsQuery = (enabled: boolean = true) =>
+    useQuery({
+      queryKey: ['availableTraderTags'],
+      queryFn: fetchAvailableTraderTags,
+      enabled: enabled,
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      retry: 1,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
+    });
+
+  // Trader view related functions
   const { mutateAsync: saveTraderView } = useMutation({
     mutationFn: async ({
       name,
@@ -1819,110 +1987,6 @@ export function usePolymarketData() {
       staleTime: 1000 * 60 * 15
     });
 
-  const fetchTagMarketStats = async (tag: string) => {
-    const token = await getAccessToken();
-
-    // Fetch tag market stats with retry
-    const tagRes = await fetchWithRetry(
-      '/api/markets-dashboard',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tag })
-      },
-      'Failed to fetch tag market stats'
-    );
-
-    // Fetch favorites
-    const favoritesRes = user?.id
-      ? await fetch(`/api/favorites/tags?userId=${user.id}`, {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`
-          }
-        }).catch(() => null)
-      : null;
-
-    const tagData = await tagRes.json();
-    const favorites =
-      favoritesRes && favoritesRes.ok ? await favoritesRes.json() : [];
-
-    return (
-      tagData.data?.map((market: MarketStats) => ({
-        ...market,
-        isFavorite: favorites.some(
-          (fav: { tagName: string }) => fav.tagName === tag
-        )
-      })) || []
-    );
-  };
-
-  const tagMarketStatsQuery = (tag: string) =>
-    useQuery({
-      queryKey: ['tagMarketStats', tag],
-      queryFn: () => fetchTagMarketStats(tag),
-      enabled: !!tag,
-      staleTime: 1000 * 60 * 15, // 15 minutes
-      refetchOnWindowFocus: false,
-      refetchOnMount: false,
-      refetchOnReconnect: false,
-      retry: 1
-    });
-
-  // Add new fetch function for market open interest
-  const fetchMarketOpenInterest = async (eventId: string) => {
-    const response = await fetch('/api/event-open-interest', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ event_id: eventId })
-    });
-    if (!response.ok) throw new Error('Failed to fetch market open interest');
-    const data = await response.json();
-    return data; // Assuming the API returns the data directly or in a { data: [...] } structure
-  };
-
-  // Add new query hook for market open interest
-  const marketOpenInterestQuery = (eventId: string, enabled: boolean = true) =>
-    useQuery({
-      queryKey: ['marketOpenInterest', eventId],
-      queryFn: () => fetchMarketOpenInterest(eventId),
-      enabled: !!eventId && enabled,
-      staleTime: 1000 * 60 * 15, // 15 minutes
-      refetchOnWindowFocus: false,
-      refetchOnMount: false,
-      refetchOnReconnect: false,
-      retry: 1
-    });
-
-  // START: Add new fetch and query for Market Summary
-  const fetchMarketSummary = async (eventId: string) => {
-    const response = await fetchWithRetry(
-      '/api/market-summary',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ eventId })
-      },
-      'Failed to fetch market summary'
-    );
-    const data = await response.json();
-    return data; // Assuming API returns { data: MarketSummaryData[] }
-  };
-
-  const marketSummaryQuery = (eventId: string) =>
-    useQuery({
-      queryKey: ['marketSummary', eventId],
-      queryFn: () => fetchMarketSummary(eventId),
-      enabled: !!eventId,
-      staleTime: 1000 * 60 * 15, // 15 minutes
-      refetchOnWindowFocus: false,
-      refetchOnMount: false,
-      refetchOnReconnect: false,
-      retry: 1
-    });
-  // END: Add new fetch and query for Market Summary
-
   return {
     marketQuery,
     priceQuery,
@@ -1949,15 +2013,15 @@ export function usePolymarketData() {
     marketStatsQuery,
     creatorPositionsQuery,
     tagPositionsQuery,
-    traderDetailsQuery,
     traderPositionsQuery,
     traderPnlHistoryQuery,
     traderPositionsHistoryQuery,
     traderTagPerformanceQuery,
+    tradersByTagQuery,
+    availableTraderTagsQuery,
     marketsTerminalQuery,
-    combinedMarketsQuery,
-    tagMarketStatsQuery,
+    marketSummaryQuery,
     marketOpenInterestQuery,
-    marketSummaryQuery
+    combinedMarketsQuery
   };
 }

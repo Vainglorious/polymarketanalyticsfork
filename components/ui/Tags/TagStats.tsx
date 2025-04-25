@@ -47,14 +47,6 @@ export function TagStats({
           <b>Markets:</b> {formatNumber(marketCount)}
         </span>
       </div>
-      {!isLoadingPositions && positionsArray.length > 0 && (
-        <div className="bg-white/10 px-3 py-1 rounded-full">
-          <span className="text-white/90 text-sm">
-            <b>Unique Traders:</b>{' '}
-            {formatNumber(new Set(positionsArray.map((p) => p.trader_id)).size)}
-          </span>
-        </div>
-      )}
     </div>
   );
 }

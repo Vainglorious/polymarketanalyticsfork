@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Loader2,
   Filter,
@@ -8,11 +8,13 @@ import {
   Save,
   Check,
   Trash,
-  AlertCircle
+  AlertCircle,
+  ExternalLink
 } from 'lucide-react';
 import { SortingState } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { DashboardColumns } from './DashboardColumns';
+import { CategoryLeaderboardColumns } from './CategoryLeaderboardColumns';
 import { usePolymarketData } from '@/context/DataContext';
 import RangeFilter from '../Filters/RangeFilter';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -43,6 +45,9 @@ import {
 } from '@/components/ui/accordion';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { cn } from '@/lib/utils';
+import TagFilter from '../Filters/TagFilter';
+import CategorySelector from '../Filters/CategorySelector';
+import Link from 'next/link';
 
 const Tabs = TabsPrimitive.Root;
 
@@ -215,7 +220,9 @@ export function Dashboard() {
     saveTraderView,
     deleteTraderView,
     savedTraderViewsQuery,
-    overallStatsQuery
+    overallStatsQuery,
+    tradersByTagQuery,
+    availableTraderTagsQuery
   } = usePolymarketData();
   const { authenticated, login } = usePrivy();
   const [showDialog, setShowDialog] = React.useState(false);
@@ -225,6 +232,11 @@ export function Dashboard() {
   const { data: savedViews = [], isLoading: isSavedViewsLoading } =
     savedTraderViewsQuery(true);
 
+  // Keep track of whether URL parameters were explicitly set
+  const hasExplicitUrlParams = useRef(false);
+  // Add this to track active view
+  const isViewSelected = useRef(false);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [inputValue, setInputValue] = useState('');
   const [traderPnlSorting, setTraderPnlSorting] = useState<SortingState>([
@@ -233,6 +245,50 @@ export function Dashboard() {
   const [pageSize, setPageSize] = useState<number>(
     Number(searchParams.get('pageSize')) || 10
   );
+
+  // Custom handlers that update state AND the URL
+  const handleSortingChange = (
+    updaterOrValue: SortingState | ((old: SortingState) => SortingState)
+  ) => {
+    // Handle both direct values and updater functions
+    const newSorting =
+      typeof updaterOrValue === 'function'
+        ? updaterOrValue(traderPnlSorting)
+        : updaterOrValue;
+
+    setTraderPnlSorting(newSorting);
+    hasExplicitUrlParams.current = true;
+
+    if (newSorting.length > 0 && typeof window !== 'undefined') {
+      const currentHash = window.location.hash;
+      const params = new URLSearchParams(searchParams.toString());
+      params.set('sortBy', newSorting[0].id);
+      params.set('sortDesc', newSorting[0].desc.toString());
+      router.push(`/traders?${params.toString()}${currentHash}`, {
+        scroll: false
+      });
+    }
+  };
+
+  const handlePageSizeChange = (
+    newSize: number | ((oldSize: number) => number)
+  ) => {
+    // Handle both direct values and updater functions
+    const newPageSize =
+      typeof newSize === 'function' ? newSize(pageSize) : newSize;
+
+    setPageSize(newPageSize);
+    hasExplicitUrlParams.current = true;
+
+    if (typeof window !== 'undefined') {
+      const currentHash = window.location.hash;
+      const params = new URLSearchParams(searchParams.toString());
+      params.set('pageSize', newPageSize.toString());
+      router.push(`/traders?${params.toString()}${currentHash}`, {
+        scroll: false
+      });
+    }
+  };
 
   // Initialize ranges with global min/max values
   const [pnlRange, setPnlRange] = useState<[number, number]>([0, 0]);
@@ -362,9 +418,80 @@ export function Dashboard() {
     globalMaxTotalPositions
   ]);
 
-  // Modify the useEffect that handles URL parameters to handle both view-based and direct URL parameters
+  // Combined filter state
+  const [isFiltering, setIsFiltering] = useState(false);
+  const [tempPnlRange, setTempPnlRange] = useState<[number, number]>([0, 0]);
+  const [tempActivePositionsRange, setTempActivePositionsRange] = useState<
+    [number, number]
+  >([0, 0]);
+  const [tempTotalWinsRange, setTempTotalWinsRange] = useState<
+    [number, number]
+  >([0, 0]);
+  const [tempTotalLossesRange, setTempTotalLossesRange] = useState<
+    [number, number]
+  >([0, 0]);
+  const [tempWinRateRange, setTempWinRateRange] = useState<[number, number]>([
+    0, 0
+  ]);
+  const [tempCurrentValueRange, setTempCurrentValueRange] = useState<
+    [number, number]
+  >([0, 0]);
+  const [tempTotalPositionsRange, setTempTotalPositionsRange] = useState<
+    [number, number]
+  >([0, 0]);
+  const [tempInputValue, setTempInputValue] = useState('');
+
+  // Update tempInputValue when searchQuery changes
+  useEffect(() => {
+    setTempInputValue(searchQuery);
+  }, [searchQuery]);
+
+  // Update temp values when global range is loaded
   useEffect(() => {
     if (!isLoadingGlobalRange) {
+      setTempPnlRange([globalMinPnL, globalMaxPnL]);
+      setTempActivePositionsRange([
+        globalMinActivePositions,
+        globalMaxActivePositions
+      ]);
+      setTempTotalWinsRange([globalMinWinAmount, globalMaxWinAmount]);
+      setTempTotalLossesRange([globalMinLossAmount, globalMaxLossAmount]);
+      setTempWinRateRange([globalMinWinRate, globalMaxWinRate]);
+      setTempCurrentValueRange([globalMinCurrentValue, globalMaxCurrentValue]);
+      setTempTotalPositionsRange([
+        globalMinTotalPositions,
+        globalMaxTotalPositions
+      ]);
+    }
+  }, [
+    isLoadingGlobalRange,
+    globalMinPnL,
+    globalMaxPnL,
+    globalMinActivePositions,
+    globalMaxActivePositions,
+    globalMinWinAmount,
+    globalMaxWinAmount,
+    globalMinLossAmount,
+    globalMaxLossAmount,
+    globalMinWinRate,
+    globalMaxWinRate,
+    globalMinCurrentValue,
+    globalMaxCurrentValue,
+    globalMinTotalPositions,
+    globalMaxTotalPositions
+  ]);
+
+  // Add back the URL parameter handling functionality for saved views
+  useEffect(() => {
+    // Only process URL parameters if:
+    // 1. Global ranges are loaded
+    // 2. The URL has a 'view' parameter or has explicit parameters
+    if (
+      !isLoadingGlobalRange &&
+      (searchParams.has('view') || hasExplicitUrlParams.current)
+    ) {
+      isViewSelected.current = searchParams.has('view');
+
       // Get all parameters from URL
       const search = searchParams.get('search') || '';
       const pnlMin = searchParams.has('pnlMin')
@@ -435,8 +562,6 @@ export function Dashboard() {
       // Update sorting if present
       if (sortBy) {
         setTraderPnlSorting([{ id: sortBy, desc: sortDesc === 'true' }]);
-      } else {
-        setTraderPnlSorting([{ id: 'overall_gain', desc: true }]);
       }
 
       // Check if there are any active filters
@@ -479,69 +604,6 @@ export function Dashboard() {
     globalMaxTotalPositions
   ]);
 
-  // Combined filter state
-  const [isFiltering, setIsFiltering] = useState(false);
-  const [tempPnlRange, setTempPnlRange] = useState<[number, number]>([0, 0]);
-  const [tempActivePositionsRange, setTempActivePositionsRange] = useState<
-    [number, number]
-  >([0, 0]);
-  const [tempTotalWinsRange, setTempTotalWinsRange] = useState<
-    [number, number]
-  >([0, 0]);
-  const [tempTotalLossesRange, setTempTotalLossesRange] = useState<
-    [number, number]
-  >([0, 0]);
-  const [tempWinRateRange, setTempWinRateRange] = useState<[number, number]>([
-    0, 0
-  ]);
-  const [tempCurrentValueRange, setTempCurrentValueRange] = useState<
-    [number, number]
-  >([0, 0]);
-  const [tempTotalPositionsRange, setTempTotalPositionsRange] = useState<
-    [number, number]
-  >([0, 0]);
-  const [tempInputValue, setTempInputValue] = useState('');
-
-  // Update tempInputValue when searchQuery changes
-  useEffect(() => {
-    setTempInputValue(searchQuery);
-  }, [searchQuery]);
-
-  // Update temp values when global range is loaded
-  useEffect(() => {
-    if (!isLoadingGlobalRange) {
-      setTempPnlRange([globalMinPnL, globalMaxPnL]);
-      setTempActivePositionsRange([
-        globalMinActivePositions,
-        globalMaxActivePositions
-      ]);
-      setTempTotalWinsRange([globalMinWinAmount, globalMaxWinAmount]);
-      setTempTotalLossesRange([globalMinLossAmount, globalMaxLossAmount]);
-      setTempWinRateRange([globalMinWinRate, globalMaxWinRate]);
-      setTempCurrentValueRange([globalMinCurrentValue, globalMaxCurrentValue]);
-      setTempTotalPositionsRange([
-        globalMinTotalPositions,
-        globalMaxTotalPositions
-      ]);
-    }
-  }, [
-    isLoadingGlobalRange,
-    globalMinPnL,
-    globalMaxPnL,
-    globalMinActivePositions,
-    globalMaxActivePositions,
-    globalMinWinAmount,
-    globalMaxWinAmount,
-    globalMinLossAmount,
-    globalMaxLossAmount,
-    globalMinWinRate,
-    globalMaxWinRate,
-    globalMinCurrentValue,
-    globalMaxCurrentValue,
-    globalMinTotalPositions,
-    globalMaxTotalPositions
-  ]);
-
   const handleFilter = () => {
     // Update the actual filter values with the temporary ones
     setSearchQuery(tempInputValue);
@@ -553,6 +615,7 @@ export function Dashboard() {
     setCurrentValueRange(tempCurrentValueRange);
     setTotalPositionsRange(tempTotalPositionsRange);
     setIsFiltering(false);
+    hasExplicitUrlParams.current = true;
 
     // Update URL with filter parameters, only including non-default values
     const params = new URLSearchParams();
@@ -663,23 +726,6 @@ export function Dashboard() {
     router.push(`/traders?${params.toString()}`);
   };
 
-  // Add effect to update URL when sorting changes
-  useEffect(() => {
-    if (traderPnlSorting.length > 0) {
-      const params = new URLSearchParams(searchParams.toString());
-      params.set('sortBy', traderPnlSorting[0].id);
-      params.set('sortDesc', traderPnlSorting[0].desc.toString());
-      router.push(`/traders?${params.toString()}`, { scroll: false });
-    }
-  }, [traderPnlSorting]);
-
-  // Add effect to update URL when page size changes
-  useEffect(() => {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set('pageSize', pageSize.toString());
-    router.push(`/traders?${params.toString()}`, { scroll: false });
-  }, [pageSize]);
-
   // Handle rate limit errors with better user feedback
   useEffect(() => {
     if (isError) {
@@ -755,32 +801,170 @@ export function Dashboard() {
   // --- Tab State Logic (similar to Detail.tsx) ---
   const VALID_DASHBOARD_TABS = ['overall', 'categories'];
 
-  const getTabFromHash = () => {
+  // Initialize with a default tab instead of using hash immediately
+  const [activeTab, setActiveTab] = useState<string>('overall');
+
+  // Move hash reading to useEffect (client-side only)
+  useEffect(() => {
+    // Only run on the client
     if (typeof window !== 'undefined') {
       const hash = window.location.hash.substring(1);
       if (VALID_DASHBOARD_TABS.includes(hash)) {
-        return hash;
+        setActiveTab(hash);
       }
     }
-    return 'overall'; // Default tab
-  };
-
-  const [activeTab, setActiveTab] = useState<string>(getTabFromHash);
-
-  useEffect(() => {
-    setActiveTab(getTabFromHash());
   }, [pathname]);
 
   const handleTabChange = (value: string) => {
     if (VALID_DASHBOARD_TABS.includes(value)) {
       setActiveTab(value);
-      // Update URL without page reload
-      router.push(`${pathname}?${searchParams.toString()}#${value}`, {
+
+      // When changing tabs, clear URL parameters except category if going to categories tab
+      const params = new URLSearchParams();
+      if (value === 'categories' && selectedCategory) {
+        params.set('category', selectedCategory);
+      }
+
+      // Update URL with cleared parameters and new hash
+      router.push(`${pathname}?${params.toString()}#${value}`, {
+        scroll: false
+      });
+
+      // Reset all filter states to defaults when switching tabs
+      setSearchQuery('');
+      setTempInputValue('');
+      setPnlRange([globalMinPnL, globalMaxPnL]);
+      setTempPnlRange([globalMinPnL, globalMaxPnL]);
+      setActivePositionsRange([
+        globalMinActivePositions,
+        globalMaxActivePositions
+      ]);
+      setTempActivePositionsRange([
+        globalMinActivePositions,
+        globalMaxActivePositions
+      ]);
+      setTotalWinsRange([globalMinWinAmount, globalMaxWinAmount]);
+      setTempTotalWinsRange([globalMinWinAmount, globalMaxWinAmount]);
+      setTotalLossesRange([globalMinLossAmount, globalMaxLossAmount]);
+      setTempTotalLossesRange([globalMinLossAmount, globalMaxLossAmount]);
+      setWinRateRange([globalMinWinRate, globalMaxWinRate]);
+      setTempWinRateRange([globalMinWinRate, globalMaxWinRate]);
+      setCurrentValueRange([globalMinCurrentValue, globalMaxCurrentValue]);
+      setTempCurrentValueRange([globalMinCurrentValue, globalMaxCurrentValue]);
+      setTotalPositionsRange([
+        globalMinTotalPositions,
+        globalMaxTotalPositions
+      ]);
+      setTempTotalPositionsRange([
+        globalMinTotalPositions,
+        globalMaxTotalPositions
+      ]);
+
+      // Reset sorting to default
+      setTraderPnlSorting([{ id: 'overall_gain', desc: true }]);
+      setCategoryPerformanceSorting([{ id: 'overall_gain', desc: true }]);
+    }
+  };
+
+  // Move this state declaration up from the category tab section
+  // Initialize with a sensible default instead of empty string
+  const [selectedCategory, setSelectedCategory] = useState<string>('Politics');
+  const [categoryPerformanceSorting, setCategoryPerformanceSorting] =
+    useState<SortingState>([{ id: 'overall_gain', desc: true }]);
+
+  // Replace the existing tag fetching logic
+  const { data: overallStats } = overallStatsQuery(true);
+  const { data: availableTagsData, isLoading: isLoadingTags } =
+    availableTraderTagsQuery(activeTab === 'categories');
+  const [availableCategories, setAvailableCategories] = useState<
+    Array<{ tag: string; event_count: number }>
+  >([]);
+
+  // Update useEffect for selectedCategory to also check URL
+  useEffect(() => {
+    if (availableTagsData?.data && availableTagsData.data.length > 0) {
+      // Pass the data objects directly
+      setAvailableCategories(availableTagsData.data);
+
+      // If we have a category in URL, prioritize that
+      const categoryFromUrl = searchParams.get('category');
+      const tags = availableTagsData.data.map(
+        (item: { tag: string; event_count: number }) => item.tag
+      );
+
+      if (categoryFromUrl && tags.includes(categoryFromUrl)) {
+        // Use the category from URL if it exists in our options
+        setSelectedCategory(categoryFromUrl);
+      } else if (!tags.includes(selectedCategory)) {
+        // Otherwise fallback to default logic
+        // Use Politics if available, otherwise use the first category
+        const defaultCategory = tags.includes('Politics')
+          ? 'Politics'
+          : tags[0];
+        setSelectedCategory(defaultCategory);
+      }
+    }
+  }, [availableTagsData, selectedCategory, searchParams]);
+
+  // Update category selection to modify URL
+  const handleCategoryChange = (category: string) => {
+    setSelectedCategory(category);
+
+    // Update URL with the selected category
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('category', category);
+
+    // Preserve the hash for the current tab
+    router.push(`/traders?${params.toString()}#categories`, {
+      scroll: false
+    });
+  };
+
+  // Query for traders by category
+  const {
+    data: tradersByCategoryData = [],
+    isLoading: isLoadingTradersByCategory
+  } = tradersByTagQuery(
+    selectedCategory,
+    categoryPerformanceSorting.length > 0
+      ? categoryPerformanceSorting[0]
+      : undefined,
+    activeTab === 'categories' && !!selectedCategory
+  );
+
+  // Add a useEffect to track category changes
+  useEffect(() => {
+    // This will trigger tradersByTagQuery to refetch when selectedCategory changes
+    // Only trigger if we have a valid category selected
+    if (selectedCategory) {
+      // The query will automatically update since we're using the selectedCategory in the query key
+      console.log(`Loading traders for category: ${selectedCategory}`);
+    }
+  }, [selectedCategory]);
+
+  // Update Category Performance sorting handler as well
+  const handleCategoryPerformanceSortingChange = (
+    updaterOrValue: SortingState | ((old: SortingState) => SortingState)
+  ) => {
+    // Handle both direct values and updater functions
+    const newSorting =
+      typeof updaterOrValue === 'function'
+        ? updaterOrValue(categoryPerformanceSorting)
+        : updaterOrValue;
+
+    setCategoryPerformanceSorting(newSorting);
+    hasExplicitUrlParams.current = true;
+
+    if (newSorting.length > 0 && typeof window !== 'undefined') {
+      const currentHash = window.location.hash;
+      const params = new URLSearchParams(searchParams.toString());
+      params.set('sortBy', newSorting[0].id);
+      params.set('sortDesc', newSorting[0].desc.toString());
+      router.push(`/traders?${params.toString()}${currentHash}`, {
         scroll: false
       });
     }
   };
-  // --- End Tab State Logic ---
 
   return (
     <section className="w-full py-4">
@@ -1106,13 +1290,13 @@ export function Dashboard() {
               columns={DashboardColumns}
               data={traderPnlData || []}
               sorting={traderPnlSorting}
-              onSortingChange={setTraderPnlSorting}
+              onSortingChange={handleSortingChange}
               isLoading={isLoadingTraderPnl}
               pageSize={pageSize}
-              onPageSizeChange={setPageSize}
+              onPageSizeChange={handlePageSizeChange}
             />
             <div className="text-xs italic text-gray-500 mt-4">
-              Showing {formatInteger(traderPnlData?.length || 0)} results{' '}
+              Showing top {formatInteger(traderPnlData?.length || 0)} results{' '}
               {(searchQuery ||
                 pnlRange[0] !== globalMinPnL ||
                 pnlRange[1] !== globalMaxPnL ||
@@ -1133,10 +1317,64 @@ export function Dashboard() {
           </TabsContent>
 
           <TabsContent value="categories">
-            <div className="flex justify-center items-center h-64">
-              <p className="text-gray-500">
-                Category Leaderboards - Coming Soon!
-              </p>
+            <div>
+              {/* <h2 className="text-2xl font-display mt-2 mb-4 text-gray-800 border-b pb-2 border-gray-200 col-span-2">
+                Trader Performance by Category
+              </h2> */}
+              <div className="mb-6 flex flex-col md:flex-row items-start md:items-center gap-4">
+                <div className="w-full md:w-1/3">
+                  {isLoadingTags ? (
+                    <div className="flex items-center space-x-2">
+                      <Loader2 className="h-4 w-4 animate-spin text-[#1652f0]" />
+                      <span className="text-sm text-gray-500">
+                        Loading categories...
+                      </span>
+                    </div>
+                  ) : availableCategories.length === 0 ? (
+                    <div className="flex items-center space-x-2">
+                      <AlertCircle className="h-4 w-4 text-amber-500" />
+                      <span className="text-sm text-gray-500">
+                        No categories available
+                      </span>
+                    </div>
+                  ) : (
+                    <CategorySelector
+                      categories={availableCategories}
+                      selectedCategory={selectedCategory}
+                      onCategoryChange={handleCategoryChange}
+                    />
+                  )}
+                </div>
+                {selectedCategory &&
+                  !isLoadingTags &&
+                  availableCategories.length > 0 && (
+                    <Link
+                      href={`/tags/${selectedCategory}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center text-[#1652f0] hover:underline font-medium text-xs"
+                    >
+                      <span>View Details</span>
+                      <ExternalLink className="ml-1 h-4 w-4" />
+                    </Link>
+                  )}
+              </div>
+              <div>
+                <DataTable
+                  columns={CategoryLeaderboardColumns}
+                  data={tradersByCategoryData?.data || []}
+                  sorting={categoryPerformanceSorting}
+                  onSortingChange={handleCategoryPerformanceSortingChange}
+                  pageSize={pageSize}
+                  onPageSizeChange={handlePageSizeChange}
+                  isLoading={isLoadingTradersByCategory}
+                />
+              </div>
+              <div className="text-xs italic text-gray-500 mt-4">
+                Showing top{' '}
+                {formatInteger(tradersByCategoryData?.data?.length || 0)}{' '}
+                results{' '}
+              </div>
             </div>
           </TabsContent>
         </Tabs>

@@ -133,7 +133,11 @@ TabsContent.displayName = TabsPrimitive.Content.displayName;
 // Define valid tabs for type safety and validation
 const VALID_MARKET_TABS = ['overview', 'prices', 'positions', 'openInterest'];
 
-export function Detail({ eventId }: MarketDetailProps) {
+export function Detail({
+  eventId,
+  eventTitle,
+  eventDescription
+}: MarketDetailProps) {
   const router = useRouter();
   const pathname = usePathname();
 
@@ -165,9 +169,9 @@ export function Detail({ eventId }: MarketDetailProps) {
 
   // Group event-related states
   const [eventStates, setEventStates] = useState({
-    title: '',
+    title: eventTitle || '',
     slug: '',
-    description: '',
+    description: eventDescription || '',
     volume: 0,
     totalOpenInterest: 0,
     endDate: '',
@@ -261,9 +265,9 @@ export function Detail({ eventId }: MarketDetailProps) {
     if (singleMarketDetailsData?.data?.[0]) {
       const [eventDetails] = singleMarketDetailsData.data;
       setEventStates({
-        title: eventDetails.title || '',
+        title: eventTitle || eventDetails.title || '',
         slug: eventDetails.slug || '',
-        description: eventDetails.description || '',
+        description: eventDescription || eventDetails.description || '',
         volume: eventDetails.volume || 0,
         totalOpenInterest: eventDetails.total_open_interest || 0,
         endDate: eventDetails.enddate || '',
@@ -283,7 +287,7 @@ export function Detail({ eventId }: MarketDetailProps) {
         showAllTags: false
       });
     }
-  }, [singleMarketDetailsData]);
+  }, [singleMarketDetailsData, eventTitle, eventDescription]);
 
   // Update data states
   useEffect(() => {
@@ -454,180 +458,233 @@ export function Detail({ eventId }: MarketDetailProps) {
           <div className="px-4 pb-6 sm:px-0">
             <div className="grid grid-cols-1 gap-4">
               <div>
-                <div className="flex items-start gap-4 mb-2">
-                  {eventStates.icon && (
-                    <img
-                      src={eventStates.icon}
-                      alt="Event Icon"
-                      className="h-8 w-8 sm:h-12 sm:w-12 rounded-full border-2 border-white"
-                    />
-                  )}
-                  <div className="flex-1">
-                    <div className="flex items-start gap-4 justify-between mb-1">
-                      <div className="flex items-start gap-2">
-                        <h1 className="text-2xl sm:text-4xl font-display text-white -mt-1">
-                          {eventStates.title || 'Market Details'}
-                        </h1>
-                        <a
-                          href={`https://polymarket.com/event/${eventStates.slug}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-1 py-1 rounded-lg hover:bg-white/20 transition-colors w-fit border border-white/20"
-                        >
-                          <img
-                            src="/polymarket.svg"
-                            alt="Polymarket"
-                            className="h-5 w-5 drop-shadow-xl"
-                          />
-                        </a>
-                        <button
-                          onClick={handleFavoriteClick}
-                          disabled={isUpdatingFavorite}
-                          className="p-1 hover:bg-white/10 rounded-full"
-                        >
-                          {isUpdatingFavorite ? (
-                            <Loader2 className="h-6 w-6 animate-spin text-white" />
-                          ) : (
-                            <StarIcon
-                              className={`h-6 w-6 transition-colors ${isFavorite ? 'text-yellow-500 fill-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]' : 'text-white'}`}
-                            />
-                          )}
-                        </button>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 mt-1">
-                      <span
-                        className={`${eventStates.closed ? 'bg-red-500/90' : 'bg-green-500/90'} text-white text-xs px-2 py-0.5 rounded-full`}
-                      >
-                        {eventStates.closed ? 'Closed' : 'Active'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 sm:flex sm:flex-row flex-wrap gap-3 mt-4 mb-4">
-                  {/* Volume Card */}
-                  <div className="flex flex-col sm:w-auto">
-                    <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
-                      <div>
-                        <span className="text-white/70 text-xs">Volume</span>
-                        <div className="text-white font-semibold">
-                          $
-                          {Math.round(
-                            Number(eventStates.volume)
-                          ).toLocaleString()}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Open Interest Card */}
-                  <div className="flex flex-col sm:w-auto">
-                    <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
-                      <div>
-                        <span className="text-white/70 text-xs">
-                          Open Interest
-                        </span>
-                        <div className="text-white font-semibold">
-                          $
-                          {Math.round(
-                            Number(eventStates.totalOpenInterest)
-                          ).toLocaleString()}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* End Date Card */}
-                  {eventStates.endDate && (
-                    <div className="flex flex-col sm:w-auto">
-                      <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
-                        <div>
-                          <span className="text-white/70 text-xs">Ends</span>
-                          <div className="text-white font-semibold">
-                            {new Date(eventStates.endDate).toLocaleDateString()}
+                {loadingStates.marketDetails ? (
+                  <>
+                    <div className="flex items-start gap-4 mb-2">
+                      {/* Icon Skeleton */}
+                      <div className="h-8 w-8 sm:h-12 sm:w-12 rounded-full bg-white/20 animate-pulse"></div>
+                      <div className="flex-1">
+                        <div className="flex items-start gap-4 justify-between mb-1">
+                          <div className="flex items-start gap-2">
+                            {/* Title Skeleton */}
+                            <div className="h-8 sm:h-10 w-48 sm:w-72 bg-white/20 rounded animate-pulse -mt-1"></div>
+                            {/* Polymarket Link Skeleton */}
+                            <div className="h-7 w-7 bg-white/10 rounded-lg animate-pulse"></div>
+                            {/* Favorite Button Skeleton */}
+                            <div className="h-8 w-8 bg-white/10 rounded-full animate-pulse"></div>
                           </div>
                         </div>
+                        {/* Status Skeleton */}
+                        <div className="h-4 w-16 bg-white/20 rounded-full animate-pulse mt-2"></div>
                       </div>
                     </div>
-                  )}
-
-                  {/* Creator Card */}
-                  {eventStates.creator && eventStates.creator !== 'None' && (
-                    <div className="flex flex-col sm:w-auto">
-                      <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
-                        <div>
-                          <span className="text-white/70 text-xs">
-                            Created by
-                          </span>
-                          <div className="text-white font-semibold">
-                            <a
-                              href={`/creators/${encodeURIComponent(eventStates.creator)}`}
-                              className="hover:text-blue-300 transition-colors"
-                            >
-                              {eventStates.creator}
-                            </a>
-                          </div>
-                        </div>
-                      </div>
+                    {/* Stats Cards Skeleton */}
+                    <div className="grid grid-cols-2 sm:flex sm:flex-row flex-wrap gap-3 mt-4 mb-4">
+                      <div className="h-14 w-24 bg-white/10 rounded-xl animate-pulse"></div>
+                      <div className="h-14 w-32 bg-white/10 rounded-xl animate-pulse"></div>
+                      <div className="h-14 w-28 bg-white/10 rounded-xl animate-pulse"></div>
+                      <div className="h-14 w-36 bg-white/10 rounded-xl animate-pulse"></div>
                     </div>
-                  )}
-                </div>
-
-                {/* Tags section in new row */}
-                {Array.isArray(eventStates.tags) &&
-                  eventStates.tags.length > 0 && (
+                    {/* Tags Skeleton */}
                     <div className="flex flex-wrap gap-2 mb-4">
-                      {eventStates.tags
-                        .slice(0, eventStates.showAllTags ? undefined : 5)
-                        .map((tag, index) => (
-                          <a
-                            key={index}
-                            href={`/tags/${encodeURIComponent(tag)}`}
-                            className="bg-[#1652f0]/30 border border-white/20 px-3 py-1 rounded-full text-white/90 text-xs hover:bg-[#1652f0]/40 transition-colors"
-                          >
-                            {tag}
-                          </a>
-                        ))}
-                      {eventStates.tags.length > 5 && (
-                        <button
-                          onClick={toggleShowAllTags}
-                          className="bg-[#1652f0]/30 border border-white/20 px-3 py-1 rounded-full text-white/90 text-xs hover:bg-[#1652f0]/40"
-                        >
-                          {eventStates.showAllTags
-                            ? '- Show Less'
-                            : `+ ${eventStates.tags.length - 5} More`}
-                        </button>
-                      )}
+                      <div className="h-6 w-20 bg-[#1652f0]/30 rounded-full animate-pulse"></div>
+                      <div className="h-6 w-24 bg-[#1652f0]/30 rounded-full animate-pulse"></div>
+                      <div className="h-6 w-16 bg-[#1652f0]/30 rounded-full animate-pulse"></div>
                     </div>
-                  )}
+                    {/* Description Skeleton */}
+                    <div className="my-4">
+                      <div className="h-4 w-full bg-white/20 rounded animate-pulse mb-2"></div>
+                      <div className="h-4 w-3/4 bg-white/20 rounded animate-pulse"></div>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="flex items-start gap-4 mb-2">
+                      {eventStates.icon && (
+                        <img
+                          src={eventStates.icon}
+                          alt="Event Icon"
+                          className="h-8 w-8 sm:h-12 sm:w-12 rounded-full border-2 border-white"
+                        />
+                      )}
+                      <div className="flex-1">
+                        <div className="flex items-start gap-4 justify-between mb-1">
+                          <div className="flex items-start gap-2">
+                            <h1 className="text-2xl sm:text-4xl font-display text-white -mt-1">
+                              {eventStates.title || 'Market Details'}
+                            </h1>
+                            <a
+                              href={`https://polymarket.com/event/${eventStates.slug}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-1 py-1 rounded-lg hover:bg-white/20 transition-colors w-fit border border-white/20"
+                            >
+                              <img
+                                src="/polymarket.svg"
+                                alt="Polymarket"
+                                className="h-5 w-5 drop-shadow-xl"
+                              />
+                            </a>
+                            <button
+                              onClick={handleFavoriteClick}
+                              disabled={isUpdatingFavorite}
+                              className="p-1 hover:bg-white/10 rounded-full"
+                            >
+                              {isUpdatingFavorite ? (
+                                <Loader2 className="h-6 w-6 animate-spin text-white" />
+                              ) : (
+                                <StarIcon
+                                  className={`h-6 w-6 transition-colors ${isFavorite ? 'text-yellow-500 fill-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]' : 'text-white'}`}
+                                />
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 mt-1">
+                          <span
+                            className={`${eventStates.closed ? 'bg-red-500/90' : 'bg-green-500/90'} text-white text-xs px-2 py-0.5 rounded-full`}
+                          >
+                            {eventStates.closed ? 'Closed' : 'Active'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 sm:flex sm:flex-row flex-wrap gap-3 mt-4 mb-4">
+                      {/* Volume Card */}
+                      <div className="flex flex-col sm:w-auto">
+                        <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
+                          <div>
+                            <span className="text-white/70 text-xs">
+                              Volume
+                            </span>
+                            <div className="text-white font-semibold">
+                              $
+                              {Math.round(
+                                Number(eventStates.volume)
+                              ).toLocaleString()}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
 
-                {eventStates.description && (
-                  <div className="text-white/80 text-base my-4 max-w-full">
-                    <p className="whitespace-pre-wrap text-sm">
-                      {eventStates.showFullDescription
-                        ? eventStates.description
-                        : `${eventStates.description.slice(0, 100)}${
-                            eventStates.description.length > 100 ? '...' : ''
-                          }`}
-                    </p>
-                    {eventStates.description.length > 100 && (
-                      <button
-                        onClick={toggleShowFullDescription}
-                        className="text-white/90 text-sm mt-1 hover:text-white bg-white/10 hover:bg-white/20 px-2 py-0.5 rounded-md transition-colors inline-flex items-center gap-1"
-                      >
-                        {eventStates.showFullDescription ? (
-                          <>
-                            <span className="font-semibold">-</span> Show less
-                          </>
-                        ) : (
-                          <>
-                            <span className="font-semibold">+</span> Show more
-                          </>
+                      {/* Open Interest Card */}
+                      <div className="flex flex-col sm:w-auto">
+                        <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
+                          <div>
+                            <span className="text-white/70 text-xs">
+                              Open Interest
+                            </span>
+                            <div className="text-white font-semibold">
+                              $
+                              {Math.round(
+                                Number(eventStates.totalOpenInterest)
+                              ).toLocaleString()}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* End Date Card */}
+                      {eventStates.endDate && (
+                        <div className="flex flex-col sm:w-auto">
+                          <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
+                            <div>
+                              <span className="text-white/70 text-xs">
+                                Ends
+                              </span>
+                              <div className="text-white font-semibold">
+                                {new Date(
+                                  eventStates.endDate
+                                ).toLocaleDateString()}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Creator Card */}
+                      {eventStates.creator &&
+                        eventStates.creator !== 'None' && (
+                          <div className="flex flex-col sm:w-auto">
+                            <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
+                              <div>
+                                <span className="text-white/70 text-xs">
+                                  Created by
+                                </span>
+                                <div className="text-white font-semibold">
+                                  <a
+                                    href={`/creators/${encodeURIComponent(eventStates.creator)}`}
+                                    className="hover:text-blue-300 transition-colors"
+                                  >
+                                    {eventStates.creator}
+                                  </a>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
                         )}
-                      </button>
+                    </div>
+
+                    {/* Tags section in new row */}
+                    {Array.isArray(eventStates.tags) &&
+                      eventStates.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-2 mb-4">
+                          {eventStates.tags
+                            .slice(0, eventStates.showAllTags ? undefined : 5)
+                            .map((tag, index) => (
+                              <a
+                                key={index}
+                                href={`/tags/${encodeURIComponent(tag)}`}
+                                className="bg-[#1652f0]/30 border border-white/20 px-3 py-1 rounded-full text-white/90 text-xs hover:bg-[#1652f0]/40 transition-colors"
+                              >
+                                {tag}
+                              </a>
+                            ))}
+                          {eventStates.tags.length > 5 && (
+                            <button
+                              onClick={toggleShowAllTags}
+                              className="bg-[#1652f0]/30 border border-white/20 px-3 py-1 rounded-full text-white/90 text-xs hover:bg-[#1652f0]/40"
+                            >
+                              {eventStates.showAllTags
+                                ? '- Show Less'
+                                : `+ ${eventStates.tags.length - 5} More`}
+                            </button>
+                          )}
+                        </div>
+                      )}
+
+                    {eventStates.description && (
+                      <div className="text-white/80 text-base my-4 max-w-full">
+                        <p className="whitespace-pre-wrap text-sm">
+                          {eventStates.showFullDescription
+                            ? eventStates.description
+                            : `${eventStates.description.slice(0, 100)}${
+                                eventStates.description.length > 100
+                                  ? '...'
+                                  : ''
+                              }`}
+                        </p>
+                        {eventStates.description.length > 100 && (
+                          <button
+                            onClick={toggleShowFullDescription}
+                            className="text-white/90 text-sm mt-1 hover:text-white bg-white/10 hover:bg-white/20 px-2 py-0.5 rounded-md transition-colors inline-flex items-center gap-1"
+                          >
+                            {eventStates.showFullDescription ? (
+                              <>
+                                <span className="font-semibold">-</span> Show
+                                less
+                              </>
+                            ) : (
+                              <>
+                                <span className="font-semibold">+</span> Show
+                                more
+                              </>
+                            )}
+                          </button>
+                        )}
+                      </div>
                     )}
-                  </div>
+                  </>
                 )}
               </div>
             </div>
