@@ -261,7 +261,7 @@ export function LineChartCard({
 
   return (
     <Card
-      className="w-full bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow"
+      className="bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-shadow h-full"
       ref={cardRef}
     >
       <CardHeader className="flex flex-row items-center justify-between">

@@ -32,22 +32,22 @@ const PieChartCard: React.FC<PieChartCardProps> = ({
   pieChartConfig,
   isLoss
 }) => (
-  <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+  <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow h-full">
     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
       <CardTitle className="text-lg sm:text-xl text-gray-900">
         {title}
       </CardTitle>
       <Icon className="h-4 w-4 text-[#1652f0]" />
     </CardHeader>
-    <CardContent className="flex-1 pb-0">
+    <CardContent className="flex-1 p-0 flex justify-center items-center">
       {pieChartData.length === 0 ? (
         <div className="text-2xl font-bold mb-4 text-gray-500">n/a</div>
       ) : (
         <ChartContainer
           config={pieChartConfig}
-          className="mx-auto w-full max-w-[250px] aspect-square"
+          className="mx-auto w-full max-w-[280px] aspect-square -mt-6 -mb-2"
         >
-          <PieChart width={250} height={250}>
+          <PieChart width={280} height={280}>
             <ChartTooltip
               cursor={false}
               content={<ChartTooltipContent hideLabel />}
@@ -62,9 +62,10 @@ const PieChartCard: React.FC<PieChartCardProps> = ({
               data={pieChartData}
               dataKey="value"
               nameKey="question"
-              innerRadius={60}
-              outerRadius={80}
+              innerRadius={70}
+              outerRadius={110}
               strokeWidth={5}
+              paddingAngle={1}
             >
               {pieChartData.map((entry: { fill: string }, index: number) => (
                 <Cell

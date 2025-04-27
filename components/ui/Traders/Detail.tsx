@@ -36,6 +36,18 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { CategoryPerformanceColumns } from './TagPerformanceColumns';
+import {
+  CryptoBalancesColumns,
+  DuneBalanceItem
+} from './CryptoBalancesColumns';
+
+// Define the structure for the full Dune response
+interface DuneBalancesResponse {
+  request_time: string;
+  response_time: string;
+  wallet_address: string;
+  balances: DuneBalanceItem[];
+}
 
 interface TraderHeaderInfo {
   trader_name: string;
@@ -116,6 +128,12 @@ const pieChartConfigShares = {
   }
 } satisfies ChartConfig;
 
+const pieChartConfigCrypto = {
+  value: {
+    label: 'Crypto Value'
+  }
+} satisfies ChartConfig;
+
 const Tabs = TabsPrimitive.Root;
 
 const TabsList = React.forwardRef<
@@ -170,7 +188,13 @@ const TabsContent = React.forwardRef<
 TabsContent.displayName = TabsPrimitive.Content.displayName;
 
 // Define valid tabs for type safety and validation
-const VALID_TRADER_TABS = ['overview', 'positions', 'historical', 'categories'];
+const VALID_TRADER_TABS = [
+  'overview',
+  'positions',
+  'historical',
+  'categories',
+  'crypto'
+];
 
 const Detail = ({ traderId, traderName }: Props) => {
   const searchParams = useSearchParams();
@@ -188,12 +212,18 @@ const Detail = ({ traderId, traderName }: Props) => {
     return 'overview'; // Default tab
   };
 
-  const [activeTab, setActiveTab] = useState<string>(getTabFromHash);
+  // Initialize with default, then update on client mount
+  const [activeTab, setActiveTab] = useState<string>('overview');
 
-  // Effect to set initial tab based on hash after mount
+  // Effect to set initial tab based on hash AFTER mount
   useEffect(() => {
-    setActiveTab(getTabFromHash());
-  }, [pathname]);
+    const hash = window.location.hash.substring(1);
+    if (VALID_TRADER_TABS.includes(hash)) {
+      setActiveTab(hash);
+    }
+    // We only want this to run once on mount based on the initial hash
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Empty dependency array ensures it runs only once on mount
 
   // Handler to update state and URL hash
   const handleTabChange = (value: string) => {
@@ -249,7 +279,8 @@ const Detail = ({ traderId, traderName }: Props) => {
     pnl: false,
     value: false,
     history: true,
-    tagPerformance: false
+    tagPerformance: false,
+    cryptoData: false
   });
 
   const [filterStates, setFilterStates] = useState({
@@ -267,7 +298,11 @@ const Detail = ({ traderId, traderName }: Props) => {
     polymarketValue: null as number | null,
     pnlHistory: [] as PnLDataPoint[],
     historyItems: [] as HistoryItem[],
-    tagPerformanceItems: [] as any[]
+    tagPerformanceItems: [] as any[],
+    cryptoInfo: null as {
+      cryptoInfo: { crypto_wallet: string; crypto_name: string } | null;
+      duneBalances: DuneBalanceItem[] | null;
+    } | null
   });
 
   const [tradersSorting, setTradersSorting] = useState<SortingState>([
@@ -282,6 +317,12 @@ const Detail = ({ traderId, traderName }: Props) => {
 
   const [tagPerformanceSorting, setTagPerformanceSorting] =
     useState<SortingState>([{ id: 'overall_gain', desc: true }]);
+
+  // Add sorting state for crypto balances table
+  const [cryptoBalancesSorting, setCryptoBalancesSorting] =
+    useState<SortingState>([
+      { id: 'value_usd', desc: true } // Default sort by value
+    ]);
 
   const getUniqueEventTitles = useMemo(() => {
     return Array.from(new Set(items.map((item) => item.event_title))).sort();
@@ -617,6 +658,79 @@ const Detail = ({ traderId, traderName }: Props) => {
     fetchTagPerformanceData();
   }, [traderId, activeTab]);
 
+  // UseEffect for Crypto Tab Data
+  useEffect(() => {
+    const fetchCryptoData = async () => {
+      if (!traderId || activeTab !== 'crypto') return;
+
+      try {
+        setLoadingStates((prev) => ({
+          ...prev,
+          cryptoData: true
+        }));
+
+        const cryptoResponse = await fetch('/api/traders-crypto', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ trader_id: traderId })
+        });
+
+        if (!cryptoResponse.ok) {
+          throw new Error(`HTTP error! status: ${cryptoResponse.status}`);
+        }
+
+        const apiResponse = await cryptoResponse.json();
+        // The structure from the API is { data: { cryptoInfo: ..., duneBalancesRaw: ... } }
+        const responsePayload = apiResponse.data;
+
+        let parsedBalances: DuneBalanceItem[] | null = null;
+        // Check if the raw string exists in the payload from the API
+        if (responsePayload?.duneBalancesRaw) {
+          try {
+            const parsedDuneData: DuneBalancesResponse = JSON.parse(
+              responsePayload.duneBalancesRaw
+            );
+            // Filter out balances where value_usd is not a valid number OR where rounded value <= 1
+            parsedBalances = (parsedDuneData.balances || [])
+              .filter(
+                (balance) =>
+                  typeof balance.value_usd === 'number' &&
+                  !isNaN(balance.value_usd)
+              )
+              .filter(
+                (balance) => Math.round(balance.value_usd ?? 0) > 1 // Added filter here
+              );
+          } catch (parseError) {
+            console.error('Error parsing Dune balances JSON:', parseError);
+            // Keep parsedBalances as null if parsing fails
+          }
+        }
+
+        setDataStates((prev) => ({
+          ...prev,
+          cryptoInfo: {
+            // Get cryptoInfo from the payload
+            cryptoInfo: responsePayload?.cryptoInfo || null,
+            duneBalances: parsedBalances
+          }
+        }));
+      } catch (error) {
+        console.error('Error fetching crypto data:', error);
+        setDataStates((prev) => ({
+          ...prev,
+          cryptoInfo: null
+        }));
+      } finally {
+        setLoadingStates((prev) => ({
+          ...prev,
+          cryptoData: false
+        }));
+      }
+    };
+
+    fetchCryptoData();
+  }, [traderId, activeTab]);
+
   return (
     <main>
       <div className="flex-grow bg-[#1652f0]">
@@ -826,7 +940,8 @@ const Detail = ({ traderId, traderName }: Props) => {
                   <TabsTrigger value="overview">Overview</TabsTrigger>
                   <TabsTrigger value="positions">Positions</TabsTrigger>
                   <TabsTrigger value="historical">Historical PnL</TabsTrigger>
-                  {/* <TabsTrigger value="categories">Categories</TabsTrigger> */}
+                  <TabsTrigger value="categories">Categories</TabsTrigger>
+                  {/* <TabsTrigger value="crypto">Crypto</TabsTrigger> */}
                 </TabsList>
               </div>
 
@@ -1087,6 +1202,138 @@ const Detail = ({ traderId, traderName }: Props) => {
                       />
                     )}
                   </div>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="crypto">
+                <div>
+                  <h2 className="text-2xl font-display mt-2 mb-4 text-gray-800 border-b pb-2 border-gray-200 col-span-2">
+                    Crypto Wallet
+                  </h2>
+
+                  {loadingStates.cryptoData ? (
+                    <div className="flex justify-center items-center h-64">
+                      <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                    </div>
+                  ) : dataStates.cryptoInfo?.cryptoInfo ? (
+                    <>
+                      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
+                        <div className="bg-white p-6 rounded-lg shadow-md border border-gray-200 bg-gradient-to-br from-white to-gray-50">
+                          <div className="space-y-6">
+                            <div>
+                              <p className="text-sm text-gray-500 font-medium mb-1">
+                                Name
+                              </p>
+                              <div className="flex items-center">
+                                <p className="text-lg md:text-xl font-bold text-gray-800">
+                                  {dataStates.cryptoInfo?.cryptoInfo
+                                    ?.crypto_name || 'N/A'}
+                                </p>
+                              </div>
+                            </div>
+                            <div>
+                              <p className="text-sm text-gray-500 font-medium mb-1">
+                                Address
+                              </p>
+                              <div className="flex items-center">
+                                <div className="inline-flex items-center bg-gray-50 p-2 rounded-lg border border-gray-100">
+                                  <p className="text-xs md:text-lg font-mono text-gray-800 break-all">
+                                    {
+                                      dataStates.cryptoInfo?.cryptoInfo
+                                        ?.crypto_wallet
+                                    }
+                                  </p>
+                                  <a
+                                    href={`https://blockscan.com/address/${dataStates.cryptoInfo?.cryptoInfo?.crypto_wallet}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="ml-2 text-blue-500 hover:text-blue-700"
+                                  >
+                                    <svg
+                                      xmlns="http://www.w3.org/2000/svg"
+                                      className="h-5 w-5"
+                                      fill="none"
+                                      viewBox="0 0 24 24"
+                                      stroke="currentColor"
+                                    >
+                                      <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                                      />
+                                    </svg>
+                                  </a>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        {dataStates.cryptoInfo?.duneBalances &&
+                          dataStates.cryptoInfo.duneBalances.length > 0 && (
+                            <PieChartCard
+                              title="Net Worth"
+                              icon={DollarSign}
+                              pieChartData={dataStates.cryptoInfo.duneBalances
+                                .filter(
+                                  (balance) =>
+                                    balance.value_usd !== null &&
+                                    balance.value_usd > 0
+                                )
+                                .sort(
+                                  (a, b) =>
+                                    (b.value_usd !== null ? b.value_usd : 0) -
+                                    (a.value_usd !== null ? a.value_usd : 0)
+                                )
+                                .slice(0, 10)
+                                .map((balance, index) => ({
+                                  question:
+                                    balance.name || balance.symbol || 'Unknown',
+                                  value:
+                                    balance.value_usd !== null
+                                      ? balance.value_usd
+                                      : 0,
+                                  fill: `hsl(var(--chart-gain-${(index % 5) + 1}))`
+                                }))}
+                              pieChartConfig={pieChartConfigCrypto}
+                              isLoss={false}
+                            />
+                          )}
+                      </div>
+
+                      {dataStates.cryptoInfo?.duneBalances &&
+                        dataStates.cryptoInfo.duneBalances.length > 0 && (
+                          <div className="my-8">
+                            <h3 className="text-xl font-display mb-4 text-gray-700 border-b pb-1 border-gray-200">
+                              Tokens
+                            </h3>
+                            <DataTable
+                              columns={CryptoBalancesColumns}
+                              data={dataStates.cryptoInfo.duneBalances}
+                              sorting={cryptoBalancesSorting}
+                              onSortingChange={setCryptoBalancesSorting}
+                            />
+                          </div>
+                        )}
+                    </>
+                  ) : (
+                    <div className="bg-white p-6 rounded-lg shadow border border-gray-200 text-center mb-6">
+                      <p className="text-gray-600">
+                        No associated crypto wallet found for this trader.
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Show message if Dune call failed/returned no data but ClickHouse found a wallet */}
+                  {dataStates.cryptoInfo?.cryptoInfo &&
+                    dataStates.cryptoInfo?.duneBalances === null &&
+                    !loadingStates.cryptoData && (
+                      <div className="mt-6 bg-yellow-50 p-4 rounded-lg border border-yellow-200 text-center">
+                        <p className="text-sm text-yellow-700">
+                          Could not retrieve balances data from Dune API.
+                        </p>
+                      </div>
+                    )}
                 </div>
               </TabsContent>
             </Tabs>

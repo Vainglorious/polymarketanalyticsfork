@@ -6,7 +6,6 @@ import { StarIcon, Loader2 } from 'lucide-react';
 import { TagMarkets } from '@/components/ui/Tags/TagMarkets';
 import { TagPositions } from '@/components/ui/Tags/TagPositions';
 import { TagStats } from '@/components/ui/Tags/TagStats';
-import { TagWinnersLosers } from '@/components/ui/Tags/TagWinnersLosers';
 import { usePolymarketData } from '@/context/DataContext';
 import { usePrivy } from '@privy-io/react-auth';
 import { usePathname, useRouter } from 'next/navigation';
@@ -84,7 +83,7 @@ const TabsContent = React.forwardRef<
 TabsContent.displayName = TabsPrimitive.Content.displayName;
 
 // Define valid tabs for type safety and validation
-const VALID_TAG_TABS = ['markets', 'traders', 'positions', 'winners'];
+const VALID_TAG_TABS = ['markets', 'traders', 'positions'];
 
 export default function TagPageClient({ params }: Props) {
   const [sortingStates, setSortingStates] = useState({
@@ -183,8 +182,7 @@ export default function TagPageClient({ params }: Props) {
   } = marketStatsQuery({ tag: decodedTag });
 
   // Only query positions data if the positions, traders, or winners tabs have been viewed
-  const shouldFetchPositions =
-    loadedTabs.has('positions') || loadedTabs.has('winners');
+  const shouldFetchPositions = loadedTabs.has('positions');
 
   const {
     data: positionsData = [],
@@ -284,9 +282,8 @@ export default function TagPageClient({ params }: Props) {
               <div className="flex justify-start mb-6">
                 <TabsList className="relative bg-white border border-gray-200">
                   <TabsTrigger value="markets">Markets</TabsTrigger>
-                  {/* <TabsTrigger value="traders">Traders</TabsTrigger> */}
+                  <TabsTrigger value="traders">Traders</TabsTrigger>
                   <TabsTrigger value="positions">Positions</TabsTrigger>
-                  <TabsTrigger value="winners">Winners & Losers</TabsTrigger>
                 </TabsList>
               </div>
 
@@ -332,16 +329,6 @@ export default function TagPageClient({ params }: Props) {
                           isLoading={isLoadingTradersByCategory}
                         />
                       </div>
-                    )}
-                  </TabsContent>
-
-                  <TabsContent value="winners">
-                    {!loadedTabs.has('winners') ? null : (
-                      <TagWinnersLosers
-                        positions={positions}
-                        isLoading={isLoadingPositions}
-                        tag={decodedTag}
-                      />
                     )}
                   </TabsContent>
                 </>

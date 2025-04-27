@@ -989,9 +989,9 @@ export function Dashboard() {
           <div className="flex justify-start mb-6">
             <TabsList className="relative bg-white border border-gray-200">
               <TabsTrigger value="overall">Overall Leaderboard</TabsTrigger>
-              {/* <TabsTrigger value="categories">
+              <TabsTrigger value="categories">
                 Category Leaderboards
-              </TabsTrigger> */}
+              </TabsTrigger>
             </TabsList>
           </div>
 

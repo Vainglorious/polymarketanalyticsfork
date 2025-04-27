@@ -151,7 +151,7 @@ export default async function ResearchPage() {
               </h1>
               <p className="text-lg text-white/80 mb-2">
                 Analysis, news, and insights from traders, researchers, and
-                builders in the community.
+                builders in the prediction markets community.
               </p>
             </div>
           </div>
