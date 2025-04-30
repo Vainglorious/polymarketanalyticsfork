@@ -12,9 +12,16 @@ import {
 } from '@/components/ui/dialog';
 import React from 'react';
 import { usePolymarketData } from '@/context/DataContext';
-import { TagStats } from '@/utils/types';
 
-export const DashboardColumns = (): ColumnDef<TagStats, any>[] => [
+// Define the structure for the new data from /api/traders-available-tags
+// Includes optional isFavorite added client-side in Dashboard.tsx
+interface AvailableTagWithCount {
+  tag: string;
+  event_count: number;
+  isFavorite?: boolean; // Assuming isFavorite might be added client-side
+}
+
+export const DashboardColumns = (): ColumnDef<AvailableTagWithCount, any>[] => [
   {
     id: 'favorite',
     header: '',
@@ -23,6 +30,7 @@ export const DashboardColumns = (): ColumnDef<TagStats, any>[] => [
       const { authenticated, login } = usePrivy();
       const { updateFavorite, isUpdatingFavorite } = usePolymarketData();
 
+      // Use the new type
       const isFavorite = row.original.isFavorite ?? false;
 
       const handleFavoriteClick = async () => {
@@ -32,6 +40,7 @@ export const DashboardColumns = (): ColumnDef<TagStats, any>[] => [
         }
 
         await updateFavorite({
+          // Use the new type
           tagName: row.original.tag,
           isFavorite: !isFavorite
         });
@@ -104,8 +113,9 @@ export const DashboardColumns = (): ColumnDef<TagStats, any>[] => [
       );
     }
   },
+  // START NEW EVENT COUNT COLUMN
   {
-    accessorKey: 'market_count',
+    accessorKey: 'event_count',
     header: ({ column }) => {
       return (
         <Button
@@ -113,14 +123,14 @@ export const DashboardColumns = (): ColumnDef<TagStats, any>[] => [
           className={`${tableStyles.headerButton} justify-end`}
         >
           <div className="flex items-center">
-            Markets
+            Event Count
             <ArrowUpDown className="ml-2 h-4 w-4" />
           </div>
         </Button>
       );
     },
     cell: ({ row }) => {
-      const value = row.getValue('market_count') as number;
+      const value = row.getValue('event_count') as number;
       const formatted = new Intl.NumberFormat('en-US').format(value);
       return (
         <div className="text-gray-700 text-right tabular-nums">{formatted}</div>
@@ -131,37 +141,6 @@ export const DashboardColumns = (): ColumnDef<TagStats, any>[] => [
       const b = rowB.getValue(columnId) as number;
       return a - b;
     }
-  },
-  {
-    accessorKey: 'total_volume',
-    header: ({ column }) => {
-      return (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={`${tableStyles.headerButtonEnd} justify-end`}
-        >
-          <div className="flex items-center">
-            Total Volume
-            <ArrowUpDown className="ml-2 h-4 w-4" />
-          </div>
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const amount = Math.round(row.getValue('total_volume') as number);
-      const formatted = new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD',
-        maximumFractionDigits: 0
-      }).format(amount);
-      return (
-        <div className="text-gray-700 text-right tabular-nums">{formatted}</div>
-      );
-    },
-    sortingFn: (rowA, rowB, columnId) => {
-      const a = rowA.getValue(columnId) as number;
-      const b = rowB.getValue(columnId) as number;
-      return a - b;
-    }
   }
+  // END NEW EVENT COUNT COLUMN
 ];

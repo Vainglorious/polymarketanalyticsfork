@@ -8,7 +8,8 @@ import {
   getSortedRowModel,
   getPaginationRowModel,
   useReactTable,
-  OnChangeFn
+  OnChangeFn,
+  PaginationState
 } from '@tanstack/react-table';
 
 import {
@@ -40,6 +41,10 @@ interface DataTableProps<TData, TValue> {
   pageSize?: number;
   onPageSizeChange?: (size: number) => void;
   isLoading?: boolean;
+  manualPagination?: boolean;
+  pageCount?: number;
+  pagination?: PaginationState;
+  onPaginationChange?: OnChangeFn<PaginationState>;
 }
 
 export const DataTable = React.memo(function DataTable<TData, TValue>({
@@ -49,7 +54,11 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
   onSortingChange,
   pageSize = 10,
   onPageSizeChange,
-  isLoading = false
+  isLoading = false,
+  manualPagination = false,
+  pageCount = -1,
+  pagination,
+  onPaginationChange
 }: DataTableProps<TData, TValue>) {
   // Validate columns prop
   if (!Array.isArray(columns)) {
@@ -60,17 +69,27 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
     data,
     columns,
     state: {
-      sorting
+      sorting,
+      ...(manualPagination ? { pagination } : {})
     },
     onSortingChange: onSortingChange as OnChangeFn<SortingState>,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    initialState: {
-      pagination: {
-        pageSize
-      }
-    }
+    ...(manualPagination
+      ? {
+          manualPagination: true,
+          pageCount,
+          onPaginationChange
+        }
+      : {
+          // Default client-side pagination
+          getPaginationRowModel: getPaginationRowModel(),
+          initialState: {
+            pagination: {
+              pageSize
+            }
+          }
+        })
   });
 
   // sync pageSize changes

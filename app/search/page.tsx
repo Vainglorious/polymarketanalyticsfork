@@ -11,8 +11,14 @@ import { CreatorColumns } from '@/components/ui/Creators/DashboardColumns';
 import { usePolymarketData } from '@/context/DataContext';
 import { SortingState } from '@tanstack/react-table';
 import { Loader2 } from 'lucide-react';
-import { MarketStats, TagStats, CreatorData } from '@/utils/types';
+import { MarketStats, CreatorData } from '@/utils/types';
 import { cn } from '@/utils/cn';
+
+// Define the new tag data structure - Updated to include event_count
+interface AvailableTagWithCount {
+  tag: string;
+  event_count: number;
+}
 
 // Create a separate component that uses useSearchParams
 function SearchPageContent() {
@@ -30,44 +36,52 @@ function SearchPageContent() {
     { id: 'overall_gain', desc: true }
   ]);
 
-  // Tag state
-  const [tagSorting, setTagSorting] = useState<SortingState>([
-    { id: 'total_volume', desc: true }
-  ]);
+  // Tag state - remove sorting as it's just a list of names now
+  // const [tagSorting, setTagSorting] = useState<SortingState>([
+  //   { id: 'total_volume', desc: true }
+  // ]);
 
   // Creator state
   const [creatorSorting, setCreatorSorting] = useState<SortingState>([
     { id: 'total_volume', desc: true }
   ]);
 
-  const { marketQuery, traderPnlQuery, tagDataQuery, creatorDataQuery } =
+  // Use availableTagsQuery instead of tagDataQuery
+  const { marketQuery, traderPnlQuery, availableTagsQuery, creatorDataQuery } =
     usePolymarketData();
-  const { data: marketData = [], isLoading: isLoadingMarkets } =
-    marketQuery(true);
+  const { data: marketData = [], isLoading: isLoadingMarkets } = marketQuery(
+    true,
+    query
+  );
   const { data: traderData = [], isLoading: isLoadingTraders } = traderPnlQuery(
     query,
     traderSorting[0]
   );
-  const tagQueryResult = tagDataQuery(true);
-  const tagData = tagQueryResult.data || [];
+  // Fetch available tags
+  const tagQueryResult = availableTagsQuery(true);
+  // Cast to the correct type here
+  const availableTagsData = (tagQueryResult.data ||
+    []) as AvailableTagWithCount[];
   const isLoadingTags = tagQueryResult.isLoading;
-  const creatorQueryResult = creatorDataQuery(query, creatorSorting[0], true);
+
+  const creatorQueryResult = creatorDataQuery(query, creatorSorting, true);
   const creatorData = creatorQueryResult.data || [];
   const isLoadingCreators = creatorQueryResult.isLoading;
 
   // Filter market data based on search query
   const filteredMarketData = React.useMemo(() => {
-    return (marketData as MarketStats[]).filter((market: MarketStats) =>
-      market.title.toLowerCase().includes(query.toLowerCase())
-    );
-  }, [marketData, query]);
+    return marketData as MarketStats[];
+  }, [marketData]);
 
-  // Filter tag data based on search query
+  // Filter tag data based on search query - update logic for new structure
   const filteredTagData = React.useMemo(() => {
-    return (tagData as TagStats[]).filter((tag: TagStats) =>
-      tag.tag.toLowerCase().includes(query.toLowerCase())
+    if (!query) return availableTagsData; // Return all if no query
+    const lowerCaseQuery = query.toLowerCase();
+    // Ensure filter works with the updated type
+    return availableTagsData.filter((tagItem: AvailableTagWithCount) =>
+      tagItem.tag.toLowerCase().includes(lowerCaseQuery)
     );
-  }, [tagData, query]);
+  }, [availableTagsData, query]);
 
   // Filter creator data based on search query
   const filteredCreatorData = React.useMemo(() => {
@@ -286,12 +300,9 @@ function SearchPageContent() {
               <p className="text-gray-600">No tags found matching "{query}"</p>
             </div>
           ) : (
-            <DataTable<TagStats, any>
+            <DataTable<AvailableTagWithCount, any>
               columns={TagColumns()}
               data={filteredTagData}
-              sorting={tagSorting}
-              onSortingChange={setTagSorting}
-              isLoading={isLoadingTags}
             />
           )}
         </TabsContent>

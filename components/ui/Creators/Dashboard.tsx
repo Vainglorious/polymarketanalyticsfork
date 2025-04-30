@@ -22,10 +22,10 @@ export function Dashboard() {
   ]);
   const [selectedCreator, setSelectedCreator] = useState<string[]>([]);
 
-  // Use the new creatorDataQuery, enabling it
+  // Use the updated creatorDataQuery, passing selectedCreator as searchQuery and full sorting array
   const creatorQueryResult = usePolymarketData().creatorDataQuery(
     selectedCreator.length > 0 ? selectedCreator[0] : undefined,
-    sorting.length > 0 ? sorting[0] : undefined,
+    sorting, // Pass the full array
     true // Enable the query
   );
   const creatorData = creatorQueryResult.data || [];

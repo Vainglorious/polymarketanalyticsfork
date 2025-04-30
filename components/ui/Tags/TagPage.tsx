@@ -141,7 +141,7 @@ export default function TagPageClient({ params }: Props) {
     tagPositionsQuery,
     updateFavorite,
     isUpdatingFavorite,
-    tagDataQuery,
+    availableTagsQuery,
     marketStatsQuery,
     tradersByTagQuery
   } = usePolymarketData();
@@ -149,15 +149,15 @@ export default function TagPageClient({ params }: Props) {
   const [showDialog, setShowDialog] = useState(false);
   const { authenticated, login } = usePrivy();
 
-  // Get tag data with favorite status, enabling the query
-  const { data: tagData } = tagDataQuery(true);
+  // Get available tags with favorite status
+  const { data: availableTags = [] } = availableTagsQuery(true);
 
-  // Simple check for favorite status
+  // Simple check for favorite status using availableTags
   const isFavorite = React.useMemo(() => {
-    return tagData?.some(
+    return availableTags.some(
       (tag: any) => tag.tag === decodedTag && tag.isFavorite
     );
-  }, [tagData, decodedTag]);
+  }, [availableTags, decodedTag]);
 
   const handleFavoriteClick = async () => {
     if (!authenticated) {

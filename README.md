@@ -8,4 +8,5 @@
 * Jobs - GCP
 * Data - Goldsky & Polymarket API
 
-
+## todos
+- make moi query a MV

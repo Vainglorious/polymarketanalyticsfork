@@ -19,9 +19,12 @@ export const dynamic = 'force-dynamic'; // Disable caching for this route
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
-    const { tag, creator, eventId } = body;
+    const { tag, creator, eventId, searchQuery } = body;
 
     const decodedTag = tag ? decodeURIComponent(tag) : null;
+    const sanitizedSearchQuery = searchQuery
+      ? String(searchQuery).replace(/'/g, "''")
+      : null;
 
     const sqlQuery = `
       WITH moi AS (
@@ -57,6 +60,7 @@ export async function POST(request: Request) {
       ${decodedTag ? `AND e.tags ILIKE '%${decodedTag}%'` : ''}
       ${creator ? `AND e.creator_name ILIKE '${creator}'` : ''}
       ${eventId ? `AND e.event_id = '${eventId}'` : ''}
+      ${sanitizedSearchQuery ? `AND e.title ILIKE '%${sanitizedSearchQuery}%'` : ''}
     `;
 
     const result = await clickhouseClient.query({

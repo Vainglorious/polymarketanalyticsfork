@@ -37,8 +37,6 @@ interface TerminalSidebarProps {
   uniqueEvents: string[];
   uniqueMarkets: string[];
   uniqueOutcomes: string[];
-  priceRangeExtents: { min: number; max: number };
-  changeRangeExtents: { min: number; max: number };
   searchTags: string[];
   setSearchTags: (tags: string[]) => void;
   selectedStatus: string;
@@ -47,6 +45,7 @@ interface TerminalSidebarProps {
   setStartDateRange: (range: [Date | null, Date | null]) => void;
   endDateRange: [Date | null, Date | null];
   setEndDateRange: (range: [Date | null, Date | null]) => void;
+  onApplyFilters: () => void;
 }
 
 export function TerminalSidebar({
@@ -68,8 +67,6 @@ export function TerminalSidebar({
   uniqueEvents,
   uniqueMarkets,
   uniqueOutcomes,
-  priceRangeExtents,
-  changeRangeExtents,
   searchTags,
   setSearchTags,
   selectedStatus,
@@ -77,63 +74,9 @@ export function TerminalSidebar({
   startDateRange,
   setStartDateRange,
   endDateRange,
-  setEndDateRange
+  setEndDateRange,
+  onApplyFilters
 }: TerminalSidebarProps) {
-  // Filter available options based on current filters
-  const filteredEvents = React.useMemo(() => {
-    return uniqueEvents.filter((event) => {
-      // If no status filter is applied, show all events
-      if (selectedStatus === 'all') return true;
-
-      // Find any market in this event that matches the status
-      const hasMatchingStatus = uniqueMarkets.some((market) => {
-        const matchesEvent = market.startsWith(event);
-        const matchesStatus = selectedStatus === 'active';
-        return matchesEvent && matchesStatus;
-      });
-
-      return hasMatchingStatus;
-    });
-  }, [uniqueEvents, uniqueMarkets, selectedStatus]);
-
-  const filteredMarkets = React.useMemo(() => {
-    return uniqueMarkets.filter((market) => {
-      // Filter by selected events
-      if (selectedEvents.length > 0) {
-        const matchesEvent = selectedEvents.some((event) =>
-          market.startsWith(event)
-        );
-        if (!matchesEvent) return false;
-      }
-
-      // Filter by status
-      if (selectedStatus !== 'all') {
-        const matchesStatus = selectedStatus === 'active';
-        if (!matchesStatus) return false;
-      }
-
-      return true;
-    });
-  }, [uniqueMarkets, selectedEvents, selectedStatus]);
-
-  const filteredOutcomes = React.useMemo(() => {
-    return uniqueOutcomes.filter((outcome) => {
-      // Filter by selected events and markets
-      const matchesEventOrMarket =
-        (selectedEvents.length === 0 && selectedMarkets.length === 0) ||
-        selectedEvents.some((event) => outcome.startsWith(event)) ||
-        selectedMarkets.some((market) => outcome.includes(market));
-
-      // Filter by status
-      if (selectedStatus !== 'all') {
-        const matchesStatus = selectedStatus === 'active';
-        if (!matchesStatus) return false;
-      }
-
-      return matchesEventOrMarket;
-    });
-  }, [uniqueOutcomes, selectedEvents, selectedMarkets, selectedStatus]);
-
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -179,6 +122,16 @@ export function TerminalSidebar({
                 className="hover:bg-gray-100"
               >
                 <X className="h-5 w-5" />
+              </Button>
+            </div>
+
+            {/* Apply Filters Button */}
+            <div className="mb-4">
+              <Button
+                onClick={onApplyFilters}
+                className="w-full bg-primary hover:bg-primary/90 text-white"
+              >
+                Apply Filters
               </Button>
             </div>
 
@@ -283,8 +236,8 @@ export function TerminalSidebar({
 
             <div>
               <PriceRangeFilter
-                minPrice={priceRangeExtents.min}
-                maxPrice={priceRangeExtents.max}
+                minPrice={0}
+                maxPrice={100}
                 currentRange={priceRange}
                 onRangeChange={setPriceRange}
                 className="w-full"
@@ -293,8 +246,8 @@ export function TerminalSidebar({
 
             <div>
               <ChangeRangeFilter
-                minChange={changeRangeExtents.min}
-                maxChange={changeRangeExtents.max}
+                minChange={-100}
+                maxChange={500}
                 currentRange={changeRange}
                 onRangeChange={setChangeRange}
                 className="w-full"
