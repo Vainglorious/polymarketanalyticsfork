@@ -1,4 +1,4 @@
-import { clickhouseClient } from "@/lib/clickhouse";
+import { clickhouseClient } from '@/lib/clickhouse';
 
 // Add interface at the top
 interface TraderPosition {
@@ -9,11 +9,33 @@ interface TraderPosition {
 
 export async function POST(request: Request) {
   try {
-    const { trader_id } = await request.json();
+    const body = await request.json();
+    const { trader_id, trader_ids } = body;
 
-    const sqlQuery = `
+    let sqlQuery = '';
+    let whereClause = '';
+
+    if (trader_id && typeof trader_id === 'string') {
+      // Handle single trader ID
+      const formattedTraderId = trader_id.toLowerCase().replace(/'/g, "\\'");
+      whereClause = `WHERE lower(trader_id) = '${formattedTraderId}'`;
+    } else if (Array.isArray(trader_ids) && trader_ids.length > 0) {
+      // Handle multiple trader IDs
+      const formattedTraderIds = trader_ids
+        .map((id) => `'${id.toLowerCase().replace(/'/g, "\\'")}'`) // Lowercase and escape single quotes
+        .join(',');
+      whereClause = `WHERE lower(trader_id) IN (${formattedTraderIds})`;
+    } else {
+      // Neither valid trader_id nor trader_ids provided
+      return Response.json(
+        { error: 'Missing or invalid trader_id or trader_ids' },
+        { status: 400 }
+      );
+    }
+
+    sqlQuery = `
       SELECT 
-        trader_id trader,
+        trader_id trader, // Keep alias 'trader' for consistency if needed elsewhere
         trader_name,
         event_id,
         event_title,
@@ -26,7 +48,7 @@ export async function POST(request: Request) {
         realized_gain_usd,
         overall_gain_usd
       FROM polymarket_trader_positions_pnl_latest
-      WHERE lower(trader_id) = lower('${trader_id}')
+      ${whereClause}
     `;
 
     const result = await clickhouseClient.query({
@@ -35,9 +57,8 @@ export async function POST(request: Request) {
     });
 
     const data = (await result.json()) as TraderPosition[];
-    const trader_name = data.length > 0 ? data[0].trader_name : 'Unknown';
 
-    return Response.json({ data, trader_name });
+    return Response.json({ data }); // Return only the data array
   } catch (error) {
     console.error('Error running query:', error);
     return Response.json(

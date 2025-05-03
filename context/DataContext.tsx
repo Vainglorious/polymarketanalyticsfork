@@ -1764,7 +1764,7 @@ export function usePolymarketData() {
       // Include all params in the query key to trigger refetch on change
       queryKey: ['marketsTerminal', params, user?.id],
       queryFn: () => fetchMarketsTerminal(params),
-      enabled: false, // Disable automatic fetching on mount
+      enabled: true, // Enable automatic fetching on mount
       staleTime: 1000 * 60 * 5, // Reduce stale time to 5 mins
       refetchOnWindowFocus: false,
       refetchOnMount: false,

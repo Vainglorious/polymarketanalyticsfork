@@ -36,9 +36,9 @@ export default function Navbar() {
           </Link>
           <nav className="hidden md:flex items-center gap-6">
             {[
+              'Traders',
               'Markets',
               'Prices',
-              'Traders',
               'Polymarket vs Kalshi',
               'Research'
             ].map((item) => (
@@ -112,9 +112,9 @@ export default function Navbar() {
               <Search />
             </div>
             {[
+              'Traders',
               'Markets',
               'Prices',
-              'Traders',
               'Polymarket vs Kalshi',
               'Research',
               ...(authenticated ? ['Profile'] : [])

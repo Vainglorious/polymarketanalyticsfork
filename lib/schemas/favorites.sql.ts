@@ -97,3 +97,17 @@ export const savedTraderViews = pgTable(
   },
   (t) => [uniqueIndex('unique_trader_view').on(t.userId, t.name)]
 );
+
+export const savedPortfolioViews = pgTable(
+  'saved_portfolio_views',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    name: text('view_name').notNull(),
+    traderIds: text('trader_ids').array().notNull(),
+    walletAddresses: text('wallet_addresses').array().notNull(),
+    createdAt: timestamp('created_at').defaultNow(),
+    updatedAt: timestamp('updated_at').defaultNow()
+  },
+  (t) => [uniqueIndex('unique_portfolio_view').on(t.userId, t.name)]
+);

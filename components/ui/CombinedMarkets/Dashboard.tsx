@@ -357,14 +357,61 @@ export function Dashboard() {
     }
   }, [searchParams, savedViews]);
 
-  const { data: marketData = [], isLoading: marketDataLoading } =
+  const { data: fetchedMarketData = [], isLoading: marketDataLoading } =
     usePolymarketDataCombinedMarketsQuery(
-      searchTags.length > 0 ? searchTags.join(',') : undefined,
+      undefined,
       selectedStatuses.length > 0 ? selectedStatuses : undefined,
       selectedSources.length > 0 ? selectedSources : undefined
     );
 
-  // Calculate aggregate metrics and prepare data for charts
+  // Apply client-side filtering based on searchTags with OR override logic
+  const clientFilteredMarketData = React.useMemo(() => {
+    if (searchTags.length === 0) return fetchedMarketData;
+
+    // Group tags by operator
+    const andTags = searchTags
+      .filter((tag) => tag.startsWith('+'))
+      .map((tag) => tag.substring(1).toLowerCase());
+    const orTags = searchTags
+      .filter((tag) => tag.startsWith('|'))
+      .map((tag) => tag.substring(1).toLowerCase());
+    const notTags = searchTags
+      .filter((tag) => tag.startsWith('-'))
+      .map((tag) => tag.substring(1).toLowerCase());
+
+    return fetchedMarketData.filter((market: CombinedMarketData) => {
+      const marketTitleLower = market.market_title.toLowerCase();
+      const eventTitleLower = market.event_title.toLowerCase();
+      const eventTagsLower = (market.event_tags || []).map((tag) =>
+        tag.toLowerCase()
+      );
+
+      // Helper function to check if a term matches title or tags
+      const matchesTerm = (term: string) => {
+        return (
+          marketTitleLower.includes(term) ||
+          eventTitleLower.includes(term) ||
+          eventTagsLower.some((tag) => tag.includes(term))
+        );
+      };
+
+      // If any OR tags exist, use only OR logic (ignore AND tags)
+      let matches;
+      if (orTags.length > 0) {
+        matches = orTags.some((tag) => matchesTerm(tag));
+      } else {
+        matches =
+          andTags.length === 0 || andTags.every((tag) => matchesTerm(tag));
+      }
+      // NOT tags always apply
+      const matchesNot =
+        notTags.length === 0 || !notTags.some((tag) => matchesTerm(tag));
+
+      return matches && matchesNot;
+    });
+  }, [fetchedMarketData, searchTags]);
+
+  // Calculate aggregate metrics and prepare data for charts based on client-filtered data
   const { marketChartData, volumeChartData, oiChartData, totalMetrics } =
     useMemo(() => {
       let polymarketCount = 0;
@@ -374,7 +421,7 @@ export function Dashboard() {
       let polymarketOpenInterest = 0;
       let kalshiOpenInterest = 0;
 
-      marketData.forEach((market: CombinedMarketData) => {
+      clientFilteredMarketData.forEach((market: CombinedMarketData) => {
         const sourceLower = market.source?.toLowerCase();
         const volume = market.market_volume || 0;
         const openInterest = market.market_open_interest || 0;
@@ -429,12 +476,12 @@ export function Dashboard() {
       };
 
       return { marketChartData, volumeChartData, oiChartData, totalMetrics };
-    }, [marketData]);
+    }, [clientFilteredMarketData]);
 
-  // Get all unique sources for filtering
+  // Get all unique sources for filtering from the client-filtered data
   const allSources = React.useMemo(() => {
     const sourceSet = new Set<string>();
-    marketData.forEach((market: CombinedMarketData) => {
+    clientFilteredMarketData.forEach((market: CombinedMarketData) => {
       if (market.source) {
         sourceSet.add(market.source);
       }
@@ -447,18 +494,18 @@ export function Dashboard() {
       if (b.toLowerCase() === 'kalshi') return 1;
       return a.localeCompare(b);
     });
-  }, [marketData]);
+  }, [clientFilteredMarketData]);
 
-  // Get all unique statuses for filtering
+  // Get all unique statuses for filtering from the client-filtered data
   const allStatuses = React.useMemo(() => {
     const statusSet = new Set<string>();
-    marketData.forEach((market: CombinedMarketData) => {
+    clientFilteredMarketData.forEach((market: CombinedMarketData) => {
       if (market.market_status) {
         statusSet.add(market.market_status);
       }
     });
     return Array.from(statusSet).sort();
-  }, [marketData]);
+  }, [clientFilteredMarketData]);
 
   const handleSaveView = async (name: string) => {
     if (!authenticated) {
@@ -842,7 +889,7 @@ export function Dashboard() {
         <div>
           <DataTable
             columns={columns}
-            data={marketData}
+            data={clientFilteredMarketData}
             sorting={sorting}
             onSortingChange={setSorting}
             pageSize={pageSize}

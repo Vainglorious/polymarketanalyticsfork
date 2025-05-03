@@ -153,22 +153,6 @@ function TerminalPriceTable() {
   );
   const pageCount = Math.ceil(totalCount / pagination.pageSize);
 
-  // Trigger initial fetch on mount
-  useEffect(() => {
-    refetch();
-  }, [refetch]);
-
-  // Refetch data when filters, pagination, or sorting change (manual trigger)
-  const isInitialMount = useRef(true);
-  useEffect(() => {
-    // Skip the initial fetch triggered by the first useEffect
-    if (isInitialMount.current) {
-      isInitialMount.current = false;
-      return;
-    }
-    refetch();
-  }, [apiParams, refetch]);
-
   // --- Derived State & Memos ---
   // Extract unique options for filters from fetched data
   const uniqueEvents = useMemo(
@@ -232,6 +216,28 @@ function TerminalPriceTable() {
     startDateRange,
     endDateRange
   ]);
+
+  // Handle clearing all filters
+  const handleClearFilters = useCallback(() => {
+    setSelectedEvents([]);
+    setSelectedMarkets([]);
+    setSelectedOutcomes([]);
+    setSelectedStatus('active');
+    setSearchTags([]);
+    setSelectedTags([]);
+    setPriceRange([0, 100]);
+    setChangeRange([-100, 500]);
+    setStartDateRange([null, null]);
+    setEndDateRange([null, null]);
+
+    // Also apply the cleared filters
+    setAppliedFilters({
+      selectedStatus: 'active',
+      priceRange: [0, 100],
+      changeRange: [-100, 500]
+    });
+    setPagination((prev) => ({ ...prev, pageIndex: 0 }));
+  }, []);
 
   // Sidebar state
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -797,6 +803,7 @@ function TerminalPriceTable() {
           endDateRange={endDateRange}
           setEndDateRange={setEndDateRange}
           onApplyFilters={handleApplyFilters}
+          onClearFilters={handleClearFilters}
         />
 
         {/* Main content */}

@@ -9,7 +9,8 @@ import {
   Check,
   Trash,
   AlertCircle,
-  ExternalLink
+  ExternalLink,
+  FilterX
 } from 'lucide-react';
 import { SortingState } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
@@ -968,6 +969,9 @@ export function Dashboard() {
 
   return (
     <section className="w-full py-4">
+      <h2 className="text-2xl font-display mb-4 text-gray-800 border-b pb-2 border-gray-200 col-span-1 sm:col-span-2">
+        Leaderboards
+      </h2>
       {isError ? (
         <div className="flex flex-col justify-center items-center h-64">
           <p className="text-red-500 mb-4">
@@ -988,10 +992,8 @@ export function Dashboard() {
         >
           <div className="flex justify-start mb-6">
             <TabsList className="relative bg-white border border-gray-200">
-              <TabsTrigger value="overall">Overall Leaderboard</TabsTrigger>
-              <TabsTrigger value="categories">
-                Category Leaderboards
-              </TabsTrigger>
+              <TabsTrigger value="overall">Overall</TabsTrigger>
+              <TabsTrigger value="categories">Categories</TabsTrigger>
             </TabsList>
           </div>
 
@@ -1021,7 +1023,7 @@ export function Dashboard() {
                 }
               >
                 <AccordionItem value="filters">
-                  <AccordionTrigger className="hover:no-underline">
+                  <AccordionTrigger className="hover:no-underline my-0 py-2 text-sm">
                     <div className="flex items-center gap-2">
                       <Filter className="h-4 w-4" />
                       <span>Filters</span>
@@ -1119,7 +1121,7 @@ export function Dashboard() {
                             onClick={handleReset}
                             className="flex-1 md:flex-none px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500/50 flex items-center justify-center gap-2"
                           >
-                            <X className="h-4 w-4" />
+                            <FilterX className="h-4 w-4" />
                             Clear Filters
                           </button>
                         </div>

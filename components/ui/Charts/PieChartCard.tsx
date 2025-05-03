@@ -67,12 +67,20 @@ const PieChartCard: React.FC<PieChartCardProps> = ({
               strokeWidth={5}
               paddingAngle={1}
             >
-              {pieChartData.map((entry: { fill: string }, index: number) => (
-                <Cell
-                  key={`cell-${index}`}
-                  fill={DISTINCT_COLORS[index % DISTINCT_COLORS.length]}
-                />
-              ))}
+              {pieChartData.map(
+                (
+                  entry: { fill?: string; value: number; question: string },
+                  index: number
+                ) => (
+                  <Cell
+                    key={`cell-${index}`}
+                    fill={
+                      entry.fill ||
+                      DISTINCT_COLORS[index % DISTINCT_COLORS.length]
+                    }
+                  />
+                )
+              )}
               <Label
                 content={({ viewBox }) => {
                   if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {

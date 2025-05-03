@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { clickhouseClient } from "@/lib/clickhouse";
+import { clickhouseClient } from '@/lib/clickhouse';
 
 interface PnLDataPoint {
   dt: string;

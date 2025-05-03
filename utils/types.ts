@@ -79,6 +79,16 @@ export interface SavedCombinedMarketView {
   createdAt: string | Date | null;
 }
 
+export interface SavedPortfolioView {
+  id: number;
+  userId: string; // maps to user_id in the database
+  name: string; // maps to view_name in the database
+  traderIds: string[];
+  walletAddresses: string[];
+  createdAt: string | Date | null;
+  updatedAt: string | Date | null;
+}
+
 export interface FavoriteParams {
   marketId?: string;
   priceId?: string;

@@ -32,6 +32,30 @@ export const DetailColumns: ColumnDef<Item>[] = [
     }
   },
   {
+    accessorKey: 'trader_name',
+    header: ({ column }) => {
+      return (
+        <Button
+          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+          className={tableStyles.headerButton}
+        >
+          Trader
+          <ArrowUpDown className="ml-2 h-4 w-4" />
+        </Button>
+      );
+    },
+    cell: ({ row }) => {
+      const traderName = row.getValue('trader_name') as string;
+      const traderId = row.original.trader;
+      return (
+        <a href={`/traders/${traderId}`} className={tableStyles.cell.link}>
+          {traderName}
+        </a>
+      );
+    },
+    enableHiding: true
+  },
+  {
     accessorKey: 'question',
     header: ({ column }) => {
       return (

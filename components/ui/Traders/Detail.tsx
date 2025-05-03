@@ -7,7 +7,10 @@ import {
   Loader2,
   DollarSign,
   StarIcon,
-  TrophyIcon
+  TrophyIcon,
+  TrendingUp,
+  BarChart,
+  List
 } from 'lucide-react';
 import { SortingState } from '@tanstack/react-table';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
@@ -40,6 +43,7 @@ import {
   CryptoBalancesColumns,
   DuneBalanceItem
 } from './CryptoBalancesColumns';
+import MetricCard from '@/components/ui/MetricCard';
 
 // Define the structure for the full Dune response
 interface DuneBalancesResponse {
@@ -133,6 +137,23 @@ const pieChartConfigCrypto = {
     label: 'Crypto Value'
   }
 } satisfies ChartConfig;
+
+// Define color palettes for charts
+const BLUE_COLORS = [
+  '#3b82f6', // blue-500
+  '#60a5fa', // blue-400
+  '#93c5fd', // blue-300
+  '#bfdbfe', // blue-200
+  '#dbeafe' // blue-100
+];
+
+const GREEN_COLORS = [
+  '#22c55e', // green-500
+  '#4ade80', // green-400
+  '#86efac', // green-300
+  '#bbf7d0', // green-200
+  '#dcfce7' // green-100
+];
 
 const Tabs = TabsPrimitive.Root;
 
@@ -379,16 +400,31 @@ const Detail = ({ traderId, traderName }: Props) => {
       filterStates.tags
     )();
 
+  // Calculate metrics for the Positions tab based on filteredItems
+  const positionMetrics = useMemo(() => {
+    if (!filteredItems) return { totalPnL: 0, totalValue: 0, count: 0 };
+    const totalPnL = filteredItems.reduce(
+      (sum, item) => sum + Number(item.overall_gain_usd || 0),
+      0
+    );
+    const totalValue = filteredItems.reduce(
+      (sum, item) => sum + Number(item.current_value || 0),
+      0
+    );
+    const count = filteredItems.length;
+    return { totalPnL, totalValue, count };
+  }, [filteredItems]);
+
   const currentValuePieChartData = usePieData(
     filteredItems,
     'current_value',
-    false
+    BLUE_COLORS
   )();
 
   const currentSharesPieChartData = usePieData(
     filteredItems,
     'current_shares',
-    false
+    BLUE_COLORS
   )();
 
   const filteredPnlHistory = useMemo(() => {
@@ -1054,6 +1090,51 @@ const Detail = ({ traderId, traderName }: Props) => {
                   <h2 className="text-2xl font-display mt-2 mb-4 text-gray-800 border-b pb-2 border-gray-200 col-span-2">
                     Positions
                   </h2>
+                  {/* Metric Cards for Positions Tab */}
+                  <div className="grid gap-4 grid-cols-1 sm:grid-cols-3 mb-6">
+                    <MetricCard
+                      title="Total PnL"
+                      value={positionMetrics.totalPnL}
+                      format="currency"
+                      icon={TrendingUp}
+                      isLoading={loadingStates.markets}
+                      valueClassName={
+                        positionMetrics.totalPnL > 0
+                          ? 'text-green-600'
+                          : positionMetrics.totalPnL < 0
+                            ? 'text-red-600'
+                            : ''
+                      }
+                      iconClassName={
+                        positionMetrics.totalPnL > 0
+                          ? 'text-green-600'
+                          : positionMetrics.totalPnL < 0
+                            ? 'text-red-600'
+                            : 'text-gray-600'
+                      }
+                      iconBgClassName={
+                        positionMetrics.totalPnL > 0
+                          ? 'bg-green-100'
+                          : positionMetrics.totalPnL < 0
+                            ? 'bg-red-100'
+                            : 'bg-gray-100'
+                      }
+                    />
+                    <MetricCard
+                      title="Current Value"
+                      value={positionMetrics.totalValue}
+                      format="currency"
+                      icon={DollarSign}
+                      isLoading={loadingStates.markets}
+                    />
+                    <MetricCard
+                      title="Positions"
+                      value={positionMetrics.count}
+                      format="number"
+                      icon={List}
+                      isLoading={loadingStates.markets}
+                    />
+                  </div>
                   <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mb-6">
                     <div>
                       <EventTitleFilter
@@ -1293,7 +1374,9 @@ const Detail = ({ traderId, traderName }: Props) => {
                                     balance.value_usd !== null
                                       ? balance.value_usd
                                       : 0,
-                                  fill: `hsl(var(--chart-gain-${(index % 5) + 1}))`
+                                  fill: GREEN_COLORS[
+                                    index % GREEN_COLORS.length
+                                  ]
                                 }))}
                               pieChartConfig={pieChartConfigCrypto}
                               isLoss={false}
@@ -1464,30 +1547,63 @@ const useTotalGainsLossesBarChartData = (
 const usePieData = (
   filteredItems: Item[],
   valueType: keyof Item,
-  isLoss: boolean = false
+  colorPalette: string[]
 ) => {
   return useCallback(() => {
-    const valuesByQuestion = filteredItems.reduce(
+    const valuesByCombinedLabel = filteredItems.reduce(
       (acc: Record<string, number>, item: Item) => {
-        if (!acc[item.question]) {
-          acc[item.question] = 0;
+        // Combine event_title and question for a more descriptive label
+        const label = `${item.event_title || 'Unknown Event'} - ${item.question || 'Unknown Question'}`;
+        if (!acc[label]) {
+          acc[label] = 0;
         }
         const value = Number(item[valueType] || 0);
-        acc[item.question] += Math.abs(value);
+        // Ensure we only sum positive values for chart representation
+        if (value > 0) {
+          acc[label] += value;
+        }
         return acc;
       },
       {} as Record<string, number>
     );
 
-    return Object.entries(valuesByQuestion)
-      .filter(([_, value]) => value > 0)
-      .sort((a, b) => b[1] - a[1])
-      .map(([question, value], index) => ({
-        question,
-        value,
-        fill: `hsl(var(--chart-${isLoss ? 'loss' : 'gain'}-${(index % 5) + 1}))`
-      }));
-  }, [filteredItems, valueType, isLoss]);
+    const totalValue = Object.values(valuesByCombinedLabel).reduce(
+      (sum, v) => sum + v,
+      0
+    );
+    const threshold = totalValue * 0.01; // 1% threshold
+
+    const mainSlices: { label: string; value: number }[] = [];
+    let otherValue = 0;
+
+    Object.entries(valuesByCombinedLabel).forEach(([label, value]) => {
+      if (value >= threshold) {
+        mainSlices.push({ label, value });
+      } else {
+        otherValue += value;
+      }
+    });
+
+    // Sort main slices descending by value
+    mainSlices.sort((a, b) => b.value - a.value);
+
+    const chartData = mainSlices.map((slice, index) => ({
+      question: slice.label, // Keep 'question' key for chart component compatibility, but value is combined label
+      value: slice.value,
+      fill: colorPalette[index % colorPalette.length]
+    }));
+
+    if (otherValue > 0) {
+      chartData.push({
+        question: 'Other', // Label for the grouped small slices
+        value: otherValue,
+        // Assign a neutral gray color for the 'Other' category
+        fill: '#9ca3af' // Tailwind gray-400
+      });
+    }
+
+    return chartData;
+  }, [filteredItems, valueType, colorPalette]);
 };
 
 export default Detail;

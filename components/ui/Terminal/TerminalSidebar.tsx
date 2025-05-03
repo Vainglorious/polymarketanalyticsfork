@@ -7,7 +7,8 @@ import {
   Search,
   Calendar,
   Filter,
-  X
+  X,
+  FilterX
 } from 'lucide-react';
 import EventFilter from '../Filters/EventFilter';
 import MarketFilter from '../Filters/MarketFilter';
@@ -46,6 +47,7 @@ interface TerminalSidebarProps {
   endDateRange: [Date | null, Date | null];
   setEndDateRange: (range: [Date | null, Date | null]) => void;
   onApplyFilters: () => void;
+  onClearFilters: () => void;
 }
 
 export function TerminalSidebar({
@@ -75,7 +77,8 @@ export function TerminalSidebar({
   setStartDateRange,
   endDateRange,
   setEndDateRange,
-  onApplyFilters
+  onApplyFilters,
+  onClearFilters
 }: TerminalSidebarProps) {
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -126,13 +129,21 @@ export function TerminalSidebar({
             </div>
 
             {/* Apply Filters Button */}
-            <div className="mb-4">
-              <Button
+            <div className="mb-4 flex gap-2">
+              <button
                 onClick={onApplyFilters}
-                className="w-full bg-primary hover:bg-primary/90 text-white"
+                className="w-1/2 px-4 py-2 bg-[#1652f0] text-white text-sm font-medium rounded-lg hover:bg-[#1652f0]/90 focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50 flex items-center justify-center gap-2"
               >
+                <Filter className="h-4 w-4" />
                 Apply Filters
-              </Button>
+              </button>
+              <button
+                onClick={onClearFilters}
+                className="w-1/2 px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500/50 flex items-center justify-center gap-2"
+              >
+                <FilterX className="h-4 w-4" />
+                Clear Filters
+              </button>
             </div>
 
             {/* Search input */}

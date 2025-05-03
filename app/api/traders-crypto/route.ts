@@ -3,6 +3,7 @@ import { clickhouseClient } from '@/lib/clickhouse';
 
 interface RequestBody {
   trader_id?: string;
+  crypto_address?: string;
 }
 
 interface CryptoInfo {
@@ -28,35 +29,74 @@ export async function POST(req: NextRequest) {
 
   try {
     const body: RequestBody = await req.json();
-    const trader_id = body.trader_id;
+    const { trader_id, crypto_address } = body;
 
-    if (!trader_id) {
-      return NextResponse.json({ error: 'Missing trader_id' }, { status: 400 });
+    // Ensure at least one identifier is provided
+    if (!trader_id && !crypto_address) {
+      return NextResponse.json(
+        { error: 'Missing trader_id or crypto_address' },
+        { status: 400 }
+      );
     }
 
-    // 1. Fetch Crypto Wallet info from ClickHouse
-    const query = `
-      SELECT crypto_wallet, crypto_name
-      FROM polymarket_wallet_addresses
-      WHERE polymarket_wallet = {trader_id: String}
-      LIMIT 1
-    `;
-    const query_params = { trader_id: trader_id };
-
-    const resultSet = await clickhouseClient.query({
-      query,
-      query_params,
-      format: 'JSONEachRow'
-    });
-    const clickhouseData: CryptoInfo[] = await resultSet.json();
-
-    const cryptoInfo = clickhouseData.length > 0 ? clickhouseData[0] : null;
+    let cryptoInfo: CryptoInfo | null = null;
     let duneBalancesRaw: string | null = null;
+    let targetAddress: string | null = null;
 
-    // 2. If crypto wallet found, fetch balances from Dune API
-    if (cryptoInfo && cryptoInfo.crypto_wallet) {
-      const cryptoAddress = cryptoInfo.crypto_wallet;
-      const duneUrl = `https://api.dune.com/api/echo/v1/balances/evm/${cryptoAddress}?chain_ids=all&exclude_spam_tokens=true&metadata=logo`;
+    // Priority 1: Use direct crypto_address if provided
+    if (crypto_address) {
+      targetAddress = crypto_address;
+      // Create a minimal CryptoInfo object for consistency
+      cryptoInfo = {
+        crypto_wallet: crypto_address,
+        crypto_name: 'Direct Input' // Indicate it was manually added
+      };
+    }
+    // Priority 2: Use trader_id to look up address if crypto_address not provided
+    else if (trader_id) {
+      const query = `
+        SELECT crypto_wallet, crypto_name
+        FROM polymarket_wallet_addresses
+        WHERE polymarket_wallet = {trader_id: String}
+        LIMIT 1
+      `;
+      const query_params = { trader_id: trader_id };
+
+      const resultSet = await clickhouseClient.query({
+        query,
+        query_params,
+        format: 'JSONEachRow'
+      });
+      const clickhouseData: CryptoInfo[] = await resultSet.json();
+
+      if (clickhouseData.length > 0) {
+        cryptoInfo = clickhouseData[0];
+        targetAddress = cryptoInfo.crypto_wallet; // Get address from DB
+      }
+    }
+
+    // 2. If we have a target address (either direct or from DB), fetch balances from Dune API
+    if (targetAddress) {
+      // Determine which API endpoint to use based on address length
+      const isDuneEVM = targetAddress.length === 42;
+
+      const isDuneSVM = targetAddress.length === 44;
+
+      let duneUrl;
+      if (isDuneEVM) {
+        duneUrl = `https://api.dune.com/api/echo/v1/balances/evm/${targetAddress}?chain_ids=all&exclude_spam_tokens=true&metadata=logo`;
+      } else if (isDuneSVM) {
+        duneUrl = `https://api.dune.com/api/echo/beta/balances/svm/${targetAddress}?chain_ids=all&exclude_spam_tokens=true&metadata=logo`;
+      } else {
+        console.error(
+          `Invalid address length for ${targetAddress}. Expected 42 (EVM) or 44 (SVM) characters.`
+        );
+        return NextResponse.json(
+          { error: 'Invalid address format' },
+          { status: 400 }
+        );
+      }
+
       const headers = { 'X-Dune-Api-Key': duneApiKey };
 
       try {
@@ -66,7 +106,7 @@ export async function POST(req: NextRequest) {
         } else {
           // Log Dune API error but don't fail the whole request
           console.error(
-            `Dune API request failed for ${cryptoAddress}: ${duneResponse.status} ${duneResponse.statusText}`
+            `Dune API request failed for ${targetAddress}: ${duneResponse.status} ${duneResponse.statusText}`
           );
           const errorText = await duneResponse.text();
           console.error(`Dune API Error Body: ${errorText}`);
@@ -75,12 +115,16 @@ export async function POST(req: NextRequest) {
         }
       } catch (duneError) {
         console.error(
-          `Error calling Dune API for ${cryptoAddress}:`,
+          `Error calling Dune API for ${targetAddress}:`,
           duneError
         );
         // Optionally, set an error message
         // duneBalancesRaw = `Error calling Dune API: ${duneError instanceof Error ? duneError.message : String(duneError)}`;
       }
+    } else if (trader_id) {
+      // Handle case where trader_id was provided but no matching crypto wallet found
+      console.log(`No crypto wallet found in DB for trader_id: ${trader_id}`);
+      // cryptoInfo remains null, duneBalancesRaw remains null
     }
 
     // 3. Return combined data

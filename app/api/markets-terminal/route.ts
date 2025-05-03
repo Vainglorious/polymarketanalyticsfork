@@ -92,23 +92,76 @@ const buildDateRangeClause = (
   return clause;
 };
 
-// Helper for search tags (simple AND for now)
+// Helper for search tags with OR override logic
 const buildSearchClause = (fields: string[], searchTags?: string[]): string => {
   if (!searchTags || searchTags.length === 0) return '';
-  // Basic AND logic: requires all search terms to be present
-  return searchTags
-    .map((tag) => {
-      const cleanTag = tag
-        .replace(/^[-+|]/, '')
+
+  // Separate tags by operator
+  const andTags = searchTags
+    .filter((tag) => tag.startsWith('+') || !/^[+|\-]/.test(tag)) // Default to AND if no prefix
+    .map((tag) =>
+      tag
+        .replace(/^[+|\-]/, '')
         .trim()
-        .toLowerCase(); // Remove operators for now
-      const escapedTag = escapeStr(`%${cleanTag}%`);
-      const fieldClauses = fields
-        .map((field) => `lower(${field}) LIKE ${escapedTag}`)
-        .join(' OR ');
-      return ` AND (${fieldClauses})`;
-    })
-    .join('');
+        .toLowerCase()
+    )
+    .filter(Boolean);
+  const orTags = searchTags
+    .filter((tag) => tag.startsWith('|'))
+    .map((tag) => tag.substring(1).trim().toLowerCase())
+    .filter(Boolean);
+  const notTags = searchTags
+    .filter((tag) => tag.startsWith('-'))
+    .map((tag) => tag.substring(1).trim().toLowerCase())
+    .filter(Boolean);
+
+  // Function to create the inner LIKE/NOT LIKE conditions for a single tag across multiple fields
+  const createFieldConditions = (
+    tag: string,
+    useNotLike: boolean = false
+  ): string => {
+    const operator = useNotLike ? 'NOT LIKE' : 'LIKE';
+    const escapedTag = escapeStr(`%${tag}%`);
+    return fields
+      .map((field) => `lower(${field}) ${operator} ${escapedTag}`)
+      .join(useNotLike ? ' AND ' : ' OR ');
+  };
+
+  let mainCondition = '';
+  // Generate conditions for AND and OR tags separately
+  const andSqlConditions =
+    andTags.length > 0
+      ? andTags.map((tag) => `(${createFieldConditions(tag)})`).join(' AND ')
+      : '';
+  const orSqlConditions =
+    orTags.length > 0
+      ? orTags.map((tag) => `(${createFieldConditions(tag)})`).join(' OR ')
+      : '';
+
+  // Combine AND and OR conditions based on existence
+  if (andSqlConditions && orSqlConditions) {
+    mainCondition = ` AND ( (${andSqlConditions}) OR (${orSqlConditions}) )`;
+  } else if (andSqlConditions) {
+    mainCondition = ` AND (${andSqlConditions})`;
+  } else if (orSqlConditions) {
+    mainCondition = ` AND (${orSqlConditions})`;
+  } else if (notTags.length > 0) {
+    mainCondition = ''; // Only apply NOT logic below if no AND/OR tags
+  } else {
+    return ''; // No relevant tags
+  }
+
+  // Always apply NOT conditions
+  let notCondition = '';
+  if (notTags.length > 0) {
+    // For NOT, *all* fields must NOT contain the tag
+    const notConditions = notTags
+      .map((tag) => `(${createFieldConditions(tag, true)})`)
+      .join(' AND ');
+    notCondition = ` AND (${notConditions})`;
+  }
+
+  return mainCondition + notCondition;
 };
 
 // Helper for selected tags (simple AND for now)

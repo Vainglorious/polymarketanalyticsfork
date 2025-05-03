@@ -219,6 +219,15 @@ export function Dashboard() {
 
   const filteredMarketStats = React.useMemo(() => {
     if (!markets) return [];
+    const andTags = searchTags
+      .filter((tag) => tag.startsWith('+'))
+      .map((tag) => tag.substring(1).toLowerCase());
+    const orTags = searchTags
+      .filter((tag) => tag.startsWith('|'))
+      .map((tag) => tag.substring(1).toLowerCase());
+    const notTags = searchTags
+      .filter((tag) => tag.startsWith('-'))
+      .map((tag) => tag.substring(1).toLowerCase());
     return markets.filter((market: MarketStats) => {
       // First apply status and category filters
       const matchesStatus =
@@ -236,17 +245,6 @@ export function Dashboard() {
       // Then apply search tag filters
       if (searchTags.length === 0) return true;
 
-      // Group tags by operator
-      const andTags = searchTags
-        .filter((tag) => tag.startsWith('+'))
-        .map((tag) => tag.substring(1).toLowerCase());
-      const orTags = searchTags
-        .filter((tag) => tag.startsWith('|'))
-        .map((tag) => tag.substring(1).toLowerCase());
-      const notTags = searchTags
-        .filter((tag) => tag.startsWith('-'))
-        .map((tag) => tag.substring(1).toLowerCase());
-
       const marketTitle = market.title.toLowerCase();
       const marketTags = market.tags?.map((tag) => tag.toLowerCase()) || [];
 
@@ -259,19 +257,19 @@ export function Dashboard() {
         );
       };
 
-      // Check AND conditions
-      const matchesAnd =
-        andTags.length === 0 || andTags.every((tag) => matchesTerm(tag));
-
-      // Check OR conditions
-      const matchesOr =
-        orTags.length === 0 || orTags.some((tag) => matchesTerm(tag));
-
-      // Check NOT conditions
+      // If any OR tags exist, use only OR logic (ignore AND tags)
+      let matches;
+      if (orTags.length > 0) {
+        matches = orTags.some((tag) => matchesTerm(tag));
+      } else {
+        matches =
+          andTags.length === 0 || andTags.every((tag) => matchesTerm(tag));
+      }
+      // NOT tags always apply
       const matchesNot =
         notTags.length === 0 || !notTags.some((tag) => matchesTerm(tag));
 
-      return matchesAnd && matchesOr && matchesNot;
+      return matches && matchesNot;
     });
   }, [
     markets,

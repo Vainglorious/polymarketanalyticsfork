@@ -118,7 +118,7 @@ export default async function RootLayout({ children }: PropsWithChildren) {
           <Navbar />
           <main
             id="skip"
-            className="min-h-[calc(90dvh-4rem)] md:min-h[calc(90dvh-5rem)] overflow-x-hidden"
+            className="min-h-[calc(90dvh-4rem)] md:min-h[calc(90dvh-5rem)] overflow-x-hidden bg-gray-50"
           >
             {children}
             {process.env.NODE_ENV === 'production' && <Analytics />}

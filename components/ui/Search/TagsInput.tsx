@@ -155,6 +155,7 @@ const TagsInput: React.FC<TagsInputProps> = ({
     >
       {tags.map((tag, index) => {
         const { bgColor, textColor, hoverColor, icon } = getTagStyles(tag);
+        const operator = getTagOperator(tag);
         return (
           <div
             key={index}
@@ -165,6 +166,7 @@ const TagsInput: React.FC<TagsInputProps> = ({
             }}
           >
             {icon && <span className="mr-1">{icon}</span>}
+            {operator === 'OR' && <span>|</span>}
             <span>{getCleanTag(tag)}</span>
             <X
               className="h-3 w-3 cursor-pointer hover:text-red-500 ml-1"
