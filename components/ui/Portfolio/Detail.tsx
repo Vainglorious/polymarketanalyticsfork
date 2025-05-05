@@ -4,17 +4,16 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
-  User,
   Loader2,
   X,
   Search,
-  Wallet,
   LayoutGrid,
   CandlestickChart,
   Bitcoin,
   Save,
   BookmarkIcon,
-  TrashIcon
+  TrashIcon,
+  Plus
 } from 'lucide-react';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { DetailColumns } from '@/components/ui/Traders/DetailColumns'; // Reuse columns
@@ -45,11 +44,6 @@ import {
   DialogDescription,
   DialogFooter
 } from '@/components/ui/dialog';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger
-} from '@/components/ui/popover';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -196,7 +190,7 @@ const CryptoBalancesColumns = [
       // Determine explorer URL based on address format
       const explorerUrl = /^[1-9A-HJ-NP-Za-km-z]{44}$/.test(wallet)
         ? `https://solana.fm/address/${wallet}/tokens`
-        : `https://etherscan.io/address/${wallet}`;
+        : `https://blockscan.com/address/${wallet}`;
 
       return (
         <a
@@ -440,6 +434,54 @@ const PortfolioDetail = () => {
   const searchParams = useSearchParams();
   const { authenticated, login, user, getAccessToken } = usePrivy();
 
+  // Define chain color mapping based on brand colors
+  const chainColorMap: Record<
+    string,
+    { bg: string; text: string; border: string }
+  > = {
+    ethereum: {
+      bg: 'bg-slate-200',
+      text: 'text-slate-800',
+      border: 'border border-slate-300'
+    },
+    base: {
+      bg: 'bg-blue-100',
+      text: 'text-blue-800',
+      border: 'border border-blue-300'
+    },
+    arbitrum: {
+      bg: 'bg-indigo-100',
+      text: 'text-indigo-800',
+      border: 'border border-indigo-300'
+    },
+    optimism: {
+      bg: 'bg-red-100',
+      text: 'text-red-800',
+      border: 'border border-red-200'
+    },
+    bnb: {
+      bg: 'bg-yellow-100',
+      text: 'text-yellow-800',
+      border: 'border border-yellow-300'
+    },
+    polygon: {
+      bg: 'bg-purple-100',
+      text: 'text-purple-800',
+      border: 'border border-purple-300'
+    },
+    solana: {
+      bg: 'bg-purple-100',
+      text: 'text-purple-800',
+      border: 'border border-purple-300'
+    },
+    // Default styling for chains without specific colors
+    default: {
+      bg: 'bg-gray-100',
+      text: 'text-gray-800',
+      border: 'border border-gray-300'
+    }
+  };
+
   const [searchTerm, setSearchTerm] = useState('');
   const [searchResults, setSearchResults] = useState<TraderSearchResult[]>([]);
   // Unified state for selected traders AND wallets - Initialized from URL
@@ -498,6 +540,9 @@ const PortfolioDetail = () => {
   const [savingView, setSavingView] = useState(false);
   const [deletingViewId, setDeletingViewId] = useState<number | null>(null);
   const [showLoginDialog, setShowLoginDialog] = useState(false);
+
+  // NEW state for toggling the search input when sources are selected
+  const [showAddInput, setShowAddInput] = useState(false);
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
@@ -722,8 +767,12 @@ const PortfolioDetail = () => {
           );
 
           validBalances.forEach((balance) => {
+            // Special handling for native tokens like ETH
             const tokenKey =
-              balance.address || balance.symbol || 'unknown_token';
+              balance.address === 'native'
+                ? `${balance.chain}-native-${balance.symbol}` // Create a special key for native tokens
+                : balance.address || balance.symbol || 'unknown_token';
+
             if (tokenKey === 'unknown_token') return;
 
             // Composite key: walletAddress:tokenKey ensures uniqueness per token per wallet
@@ -753,13 +802,20 @@ const PortfolioDetail = () => {
 
   // --- Refactor for Data Fetching Dependency ---
   // Memoize IDs to prevent unnecessary refetches when only names change
+  // Create a stable string representation of sorted source IDs
+  const stableSourceIds = useMemo(() => {
+    const ids = selectedSources.map((s) => s.id).sort();
+    return JSON.stringify(ids); // Stable dependency based only on IDs
+  }, [selectedSources]);
+
   const traderIds = useMemo(
     () =>
       selectedSources
         .filter((s) => s.type === 'trader')
         .map((s) => s.id)
         .sort(), // Sort for stable dependency
-    [selectedSources]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [stableSourceIds] // Depend on the stable ID string
   );
   const walletAddresses = useMemo(
     () =>
@@ -767,12 +823,13 @@ const PortfolioDetail = () => {
         .filter((s) => s.type === 'wallet')
         .map((s) => s.id)
         .sort(), // Sort for stable dependency
-    [selectedSources]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [stableSourceIds] // Depend on the stable ID string
   );
   const sourceIdsKey = useMemo(
     () => `traders:${traderIds.join(',')}|wallets:${walletAddresses.join(',')}`,
     [traderIds, walletAddresses]
-  ); // Create a stable key
+  ); // Create a stable key based on derived IDs
 
   // Effect to fetch positions, summary, AND crypto for selected sources
   // Now depends on the stable sourceIdsKey derived from sorted IDs
@@ -782,19 +839,17 @@ const PortfolioDetail = () => {
       setPositions([]);
       setSummaryData(null);
       setCryptoDataMap({});
+      // Reset tab only if it wasn't overview and sources became empty
       if (activeTab !== 'overview') setActiveTab('overview');
       return;
     }
 
-    const fetchCombinedData = async () => {
-      // Separate traders and wallets - USE MEMOIZED IDs
-      // const traderSources = selectedSources.filter((s) => s.type === 'trader'); // No longer needed directly here
-      // const walletSources = selectedSources.filter((s) => s.type === 'wallet'); // No longer needed directly here
-      // const traderIds = traderSources.map((t) => t.id); // Use memoized traderIds below
-
+    // Define the async fetch function inside the effect
+    // Pass the current sources state to avoid stale closures
+    const fetchCombinedData = async (currentSources: SelectedSource[]) => {
       // Initialize loading states
-      setIsLoadingPositions(traderIds.length > 0);
-      setIsLoadingSummary(traderIds.length > 0);
+      setIsLoadingPositions(traderIds.length > 0); // Use memoized traderIds
+      setIsLoadingSummary(traderIds.length > 0); // Use memoized traderIds
       setIsLoadingCrypto(true); // Always true if sources exist
 
       // Reset data before fetching
@@ -805,6 +860,7 @@ const PortfolioDetail = () => {
       try {
         // --- Fetch Polymarket Data (only if traders are selected) ---
         if (traderIds.length > 0) {
+          // Use memoized traderIds
           // Use memoized traderIds
           const [positionsResponse, summaryResponse] = await Promise.all([
             fetch('/api/traders-positions', {
@@ -823,9 +879,6 @@ const PortfolioDetail = () => {
           if (!positionsResponse.ok)
             throw new Error('Failed to fetch positions');
           const positionsData = await positionsResponse.json();
-          // We still need the source name for positions, so map it back if needed
-          // Or adjust the API/DataTable to handle IDs if names aren't required there
-          // For now, assuming the positions API returns data usable without explicit name mapping here
           setPositions(positionsData.data || []);
 
           // Process summary
@@ -838,9 +891,9 @@ const PortfolioDetail = () => {
           setSummaryData(null);
         }
 
-        // --- Fetch Crypto Data (for ALL selected sources) ---
-        // We still need the full source object here to know the type and ID for the API call
-        const cryptoPromises = selectedSources.map(async (source) => {
+        // --- Fetch Crypto Data (for ALL selected sources passed in) ---
+        // Use the 'currentSources' passed into the function
+        const cryptoPromises = currentSources.map(async (source) => {
           const requestBody =
             source.type === 'trader'
               ? { trader_id: source.id }
@@ -856,19 +909,21 @@ const PortfolioDetail = () => {
               console.error(
                 `Failed to fetch crypto data for ${source.type} ${source.id}: ${response.status}`
               );
+              // Include sourceInfo even on failure if needed downstream
               return { sourceId: source.id, data: null, sourceInfo: source };
             }
             const result = await response.json();
             return {
               sourceId: source.id,
               data: result.data as CryptoDataResponse,
-              sourceInfo: source
+              sourceInfo: source // Pass source info along
             };
           } catch (error) {
             console.error(
               `Error fetching crypto data for ${source.type} ${source.id}:`,
               error
             );
+            // Include sourceInfo even on failure if needed downstream
             return { sourceId: source.id, data: null, sourceInfo: source };
           }
         });
@@ -876,13 +931,18 @@ const PortfolioDetail = () => {
         const cryptoResults = await Promise.allSettled(cryptoPromises);
         cryptoResults.forEach((result) => {
           if (result.status === 'fulfilled' && result.value) {
+            // Store the data keyed by sourceId
             newCryptoDataMap[result.value.sourceId] = result.value.data;
           }
+          // Log rejected promises for debugging
           if (result.status === 'rejected') {
             console.error(
               'A crypto fetch promise was rejected:',
               result.reason
             );
+            // Optionally find the corresponding sourceId if needed for state update
+            // const failedSource = currentSources.find(s => /* condition based on error */);
+            // if(failedSource) newCryptoDataMap[failedSource.id] = null; // Mark as failed/null
           }
         });
         setCryptoDataMap(newCryptoDataMap);
@@ -893,19 +953,27 @@ const PortfolioDetail = () => {
           (d) => d?.duneBalancesRaw
         );
 
-        // If current tab is polymarket but no traders, switch to overview (if crypto exists) or stay overview
-        if (activeTab === 'polymarket' && !hasTraders) {
-          setActiveTab(hasCryptoData ? 'crypto' : 'overview');
-        }
-        // If current tab is crypto but no crypto data, switch to overview (if traders exist) or stay overview
-        else if (activeTab === 'crypto' && !hasCryptoData) {
-          setActiveTab(hasTraders ? 'polymarket' : 'overview');
-        }
-        // If the user removed the last source and the active tab was not 'overview', reset it
-        else if (selectedSources.length === 0 && activeTab !== 'overview') {
-          // Check original array length here
-          setActiveTab('overview');
-        }
+        // Logic to adjust activeTab based on available data
+        setActiveTab((currentTab) => {
+          // If current tab is polymarket but no traders, switch to crypto (if available) or overview
+          if (currentTab === 'polymarket' && !hasTraders) {
+            return hasCryptoData ? 'crypto' : 'overview';
+          }
+          // If current tab is crypto but no crypto data, switch to polymarket (if available) or overview
+          else if (currentTab === 'crypto' && !hasCryptoData) {
+            return hasTraders ? 'polymarket' : 'overview';
+          }
+          // If current tab is history but no traders, switch to crypto (if available) or overview
+          else if (currentTab === 'polymarketHistory' && !hasTraders) {
+            return hasCryptoData ? 'crypto' : 'overview';
+          }
+          // If sources became empty, reset to overview
+          else if (currentSources.length === 0 && currentTab !== 'overview') {
+            return 'overview';
+          }
+          // Otherwise, keep the current tab
+          return currentTab;
+        });
       } catch (error) {
         console.error('Error fetching combined portfolio data:', error);
         setPositions([]);
@@ -918,9 +986,11 @@ const PortfolioDetail = () => {
       }
     };
 
-    fetchCombinedData();
+    // Call the fetch function with the current selectedSources value
+    fetchCombinedData(selectedSources);
+
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sourceIdsKey, selectedSources]); // Depend on the stable key AND selectedSources for crypto fetch
+  }, [sourceIdsKey]); // Depend ONLY on the key derived from IDs
 
   // Calculate Polymarket-only summary values
   const polymarketTotalValue = summaryData?.total_current_value || 0;
@@ -1416,894 +1486,1121 @@ const PortfolioDetail = () => {
     }
   };
 
-  return (
-    <main>
-      {/* Header Section */}
-      <div className="relative z-20 bg-gradient-to-b from-blue-600 to-blue-700 pb-8 pt-6 shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center mb-4">
-            <h1 className="text-4xl font-bold text-white font-display">
-              Polymarket & Crypto Portfolio Tracker
-            </h1>
-            {/* Add Saved Views Button and Dropdown */}
-            <div className="flex items-center space-x-2">
-              <Button
-                onClick={() =>
-                  authenticated
-                    ? setShowSaveDialog(true)
-                    : setShowLoginDialog(true)
-                }
-                size="sm"
-                className="bg-emerald-600 hover:bg-emerald-700 text-white border-none shadow-md transition-all duration-200 px-4 py-2 rounded-lg font-medium"
-              >
-                <Save className="h-4 w-4 mr-2" />
-                Save Portfolio
-              </Button>
+  // Add the new function to handle wallet address input from the search field
+  const handleAddWalletFromSearch = () => {
+    const address = searchTerm.trim();
+    setWalletAddressError(null); // Reset error state
 
-              {authenticated && (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      size="sm"
-                      className="bg-emerald-600 hover:bg-emerald-700 text-white border-none shadow-md transition-all duration-200 px-4 py-2 rounded-lg font-medium focus:ring-0 focus:outline-none focus-visible:ring-0"
-                      disabled={loadingSavedViews || savedViews.length === 0}
+    // Count existing wallets
+    const walletCount = selectedSources.filter(
+      (s) => s.type === 'wallet'
+    ).length;
+
+    // Check if already at limit
+    if (walletCount >= 5) {
+      setWalletAddressError('Maximum of 5 wallets reached.');
+      return;
+    }
+
+    // Basic validation (check if it looks like an address)
+    const isEVM = /^0x[a-fA-F0-9]{40}$/.test(address);
+    const isSolana = /^[1-9A-HJ-NP-Za-km-z]{44}$/.test(address);
+
+    if (!isEVM && !isSolana) {
+      setWalletAddressError(
+        'Invalid address format. Must be either a 42-character EVM address or a 44-character Solana address.'
+      );
+      return;
+    }
+
+    // Check if already added
+    if (
+      selectedSources.some(
+        (source) => source.id.toLowerCase() === address.toLowerCase()
+      )
+    ) {
+      setWalletAddressError('Wallet address already added.');
+      setSearchTerm('');
+      return;
+    }
+
+    setIsAddingWallet(true);
+
+    try {
+      setSelectedSources([
+        ...selectedSources,
+        {
+          id: address,
+          name: `${address.substring(0, 6)}...${address.substring(address.length - 4)}`,
+          type: 'wallet'
+        }
+      ]);
+      setSearchTerm('');
+    } catch (error) {
+      console.error('Error adding wallet (frontend state update):', error);
+      setWalletAddressError('Error adding wallet. Please try again.');
+    } finally {
+      setIsAddingWallet(false);
+    }
+  };
+
+  // --- EXTRACTED SEARCH INPUT SECTION ---
+  const searchInputSection = (
+    <>
+      <label className="block text-sm font-medium text-gray-700 mb-1">
+        Add Polymarket Account or Crypto Wallet
+      </label>
+      {/* Use bg-white for input container on bg-gray-50 section background */}
+      <div className="flex items-center bg-white border border-gray-300 rounded-md shadow-sm p-1 focus-within:ring-1 focus-within:ring-blue-500 focus-within:border-blue-500 transition-colors duration-200">
+        <Search className="h-5 w-5 text-gray-400 mx-2 flex-shrink-0" />
+        <Input
+          type="text"
+          placeholder="Search traders or enter wallet address (Solana or EVM)..."
+          value={searchTerm}
+          onChange={(e) => {
+            setSearchTerm(e.target.value);
+            setWalletAddressError(null);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              // Check if input looks like a wallet address
+              const input = searchTerm.trim();
+              const isEVM = /^0x[a-fA-F0-9]{40}$/.test(input);
+              const isSolana = /^[1-9A-HJ-NP-Za-km-z]{44}$/.test(input);
+
+              if (isEVM || isSolana) {
+                // Treat as wallet address
+                handleAddWalletFromSearch();
+              }
+              // For trader searches, we'll show results as they type
+            }
+          }}
+          className={cn(
+            'flex-grow border-none focus:ring-0 text-gray-800 placeholder-gray-400 bg-white p-1 h-8 focus-visible:ring-0 focus-visible:ring-offset-0 text-sm', // Ensure input bg is also white
+            walletAddressError && 'border-red-500'
+          )}
+          disabled={
+            searchTerm.match(/^0x[a-fA-F0-9]{40}$/) ||
+            searchTerm.match(/^[1-9A-HJ-NP-Za-km-z]{44}$/)
+              ? selectedSources.filter((s) => s.type === 'wallet').length >= 5
+              : selectedSources.filter((s) => s.type === 'trader').length >= 5
+          }
+        />
+        {isLoadingSearch && (
+          <Loader2 className="h-5 w-5 animate-spin text-blue-500 mr-2 flex-shrink-0" />
+        )}
+        {searchTerm && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setSearchTerm('')}
+            className="p-1 h-auto text-gray-500 hover:text-gray-700 flex-shrink-0"
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        )}
+
+        {/* Add button that detects if input is a wallet address */}
+        {searchTerm.trim() && (
+          <Button
+            onClick={handleAddWalletFromSearch}
+            disabled={
+              isAddingWallet ||
+              !(
+                /^0x[a-fA-F0-9]{40}$/.test(searchTerm.trim()) ||
+                /^[1-9A-HJ-NP-Za-km-z]{44}$/.test(searchTerm.trim())
+              ) ||
+              selectedSources.filter((s) => s.type === 'wallet').length >= 5
+            }
+            size="sm"
+            className={cn(
+              'mr-1 text-white px-3 py-1 h-7 text-xs flex-shrink-0', // Common styles
+              /^0x[a-fA-F0-9]{40}$/.test(searchTerm.trim())
+                ? 'bg-slate-600 hover:bg-slate-700' // Ethereum colors - changed to slate/grey
+                : /^[1-9A-HJ-NP-Za-km-z]{44}$/.test(searchTerm.trim())
+                  ? 'bg-[#9945FF] hover:bg-[#8034E8]' // Solana colors
+                  : 'bg-blue-600 hover:bg-blue-700' // Default colors
+            )}
+          >
+            {isAddingWallet ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <>
+                {/^0x[a-fA-F0-9]{40}$/.test(searchTerm.trim()) && (
+                  <img
+                    src="https://dd.dexscreener.com/ds-data/chains/ethereum.png"
+                    alt="Ethereum logo"
+                    className="h-3.5 w-3.5 mr-1.5 rounded-full"
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement;
+                      target.style.display = 'none';
+                    }}
+                  />
+                )}
+                {/^[1-9A-HJ-NP-Za-km-z]{44}$/.test(searchTerm.trim()) && (
+                  <img
+                    src="https://dd.dexscreener.com/ds-data/chains/solana.png"
+                    alt="Solana logo"
+                    className="h-3.5 w-3.5 mr-1.5 rounded-full"
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement;
+                      target.style.display = 'none';
+                    }}
+                  />
+                )}
+                Add{' '}
+                {/^0x[a-fA-F0-9]{40}$/.test(searchTerm.trim())
+                  ? 'Ethereum'
+                  : /^[1-9A-HJ-NP-Za-km-z]{44}$/.test(searchTerm.trim())
+                    ? 'Solana'
+                    : ''}{' '}
+                Wallet
+              </>
+            )}
+          </Button>
+        )}
+      </div>
+      {/* Display error message */}
+      {walletAddressError && (
+        <div className="mt-1 text-xs text-red-600 pl-1">
+          {walletAddressError}
+        </div>
+      )}
+      {/* Show the right maximum message based on input type */}
+      {/^0x[a-fA-F0-9]{40}$/.test(searchTerm.trim()) ||
+      /^[1-9A-HJ-NP-Za-km-z]{44}$/.test(searchTerm.trim())
+        ? selectedSources.filter((s) => s.type === 'wallet').length >= 5 && (
+            <div className="mt-1 text-xs text-red-600 pl-1">
+              Maximum of 5 wallets reached.
+            </div>
+          )
+        : selectedSources.filter((s) => s.type === 'trader').length >= 5 && (
+            <div className="mt-1 text-xs text-red-600 pl-1">
+              Maximum of 5 traders reached.
+            </div>
+          )}
+
+      {/* Example Options - Combined */}
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        <span className="text-xs text-gray-500 self-center mr-1">
+          Examples:
+        </span>
+        {/* Trader examples */}
+        {[
+          {
+            id: '0x1f2dd6d473f3e824cd2f8a89d9c69fb96f6ad0cf',
+            name: 'Fredi9999',
+            type: 'trader' as const
+          },
+          // {
+          //   id: '0x9d84ce0306f8551e02efef1680475fc0f1dc1344',
+          //   name: 'JustPunched',
+          //   type: 'trader' as const
+          // },
+          {
+            id: '0xd31a2ea0b5f9a10c2eb78dcc36df016497d5386e',
+            name: 'DarthVooncer',
+            type: 'trader' as const
+          },
+          {
+            id: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045',
+            name: 'Vitalik',
+            type: 'wallet' as const
+          },
+          {
+            id: 'AVAZvHLR2PcWpDf8BXY4rVxNHYRBytycHkcB5z5QNXYm',
+            name: 'Ansem',
+            type: 'wallet' as const
+          }
+        ].map((source) => (
+          <Button
+            key={source.id}
+            variant="outline"
+            size="sm" // Changed from xs
+            className={cn(
+              'text-xs rounded-full h-6 px-2 py-0 border-gray-300', // Adjusted styling (height/padding)
+              selectedSources.some((s) => s.id === source.id)
+                ? source.type === 'trader'
+                  ? 'bg-blue-100 text-blue-700 border-blue-300 font-medium'
+                  : source.id === '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045' // Vitalik's Ethereum address
+                    ? 'bg-slate-100 text-slate-700 border-slate-300 font-medium' // Ethereum styling
+                    : source.id ===
+                        'AVAZvHLR2PcWpDf8BXY4rVxNHYRBytycHkcB5z5QNXYm' // Ansem's Solana address
+                      ? 'bg-purple-100 text-purple-700 border-purple-300 font-medium' // Solana styling
+                      : 'bg-emerald-100 text-emerald-700 border-emerald-300 font-medium' // Default wallet styling
+                : 'text-gray-600 hover:bg-gray-100'
+            )}
+            onClick={() => {
+              if (
+                source.type === 'trader'
+                  ? selectedSources.filter((s) => s.type === 'trader').length <
+                      5 && !selectedSources.some((s) => s.id === source.id)
+                  : selectedSources.filter((s) => s.type === 'wallet').length <
+                      5 && !selectedSources.some((s) => s.id === source.id)
+              ) {
+                setSelectedSources([
+                  ...selectedSources,
+                  {
+                    id: source.id,
+                    name: source.name,
+                    type: source.type
+                  }
+                ]);
+              }
+            }}
+            disabled={
+              source.type === 'trader'
+                ? selectedSources.filter((s) => s.type === 'trader').length >=
+                    5 && !selectedSources.some((s) => s.id === source.id)
+                : selectedSources.filter((s) => s.type === 'wallet').length >=
+                    5 && !selectedSources.some((s) => s.id === source.id)
+            }
+          >
+            {source.type === 'trader' ? (
+              <img
+                src="/polymarket-icon.png"
+                alt="Polymarket logo"
+                className="w-3 h-3 mr-1 rounded-full"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.style.display = 'none';
+                }}
+              />
+            ) : source.id.startsWith('0x') ? (
+              <img
+                src="https://dd.dexscreener.com/ds-data/chains/ethereum.png"
+                alt="Ethereum logo"
+                className="h-3.5 w-3.5 mr-1 rounded-full"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.style.display = 'none';
+                }}
+              />
+            ) : (
+              <img
+                src="https://dd.dexscreener.com/ds-data/chains/solana.png"
+                alt="Solana logo"
+                className="h-3.5 w-3.5 mr-1 rounded-full"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.style.display = 'none';
+                }}
+              />
+            )}
+            {source.name}
+          </Button>
+        ))}
+      </div>
+
+      {/* Search Results Dropdown */}
+      {searchTerm.length >= 3 &&
+        !(
+          /^0x[a-fA-F0-9]{40}$/.test(searchTerm.trim()) ||
+          /^[1-9A-HJ-NP-Za-km-z]{44}$/.test(searchTerm.trim())
+        ) &&
+        searchResults.length > 0 && (
+          <div className="absolute z-30 mt-1 w-full bg-white rounded-md shadow-lg border border-gray-200 max-h-60 overflow-y-auto">
+            <ul>
+              {searchResults.map((trader) => (
+                <li
+                  key={trader.trader_id}
+                  onClick={() => handleSelectTrader(trader)}
+                  className="px-3 py-1.5 hover:bg-blue-50 cursor-pointer text-sm text-gray-700 flex items-center" // Added flex for alignment
+                >
+                  <img
+                    src="/polymarket-icon.png"
+                    alt="Polymarket logo"
+                    className="w-4 h-4 mr-2 rounded-full flex-shrink-0" // Slightly larger for better visibility
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement;
+                      target.style.display = 'none';
+                    }}
+                  />
+                  <span>
+                    {trader.trader_name} ({trader.trader_id.substring(0, 4)}
+                    ...
+                    {trader.trader_id.substring(trader.trader_id.length - 4)})
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      {searchTerm.length >= 3 &&
+        !(
+          /^0x[a-fA-F0-9]{40}$/.test(searchTerm.trim()) ||
+          /^[1-9A-HJ-NP-Za-km-z]{44}$/.test(searchTerm.trim())
+        ) &&
+        !isLoadingSearch &&
+        searchResults.length === 0 &&
+        debouncedSearchTerm.length >= 3 && (
+          <div className="absolute z-30 mt-1 w-full bg-white rounded-md shadow-lg border border-gray-200 p-3 text-sm text-gray-500">
+            {' '}
+            {/* Reduced padding */}
+            No traders found matching "{debouncedSearchTerm}".
+          </div>
+        )}
+    </>
+  );
+
+  return (
+    <main className="bg-gray-50 min-h-screen">
+      {/* Header Section - Simplified with Blue Background */}
+      {/* (Removed: now in page.tsx) */}
+
+      {/* Input and Selection Area - REMOVED */}
+      {/* <div className="bg-white border-b border-gray-200 pt-5 pb-3"> ... </div> */}
+
+      {/* Portfolio View Section (Summary Metrics + Tabs) */}
+      <div className="flex-grow bg-gray-50 pt-6 pb-16">
+        {' '}
+        {/* Adjusted padding */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* --- Conditional Rendering Logic --- */}
+          {selectedSources.length === 0 ? (
+            // --- STATE: No Sources Selected ---
+            <>
+              {/* Portfolio View Header (Simplified for empty state) */}
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-2xl font-semibold text-gray-800">
+                  Portfolio
+                </h2>
+                {/* Optionally keep Load button here */}
+                {authenticated && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-gray-300 hover:bg-gray-50"
+                        disabled={loadingSavedViews || savedViews.length === 0}
+                      >
+                        {loadingSavedViews ? (
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        ) : (
+                          <BookmarkIcon className="h-4 w-4 mr-2" />
+                        )}
+                        Load Portfolio
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      align="end"
+                      className="w-56 shadow-lg rounded-lg border-gray-200"
                     >
-                      {loadingSavedViews ? (
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      {/* ... (Dropdown content remains the same) ... */}
+                      {savedViews.length === 0 ? (
+                        <div className="px-2 py-4 text-center text-sm text-gray-500">
+                          No saved views
+                        </div>
                       ) : (
-                        <BookmarkIcon className="h-4 w-4 mr-2" />
-                      )}
-                      Saved Portfolios
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align="end"
-                    className="w-56 shadow-lg rounded-lg border-gray-200"
-                  >
-                    {savedViews.length === 0 ? (
-                      <div className="px-2 py-4 text-center text-sm text-gray-500">
-                        No saved portfolios
-                      </div>
-                    ) : (
-                      savedViews.map((view) => (
-                        <div key={view.id} className="hover:bg-white">
-                          <DropdownMenuItem className="flex justify-between items-center cursor-pointer px-3 py-2">
-                            <span
-                              className="flex-grow text-gray-700"
+                        savedViews.map((view) => (
+                          <div key={view.id} className="hover:bg-gray-50">
+                            {' '}
+                            {/* Subtle hover */}
+                            <DropdownMenuItem
+                              className="flex justify-between items-center cursor-pointer px-3 py-2"
                               onClick={() => handleLoadView(view)}
                             >
-                              {view.name}
-                            </span>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-8 w-8 p-0 rounded-full"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleDeleteView(view.id);
-                              }}
-                              disabled={deletingViewId === view.id}
-                            >
-                              {deletingViewId === view.id ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                              ) : (
-                                <TrashIcon className="h-4 w-4 text-red-500" />
-                              )}
-                            </Button>
-                          </DropdownMenuItem>
-                          {savedViews.indexOf(view) < savedViews.length - 1 && (
-                            <DropdownMenuSeparator className="bg-gray-200" />
-                          )}
-                        </div>
-                      ))
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
-            </div>
-          </div>
-
-          <p className="text-blue-100 text-lg mb-6">
-            Track Polymarket positions across multiple accounts and view crypto
-            assets for multiple wallets on Solana, Ethereum, Polygon, Base &
-            more!
-          </p>
-
-          {/* Inputs wrapped in a card for better visual hierarchy */}
-          <div className="bg-white/10 backdrop-blur-sm rounded-xl p-5 shadow-lg border border-white/20 mb-6">
-            {/* Section Headers - Outside the grid for full-width */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-2">
-              <h3 className="text-white text-base font-semibold">
-                Add Polymarket Account
-              </h3>
-              <h3 className="text-white text-base font-semibold">
-                Add Crypto Wallet
-              </h3>
-            </div>
-
-            {/* Two-column layout for inputs */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Column 1: Polymarket Trader Search */}
-              <div className="flex flex-col">
-                <div className="relative">
-                  <div className="flex items-center bg-white rounded-lg shadow-md p-1 focus-within:shadow-xl transition-shadow duration-200">
-                    <Search className="h-5 w-5 text-gray-400 mx-2" />
-                    <Input
-                      type="text"
-                      placeholder="Search traders by name or address..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="flex-grow border-none focus:ring-0 text-gray-700 placeholder-gray-500 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
-                      disabled={
-                        selectedSources.filter((s) => s.type === 'trader')
-                          .length >= 5
-                      }
-                    />
-                    {isLoadingSearch && (
-                      <Loader2 className="h-5 w-5 animate-spin text-blue-500 mr-2" />
-                    )}
-                    {searchTerm && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setSearchTerm('')}
-                        className="p-1 h-auto text-gray-500 hover:text-gray-700"
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
-                    )}
-                  </div>
-
-                  {selectedSources.filter((s) => s.type === 'trader').length >=
-                    5 && (
-                    <div className="mt-1 text-xs text-amber-600 pl-1">
-                      Maximum of 5 traders reached
-                    </div>
-                  )}
-
-                  {/* Default Trader Options */}
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="text-xs bg-white/80 text-blue-600 border-blue-200 hover:bg-blue-50 rounded-full h-7 py-0"
-                      onClick={() => {
-                        if (
-                          selectedSources.filter((s) => s.type === 'trader')
-                            .length < 5 &&
-                          !selectedSources.some(
-                            (s) =>
-                              s.id ===
-                              '0x1f2dd6d473f3e824cd2f8a89d9c69fb96f6ad0cf'
-                          )
-                        ) {
-                          setSelectedSources([
-                            ...selectedSources,
-                            {
-                              id: '0x1f2dd6d473f3e824cd2f8a89d9c69fb96f6ad0cf',
-                              name: 'Fredi9999',
-                              type: 'trader'
-                            }
-                          ]);
-                        }
-                      }}
-                      disabled={
-                        selectedSources.some(
-                          (s) =>
-                            s.id ===
-                            '0x1f2dd6d473f3e824cd2f8a89d9c69fb96f6ad0cf'
-                        ) ||
-                        selectedSources.filter((s) => s.type === 'trader')
-                          .length >= 5
-                      }
-                    >
-                      <User className="h-3 w-3 text-blue-600" />
-                      Fredi9999
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="text-xs bg-white/80 text-blue-600 border-blue-200 hover:bg-blue-50 rounded-full h-7 py-0"
-                      onClick={() => {
-                        if (
-                          selectedSources.filter((s) => s.type === 'trader')
-                            .length < 5 &&
-                          !selectedSources.some(
-                            (s) =>
-                              s.id ===
-                              '0x9d84ce0306f8551e02efef1680475fc0f1dc1344'
-                          )
-                        ) {
-                          setSelectedSources([
-                            ...selectedSources,
-                            {
-                              id: '0x9d84ce0306f8551e02efef1680475fc0f1dc1344',
-                              name: 'JustPunched',
-                              type: 'trader'
-                            }
-                          ]);
-                        }
-                      }}
-                      disabled={
-                        selectedSources.some(
-                          (s) =>
-                            s.id ===
-                            '0x9d84ce0306f8551e02efef1680475fc0f1dc1344'
-                        ) ||
-                        selectedSources.filter((s) => s.type === 'trader')
-                          .length >= 5
-                      }
-                    >
-                      <User className="h-3 w-3 text-blue-600" />
-                      JustPunched
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="text-xs bg-white/80 text-blue-600 border-blue-200 hover:bg-blue-50 rounded-full h-7 py-0"
-                      onClick={() => {
-                        if (
-                          selectedSources.filter((s) => s.type === 'trader')
-                            .length < 5 &&
-                          !selectedSources.some(
-                            (s) =>
-                              s.id ===
-                              '0xd31a2ea0b5f9a10c2eb78dcc36df016497d5386e'
-                          )
-                        ) {
-                          setSelectedSources([
-                            ...selectedSources,
-                            {
-                              id: '0xd31a2ea0b5f9a10c2eb78dcc36df016497d5386e',
-                              name: 'DarthVooncer',
-                              type: 'trader'
-                            }
-                          ]);
-                        }
-                      }}
-                      disabled={
-                        selectedSources.some(
-                          (s) =>
-                            s.id ===
-                            '0xd31a2ea0b5f9a10c2eb78dcc36df016497d5386e'
-                        ) ||
-                        selectedSources.filter((s) => s.type === 'trader')
-                          .length >= 5
-                      }
-                    >
-                      <User className="h-3 w-3 text-blue-600" />
-                      DarthVooncer
-                    </Button>
-                  </div>
-
-                  {/* Search Results Dropdown */}
-                  {searchTerm.length >= 3 && searchResults.length > 0 && (
-                    <div className="absolute z-10 mt-1 w-full bg-white rounded-md shadow-lg border border-gray-200 max-h-60 overflow-y-auto">
-                      <ul>
-                        {searchResults.map((trader) => (
-                          <li
-                            key={trader.trader_id}
-                            onClick={() => handleSelectTrader(trader)}
-                            className="px-4 py-2 hover:bg-blue-50 cursor-pointer text-sm text-gray-700"
-                          >
-                            {trader.trader_name} (
-                            {trader.trader_id.substring(0, 4)}
-                            ...
-                            {trader.trader_id.substring(
-                              trader.trader_id.length - 4
+                              <span className="flex-grow text-gray-700">
+                                {view.name}
+                              </span>
+                              <Button
+                                variant="ghost"
+                                size="icon" // Use 'icon' size for consistency
+                                className="h-7 w-7 p-0 rounded-full hover:bg-red-100" // Subtle hover
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleDeleteView(view.id);
+                                }}
+                                disabled={deletingViewId === view.id}
+                              >
+                                {deletingViewId === view.id ? (
+                                  <Loader2 className="h-4 w-4 animate-spin text-gray-500" /> // Neutral spinner
+                                ) : (
+                                  <TrashIcon className="h-4 w-4 text-red-500" />
+                                )}
+                              </Button>
+                            </DropdownMenuItem>
+                            {savedViews.indexOf(view) <
+                              savedViews.length - 1 && (
+                              <DropdownMenuSeparator className="bg-gray-200" />
                             )}
-                            )
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                  {searchTerm.length >= 3 &&
-                    !isLoadingSearch &&
-                    searchResults.length === 0 &&
-                    debouncedSearchTerm.length >= 3 && (
-                      <div className="absolute z-10 mt-1 w-full bg-white rounded-md shadow-lg border border-gray-200 p-4 text-center text-sm text-gray-500">
-                        No traders found matching "{debouncedSearchTerm}".
-                      </div>
-                    )}
-                </div>
-              </div>
-
-              {/* Column 2: Manual Wallet Input */}
-              <div className="flex flex-col">
-                <div className="flex items-center bg-white rounded-lg shadow-md p-1 focus-within:shadow-xl transition-shadow duration-200">
-                  <Wallet className="h-5 w-5 text-gray-400 mx-2" />
-                  <Input
-                    type="text"
-                    placeholder="Enter wallet address (i.e. Solana or EVM)"
-                    value={walletAddressInput}
-                    onChange={(e) => {
-                      setWalletAddressInput(e.target.value);
-                      setWalletAddressError(null); // Clear error when input changes
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') handleAddWallet();
-                    }}
-                    className={cn(
-                      'flex-grow border-none focus:ring-0 text-gray-700 placeholder-gray-500 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0',
-                      walletAddressError && 'border-red-500'
-                    )}
-                    disabled={
-                      selectedSources.filter((s) => s.type === 'wallet')
-                        .length >= 5
-                    }
-                  />
-                  <Button
-                    onClick={handleAddWallet}
-                    disabled={
-                      !walletAddressInput.trim() ||
-                      isAddingWallet ||
-                      selectedSources.filter((s) => s.type === 'wallet')
-                        .length >= 5
-                    }
-                    size="sm"
-                    className="mr-1 bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 h-auto text-xs"
-                  >
-                    {isAddingWallet ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      'Add Wallet'
-                    )}
-                  </Button>
-                </div>
-                {walletAddressError && (
-                  <div className="mt-1 text-xs pl-2 py-1 bg-red-500/90 text-white rounded-md shadow-sm backdrop-blur-sm">
-                    {walletAddressError}
-                  </div>
-                )}
-                {selectedSources.filter((s) => s.type === 'wallet').length >=
-                  5 && (
-                  <div className="mt-1 text-xs text-amber-600 pl-1">
-                    Maximum of 5 wallets reached
-                  </div>
-                )}
-
-                {/* Default Wallet Options */}
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="text-xs bg-white/80 text-emerald-600 border-emerald-200 hover:bg-emerald-50 rounded-full h-7 py-0"
-                    onClick={() => {
-                      if (
-                        selectedSources.filter((s) => s.type === 'wallet')
-                          .length < 5 &&
-                        !selectedSources.some(
-                          (s) =>
-                            s.id ===
-                            '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'
-                        )
-                      ) {
-                        setSelectedSources([
-                          ...selectedSources,
-                          {
-                            id: '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045',
-                            name: 'Vitalik',
-                            type: 'wallet'
-                          }
-                        ]);
-                      }
-                    }}
-                    disabled={
-                      selectedSources.some(
-                        (s) =>
-                          s.id === '0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'
-                      ) ||
-                      selectedSources.filter((s) => s.type === 'wallet')
-                        .length >= 5
-                    }
-                  >
-                    <Wallet className="h-3 w-3" />
-                    Vitalik
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="text-xs bg-white/80 text-emerald-600 border-emerald-200 hover:bg-emerald-50 rounded-full h-7 py-0"
-                    onClick={() => {
-                      if (
-                        selectedSources.filter((s) => s.type === 'wallet')
-                          .length < 5 &&
-                        !selectedSources.some(
-                          (s) =>
-                            s.id ===
-                            'AVAZvHLR2PcWpDf8BXY4rVxNHYRBytycHkcB5z5QNXYm'
-                        )
-                      ) {
-                        setSelectedSources([
-                          ...selectedSources,
-                          {
-                            id: 'AVAZvHLR2PcWpDf8BXY4rVxNHYRBytycHkcB5z5QNXYm',
-                            name: 'Ansem',
-                            type: 'wallet'
-                          }
-                        ]);
-                      }
-                    }}
-                    disabled={
-                      selectedSources.some(
-                        (s) =>
-                          s.id ===
-                          'AVAZvHLR2PcWpDf8BXY4rVxNHYRBytycHkcB5z5QNXYm'
-                      ) ||
-                      selectedSources.filter((s) => s.type === 'wallet')
-                        .length >= 5
-                    }
-                  >
-                    <Wallet className="h-3 w-3" />
-                    Ansem
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Selected Sources Pills (Traders + Wallets) */}
-          {selectedSources.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {selectedSources.map((source) =>
-                source.type === 'trader' ? (
-                  <Link
-                    key={source.id}
-                    href={`/traders/${source.id}`}
-                    passHref
-                    legacyBehavior
-                  >
-                    <a
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={cn(
-                        'flex items-center rounded-full px-3 py-1 text-sm font-medium shadow-sm border cursor-pointer',
-                        'bg-blue-100 text-blue-800 border-blue-200 hover:bg-blue-200 hover:underline transition-colors'
+                          </div>
+                        ))
                       )}
-                    >
-                      {' '}
-                      <User className="h-3 w-3 mr-1.5 text-blue-600" />
-                      <span>{source.name}</span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          handleRemoveSource(source.id);
-                        }}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+              </div>
+              {/* Render Search Input Section Here */}
+              {/* Add md:w-2/3 and mx-auto here */}
+              <div className="mt-6 bg-white rounded-lg shadow border border-gray-200 p-4 md:w-2/3 mx-auto">
+                {searchInputSection}
+              </div>
+            </>
+          ) : (
+            // --- STATE: Sources Selected ---
+            <>
+              {/* Portfolio View Header */}
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-2xl font-semibold text-gray-800">
+                  Portfolio
+                </h2>
+                {/* Move Save/Load Buttons here */}
+                <div className="flex items-center space-x-2">
+                  <Button
+                    onClick={() =>
+                      authenticated
+                        ? setShowSaveDialog(true)
+                        : setShowLoginDialog(true)
+                    }
+                    size="sm"
+                    variant="default"
+                    className="bg-blue-600 hover:bg-blue-700 text-white border-transparent shadow-sm"
+                  >
+                    <Save className="h-4 w-4 mr-2" />
+                    Save Portfolio
+                  </Button>
+
+                  {authenticated && (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="border-gray-300 hover:bg-gray-50"
+                          disabled={
+                            loadingSavedViews || savedViews.length === 0
+                          }
+                        >
+                          {loadingSavedViews ? (
+                            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                          ) : (
+                            <BookmarkIcon className="h-4 w-4 mr-2" />
+                          )}
+                          Load Portfolio
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent
+                        align="end"
+                        className="w-56 shadow-lg rounded-lg border-gray-200"
+                      >
+                        {/* ... (Dropdown content remains the same) ... */}
+                        {savedViews.length === 0 ? (
+                          <div className="px-2 py-4 text-center text-sm text-gray-500">
+                            No saved views
+                          </div>
+                        ) : (
+                          savedViews.map((view) => (
+                            <div key={view.id} className="hover:bg-gray-50">
+                              {' '}
+                              {/* Subtle hover */}
+                              <DropdownMenuItem
+                                className="flex justify-between items-center cursor-pointer px-3 py-2"
+                                onClick={() => handleLoadView(view)}
+                              >
+                                <span className="flex-grow text-gray-700">
+                                  {view.name}
+                                </span>
+                                <Button
+                                  variant="ghost"
+                                  size="icon" // Use 'icon' size for consistency
+                                  className="h-7 w-7 p-0 rounded-full hover:bg-red-100" // Subtle hover
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDeleteView(view.id);
+                                  }}
+                                  disabled={deletingViewId === view.id}
+                                >
+                                  {deletingViewId === view.id ? (
+                                    <Loader2 className="h-4 w-4 animate-spin text-gray-500" /> // Neutral spinner
+                                  ) : (
+                                    <TrashIcon className="h-4 w-4 text-red-500" />
+                                  )}
+                                </Button>
+                              </DropdownMenuItem>
+                              {savedViews.indexOf(view) <
+                                savedViews.length - 1 && (
+                                <DropdownMenuSeparator className="bg-gray-200" />
+                              )}
+                            </div>
+                          ))
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  )}
+                </div>
+              </div>
+              {/* Tracking Pills - Moved outside Summary */}
+              {selectedSources.length > 0 && (
+                <div className="mb-6 pt-0 pb-1 flex flex-wrap items-center gap-2">
+                  {selectedSources.map((source) =>
+                    source.type === 'trader' ? (
+                      <div
+                        key={source.id}
                         className={cn(
-                          'ml-1 p-0.5 h-auto rounded-full',
-                          'hover:bg-blue-300'
+                          'flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium border',
+                          'bg-blue-50 text-blue-700 border-blue-200'
                         )}
                       >
-                        <X className="h-3 w-3 text-blue-600" />
-                      </Button>
-                    </a>
-                  </Link>
-                ) : (
-                  <a
-                    key={source.id}
-                    href={
-                      /^[1-9A-HJ-NP-Za-km-z]{44}$/.test(source.id)
-                        ? `https://solana.fm/address/${source.id}/tokens`
-                        : `https://blockscan.com/address/${source.id}`
-                    }
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={cn(
-                      'flex items-center rounded-full px-3 py-1 text-sm font-medium shadow-sm border cursor-pointer',
-                      'bg-green-100 text-green-800 border-green-200 hover:bg-green-200 hover:underline transition-colors'
-                    )}
-                  >
-                    <Wallet className="h-3 w-3 mr-1.5 text-green-600" />
-                    <span>{source.name}</span>
+                        <img
+                          src="/polymarket-icon.png"
+                          alt="Polymarket logo"
+                          className="h-3.5 w-3.5 mr-1 rounded-full"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.style.display = 'none';
+                          }}
+                        />
+                        <Link
+                          href={`/traders/${source.id}`}
+                          passHref
+                          legacyBehavior
+                        >
+                          <a
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover:underline"
+                            title={`View ${source.name} details`}
+                          >
+                            {source.name}
+                          </a>
+                        </Link>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleRemoveSource(source.id);
+                          }}
+                          className={cn(
+                            'ml-1 p-0.5 h-5 w-5 rounded-full',
+                            'hover:bg-blue-200'
+                          )}
+                        >
+                          <X className="h-3 w-3 text-blue-600" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div
+                        key={source.id}
+                        className={cn(
+                          'flex items-center rounded-full px-2.5 py-0.5 text-sm font-medium border',
+                          /^0x[a-fA-F0-9]{40}$/.test(source.id)
+                            ? 'bg-slate-100 text-slate-700 border-slate-200' // Ethereum styling
+                            : /^[1-9A-HJ-NP-Za-km-z]{44}$/.test(source.id)
+                              ? 'bg-purple-100 text-purple-700 border-purple-200' // Solana styling
+                              : 'bg-emerald-50 text-emerald-700 border-emerald-200' // Fallback
+                        )}
+                      >
+                        {/^[1-9A-HJ-NP-Za-km-z]{44}$/.test(source.id) ? (
+                          <img
+                            src="https://dd.dexscreener.com/ds-data/chains/solana.png"
+                            alt="Solana logo"
+                            className="h-3.5 w-3.5 mr-1 rounded-full"
+                            onError={(e) => {
+                              const target = e.target as HTMLImageElement;
+                              target.style.display = 'none';
+                            }}
+                          />
+                        ) : (
+                          <img
+                            src="https://dd.dexscreener.com/ds-data/chains/ethereum.png"
+                            alt="Ethereum logo"
+                            className="h-3.5 w-3.5 mr-1 rounded-full"
+                            onError={(e) => {
+                              const target = e.target as HTMLImageElement;
+                              target.style.display = 'none';
+                            }}
+                          />
+                        )}
+                        <a
+                          href={
+                            /^[1-9A-HJ-NP-Za-km-z]{44}$/.test(source.id)
+                              ? `https://solana.fm/address/${source.id}/tokens`
+                              : `https://blockscan.com/address/${source.id}`
+                          }
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="hover:underline"
+                          title={`View wallet ${source.name} on explorer`}
+                        >
+                          {source.name}
+                        </a>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleRemoveSource(source.id);
+                          }}
+                          className={cn(
+                            'ml-1 p-0.5 h-5 w-5 rounded-full',
+                            /^0x[a-fA-F0-9]{40}$/.test(source.id)
+                              ? 'hover:bg-slate-200' // Ethereum hover
+                              : /^[1-9A-HJ-NP-Za-km-z]{44}$/.test(source.id)
+                                ? 'hover:bg-purple-200' // Solana hover
+                                : 'hover:bg-emerald-200' // Fallback hover
+                          )}
+                        >
+                          <X
+                            className={cn(
+                              'h-3 w-3',
+                              /^0x[a-fA-F0-9]{40}$/.test(source.id)
+                                ? 'text-slate-600' // Ethereum text
+                                : /^[1-9A-HJ-NP-Za-km-z]{44}$/.test(source.id)
+                                  ? 'text-purple-600' // Solana text
+                                  : 'text-emerald-600' // Fallback text
+                            )}
+                          />
+                        </Button>
+                      </div>
+                    )
+                  )}
+
+                  {/* Add button in the same row as pills */}
+                  {!showAddInput && (
+                    <Button
+                      variant="outline"
+                      onClick={() => setShowAddInput(true)}
+                      className="border-dashed border-gray-400 text-gray-600 hover:text-gray-800 hover:border-gray-500 rounded-full text-sm py-0.5 px-2.5 h-6 flex items-center"
+                    >
+                      <Plus className="h-3 w-3 -mr-1" />
+                      Add Trader or Wallet
+                    </Button>
+                  )}
+                </div>
+              )}
+              {/* Show input section in separate container when expanded */}
+              {selectedSources.length > 0 && showAddInput && (
+                <div className="mb-6">
+                  {/* Add md:w-2/3 and mx-auto here */}
+                  <div className="bg-white rounded-lg shadow border border-gray-200 p-4 relative md:w-2/3 mx-auto">
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        handleRemoveSource(source.id);
-                      }}
+                      onClick={() => setShowAddInput(false)}
+                      className="absolute top-2 right-2 h-8 w-8 p-0 rounded-full hover:bg-gray-100"
+                      aria-label="Close"
+                    >
+                      <X className="h-4 w-4 text-gray-500" />
+                    </Button>
+                    {searchInputSection}
+                  </div>
+                </div>
+              )}
+              {/* Summary Metrics Card - Restyled */}
+              {(isLoadingSummary ||
+                isLoadingCrypto ||
+                (selectedSources.length > 0 &&
+                  (summaryData || totalCryptoValue > 0))) && (
+                <div className="bg-gray-50 py-0 mb-6">
+                  {' '}
+                  {/* Removed py-5, border-b, added mb-6 */}
+                  {isLoadingSummary || isLoadingCrypto ? (
+                    <div className="bg-white rounded-lg shadow border border-gray-200 p-4 animate-pulse">
+                      <div className="h-8 bg-gray-200 rounded w-3/4 mb-4"></div>
+                      <div className="flex space-x-4">
+                        <div className="h-12 bg-gray-200 rounded flex-1"></div>
+                        <div className="h-12 bg-gray-200 rounded flex-1"></div>
+                        <div className="h-12 bg-gray-200 rounded flex-1"></div>
+                      </div>
+                    </div>
+                  ) : selectedSources.length > 0 ? (
+                    <div className="bg-white rounded-lg shadow-md p-4 md:p-5">
+                      {' '}
+                      {/* Enhanced shadow */}
+                      <div className="md:flex md:items-center">
+                        {/* Combined Value */}
+                        {(polymarketTotalValue > 0 || totalCryptoValue > 0) && (
+                          <div className="mb-4 md:mb-0 md:mr-6">
+                            <div className="text-sm text-gray-500 mb-0.5">
+                              Total Portfolio Value
+                            </div>
+                            <div className="text-2xl font-semibold text-gray-900">
+                              ${Math.round(combinedTotalValue).toLocaleString()}
+                            </div>
+                          </div>
+                        )}
+                        {/* Breakdowns */}
+                        <div className="grid grid-cols-2 md:flex md:items-center gap-4 md:gap-6">
+                          {/* Polymarket Position Value */}
+                          {(polymarketTotalValue > 0 ||
+                            (summaryData && polymarketTotalValue === 0)) && ( // Show zero if summary exists
+                            <div className="border-l border-gray-300 pl-4 md:pl-6">
+                              {' '}
+                              <div className="text-xs text-gray-500">
+                                {' '}
+                                Polymarket
+                              </div>
+                              <div className="text-lg font-medium text-gray-900">
+                                {' '}
+                                $
+                                {Math.round(
+                                  polymarketTotalValue
+                                ).toLocaleString()}
+                              </div>
+                            </div>
+                          )}
+                          {/* Crypto Holdings Value */}
+                          {(totalCryptoValue > 0 ||
+                            (!isLoadingCrypto &&
+                              totalCryptoValue === 0 &&
+                              selectedSources.some(
+                                (s) => s.type === 'wallet'
+                              ))) && ( // Show zero if wallets added and loaded
+                            <div className="border-l border-gray-300 pl-4 md:pl-6">
+                              {' '}
+                              <div className="text-xs text-gray-500">
+                                {' '}
+                                Crypto
+                              </div>
+                              <div className="text-lg font-medium text-gray-900">
+                                {' '}
+                                $
+                                {Math.round(
+                                  totalCryptoValue || 0
+                                ).toLocaleString()}
+                              </div>
+                            </div>
+                          )}
+                          {/* Polymarket PnL */}
+                          {summaryData && (
+                            <div className="border-l border-gray-300 pl-4 md:pl-6">
+                              {' '}
+                              <div className="text-xs text-gray-500">
+                                {' '}
+                                Polymarket PnL
+                              </div>
+                              <div
+                                className={`text-lg font-medium ${polymarketTotalGain > 0 ? 'text-green-600' : polymarketTotalGain < 0 ? 'text-red-600' : 'text-gray-900'}`}
+                              >
+                                {' '}
+                                {polymarketTotalGain > 0 ? '+$' : '$'}
+                                {polymarketTotalGain?.toLocaleString(
+                                  undefined,
+                                  {
+                                    minimumFractionDigits: 0,
+                                    maximumFractionDigits: 0
+                                  }
+                                ) ?? '0'}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      {/* Tracking Pills - REMOVED from here */}
+                    </div>
+                  ) : null}
+                  {/* </div> */}
+                </div>
+              )}
+              {/* Positions and Crypto Tabs Section */}
+              {/* <div className="flex-grow bg-gray-50"> MOVED UP */}
+              {/* <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8"> MOVED UP */}
+              {/* Only show tabs if sources are selected */}
+              {selectedSources.length > 0 ? (
+                <Tabs
+                  value={activeTab}
+                  onValueChange={setActiveTab}
+                  className="w-full"
+                >
+                  <div className="flex justify-start mb-6">
+                    {' '}
+                    {/* Removed px-4 sm:px-0 */}
+                    <TabsList
                       className={cn(
-                        'ml-1 p-0.5 h-auto rounded-full',
-                        'hover:bg-green-300'
+                        'inline-flex h-10 items-center justify-center rounded-lg bg-gray-100 p-1 text-gray-500 w-auto overflow-x-auto md:overflow-x-visible' // Modernized TabsList style
                       )}
                     >
-                      <X className="h-3 w-3 text-green-600" />
-                    </Button>
-                  </a>
-                )
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-      {/* Summary Metrics Section - Now in a separate row */}
-      {(isLoadingSummary ||
-        isLoadingCrypto ||
-        (selectedSources.length > 0 &&
-          (summaryData || totalCryptoValue > 0))) && (
-        <div className="bg-blue-900 py-4 border-t border-gray-700 shadow-inner">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h3 className="text-lg font-semibold text-white mb-3 font-display">
-              Overall
-            </h3>
-            {isLoadingSummary || isLoadingCrypto ? (
-              <div className="grid grid-cols-2 md:flex md:flex-row flex-wrap gap-3">
-                {/* Skeleton loaders */}
-                <div className="h-14 bg-white/10 rounded-xl flex-grow animate-pulse col-span-2"></div>
-                <div className="h-14 bg-white/10 rounded-xl w-32 animate-pulse"></div>
-                <div className="h-14 bg-white/10 rounded-xl w-32 animate-pulse"></div>
-              </div>
-            ) : selectedSources.length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-2 md:flex md:flex-row flex-wrap gap-3">
-                {/* Combined Metrics Container */}
-                {/* Show combined only if there's *some* value */}
-                {(polymarketTotalValue > 0 || totalCryptoValue > 0) && (
-                  <div className="flex flex-col w-full sm:w-auto col-span-2">
-                    <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3 shadow border border-white/10 flex-grow md:flex-grow-0">
-                      <div className="grid grid-cols-3 gap-4">
-                        <div className="col-span-1">
-                          <div className="text-white/70 text-xs">
-                            Overall Value
-                          </div>
-                          <div className="text-white font-semibold">
-                            ${Math.round(combinedTotalValue).toLocaleString()}
-                          </div>
-                        </div>
-                        <div className="col-span-1">
-                          <div className="text-white/70 text-xs">
-                            Polymarket Positions
-                          </div>
-                          <div className="text-white font-semibold">
-                            ${Math.round(polymarketTotalValue).toLocaleString()}
-                          </div>
-                        </div>
-                        <div className="col-span-1">
-                          <div className="text-white/70 text-xs">
-                            Crypto Holdings
-                          </div>
-                          <div className="text-white font-semibold">
-                            $
-                            {Math.round(totalCryptoValue || 0).toLocaleString()}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+                      {/* Always show Overview if sources are selected */}
+                      <TabsTrigger
+                        value="overview"
+                        className={cn(
+                          'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium ring-offset-white transition-all',
+                          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2',
+                          'disabled:pointer-events-none disabled:opacity-50',
+                          'data-[state=active]:bg-white data-[state=active]:text-blue-700 data-[state=active]:font-semibold data-[state=active]:shadow-sm' // Modernized active state
+                        )}
+                      >
+                        Overview
+                      </TabsTrigger>
+                      {/* Conditionally render Polymarket tab */}
+                      {(positions.length > 0 ||
+                        isLoadingPositions ||
+                        selectedSources.some((s) => s.type === 'trader')) && (
+                        <TabsTrigger
+                          value="polymarket"
+                          className={cn(
+                            'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium ring-offset-white transition-all',
+                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2',
+                            'disabled:pointer-events-none disabled:opacity-50',
+                            'data-[state=active]:bg-white data-[state=active]:text-blue-700 data-[state=active]:font-semibold data-[state=active]:shadow-sm' // Modernized active state
+                          )}
+                        >
+                          Polymarket Positions
+                        </TabsTrigger>
+                      )}
+                      {/* Add Polymarket History tab - only if there are traders */}
+                      {selectedSources.some((s) => s.type === 'trader') && (
+                        <TabsTrigger
+                          value="polymarketHistory"
+                          className={cn(
+                            'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium ring-offset-white transition-all',
+                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2',
+                            'disabled:pointer-events-none disabled:opacity-50',
+                            'data-[state=active]:bg-white data-[state=active]:text-blue-700 data-[state=active]:font-semibold data-[state=active]:shadow-sm' // Modernized active state
+                          )}
+                        >
+                          Polymarket PnL History
+                        </TabsTrigger>
+                      )}
+                      {/* Conditionally render Crypto tab */}
+                      {(aggregatedCryptoBalances.length > 0 ||
+                        isLoadingCrypto) && (
+                        <TabsTrigger
+                          value="crypto"
+                          className={cn(
+                            'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium ring-offset-white transition-all',
+                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2',
+                            'disabled:pointer-events-none disabled:opacity-50',
+                            'data-[state=active]:bg-white data-[state=active]:text-blue-700 data-[state=active]:font-semibold data-[state=active]:shadow-sm' // Modernized active state
+                          )}
+                        >
+                          Crypto Holdings
+                        </TabsTrigger>
+                      )}
+                    </TabsList>
                   </div>
-                )}
 
-                {/* Polymarket PnL Container - Only show if there are selected traders */}
-                {summaryData && (
-                  <div className="flex flex-col w-full sm:w-auto">
-                    <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10 h-full flex flex-col justify-center">
-                      <div>
-                        <span className="text-white/70 text-xs">
-                          Polymarket PnL
-                        </span>
-                        <div className="text-white font-semibold">
-                          $
-                          {polymarketTotalGain?.toLocaleString(undefined, {
-                            minimumFractionDigits: 0,
-                            maximumFractionDigits: 0
-                          }) ?? '0'}
-                        </div>
+                  {/* Overview Tab Content */}
+                  <TabsContent value="overview" className="mt-0">
+                    {isLoadingPositions || isLoadingCrypto ? (
+                      <div className="flex justify-center items-center h-64">
+                        <Loader2 className="h-16 w-16 animate-spin text-blue-500" />
                       </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : null}
-          </div>{' '}
-          {/* End max-w-7xl */}
-        </div> /* End bg-gray-500 */
-      )}{' '}
-      {/* End outer conditional */}
-      {/* Positions and Crypto Tabs Section */}
-      <div className="flex-grow bg-gray-50">
-        <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-          {/* Only show tabs if sources are selected */}
-          {selectedSources.length > 0 ? (
-            <Tabs
-              value={activeTab}
-              onValueChange={setActiveTab}
-              className="w-full"
-            >
-              <div className="flex justify-start mb-6 px-4 sm:px-0">
-                <TabsList
-                  className={cn(
-                    'inline-flex h-9 md:h-11 items-center justify-center p-0.5 bg-white border border-gray-200 shadow-sm w-auto overflow-x-auto md:overflow-x-visible rounded-xl'
-                  )}
-                >
-                  {/* Always show Overview if sources are selected */}
-                  <TabsTrigger
-                    value="overview"
-                    className={cn(
-                      'inline-flex items-center justify-center whitespace-nowrap px-3 md:px-6 py-1 md:py-2 text-sm font-medium text-gray-600 transition-all duration-200',
-                      'hover:text-[#1652f0] hover:bg-gray-50',
-                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1652f0] focus-visible:ring-offset-0',
-                      'disabled:pointer-events-none disabled:opacity-50',
-                      'data-[state=active]:text-[#1652f0] data-[state=active]:font-semibold',
-                      'data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:right-0 data-[state=active]:after:h-[3px] data-[state=active]:after:bg-[#1652f0] data-[state=active]:after:rounded-b-sm',
-                      'data-[state=active]:bg-gradient-to-b data-[state=active]:from-[#1652f0]/10 data-[state=active]:to-[#1652f0]/5',
-                      'relative flex-shrink-0 rounded-t-md'
+                    ) : combinedTotalValue > 0 ? (
+                      /* Remove container styles for charts */
+                      <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+                        {' '}
+                        {/* Removed bg-white rounded-lg shadow-md p-4 md:p-6 */}
+                        {/* Overall Value Chart */}
+                        <PieChartCard
+                          title="Overall Value"
+                          icon={LayoutGrid}
+                          pieChartData={overallValueData}
+                          pieChartConfig={pieChartConfigOverall}
+                          isLoss={false}
+                        />
+                        {/* Polymarket Value Chart */}
+                        {polymarketTotalValue > 0 && (
+                          <PieChartCard
+                            title="Polymarket by Value"
+                            icon={CandlestickChart}
+                            pieChartData={polymarketValuePieData}
+                            pieChartConfig={pieChartConfigPolymarket}
+                            isLoss={false}
+                          />
+                        )}
+                        {/* Crypto Value Chart */}
+                        {totalCryptoValue > 0 && (
+                          <PieChartCard
+                            title="Crypto Holdings"
+                            icon={Bitcoin}
+                            pieChartData={cryptoHoldingsPieData}
+                            pieChartConfig={pieChartConfigCrypto}
+                            isLoss={false}
+                          />
+                        )}
+                      </div>
+                    ) : (
+                      <div className="text-center py-10 px-4 bg-white rounded-lg shadow border border-gray-200">
+                        {' '}
+                        {/* Keep shadow & border for empty state */}
+                        <p className="text-gray-500">
+                          No holdings data available for the selected sources.
+                        </p>
+                      </div>
                     )}
-                  >
-                    Overview
-                  </TabsTrigger>
-                  {/* Conditionally render Polymarket tab */}
+                  </TabsContent>
+
+                  {/* Polymarket Positions Tab Content */}
                   {(positions.length > 0 ||
                     isLoadingPositions ||
                     selectedSources.some((s) => s.type === 'trader')) && (
-                    <TabsTrigger
-                      value="polymarket"
-                      className={cn(
-                        'inline-flex items-center justify-center whitespace-nowrap px-3 md:px-6 py-1 md:py-2 text-sm font-medium text-gray-600 transition-all duration-200',
-                        'hover:text-[#1652f0] hover:bg-gray-50',
-                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1652f0] focus-visible:ring-offset-0',
-                        'disabled:pointer-events-none disabled:opacity-50',
-                        'data-[state=active]:text-[#1652f0] data-[state=active]:font-semibold',
-                        'data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:right-0 data-[state=active]:after:h-[3px] data-[state=active]:after:bg-[#1652f0] data-[state=active]:after:rounded-b-sm',
-                        'data-[state=active]:bg-gradient-to-b data-[state=active]:from-[#1652f0]/10 data-[state=active]:to-[#1652f0]/5',
-                        'relative flex-shrink-0 rounded-t-md'
-                      )}
-                    >
-                      Polymarket Positions
-                    </TabsTrigger>
+                    <TabsContent value="polymarket" className="mt-0">
+                      <div className="px-4 sm:px-0">
+                        {/* No need for the H2 title here as it's in the tab */}
+                        {isLoadingPositions ? (
+                          <div className="flex justify-center items-center h-64">
+                            <Loader2 className="h-16 w-16 animate-spin text-blue-500" />
+                          </div>
+                        ) : positions.length > 0 ? (
+                          /* Enhanced shadow, remove border */
+                          <div className="bg-white rounded-lg shadow-md overflow-hidden">
+                            {' '}
+                            {/* Changed shadow, removed border */}
+                            <DataTable
+                              columns={DetailColumns}
+                              data={positions}
+                              sorting={sorting}
+                              onSortingChange={setSorting}
+                            />
+                          </div>
+                        ) : (
+                          <div className="text-center py-10 px-4 bg-white rounded-lg shadow border border-gray-200">
+                            {' '}
+                            {/* Keep shadow & border for empty state */}
+                            <p className="text-gray-500">
+                              {selectedSources.some((s) => s.type === 'trader')
+                                ? 'No Polymarket positions found for the selected traders.'
+                                : 'Select a Polymarket trader to view positions.'}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    </TabsContent>
                   )}
-                  {/* Add Polymarket History tab - only if there are traders */}
-                  {selectedSources.some((s) => s.type === 'trader') && (
-                    <TabsTrigger
-                      value="polymarketHistory"
-                      className={cn(
-                        'inline-flex items-center justify-center whitespace-nowrap px-3 md:px-6 py-1 md:py-2 text-sm font-medium text-gray-600 transition-all duration-200',
-                        'hover:text-[#1652f0] hover:bg-gray-50',
-                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1652f0] focus-visible:ring-offset-0',
-                        'disabled:pointer-events-none disabled:opacity-50',
-                        'data-[state=active]:text-[#1652f0] data-[state=active]:font-semibold',
-                        'data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:right-0 data-[state=active]:after:h-[3px] data-[state=active]:after:bg-[#1652f0] data-[state=active]:after:rounded-b-sm',
-                        'data-[state=active]:bg-gradient-to-b data-[state=active]:from-[#1652f0]/10 data-[state=active]:to-[#1652f0]/5',
-                        'relative flex-shrink-0 rounded-t-md'
-                      )}
-                    >
-                      Polymarket PnL History
-                    </TabsTrigger>
-                  )}
-                  {/* Conditionally render Crypto tab */}
+
+                  {/* Polymarket History Tab Content */}
+                  <TabsContent value="polymarketHistory" className="mt-0">
+                    <div className="px-4 sm:px-0">
+                      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
+                        <h2 className="text-2xl font-display mb-2 text-gray-800 border-b pb-2 border-gray-200 col-span-1 sm:col-span-2">
+                          PnL Over Time
+                        </h2>
+                        <div>
+                          <DateRangeFilter
+                            startDate={historyStartDate}
+                            endDate={historyEndDate}
+                            onSelect={(start, end) => {
+                              setHistoryStartDate(start);
+                              setHistoryEndDate(end);
+                            }}
+                          />
+                        </div>
+                        <div>
+                          <EventTitleFilter
+                            eventTitles={getUniqueEventTitles}
+                            selectedEventTitles={
+                              historicalEventTitle ? [historicalEventTitle] : []
+                            }
+                            onSelect={(titles) =>
+                              setHistoricalEventTitle(titles[0] || null)
+                            }
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
+                        <div className="col-span-2 mb-6">
+                          {isLoadingPnlHistory ? (
+                            <div className="flex justify-center items-center h-64 flex-col">
+                              <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                              <span className="text-gray-500 mt-4">
+                                Loading historical data...
+                              </span>
+                            </div>
+                          ) : filteredPnlHistory.length > 0 ? (
+                            <LineChartCard
+                              title="Historical PnL"
+                              subtitle="Estimated profit and loss by day over time"
+                              data={filteredPnlHistory}
+                              selectedTraderName="Combined Portfolio"
+                            />
+                          ) : (
+                            <div className="text-center py-10 px-4 bg-white rounded-lg shadow border border-gray-200">
+                              <p className="text-gray-500">
+                                {selectedSources.some(
+                                  (s) => s.type === 'trader'
+                                )
+                                  ? 'No historical PnL data found for the selected traders.'
+                                  : 'Select a Polymarket trader to view historical PnL.'}
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="mt-2">
+                        <h2 className="text-2xl font-display mt-2 mb-4 text-gray-800 border-b pb-2 border-gray-200 col-span-2">
+                          Daily PnL By Position
+                        </h2>
+                        <div>
+                          {isLoadingPnlHistory ? (
+                            <div className="flex justify-center items-center h-64">
+                              <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                            </div>
+                          ) : filteredPositionHistory.length > 0 ? (
+                            <DataTable
+                              columns={PortfolioHistoryColumns}
+                              data={filteredPositionHistory}
+                              sorting={historySorting}
+                              onSortingChange={setHistorySorting}
+                            />
+                          ) : (
+                            <div className="text-center py-10 px-4 bg-white rounded-lg shadow border border-gray-200">
+                              <p className="text-gray-500">
+                                No position history data found for the selected
+                                parameters.
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </TabsContent>
+
+                  {/* Crypto Holdings Tab Content */}
                   {aggregatedCryptoBalances.length > 0 || isLoadingCrypto ? (
-                    <TabsTrigger
-                      value="crypto"
-                      className={cn(
-                        'inline-flex items-center justify-center whitespace-nowrap px-3 md:px-6 py-1 md:py-2 text-sm font-medium text-gray-600 transition-all duration-200',
-                        'hover:text-[#1652f0] hover:bg-gray-50',
-                        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1652f0] focus-visible:ring-offset-0',
-                        'disabled:pointer-events-none disabled:opacity-50',
-                        'data-[state=active]:text-[#1652f0] data-[state=active]:font-semibold',
-                        'data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:right-0 data-[state=active]:after:h-[3px] data-[state=active]:after:bg-[#1652f0] data-[state=active]:after:rounded-b-sm',
-                        'data-[state=active]:bg-gradient-to-b data-[state=active]:from-[#1652f0]/10 data-[state=active]:to-[#1652f0]/5',
-                        'relative flex-shrink-0 rounded-t-md'
-                      )}
-                    >
-                      Crypto Holdings
-                    </TabsTrigger>
+                    <TabsContent value="crypto" className="mt-0">
+                      <div className="px-4 sm:px-0">
+                        {/* No need for the H2 title here as it's in the tab */}
+                        {isLoadingCrypto ? (
+                          <div className="flex justify-center items-center h-64">
+                            <Loader2 className="h-16 w-16 animate-spin text-blue-500" />
+                          </div>
+                        ) : aggregatedCryptoBalances.length > 0 ? (
+                          <div className="bg-white rounded-lg shadow overflow-hidden border border-gray-200">
+                            <DataTable
+                              columns={CryptoBalancesColumns}
+                              data={aggregatedCryptoBalances}
+                              sorting={cryptoSorting}
+                              onSortingChange={setCryptoSorting}
+                            />
+                          </div>
+                        ) : (
+                          <div className="text-center py-10 px-4 bg-white rounded-lg shadow border border-gray-200">
+                            <p className="text-gray-500">
+                              No combined crypto holdings found (or balances are
+                              below $0.01).
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    </TabsContent>
                   ) : null}
-                </TabsList>
-              </div>
-
-              {/* Overview Tab Content */}
-              <TabsContent value="overview" className="mt-0">
-                <div className="px-4 sm:px-0">
-                  {isLoadingPositions || isLoadingCrypto ? (
-                    <div className="flex justify-center items-center h-64">
-                      <Loader2 className="h-16 w-16 animate-spin text-blue-500" />
-                    </div>
-                  ) : combinedTotalValue > 0 ? (
-                    <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 mb-6">
-                      {/* Overall Value Chart */}
-                      <PieChartCard
-                        title="Overall Value"
-                        icon={LayoutGrid}
-                        pieChartData={overallValueData}
-                        pieChartConfig={pieChartConfigOverall}
-                        isLoss={false}
-                      />
-                      {/* Polymarket Value Chart */}
-                      {polymarketTotalValue > 0 && (
-                        <PieChartCard
-                          title="Polymarket by Value"
-                          icon={CandlestickChart}
-                          pieChartData={polymarketValuePieData}
-                          pieChartConfig={pieChartConfigPolymarket}
-                          isLoss={false}
-                        />
-                      )}
-                      {/* Crypto Value Chart */}
-                      {totalCryptoValue > 0 && (
-                        <PieChartCard
-                          title="Crypto Holdings"
-                          icon={Bitcoin}
-                          pieChartData={cryptoHoldingsPieData}
-                          pieChartConfig={pieChartConfigCrypto}
-                          isLoss={false}
-                        />
-                      )}
-                    </div>
-                  ) : (
-                    <div className="text-center py-10 px-4 bg-white rounded-lg shadow border border-gray-200">
-                      <p className="text-gray-500">
-                        No holdings data available for the selected sources.
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </TabsContent>
-
-              {/* Polymarket Positions Tab Content */}
-              {(positions.length > 0 ||
-                isLoadingPositions ||
-                selectedSources.some((s) => s.type === 'trader')) && (
-                <TabsContent value="polymarket" className="mt-0">
-                  <div className="px-4 sm:px-0">
-                    {/* No need for the H2 title here as it's in the tab */}
-                    {isLoadingPositions ? (
-                      <div className="flex justify-center items-center h-64">
-                        <Loader2 className="h-16 w-16 animate-spin text-blue-500" />
-                      </div>
-                    ) : positions.length > 0 ? (
-                      <div className="bg-white rounded-lg shadow overflow-hidden border border-gray-200">
-                        <DataTable
-                          columns={DetailColumns}
-                          data={positions}
-                          sorting={sorting}
-                          onSortingChange={setSorting}
-                        />
-                      </div>
-                    ) : (
-                      <div className="text-center py-10 px-4 bg-white rounded-lg shadow border border-gray-200">
-                        <p className="text-gray-500">
-                          {selectedSources.some((s) => s.type === 'trader')
-                            ? 'No Polymarket positions found for the selected traders.'
-                            : 'Select a Polymarket trader to view positions.'}
-                        </p>
-                      </div>
-                    )}
+                </Tabs>
+              ) : (
+                // Fallback content when no sources are selected
+                <div className="mt-6">
+                  {' '}
+                  {/* Removed px-4 sm:px-0 */}
+                  <div className="text-center py-10 px-4 bg-white rounded-lg shadow border border-gray-200">
+                    <p className="text-gray-500">
+                      Search for traders or add wallet addresses above to view
+                      their combined positions and holdings.
+                    </p>
                   </div>
-                </TabsContent>
+                </div>
               )}
-
-              {/* Polymarket History Tab Content */}
-              <TabsContent value="polymarketHistory" className="mt-0">
-                <div className="px-4 sm:px-0">
-                  <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
-                    <h2 className="text-2xl font-display mb-2 text-gray-800 border-b pb-2 border-gray-200 col-span-1 sm:col-span-2">
-                      PnL Over Time
-                    </h2>
-                    <div>
-                      <DateRangeFilter
-                        startDate={historyStartDate}
-                        endDate={historyEndDate}
-                        onSelect={(start, end) => {
-                          setHistoryStartDate(start);
-                          setHistoryEndDate(end);
-                        }}
-                      />
-                    </div>
-                    <div>
-                      <EventTitleFilter
-                        eventTitles={getUniqueEventTitles}
-                        selectedEventTitles={
-                          historicalEventTitle ? [historicalEventTitle] : []
-                        }
-                        onSelect={(titles) =>
-                          setHistoricalEventTitle(titles[0] || null)
-                        }
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid gap-4 grid-cols-1 sm:grid-cols-2">
-                    <div className="col-span-2 mb-6">
-                      {isLoadingPnlHistory ? (
-                        <div className="flex justify-center items-center h-64 flex-col">
-                          <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
-                          <span className="text-gray-500 mt-4">
-                            Loading historical data...
-                          </span>
-                        </div>
-                      ) : filteredPnlHistory.length > 0 ? (
-                        <LineChartCard
-                          title="Historical PnL"
-                          subtitle="Estimated profit and loss by day over time"
-                          data={filteredPnlHistory}
-                          selectedTraderName="Combined Portfolio"
-                        />
-                      ) : (
-                        <div className="text-center py-10 px-4 bg-white rounded-lg shadow border border-gray-200">
-                          <p className="text-gray-500">
-                            {selectedSources.some((s) => s.type === 'trader')
-                              ? 'No historical PnL data found for the selected traders.'
-                              : 'Select a Polymarket trader to view historical PnL.'}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="mt-2">
-                    <h2 className="text-2xl font-display mt-2 mb-4 text-gray-800 border-b pb-2 border-gray-200 col-span-2">
-                      Daily PnL By Position
-                    </h2>
-                    <div>
-                      {isLoadingPnlHistory ? (
-                        <div className="flex justify-center items-center h-64">
-                          <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
-                        </div>
-                      ) : filteredPositionHistory.length > 0 ? (
-                        <DataTable
-                          columns={PortfolioHistoryColumns}
-                          data={filteredPositionHistory}
-                          sorting={historySorting}
-                          onSortingChange={setHistorySorting}
-                        />
-                      ) : (
-                        <div className="text-center py-10 px-4 bg-white rounded-lg shadow border border-gray-200">
-                          <p className="text-gray-500">
-                            No position history data found for the selected
-                            parameters.
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </TabsContent>
-
-              {/* Crypto Holdings Tab Content */}
-              {aggregatedCryptoBalances.length > 0 || isLoadingCrypto ? (
-                <TabsContent value="crypto" className="mt-0">
-                  <div className="px-4 sm:px-0">
-                    {/* No need for the H2 title here as it's in the tab */}
-                    {isLoadingCrypto ? (
-                      <div className="flex justify-center items-center h-64">
-                        <Loader2 className="h-16 w-16 animate-spin text-blue-500" />
-                      </div>
-                    ) : aggregatedCryptoBalances.length > 0 ? (
-                      <div className="bg-white rounded-lg shadow overflow-hidden border border-gray-200">
-                        <DataTable
-                          columns={CryptoBalancesColumns}
-                          data={aggregatedCryptoBalances}
-                          sorting={cryptoSorting}
-                          onSortingChange={setCryptoSorting}
-                        />
-                      </div>
-                    ) : (
-                      <div className="text-center py-10 px-4 bg-white rounded-lg shadow border border-gray-200">
-                        <p className="text-gray-500">
-                          No combined crypto holdings found (or balances are
-                          below $0.01).
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </TabsContent>
-              ) : null}
-            </Tabs>
-          ) : (
-            // Fallback content when no sources are selected
-            <div className="px-4 sm:px-0 mt-6">
-              <div className="text-center py-10 px-4 bg-white rounded-lg shadow border border-gray-200">
-                <p className="text-gray-500">
-                  Search for traders or add wallet addresses above to view their
-                  combined positions and holdings.
-                </p>
-              </div>
-            </div>
+            </>
           )}
         </div>
       </div>
+
       {/* Add save view dialog */}
       <Dialog open={showSaveDialog} onOpenChange={setShowSaveDialog}>
         <DialogContent className="sm:max-w-[425px]">

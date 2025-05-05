@@ -244,7 +244,7 @@ export function Dashboard() {
     { id: 'overall_gain', desc: true }
   ]);
   const [pageSize, setPageSize] = useState<number>(
-    Number(searchParams.get('pageSize')) || 10
+    Number(searchParams.get('pageSize')) || 100
   );
 
   // Custom handlers that update state AND the URL

@@ -161,8 +161,7 @@ const formatTokenAmount = (amountStr: string, decimals: number): string => {
 
     return numberAmount.toLocaleString('en-US', {
       minimumFractionDigits: 2,
-      // Show more decimals for smaller unit tokens, up to original precision
-      maximumFractionDigits: Math.max(2, Math.min(8, decimals))
+      maximumFractionDigits: 2
     });
   } catch (e) {
     console.error('Error formatting token amount:', amountStr, decimals, e);
@@ -240,17 +239,21 @@ export const CryptoBalancesColumns: ColumnDef<DuneBalanceItem>[] = [
       const logoChainName = chainLower === 'bnb' ? 'bsc' : chainLower;
       const chainLogoUrl = `https://dd.dexscreener.com/ds-data/chains/${logoChainName}.png`;
 
+      // Capitalize the first letter of the chain name
+      const capitalizedChain =
+        chain.charAt(0).toUpperCase() + chain.slice(1).toLowerCase();
+
       return (
         <div className="flex items-center justify-start pl-4">
           {/* Chain Name Badge with Logo Inside */}
           <div
             className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${bg} ${text} ${border} ${hoverBg || ''} transition-colors shadow-sm`} // Adjusted padding
-            title={`${chain} blockchain`}
+            title={`${capitalizedChain} blockchain`}
           >
             {/* Chain Logo */}
             <img
               src={chainLogoUrl}
-              alt={`${chain} logo`}
+              alt={`${capitalizedChain} logo`}
               className="w-3.5 h-3.5 mr-1.5 rounded-full" // Adjusted size and margin
               onError={(e) => {
                 const target = e.target as HTMLImageElement;
@@ -258,7 +261,7 @@ export const CryptoBalancesColumns: ColumnDef<DuneBalanceItem>[] = [
               }}
             />
             {/* Chain Name */}
-            {chain}
+            {capitalizedChain}
           </div>
         </div>
       );

@@ -142,118 +142,111 @@ export default async function ResearchPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      <main className="min-h-screen w-full overflow-x-hidden">
-        <div className="w-full pt-8 pb-4 px-4 sm:px-6 lg:px-8 bg-[#1652f0]">
-          <div className="max-w-7xl mx-auto">
-            <div className="text-center mb-4">
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-2 sm:mb-3 text-white">
-                Polymarket Research
-              </h1>
-              <p className="text-lg text-white/80 mb-2">
-                Analysis, news, and insights from traders, researchers, and
-                builders in the prediction markets community.
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="bg-gray-100">
-          <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
-            <Suspense
-              fallback={
-                <div className="animate-pulse h-96 bg-gray-200 rounded-lg"></div>
-              }
-            >
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {posts.map((post) => (
-                  <div key={post.slug} className="h-full">
-                    <Card className="hover:shadow-lg transition-shadow h-full flex flex-col border border-gray-200 overflow-hidden">
-                      <Link
-                        href={`/research/${post.slug}`}
-                        className="block flex-grow"
-                      >
-                        <CardHeader className="pb-2 relative">
-                          <div className="flex justify-between items-start mb-2">
-                            {post.tag && (
-                              <span className="inline-flex px-2.5 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-700 max-w-full">
-                                {post.tag}
-                              </span>
-                            )}
-                            <div className="flex items-center text-xs text-gray-500">
-                              <CalendarIcon className="h-3 w-3 mr-1" />
-                              <span>
-                                {new Date(post.date).toLocaleDateString(
-                                  'en-US',
-                                  {
-                                    year: 'numeric',
-                                    month: 'long',
-                                    day: 'numeric',
-                                    timeZone: 'UTC'
-                                  }
-                                )}
-                              </span>
-                            </div>
-                          </div>
-                          <CardTitle className="leading-tight hover:text-blue-600 transition-colors text-3xl">
-                            {post.title}
-                          </CardTitle>
-                          {post.subtitle && (
-                            <p className="text-sm text-gray-600 py-2">
-                              {post.subtitle}
-                            </p>
+      <div className="bg-[#1652f0]">
+        <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+          <h1 className="text-3xl font-bold text-white font-display">
+            Polymarket Research
+          </h1>
+          <p className="text-white/80 text-base mt-1">
+            Analysis, news, and insights from traders, researchers, and builders
+            in the prediction markets community.
+          </p>
+        </section>
+      </div>
+      <div className="bg-gray-100">
+        <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+          <Suspense
+            fallback={
+              <div className="animate-pulse h-96 bg-gray-200 rounded-lg"></div>
+            }
+          >
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {posts.map((post) => (
+                <div key={post.slug} className="h-full">
+                  <Card className="hover:shadow-lg transition-shadow h-full flex flex-col border border-gray-200 overflow-hidden">
+                    <Link
+                      href={`/research/${post.slug}`}
+                      className="block flex-grow"
+                    >
+                      <CardHeader className="pb-2 relative">
+                        <div className="flex justify-between items-start mb-2">
+                          {post.tag && (
+                            <span className="inline-flex px-2.5 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-700 max-w-full">
+                              {post.tag}
+                            </span>
                           )}
-                        </CardHeader>
-                      </Link>
-                      <div className="px-6 pb-4">
-                        <div className="text-sm flex items-center">
-                          <div className="flex items-center">
-                            {post.authorImage ? (
-                              <img
-                                src={post.authorImage}
-                                alt={post.author}
-                                className="w-6 h-6 rounded-full mr-2 object-cover"
-                              />
-                            ) : (
-                              <div className="w-6 h-6 bg-gray-100 text-gray-600 rounded-full flex items-center justify-center text-xs font-medium mr-2">
-                                {post.author.charAt(0)}
-                              </div>
-                            )}
-                            {post.authorLink ? (
-                              <a
-                                href={post.authorLink}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="font-medium text-gray-800 hover:text-blue-600 transition-colors"
-                              >
-                                {post.author}
-                              </a>
-                            ) : (
-                              <span className="font-medium text-gray-800">
-                                {post.author}
-                              </span>
-                            )}
-                            {post.authorType && (
-                              <span className="ml-2 text-xs text-gray-500 italic">
-                                {post.authorType}
-                              </span>
-                            )}
+                          <div className="flex items-center text-xs text-gray-500">
+                            <CalendarIcon className="h-3 w-3 mr-1" />
+                            <span>
+                              {new Date(post.date).toLocaleDateString('en-US', {
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric',
+                                timeZone: 'UTC'
+                              })}
+                            </span>
                           </div>
                         </div>
+                        <CardTitle className="leading-tight hover:text-blue-600 transition-colors text-2xl">
+                          {post.title}
+                        </CardTitle>
+                        {post.subtitle && (
+                          <p className="text-sm text-gray-600 py-2">
+                            {post.subtitle}
+                          </p>
+                        )}
+                      </CardHeader>
+                    </Link>
+                    <div className="px-6 pb-4">
+                      <div className="text-sm flex items-center">
+                        <div className="flex items-center">
+                          {post.authorImage ? (
+                            <img
+                              src={post.authorImage}
+                              alt={post.author}
+                              className="w-6 h-6 rounded-full mr-2 object-cover"
+                            />
+                          ) : (
+                            <div className="w-6 h-6 bg-gray-100 text-gray-600 rounded-full flex items-center justify-center text-xs font-medium mr-2">
+                              {post.author.charAt(0)}
+                            </div>
+                          )}
+                          {post.authorLink ? (
+                            <a
+                              href={post.authorLink}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-medium text-gray-800 hover:text-blue-600 transition-colors"
+                            >
+                              {post.author}
+                            </a>
+                          ) : (
+                            <span className="font-medium text-gray-800">
+                              {post.author}
+                            </span>
+                          )}
+                          {post.authorType && (
+                            <span className="ml-2 text-xs text-gray-500 italic">
+                              {post.authorType}
+                            </span>
+                          )}
+                        </div>
                       </div>
-                    </Card>
-                  </div>
-                ))}
-              </div>
-            </Suspense>
-            {posts.length === 0 && (
-              <div className="text-center py-12">
-                <h3 className="text-xl font-medium text-gray-700 mb-2">
-                  Coming Soon!
-                </h3>
-              </div>
-            )}
-          </div>
+                    </div>
+                  </Card>
+                </div>
+              ))}
+            </div>
+          </Suspense>
+          {posts.length === 0 && (
+            <div className="text-center py-12">
+              <h3 className="text-xl font-medium text-gray-700 mb-2">
+                Coming Soon!
+              </h3>
+            </div>
+          )}
         </div>
-      </main>
+      </div>
     </>
   );
 }

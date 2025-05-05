@@ -37,7 +37,7 @@ const PieChartCard: React.FC<PieChartCardProps> = ({
       <CardTitle className="text-lg sm:text-xl text-gray-900">
         {title}
       </CardTitle>
-      <Icon className="h-4 w-4 text-[#1652f0]" />
+      <Icon className="h-4 w-4 text-gray-500" />
     </CardHeader>
     <CardContent className="flex-1 p-0 flex justify-center items-center">
       {pieChartData.length === 0 ? (
@@ -112,7 +112,7 @@ const PieChartCard: React.FC<PieChartCardProps> = ({
                         <tspan
                           x={viewBox.cx}
                           y={(viewBox.cy || 0) + 20}
-                          className="fill-[#1652f0]"
+                          className="fill-gray-500"
                         >
                           Total
                         </tspan>

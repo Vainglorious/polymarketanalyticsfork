@@ -67,23 +67,21 @@ export default function CombinedMarketsPage() {
   return (
     <main className="min-h-screen w-full overflow-x-hidden bg-gray-50">
       {/* Hero section */}
-      <div className="w-full pt-8 pb-4 px-4 sm:px-6 lg:px-8 bg-[#1652f0]">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-2 sm:mb-3 text-white">
-              Polymarket vs Kalshi
-            </h1>
-            <p className="text-lg text-white/80 mb-2">
-              Prediction market directory & price comparison tool
-            </p>{' '}
-            <p className="text-gray-700 sr-only">
-              Search across 60,000+ prediction markets from Polymarket and
-              Kalshi in one place. Use our interactive table to find markets,
-              discover price differences, and gain insights from the wisdom of
-              crowds across both platforms in near real-time.
-            </p>
-          </div>
-        </div>
+      <div className="bg-[#1652f0]">
+        <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+          <h1 className="text-3xl font-bold text-white font-display">
+            Polymarket vs Kalshi
+          </h1>
+          <p className="text-white/80 text-base mt-1">
+            Prediction market directory & price comparison tool
+          </p>{' '}
+          <p className="text-gray-700 sr-only">
+            Search across 60,000+ prediction markets from Polymarket and Kalshi
+            in one place. Use our interactive table to find markets, discover
+            price differences, and gain insights from the wisdom of crowds
+            across both platforms in near real-time.
+          </p>
+        </section>
       </div>
 
       {/* Dashboard section */}

@@ -31,6 +31,7 @@ export const DetailColumns: ColumnDef<Item>[] = [
       );
     }
   },
+
   {
     accessorKey: 'trader_name',
     header: ({ column }) => {
@@ -55,6 +56,7 @@ export const DetailColumns: ColumnDef<Item>[] = [
     },
     enableHiding: true
   },
+
   {
     accessorKey: 'question',
     header: ({ column }) => {
