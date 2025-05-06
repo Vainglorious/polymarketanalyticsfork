@@ -14,6 +14,7 @@ interface Position {
   overall_gain_usd: number;
   tags?: string;
   creator_name?: string;
+  market_icon?: string;
 }
 
 export async function POST(request: Request) {
@@ -47,7 +48,8 @@ export async function POST(request: Request) {
         t.realized_gain_usd,
         t.overall_gain_usd,
         e.tags,
-        e.creator_name
+        e.creator_name,
+        t.market_icon
       FROM polymarket_trader_positions_pnl_latest t
       LEFT JOIN polymarket_events e
         ON t.event_id = e.event_id

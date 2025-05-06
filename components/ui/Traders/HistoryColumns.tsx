@@ -10,6 +10,7 @@ export interface HistoryItem {
   event_title: string;
   position: string;
   day_change: number;
+  market_icon?: string;
 }
 
 export const HistoryColumns: ColumnDef<HistoryItem>[] = [
@@ -55,9 +56,21 @@ export const HistoryColumns: ColumnDef<HistoryItem>[] = [
     },
     cell: ({ row }) => {
       const eventId = row.original.event_id;
+      const eventTitle = row.getValue('event_title') as string;
+      const marketIcon = row.original.market_icon;
+
       return (
         <a href={`/markets/${eventId}`} className={tableStyles.cell.link}>
-          {row.getValue('event_title')}
+          <div className="flex items-center">
+            {marketIcon && (
+              <img
+                src={marketIcon}
+                alt={eventTitle}
+                className="w-5 h-5 mr-2 rounded-full flex-shrink-0"
+              />
+            )}
+            <span>{eventTitle}</span>
+          </div>
         </a>
       );
     }

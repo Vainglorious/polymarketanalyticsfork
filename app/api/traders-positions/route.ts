@@ -4,6 +4,7 @@ import { clickhouseClient } from '@/lib/clickhouse';
 interface TraderPosition {
   trader_name: string;
   tags: string[];
+  market_icon?: string;
   [key: string]: any; // for other fields
 }
 
@@ -46,7 +47,8 @@ export async function POST(request: Request) {
         invested_usd,
         unrealized_gain_usd,
         realized_gain_usd,
-        overall_gain_usd
+        overall_gain_usd,
+        market_icon
       FROM polymarket_trader_positions_pnl_latest
       ${whereClause}
     `;

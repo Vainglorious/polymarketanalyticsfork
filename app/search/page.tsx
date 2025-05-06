@@ -4,7 +4,6 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DataTable } from '@/components/ui/Charts/DataTable';
-import { DashboardColumns as MarketColumns } from '@/components/ui/Markets/DashboardColumns';
 import { DashboardColumns as TraderColumns } from '@/components/ui/Traders/DashboardColumns';
 import { DashboardColumns as TagColumns } from '@/components/ui/Tags/DashboardColumns';
 import { CreatorColumns } from '@/components/ui/Creators/DashboardColumns';
@@ -12,7 +11,9 @@ import { usePolymarketData } from '@/context/DataContext';
 import { SortingState } from '@tanstack/react-table';
 import { Loader2 } from 'lucide-react';
 import { MarketStats, CreatorData } from '@/utils/types';
+import { GroupedMarketStats } from '@/app/api/markets-grouped/route';
 import { cn } from '@/utils/cn';
+import { MarketsTable } from '@/components/ui/Markets/MarketsTable';
 
 // Define the new tag data structure - Updated to include event_count
 interface AvailableTagWithCount {
@@ -26,10 +27,13 @@ function SearchPageContent() {
   const query = searchParams.get('q') || '';
   const [activeTab, setActiveTab] = useState('markets');
 
-  // Market state
-  const [marketSorting, setMarketSorting] = useState<SortingState>([
-    { id: 'volume', desc: true }
-  ]);
+  // Add state for filtered market count
+  const [filteredMarketCount, setFilteredMarketCount] = useState(0);
+
+  // Market state - sorting is now handled by MarketsTable
+  // const [marketSorting, setMarketSorting] = useState<SortingState>([
+  //   { id: 'volume', desc: true }
+  // ]);
 
   // Trader state
   const [traderSorting, setTraderSorting] = useState<SortingState>([
@@ -46,20 +50,23 @@ function SearchPageContent() {
     { id: 'total_volume', desc: true }
   ]);
 
-  // Use availableTagsQuery instead of tagDataQuery
-  const { marketQuery, traderPnlQuery, availableTagsQuery, creatorDataQuery } =
-    usePolymarketData();
-  const { data: marketData = [], isLoading: isLoadingMarkets } = marketQuery(
-    true,
-    query
-  );
+  const {
+    // marketQuery, // We will use groupedMarketQuery for the markets tab
+    groupedMarketQuery, // Add this
+    traderPnlQuery,
+    availableTagsQuery,
+    creatorDataQuery
+  } = usePolymarketData();
+
+  // Fetch data for MarketsTable using groupedMarketQuery
+  const { data: rawGroupedMarketData = [], isLoading: isLoadingMarkets } =
+    groupedMarketQuery(true);
+
   const { data: traderData = [], isLoading: isLoadingTraders } = traderPnlQuery(
     query,
     traderSorting[0]
   );
-  // Fetch available tags
   const tagQueryResult = availableTagsQuery(true);
-  // Cast to the correct type here
   const availableTagsData = (tagQueryResult.data ||
     []) as AvailableTagWithCount[];
   const isLoadingTags = tagQueryResult.isLoading;
@@ -68,14 +75,14 @@ function SearchPageContent() {
   const creatorData = creatorQueryResult.data || [];
   const isLoadingCreators = creatorQueryResult.isLoading;
 
-  // Filter market data based on search query
-  const filteredMarketData = React.useMemo(() => {
-    return marketData as MarketStats[];
-  }, [marketData]);
+  // Filter market data based on search query - This will be handled by MarketsTable via initialSearchQuery
+  // const filteredMarketData = React.useMemo(() => {
+  //   return marketData as MarketStats[];
+  // }, [marketData]);
 
   // Filter tag data based on search query - update logic for new structure
   const filteredTagData = React.useMemo(() => {
-    if (!query) return availableTagsData; // Return all if no query
+    if (!query) return availableTagsData;
     const lowerCaseQuery = query.toLowerCase();
     // Ensure filter works with the updated type
     return availableTagsData.filter((tagItem: AvailableTagWithCount) =>
@@ -90,7 +97,6 @@ function SearchPageContent() {
     );
   }, [creatorData, query]);
 
-  // Set the default tab based on which has more results
   useEffect(() => {
     if (
       !isLoadingMarkets &&
@@ -99,22 +105,24 @@ function SearchPageContent() {
       !isLoadingCreators
     ) {
       const counts = {
-        markets: filteredMarketData.length,
+        markets:
+          filteredMarketCount > 0
+            ? filteredMarketCount
+            : rawGroupedMarketData.length, // Use filtered count if available
         traders: traderData.length,
         tags: filteredTagData.length,
         creators: filteredCreatorData.length
       };
 
-      // Find the tab with the most results
       const maxTab = Object.entries(counts).reduce(
         (max, [tab, count]) => (count > max.count ? { tab, count } : max),
         { tab: 'markets', count: -1 }
       );
-
       setActiveTab(maxTab.tab);
     }
   }, [
-    filteredMarketData,
+    rawGroupedMarketData,
+    filteredMarketCount, // Add to dependencies
     traderData,
     filteredTagData,
     filteredCreatorData,
@@ -144,9 +152,12 @@ function SearchPageContent() {
           Search Results for "{query}"
         </h1>
         <p className="text-gray-600">
-          Found {filteredMarketData.length} markets, {traderData.length}{' '}
-          traders, {filteredTagData.length} tags, and{' '}
-          {filteredCreatorData.length} creators
+          Found{' '}
+          {filteredMarketCount > 0
+            ? filteredMarketCount
+            : rawGroupedMarketData.length}{' '}
+          markets, {traderData.length} traders, {filteredTagData.length} tags,
+          and {filteredCreatorData.length} creators
         </p>
         <p className="text-gray-500 text-sm mt-1">
           Search includes market titles, trader names, trader IDs, tags, and
@@ -172,11 +183,15 @@ function SearchPageContent() {
               Markets
               {activeTab === 'markets' ? (
                 <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-white/20 text-white">
-                  {filteredMarketData.length}
+                  {filteredMarketCount > 0
+                    ? filteredMarketCount
+                    : rawGroupedMarketData.length}
                 </span>
               ) : (
                 <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-gray-200 text-gray-500">
-                  {filteredMarketData.length}
+                  {filteredMarketCount > 0
+                    ? filteredMarketCount
+                    : rawGroupedMarketData.length}
                 </span>
               )}
             </div>
@@ -247,23 +262,18 @@ function SearchPageContent() {
         </TabsList>
 
         <TabsContent value="markets">
-          {isLoadingMarkets ? (
+          {isLoadingMarkets && rawGroupedMarketData.length === 0 ? (
             <div className="flex justify-center items-center py-12">
               <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
             </div>
-          ) : filteredMarketData.length === 0 ? (
-            <div className="text-center py-12">
-              <p className="text-gray-600">
-                No markets found matching "{query}"
-              </p>
-            </div>
           ) : (
-            <DataTable
-              columns={MarketColumns()}
-              data={filteredMarketData}
-              sorting={marketSorting}
-              onSortingChange={setMarketSorting}
+            <MarketsTable
+              rawMarketData={rawGroupedMarketData}
               isLoading={isLoadingMarkets}
+              initialSearchQuery={query}
+              manageUrlState={false}
+              showFilters={false}
+              onFilteredCountChange={setFilteredMarketCount}
             />
           )}
         </TabsContent>

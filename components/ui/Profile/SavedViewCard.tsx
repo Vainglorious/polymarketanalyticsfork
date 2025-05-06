@@ -8,17 +8,7 @@ import {
   CardContent,
   CardFooter
 } from '@/components/ui/card';
-import {
-  Trash2,
-  Search,
-  Tag,
-  Filter,
-  Eye,
-  Bookmark,
-  ChevronRight,
-  X,
-  Loader2
-} from 'lucide-react';
+import { Search, Tag, Filter, Eye, Bookmark, ChevronRight } from 'lucide-react';
 import { usePolymarketData } from '@/context/DataContext';
 
 interface SavedView {
@@ -43,14 +33,9 @@ interface SavedViewCardProps {
 
 export function SavedViewCard({ view, index, type }: SavedViewCardProps) {
   const router = useRouter();
-  const { deleteMarketView, deleteCombinedMarketView } = usePolymarketData();
-  const [isDeleting, setIsDeleting] = React.useState(false);
   const [isHovered, setIsHovered] = React.useState(false);
-  const [showConfirmDelete, setShowConfirmDelete] = React.useState(false);
 
   const handleClick = () => {
-    if (showConfirmDelete) return;
-
     const params = new URLSearchParams({
       view: view.id.toString()
     });
@@ -82,31 +67,6 @@ export function SavedViewCard({ view, index, type }: SavedViewCardProps) {
       }
       router.push(`/polymarket-vs-kalshi?${params.toString()}`);
     }
-  };
-
-  const handleDeleteClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setShowConfirmDelete(true);
-  };
-
-  const handleConfirmDelete = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setIsDeleting(true);
-    try {
-      if (type === 'market') {
-        await deleteMarketView(view.id);
-      } else {
-        await deleteCombinedMarketView(view.id);
-      }
-      setShowConfirmDelete(false);
-    } finally {
-      setIsDeleting(false);
-    }
-  };
-
-  const handleCancelDelete = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setShowConfirmDelete(false);
   };
 
   const animDelay = (index % 9) * 0.05;
@@ -141,37 +101,6 @@ export function SavedViewCard({ view, index, type }: SavedViewCardProps) {
           </div>
         </div>
       </CardHeader>
-
-      {!showConfirmDelete ? (
-        <button
-          onClick={handleDeleteClick}
-          className="absolute top-2 right-2 text-gray-300 hover:text-red-500 p-1 rounded-full hover:bg-gray-50 transition-colors z-10 opacity-0 group-hover:opacity-100"
-          aria-label="Delete view"
-        >
-          <Trash2 className="h-4 w-4" />
-        </button>
-      ) : (
-        <div className="absolute top-2 right-2 flex space-x-1">
-          <button
-            onClick={handleCancelDelete}
-            disabled={isDeleting}
-            className="text-gray-500 hover:text-gray-700 p-1 rounded-full hover:bg-gray-50 transition-colors z-10"
-          >
-            <X className="h-4 w-4" />
-          </button>
-          <button
-            onClick={handleConfirmDelete}
-            disabled={isDeleting}
-            className="text-red-500 hover:text-red-700 p-1 rounded-full hover:bg-red-50 transition-colors z-10"
-          >
-            {isDeleting ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Trash2 className="h-4 w-4" />
-            )}
-          </button>
-        </div>
-      )}
 
       <CardContent className="p-3 pt-0 flex-grow">
         <div className="flex flex-wrap gap-1 items-center">
@@ -252,38 +181,18 @@ export function SavedViewCard({ view, index, type }: SavedViewCardProps) {
                 variant="outline"
                 className="px-2 py-0.5 text-xs bg-purple-50 text-purple-700 border-purple-100 flex items-center"
               >
-                {i === 0 && <Tag className="h-3 w-3 mr-1 text-purple-400" />}
+                {i === 0 && (
+                  <Bookmark className="h-3 w-3 mr-1 text-purple-400" />
+                )}
                 {source}
               </Badge>
             ))}
         </div>
       </CardContent>
-
-      <CardFooter className="px-3 py-2 border-t border-gray-100 bg-gray-50 flex justify-between items-center mt-auto">
-        <div className="text-xs text-gray-500 flex items-center">
-          <Bookmark className="h-3 w-3 mr-1" />
-          <span>Saved View</span>
-        </div>
-        <div
-          className={`flex items-center text-sm font-medium text-blue-600 transition-all duration-300 ${isHovered ? 'translate-x-0 opacity-100' : '-translate-x-2 opacity-0'}`}
-        >
-          <span>Open View</span>
-          <ChevronRight className="h-4 w-4 ml-1" />
-        </div>
+      <CardFooter className="p-3 pt-0 flex justify-between items-center">
+        <div className="text-xs text-gray-500">View details</div>
+        <ChevronRight className="h-4 w-4 text-gray-400" />
       </CardFooter>
-
-      <style jsx global>{`
-        @keyframes fadeInUp {
-          from {
-            opacity: 0;
-            transform: translateY(20px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-      `}</style>
     </Card>
   );
 }

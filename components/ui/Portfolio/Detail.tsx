@@ -1037,8 +1037,8 @@ const PortfolioDetail = () => {
     ).length;
 
     // Check if already at limit
-    if (traderCount >= 5) {
-      console.error('Maximum of 5 traders reached.');
+    if (traderCount >= 10) {
+      console.error('Maximum of 10 traders reached.');
       // Could add a toast notification here
       return;
     }
@@ -1065,8 +1065,8 @@ const PortfolioDetail = () => {
     ).length;
 
     // Check if already at limit
-    if (walletCount >= 5) {
-      setWalletAddressError('Maximum of 5 wallets reached.');
+    if (walletCount >= 10) {
+      setWalletAddressError('Maximum of 10 wallets reached.');
       return;
     }
 
@@ -1497,8 +1497,8 @@ const PortfolioDetail = () => {
     ).length;
 
     // Check if already at limit
-    if (walletCount >= 5) {
-      setWalletAddressError('Maximum of 5 wallets reached.');
+    if (walletCount >= 10) {
+      setWalletAddressError('Maximum of 10 wallets reached.');
       return;
     }
 
@@ -1582,8 +1582,8 @@ const PortfolioDetail = () => {
           disabled={
             searchTerm.match(/^0x[a-fA-F0-9]{40}$/) ||
             searchTerm.match(/^[1-9A-HJ-NP-Za-km-z]{44}$/)
-              ? selectedSources.filter((s) => s.type === 'wallet').length >= 5
-              : selectedSources.filter((s) => s.type === 'trader').length >= 5
+              ? selectedSources.filter((s) => s.type === 'wallet').length >= 10
+              : selectedSources.filter((s) => s.type === 'trader').length >= 10
           }
         />
         {isLoadingSearch && (
@@ -1610,7 +1610,7 @@ const PortfolioDetail = () => {
                 /^0x[a-fA-F0-9]{40}$/.test(searchTerm.trim()) ||
                 /^[1-9A-HJ-NP-Za-km-z]{44}$/.test(searchTerm.trim())
               ) ||
-              selectedSources.filter((s) => s.type === 'wallet').length >= 5
+              selectedSources.filter((s) => s.type === 'wallet').length >= 10
             }
             size="sm"
             className={cn(
@@ -1669,14 +1669,14 @@ const PortfolioDetail = () => {
       {/* Show the right maximum message based on input type */}
       {/^0x[a-fA-F0-9]{40}$/.test(searchTerm.trim()) ||
       /^[1-9A-HJ-NP-Za-km-z]{44}$/.test(searchTerm.trim())
-        ? selectedSources.filter((s) => s.type === 'wallet').length >= 5 && (
+        ? selectedSources.filter((s) => s.type === 'wallet').length >= 10 && (
             <div className="mt-1 text-xs text-red-600 pl-1">
-              Maximum of 5 wallets reached.
+              Maximum of 10 wallets reached.
             </div>
           )
-        : selectedSources.filter((s) => s.type === 'trader').length >= 5 && (
+        : selectedSources.filter((s) => s.type === 'trader').length >= 10 && (
             <div className="mt-1 text-xs text-red-600 pl-1">
-              Maximum of 5 traders reached.
+              Maximum of 10 traders reached.
             </div>
           )}
 
@@ -1734,9 +1734,9 @@ const PortfolioDetail = () => {
               if (
                 source.type === 'trader'
                   ? selectedSources.filter((s) => s.type === 'trader').length <
-                      5 && !selectedSources.some((s) => s.id === source.id)
+                      10 && !selectedSources.some((s) => s.id === source.id)
                   : selectedSources.filter((s) => s.type === 'wallet').length <
-                      5 && !selectedSources.some((s) => s.id === source.id)
+                      10 && !selectedSources.some((s) => s.id === source.id)
               ) {
                 setSelectedSources([
                   ...selectedSources,
@@ -1751,9 +1751,9 @@ const PortfolioDetail = () => {
             disabled={
               source.type === 'trader'
                 ? selectedSources.filter((s) => s.type === 'trader').length >=
-                    5 && !selectedSources.some((s) => s.id === source.id)
+                    10 && !selectedSources.some((s) => s.id === source.id)
                 : selectedSources.filter((s) => s.type === 'wallet').length >=
-                    5 && !selectedSources.some((s) => s.id === source.id)
+                    10 && !selectedSources.some((s) => s.id === source.id)
             }
           >
             {source.type === 'trader' ? (

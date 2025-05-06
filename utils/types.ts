@@ -114,6 +114,7 @@ export interface Item {
   overall_gain_usd: number;
   rank?: number;
   tags?: string;
+  market_icon?: string;
 }
 
 export interface TopHolder {

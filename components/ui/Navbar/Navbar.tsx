@@ -38,29 +38,25 @@ export default function Navbar() {
             {[
               'Traders',
               'Markets',
-              'Prices',
-              'Polymarket vs Kalshi',
               'Research',
-              'Portfolio'
+              'Portfolio',
+              'Polymarket vs Kalshi'
             ].map((item) => (
               <Link
                 key={item}
                 href={`/${
                   item === 'Polymarket vs Kalshi'
                     ? 'polymarket-vs-kalshi'
-                    : item === 'Prices'
-                      ? 'terminal'
-                      : item === 'Traders'
-                        ? 'traders'
-                        : item.toLowerCase().replace(' ', '-')
+                    : item === 'Traders'
+                      ? 'traders'
+                      : item.toLowerCase().replace(' ', '-')
                 }`}
                 className="relative group text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
                 {item}
                 {item === 'Portfolio' && (
-                  <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-xs font-medium bg-green-100 text-green-700 absolute -top-2 -right-10">
-                    {/* <Sparkles className="h-3 w-3 mr-0.5 text-green-500" /> */}
-                    NEW
+                  <span className="inline-flex items-center px-1 py-0.5 rounded-md text-xs font-medium bg-green-100 text-green-700 absolute -top-2 -right-4">
+                    <Sparkles className="h-3 w-3 text-green-500" />
                   </span>
                 )}
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300" />
@@ -121,10 +117,9 @@ export default function Navbar() {
             {[
               'Traders',
               'Markets',
-              'Prices',
-              'Polymarket vs Kalshi',
               'Research',
               'Portfolio',
+              'Polymarket vs Kalshi',
               ...(authenticated ? ['Profile'] : [])
             ].map((item) => (
               <Link
@@ -132,11 +127,9 @@ export default function Navbar() {
                 href={`/${
                   item === 'Polymarket vs Kalshi'
                     ? 'polymarket-vs-kalshi'
-                    : item === 'Prices'
-                      ? 'terminal'
-                      : item === 'Traders'
-                        ? 'traders'
-                        : item.toLowerCase().replace(' ', '-')
+                    : item === 'Traders'
+                      ? 'traders'
+                      : item.toLowerCase().replace(' ', '-')
                 }`}
                 className="block px-4 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-background/50 relative"
                 onClick={() => setMobileMenuOpen(false)}
@@ -144,9 +137,8 @@ export default function Navbar() {
                 <div className="relative inline-block">
                   {item}
                   {item === 'Portfolio' && (
-                    <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-xs font-medium bg-green-100 text-green-700 absolute -top-2 right-[-40px]">
-                      {/* <Sparkles className="h-3 w-3 mr-0.5 text-green-500" /> */}
-                      NEW
+                    <span className="inline-flex items-center px-1 py-0.5 rounded-md text-xs font-medium bg-green-100 text-green-700 absolute -top-2 right-[-16px]">
+                      <Sparkles className="h-3 w-3 text-green-500" />
                     </span>
                   )}
                 </div>

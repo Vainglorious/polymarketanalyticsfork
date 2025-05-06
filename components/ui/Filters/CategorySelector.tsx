@@ -40,15 +40,25 @@ export default function CategorySelector({
   // Filter categories based on search query
   const filteredCategories =
     searchQuery.trim() === ''
-      ? sortedCategories
+      ? isObjectArray
+        ? (
+            sortedCategories as Array<{ tag: string; event_count: number }>
+          ).filter((category) => category.tag !== 'All')
+        : (sortedCategories as string[]).filter(
+            (category) => category !== 'All'
+          )
       : isObjectArray
         ? (
             sortedCategories as Array<{ tag: string; event_count: number }>
-          ).filter((category) =>
-            category.tag.toLowerCase().includes(searchQuery.toLowerCase())
+          ).filter(
+            (category) =>
+              category.tag.toLowerCase().includes(searchQuery.toLowerCase()) &&
+              category.tag !== 'All'
           )
-        : (sortedCategories as string[]).filter((category) =>
-            category.toLowerCase().includes(searchQuery.toLowerCase())
+        : (sortedCategories as string[]).filter(
+            (category) =>
+              category.toLowerCase().includes(searchQuery.toLowerCase()) &&
+              category !== 'All'
           );
 
   // Close dropdown on click outside
@@ -99,16 +109,45 @@ export default function CategorySelector({
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
           'w-full px-3 py-2 h-10 text-sm', // Match shadcn/ui trigger height/padding
-          'border border-input bg-background', // Match shadcn/ui trigger border/bg
+          'border border-input', // Match shadcn/ui trigger border
           'ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2', // Match shadcn/ui focus rings
           'disabled:cursor-not-allowed disabled:opacity-50', // Match shadcn/ui disabled state
-          'flex items-center justify-between rounded-md' // Layout and rounding
+          'flex items-center justify-between rounded-md', // Layout and rounding
+          'bg-white text-gray-700' // Always use grey/black text color regardless of selection state
         )}
       >
         <span className="truncate">{getDisplayValue()}</span>
-        <ChevronsUpDown
-          className="ml-2 h-4 w-4 shrink-0 opacity-50" // Match shadcn/ui icon style
-        />
+        <div className="flex items-center">
+          {selectedCategory && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onCategoryChange('');
+              }}
+              className="mr-1 p-0.5 hover:bg-gray-100 rounded-full"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-4 w-4 text-blue-600 hover:text-blue-800"
+              >
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          )}
+          <ChevronsUpDown
+            className="h-4 w-4 shrink-0 text-blue-600" // Match shadcn/ui icon style
+          />
+        </div>
       </button>
 
       {isOpen && (

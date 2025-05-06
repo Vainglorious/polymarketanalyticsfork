@@ -84,9 +84,9 @@ export async function POST(req: NextRequest) {
 
       let duneUrl;
       if (isDuneEVM) {
-        duneUrl = `https://api.dune.com/api/echo/v1/balances/evm/${targetAddress}?chain_ids=all&exclude_spam_tokens=true&metadata=logo`;
+        duneUrl = `https://api.dune.com/api/echo/v1/balances/evm/${targetAddress}?chain_ids=mainnet&exclude_spam_tokens=true&metadata=logo`;
       } else if (isDuneSVM) {
-        duneUrl = `https://api.dune.com/api/echo/beta/balances/svm/${targetAddress}?chain_ids=all&exclude_spam_tokens=true&metadata=logo`;
+        duneUrl = `https://api.dune.com/api/echo/beta/balances/svm/${targetAddress}?exclude_spam_tokens=true&metadata=logo`;
       } else {
         console.error(
           `Invalid address length for ${targetAddress}. Expected 42 (EVM) or 44 (SVM) characters.`
@@ -102,7 +102,24 @@ export async function POST(req: NextRequest) {
       try {
         const duneResponse = await fetch(duneUrl, { headers });
         if (duneResponse.ok) {
-          duneBalancesRaw = await duneResponse.text(); // Get raw text response
+          const rawTextResponse = await duneResponse.text(); // Get raw text response
+          try {
+            // Attempt to parse and filter the response
+            const duneDataObject = JSON.parse(rawTextResponse);
+            if (duneDataObject && Array.isArray(duneDataObject.balances)) {
+              duneDataObject.balances = duneDataObject.balances.filter(
+                (balance: any) => balance.low_liquidity !== true
+              );
+              duneBalancesRaw = JSON.stringify(duneDataObject);
+            } else {
+              // If data is not in the expected format or no balances array, use raw response
+              duneBalancesRaw = rawTextResponse;
+            }
+          } catch (e) {
+            // If parsing fails, log error and use raw response
+            console.error('Failed to parse or filter Dune API response:', e);
+            duneBalancesRaw = rawTextResponse;
+          }
         } else {
           // Log Dune API error but don't fail the whole request
           console.error(

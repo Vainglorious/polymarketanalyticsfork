@@ -35,7 +35,7 @@ export const DashboardColumns = (): ColumnDef<CombinedMarketData>[] => [
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
           className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
         >
-          Event
+          Market
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );

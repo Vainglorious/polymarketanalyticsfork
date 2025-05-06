@@ -14,8 +14,8 @@ export default function Footer() {
   const resourceLinks = [
     { href: '/portfolio', label: 'Portfolio Tracker' },
     { href: '/polymarket-vs-kalshi', label: 'Polymarket vs Kalshi' },
-    { href: '/terminal', label: 'Prices' },
-    { href: '/research', label: 'Research' }
+    { href: '/research', label: 'Research' },
+    { href: '/terminal', label: 'Prices' }
     // { href: '/tools', label: 'Tools' }
   ];
 

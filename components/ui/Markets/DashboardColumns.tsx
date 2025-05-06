@@ -1,7 +1,13 @@
 import { ColumnDef } from '@tanstack/react-table';
 import { MarketStats } from '@/utils/types';
 import { Button } from '@/components/ui/Button/Button';
-import { ArrowUpDown, StarIcon, Loader2 } from 'lucide-react';
+import {
+  ArrowUpDown,
+  StarIcon,
+  Loader2,
+  ChevronDown,
+  ChevronRight
+} from 'lucide-react';
 import React from 'react';
 import { usePrivy } from '@privy-io/react-auth';
 import { usePolymarketData } from '@/context/DataContext';
@@ -13,6 +19,7 @@ import {
   DialogDescription
 } from '@/components/ui/dialog';
 import { tableStyles } from '@/lib/table-styles';
+import { GroupedMarketStats } from '@/app/api/markets-grouped/route';
 
 export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
   {
@@ -308,6 +315,102 @@ export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
       const a = (rowA.getValue(columnId) as string[]) || [];
       const b = (rowB.getValue(columnId) as string[]) || [];
       return a.join(',').localeCompare(b.join(','));
+    }
+  }
+];
+
+// Event-level columns for the parent rows
+export const EventColumns = [];
+
+// Market-level columns for the sub-rows
+export const MarketColumns = (): ColumnDef<GroupedMarketStats>[] => [
+  {
+    id: 'expander',
+    header: () => null,
+    cell: () => null
+  },
+  {
+    accessorKey: 'market_title',
+    header: () => null,
+    cell: ({ row }) => {
+      const market = row.original;
+      return (
+        <div className="flex items-center min-w-[300px] pl-8">
+          {market.market_icon && (
+            <img
+              src={market.market_icon}
+              alt={market.market_title}
+              className="w-6 h-6 mr-2 rounded-full flex-shrink-0"
+            />
+          )}
+          <span className="text-sm text-gray-700">{market.market_title}</span>
+        </div>
+      );
+    }
+  },
+  {
+    id: 'start_date',
+    header: () => null,
+    cell: () => null
+  },
+  {
+    id: 'end_date',
+    header: () => null,
+    cell: () => null
+  },
+  {
+    accessorKey: 'market_status',
+    header: () => null,
+    cell: ({ row }) => {
+      const status = row.getValue('market_status') as string;
+      return (
+        <span
+          className={`px-2 py-1 rounded-full text-xs ${
+            status === 'Active'
+              ? 'bg-green-50 text-green-700'
+              : 'bg-red-50 text-red-700'
+          }`}
+        >
+          {status}
+        </span>
+      );
+    }
+  },
+  {
+    id: 'volume',
+    header: () => null,
+    cell: () => null
+  },
+  {
+    id: 'open_interest',
+    header: () => null,
+    cell: () => null
+  },
+  {
+    id: 'outcomes',
+    header: () => null,
+    cell: ({ row }) => {
+      const outcome1Title = row.original.outcome_1_title;
+      const outcome1Price = row.original.outcome_1_price;
+      const outcome2Title = row.original.outcome_2_title;
+      const outcome2Price = row.original.outcome_2_price;
+
+      return (
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-gray-700">{outcome1Title}</span>
+            <span className="text-xs font-medium bg-gray-100 rounded px-2 py-0.5">
+              {outcome1Price ? `$${outcome1Price.toFixed(2)}` : '-'}
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-gray-700">{outcome2Title}</span>
+            <span className="text-xs font-medium bg-gray-100 rounded px-2 py-0.5">
+              {outcome2Price ? `$${outcome2Price.toFixed(2)}` : '-'}
+            </span>
+          </div>
+        </div>
+      );
     }
   }
 ];

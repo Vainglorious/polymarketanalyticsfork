@@ -50,9 +50,20 @@ export const DetailColumns: ColumnDef<Item>[] = [
     cell: ({ row }) => {
       const eventTitle = row.getValue('event_title') as string;
       const eventId = row.original.event_id;
+      const marketIcon = row.original.market_icon;
+
       return (
         <a href={`/markets/${eventId}`} className={tableStyles.cell.link}>
-          {eventTitle}
+          <div className="flex items-center">
+            {marketIcon && (
+              <img
+                src={marketIcon}
+                alt={eventTitle}
+                className="w-5 h-5 mr-2 rounded-full flex-shrink-0"
+              />
+            )}
+            <span>{eventTitle}</span>
+          </div>
         </a>
       );
     }
