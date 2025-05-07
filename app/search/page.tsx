@@ -97,40 +97,12 @@ function SearchPageContent() {
     );
   }, [creatorData, query]);
 
+  // Effect to default to markets tab when a new search query is entered
   useEffect(() => {
-    if (
-      !isLoadingMarkets &&
-      !isLoadingTraders &&
-      !isLoadingTags &&
-      !isLoadingCreators
-    ) {
-      const counts = {
-        markets:
-          filteredMarketCount > 0
-            ? filteredMarketCount
-            : rawGroupedMarketData.length, // Use filtered count if available
-        traders: traderData.length,
-        tags: filteredTagData.length,
-        creators: filteredCreatorData.length
-      };
-
-      const maxTab = Object.entries(counts).reduce(
-        (max, [tab, count]) => (count > max.count ? { tab, count } : max),
-        { tab: 'markets', count: -1 }
-      );
-      setActiveTab(maxTab.tab);
+    if (query.length >= 2) {
+      setActiveTab('markets');
     }
-  }, [
-    rawGroupedMarketData,
-    filteredMarketCount, // Add to dependencies
-    traderData,
-    filteredTagData,
-    filteredCreatorData,
-    isLoadingMarkets,
-    isLoadingTraders,
-    isLoadingTags,
-    isLoadingCreators
-  ]);
+  }, [query]);
 
   if (query.length < 2) {
     return (
@@ -152,12 +124,9 @@ function SearchPageContent() {
           Search Results for "{query}"
         </h1>
         <p className="text-gray-600">
-          Found{' '}
-          {filteredMarketCount > 0
-            ? filteredMarketCount
-            : rawGroupedMarketData.length}{' '}
-          markets, {traderData.length} traders, {filteredTagData.length} tags,
-          and {filteredCreatorData.length} creators
+          Found {filteredMarketCount} markets, {traderData.length} traders,{' '}
+          {filteredTagData.length} tags, and {filteredCreatorData.length}{' '}
+          creators
         </p>
         <p className="text-gray-500 text-sm mt-1">
           Search includes market titles, trader names, trader IDs, tags, and
@@ -183,15 +152,11 @@ function SearchPageContent() {
               Markets
               {activeTab === 'markets' ? (
                 <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-white/20 text-white">
-                  {filteredMarketCount > 0
-                    ? filteredMarketCount
-                    : rawGroupedMarketData.length}
+                  {filteredMarketCount}
                 </span>
               ) : (
                 <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-gray-200 text-gray-500">
-                  {filteredMarketCount > 0
-                    ? filteredMarketCount
-                    : rawGroupedMarketData.length}
+                  {filteredMarketCount}
                 </span>
               )}
             </div>

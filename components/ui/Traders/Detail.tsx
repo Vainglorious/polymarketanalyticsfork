@@ -323,7 +323,8 @@ const Detail = ({ traderId, traderName }: Props) => {
     cryptoInfo: null as {
       cryptoInfo: { crypto_wallet: string; crypto_name: string } | null;
       duneBalances: DuneBalanceItem[] | null;
-    } | null
+    } | null,
+    lastFetchedHistoricalFilter: undefined as string | null | undefined // Added for historical data caching
   });
 
   const [tradersSorting, setTradersSorting] = useState<SortingState>([
@@ -467,6 +468,23 @@ const Detail = ({ traderId, traderName }: Props) => {
     });
   }, [dataStates.tagPerformanceItems, filterStates.tagPerformanceTags]);
 
+  const totalCryptoValue = useMemo(() => {
+    if (
+      dataStates.cryptoInfo?.duneBalances &&
+      dataStates.cryptoInfo.duneBalances.length > 0
+    ) {
+      return dataStates.cryptoInfo.duneBalances.reduce(
+        (sum, balance) => sum + (balance.value_usd || 0),
+        0
+      );
+    }
+    return 0;
+  }, [dataStates.cryptoInfo?.duneBalances]);
+
+  const grandTotalValue = useMemo(() => {
+    return (traderHeaderInfo?.total_current_value || 0) + totalCryptoValue;
+  }, [traderHeaderInfo?.total_current_value, totalCryptoValue]);
+
   const handleFavoriteClick = async () => {
     if (!authenticated) {
       setShowDialog(true);
@@ -501,23 +519,49 @@ const Detail = ({ traderId, traderName }: Props) => {
     const fetchHeaderData = async () => {
       if (!traderId) return;
 
-      setLoadingStates((prev) => ({ ...prev, header: true }));
+      setLoadingStates((prev) => ({
+        ...prev,
+        header: true,
+        cryptoData: true,
+        markets: true
+      })); // Also set markets loading to true
 
       try {
-        const [dashboardResponse, pnlResponse, valueResponse] =
-          await Promise.allSettled([
-            fetch('/api/traders-dashboard', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ trader_id: traderId })
-            }),
-            fetch(`/api/polymarket-pnl?address=${traderId}`),
-            fetch(`/api/polymarket-value?address=${traderId}`)
-          ]);
+        const [
+          dashboardResponse,
+          pnlResponse,
+          valueResponse,
+          cryptoResponse,
+          positionsResponse // Added positionsResponse
+        ] = await Promise.allSettled([
+          fetch('/api/traders-dashboard', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ trader_id: traderId })
+          }),
+          fetch(`/api/polymarket-pnl?address=${traderId}`),
+          fetch(`/api/polymarket-value?address=${traderId}`),
+          fetch('/api/traders-crypto', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ trader_id: traderId })
+          }),
+          fetch('/api/traders-positions', {
+            // Added positions fetch call
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ trader_id: traderId })
+          })
+        ]);
 
         let headerInfo: Partial<TraderHeaderInfo> = { trader_name: traderName };
         let polyPnL: number | null = null;
         let polyValue: number | null = null;
+        let cryptoInfoData: {
+          cryptoInfo: { crypto_wallet: string; crypto_name: string } | null;
+          duneBalances: DuneBalanceItem[] | null;
+        } | null = null;
+        let positionsDataItems: Item[] = []; // For positions data
 
         // Process dashboard response
         if (
@@ -546,67 +590,93 @@ const Detail = ({ traderId, traderName }: Props) => {
           console.error('Failed to fetch Polymarket Value');
         }
 
+        // Process Crypto response
+        if (cryptoResponse.status === 'fulfilled' && cryptoResponse.value.ok) {
+          const apiResponse = await cryptoResponse.value.json();
+          const responsePayload = apiResponse.data;
+          let parsedBalances: DuneBalanceItem[] | null = null;
+          if (responsePayload?.duneBalancesRaw) {
+            try {
+              const parsedDuneData: DuneBalancesResponse = JSON.parse(
+                responsePayload.duneBalancesRaw
+              );
+              parsedBalances = (parsedDuneData.balances || [])
+                .filter(
+                  (balance) =>
+                    typeof balance.value_usd === 'number' &&
+                    !isNaN(balance.value_usd)
+                )
+                .filter((balance) => Math.round(balance.value_usd ?? 0) > 1);
+            } catch (parseError) {
+              console.error('Error parsing Dune balances JSON:', parseError);
+            }
+          }
+          cryptoInfoData = {
+            cryptoInfo: responsePayload?.cryptoInfo || null,
+            duneBalances: parsedBalances
+          };
+        } else {
+          console.error('Failed to fetch crypto data during initial load');
+        }
+
+        // Process Positions response
+        if (
+          positionsResponse.status === 'fulfilled' &&
+          positionsResponse.value.ok
+        ) {
+          const posData = await positionsResponse.value.json();
+          positionsDataItems = posData.data || [];
+        } else {
+          console.error('Failed to fetch positions data during initial load');
+        }
+
         setTraderHeaderInfo(headerInfo as TraderHeaderInfo);
         setSelectedTraderName(traderName);
+        setItems(positionsDataItems); // Set items state here
         setDataStates((prev) => ({
           ...prev,
           polymarketPnL: polyPnL,
-          polymarketValue: polyValue
+          polymarketValue: polyValue,
+          cryptoInfo: cryptoInfoData
         }));
       } catch (error) {
         console.error('Error fetching header data:', error);
         setTraderHeaderInfo({ trader_name: traderName });
         setSelectedTraderName(traderName);
+        setItems([]); // Reset items on error
         setDataStates((prev) => ({
           ...prev,
           polymarketPnL: null,
-          polymarketValue: null
+          polymarketValue: null,
+          cryptoInfo: null
         }));
       } finally {
-        setLoadingStates((prev) => ({ ...prev, header: false }));
+        setLoadingStates((prev) => ({
+          ...prev,
+          header: false,
+          cryptoData: false,
+          markets: false
+        })); // Also set markets loading to false
       }
     };
 
     fetchHeaderData();
   }, [traderId, traderName]);
 
-  // UseEffect for Current Tab Data (Overview/Positions)
-  useEffect(() => {
-    const fetchCurrentTabData = async () => {
-      if (!traderId || (activeTab !== 'overview' && activeTab !== 'positions'))
-        return;
-
-      try {
-        setLoadingStates((prev) => ({
-          ...prev,
-          markets: true
-        }));
-
-        const positionsResponse = await fetch('/api/traders-positions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ trader_id: traderId })
-        });
-
-        const positionsData = await positionsResponse.json();
-        setItems(positionsData.data || []);
-      } catch (error) {
-        console.error('Error fetching current positions:', error);
-      } finally {
-        setLoadingStates((prev) => ({
-          ...prev,
-          markets: false
-        }));
-      }
-    };
-
-    fetchCurrentTabData();
-  }, [traderId, activeTab]);
-
   // UseEffect for Historical Tab Data
   useEffect(() => {
     const fetchHistoricalTabData = async () => {
       if (!traderId || activeTab !== 'historical') return;
+
+      // Check if data for the current filter is already cached
+      if (
+        dataStates.pnlHistory.length > 0 &&
+        dataStates.historyItems.length > 0 &&
+        dataStates.lastFetchedHistoricalFilter ===
+          filterStates.historicalEventTitle
+      ) {
+        return; // Data already loaded for this filter configuration
+      }
 
       try {
         setLoadingStates((prev) => ({
@@ -641,10 +711,18 @@ const Detail = ({ traderId, traderName }: Props) => {
         setDataStates((prev) => ({
           ...prev,
           pnlHistory: historyData.data || [],
-          historyItems: positionHistoryData.data || []
+          historyItems: positionHistoryData.data || [],
+          lastFetchedHistoricalFilter: filterStates.historicalEventTitle // Store the filter used for this fetch
         }));
       } catch (error) {
         console.error('Error fetching historical data:', error);
+        // Optionally, reset lastFetchedHistoricalFilter or pnlHistory on error if a retry for the same filter is desired next time
+        setDataStates((prev) => ({
+          ...prev,
+          pnlHistory: [],
+          historyItems: []
+          // lastFetchedHistoricalFilter: undefined // Or keep it to prevent retrying a failing filter immediately
+        }));
       } finally {
         setLoadingStates((prev) => ({
           ...prev,
@@ -660,6 +738,11 @@ const Detail = ({ traderId, traderName }: Props) => {
   useEffect(() => {
     const fetchTagPerformanceData = async () => {
       if (!traderId || activeTab !== 'categories') return;
+
+      // Check if data is already cached
+      if (dataStates.tagPerformanceItems.length > 0) {
+        return; // Data already loaded
+      }
 
       try {
         setLoadingStates((prev) => ({
@@ -692,79 +775,6 @@ const Detail = ({ traderId, traderName }: Props) => {
     };
 
     fetchTagPerformanceData();
-  }, [traderId, activeTab]);
-
-  // UseEffect for Crypto Tab Data
-  useEffect(() => {
-    const fetchCryptoData = async () => {
-      if (!traderId || activeTab !== 'crypto') return;
-
-      try {
-        setLoadingStates((prev) => ({
-          ...prev,
-          cryptoData: true
-        }));
-
-        const cryptoResponse = await fetch('/api/traders-crypto', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ trader_id: traderId })
-        });
-
-        if (!cryptoResponse.ok) {
-          throw new Error(`HTTP error! status: ${cryptoResponse.status}`);
-        }
-
-        const apiResponse = await cryptoResponse.json();
-        // The structure from the API is { data: { cryptoInfo: ..., duneBalancesRaw: ... } }
-        const responsePayload = apiResponse.data;
-
-        let parsedBalances: DuneBalanceItem[] | null = null;
-        // Check if the raw string exists in the payload from the API
-        if (responsePayload?.duneBalancesRaw) {
-          try {
-            const parsedDuneData: DuneBalancesResponse = JSON.parse(
-              responsePayload.duneBalancesRaw
-            );
-            // Filter out balances where value_usd is not a valid number OR where rounded value <= 1
-            parsedBalances = (parsedDuneData.balances || [])
-              .filter(
-                (balance) =>
-                  typeof balance.value_usd === 'number' &&
-                  !isNaN(balance.value_usd)
-              )
-              .filter(
-                (balance) => Math.round(balance.value_usd ?? 0) > 1 // Added filter here
-              );
-          } catch (parseError) {
-            console.error('Error parsing Dune balances JSON:', parseError);
-            // Keep parsedBalances as null if parsing fails
-          }
-        }
-
-        setDataStates((prev) => ({
-          ...prev,
-          cryptoInfo: {
-            // Get cryptoInfo from the payload
-            cryptoInfo: responsePayload?.cryptoInfo || null,
-            duneBalances: parsedBalances
-          }
-        }));
-      } catch (error) {
-        console.error('Error fetching crypto data:', error);
-        setDataStates((prev) => ({
-          ...prev,
-          cryptoInfo: null
-        }));
-      } finally {
-        setLoadingStates((prev) => ({
-          ...prev,
-          cryptoData: false
-        }));
-      }
-    };
-
-    fetchCryptoData();
   }, [traderId, activeTab]);
 
   return (
@@ -846,24 +856,33 @@ const Detail = ({ traderId, traderName }: Props) => {
                   <div className="flex flex-col w-full sm:w-auto col-span-2">
                     {traderHeaderInfo && (
                       <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3 shadow border border-white/10 flex-grow md:flex-grow-0">
-                        <div className="grid grid-cols-3 gap-4">
+                        <div className="grid grid-cols-4 gap-4">
                           <div className="col-span-1">
                             <div className="text-white/70 text-xs">
-                              Overall PnL
+                              Polymarket PnL
                             </div>
-                            <div className="text-white font-semibold">
-                              $
-                              {traderHeaderInfo.overall_gain?.toLocaleString(
-                                undefined,
-                                {
-                                  minimumFractionDigits: 0,
-                                  maximumFractionDigits: 0
-                                }
-                              ) ?? 'N/A'}
+                            <div className="text-white font-semibold text-lg">
+                              {traderHeaderInfo.overall_gain &&
+                              traderHeaderInfo.overall_gain < 0
+                                ? '-$' +
+                                  Math.abs(
+                                    traderHeaderInfo.overall_gain
+                                  ).toLocaleString(undefined, {
+                                    minimumFractionDigits: 0,
+                                    maximumFractionDigits: 0
+                                  })
+                                : '$' +
+                                  (traderHeaderInfo.overall_gain?.toLocaleString(
+                                    undefined,
+                                    {
+                                      minimumFractionDigits: 0,
+                                      maximumFractionDigits: 0
+                                    }
+                                  ) ?? 'N/A')}
                             </div>
                           </div>
 
-                          <div className="col-span-1">
+                          <div className="col-span-1 border-l border-white/20 pl-4">
                             <div className="text-white/70 text-xs">
                               Total Gains
                             </div>
@@ -881,9 +900,20 @@ const Detail = ({ traderId, traderName }: Props) => {
                             </div>
                             <div className="text-red-300 font-semibold">
                               -$
-                              {Math.round(
-                                traderHeaderInfo.loss_amount || 0
+                              {Math.abs(
+                                Math.round(traderHeaderInfo.loss_amount || 0)
                               ).toLocaleString()}
+                            </div>
+                          </div>
+                          <div className="col-span-1">
+                            <div className="text-white/70 text-xs">
+                              Win Rate
+                            </div>
+                            <div className="text-white font-semibold">
+                              {(
+                                (traderHeaderInfo?.win_rate || 0) * 100
+                              ).toFixed(1)}
+                              %
                             </div>
                           </div>
                         </div>
@@ -912,49 +942,36 @@ const Detail = ({ traderId, traderName }: Props) => {
                   </div>
                   <div className="flex flex-col w-full sm:w-auto">
                     <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
-                      <div>
-                        <span className="text-white/70 text-xs">Win Rate</span>
-                        <div className="text-white font-semibold">
-                          {((traderHeaderInfo?.win_rate || 0) * 100).toFixed(1)}
-                          %
+                      <div className="grid grid-cols-3 gap-4">
+                        <div>
+                          <span className="text-white/70 text-xs">
+                            Total Value
+                          </span>
+                          <div className="text-white font-semibold text-lg">
+                            ${Math.round(grandTotalValue).toLocaleString()}
+                          </div>
+                        </div>
+                        <div className="border-l border-white/20 pl-4">
+                          <span className="text-white/70 text-xs">
+                            Polymarket Value
+                          </span>
+                          <div className="text-white font-semibold">
+                            $
+                            {Math.round(
+                              traderHeaderInfo?.total_current_value || 0
+                            ).toLocaleString()}
+                          </div>
+                        </div>
+                        <div className="pl-4">
+                          <span className="text-white/70 text-xs">
+                            Crypto Holdings
+                          </span>
+                          <div className="text-white font-semibold">
+                            ${Math.round(totalCryptoValue).toLocaleString()}
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                  <div className="flex flex-col w-full sm:w-auto">
-                    <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
-                      <div>
-                        <span className="text-white/70 text-xs">
-                          Current Value
-                        </span>
-                        <div className="text-white font-semibold">
-                          $
-                          {Math.round(
-                            traderHeaderInfo?.total_current_value || 0
-                          ).toLocaleString()}
-                        </div>
-                      </div>
-                    </div>
-                    {dataStates.polymarketValue !== null &&
-                      dataStates.polymarketValue !== 0 &&
-                      traderHeaderInfo?.total_current_value !== undefined && (
-                        <span className="mt-1 text-white/70 text-xs pl-1">
-                          {(
-                            (traderHeaderInfo.total_current_value /
-                              dataStates.polymarketValue -
-                              1) *
-                            100
-                          ).toFixed(1) === '-0.0'
-                            ? '0.0'
-                            : (
-                                (traderHeaderInfo.total_current_value /
-                                  dataStates.polymarketValue -
-                                  1) *
-                                100
-                              ).toFixed(1)}
-                          % diff from Polymarket
-                        </span>
-                      )}
                   </div>
                 </div>
               )}
@@ -977,7 +994,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                   <TabsTrigger value="positions">Positions</TabsTrigger>
                   <TabsTrigger value="historical">Historical PnL</TabsTrigger>
                   <TabsTrigger value="categories">Categories</TabsTrigger>
-                  {/* <TabsTrigger value="crypto">Crypto</TabsTrigger> */}
+                  <TabsTrigger value="crypto">Crypto</TabsTrigger>
                 </TabsList>
               </div>
 
@@ -1288,100 +1305,57 @@ const Detail = ({ traderId, traderName }: Props) => {
 
               <TabsContent value="crypto">
                 <div>
-                  <h2 className="text-2xl font-display mt-2 mb-4 text-gray-800 border-b pb-2 border-gray-200 col-span-2">
-                    Crypto Wallet
-                  </h2>
-
                   {loadingStates.cryptoData ? (
                     <div className="flex justify-center items-center h-64">
                       <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
                     </div>
                   ) : dataStates.cryptoInfo?.cryptoInfo ? (
                     <>
-                      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
-                        <div className="bg-white p-6 rounded-lg shadow-md border border-gray-200 bg-gradient-to-br from-white to-gray-50">
-                          <div className="space-y-6">
-                            <div>
-                              <p className="text-sm text-gray-500 font-medium mb-1">
-                                Name
-                              </p>
-                              <div className="flex items-center">
-                                <p className="text-lg md:text-xl font-bold text-gray-800">
-                                  {dataStates.cryptoInfo?.cryptoInfo
-                                    ?.crypto_name || 'N/A'}
-                                </p>
-                              </div>
-                            </div>
-                            <div>
-                              <p className="text-sm text-gray-500 font-medium mb-1">
-                                Address
-                              </p>
-                              <div className="flex items-center">
-                                <div className="inline-flex items-center bg-gray-50 p-2 rounded-lg border border-gray-100">
-                                  <p className="text-xs md:text-lg font-mono text-gray-800 break-all">
-                                    {
-                                      dataStates.cryptoInfo?.cryptoInfo
-                                        ?.crypto_wallet
-                                    }
-                                  </p>
-                                  <a
-                                    href={`https://blockscan.com/address/${dataStates.cryptoInfo?.cryptoInfo?.crypto_wallet}`}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="ml-2 text-blue-500 hover:text-blue-700"
-                                  >
-                                    <svg
-                                      xmlns="http://www.w3.org/2000/svg"
-                                      className="h-5 w-5"
-                                      fill="none"
-                                      viewBox="0 0 24 24"
-                                      stroke="currentColor"
-                                    >
-                                      <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                                      />
-                                    </svg>
-                                  </a>
-                                </div>
-                              </div>
-                            </div>
+                      <div className="grid gap-4 grid-cols-1 md:grid-cols-2 mb-6">
+                        {/* Name Card */}
+                        <div className="bg-white p-4 rounded-xl shadow-md border border-gray-200">
+                          <p className="text-xs text-gray-500 font-medium mb-1 uppercase tracking-wider">
+                            Name
+                          </p>
+                          <p className="text-lg font-semibold text-gray-800 break-words">
+                            {dataStates.cryptoInfo?.cryptoInfo?.crypto_name ||
+                              'N/A'}
+                          </p>
+                        </div>
+
+                        {/* Address Card */}
+                        <div className="bg-white p-4 rounded-xl shadow-md border border-gray-200">
+                          <p className="text-xs text-gray-500 font-medium mb-1 uppercase tracking-wider">
+                            Address
+                          </p>
+                          <div className="flex items-center bg-gray-100 p-2 rounded-md border border-gray-200 group hover:border-gray-300 transition-colors">
+                            <p className="text-sm font-mono text-gray-700 break-all flex-grow mr-2 overflow-hidden overflow-ellipsis whitespace-nowrap group-hover:whitespace-normal">
+                              {dataStates.cryptoInfo?.cryptoInfo?.crypto_wallet}
+                            </p>
+                            <a
+                              href={`https://blockscan.com/address/${dataStates.cryptoInfo?.cryptoInfo?.crypto_wallet}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-blue-600 hover:text-blue-700 transition-colors flex-shrink-0"
+                              title="View on Blockscan"
+                            >
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-5 w-5"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                strokeWidth={2}
+                              >
+                                <path
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                                />
+                              </svg>
+                            </a>
                           </div>
                         </div>
-                        {dataStates.cryptoInfo?.duneBalances &&
-                          dataStates.cryptoInfo.duneBalances.length > 0 && (
-                            <PieChartCard
-                              title="Net Worth"
-                              icon={DollarSign}
-                              pieChartData={dataStates.cryptoInfo.duneBalances
-                                .filter(
-                                  (balance) =>
-                                    balance.value_usd !== null &&
-                                    balance.value_usd > 0
-                                )
-                                .sort(
-                                  (a, b) =>
-                                    (b.value_usd !== null ? b.value_usd : 0) -
-                                    (a.value_usd !== null ? a.value_usd : 0)
-                                )
-                                .slice(0, 10)
-                                .map((balance, index) => ({
-                                  question:
-                                    balance.name || balance.symbol || 'Unknown',
-                                  value:
-                                    balance.value_usd !== null
-                                      ? balance.value_usd
-                                      : 0,
-                                  fill: GREEN_COLORS[
-                                    index % GREEN_COLORS.length
-                                  ]
-                                }))}
-                              pieChartConfig={pieChartConfigCrypto}
-                              isLoss={false}
-                            />
-                          )}
                       </div>
 
                       {dataStates.cryptoInfo?.duneBalances &&

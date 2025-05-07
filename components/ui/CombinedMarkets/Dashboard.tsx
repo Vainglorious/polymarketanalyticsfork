@@ -533,25 +533,6 @@ export function Dashboard() {
                 availableStatuses={allStatuses}
                 className="w-full"
               />
-              <Button
-                variant="outline"
-                className="hover:text-red-500 font-thin text-gray-500 hover:border-red-500 mt-px"
-                size="sm"
-                onClick={() => {
-                  // First update the states to default values
-                  setSearchTags([]);
-                  setSelectedStatuses(['Active']);
-                  setSelectedSources([]);
-                  setSorting([{ id: 'market_open_interest', desc: true }]);
-                  setPageSize(20);
-
-                  // Then reset the URL with no parameters
-                  router.push('/polymarket-vs-kalshi');
-                }}
-              >
-                <FilterX className="h-4 w-4 mr-1" />
-                Clear
-              </Button>
             </div>
           </div>
         </div>

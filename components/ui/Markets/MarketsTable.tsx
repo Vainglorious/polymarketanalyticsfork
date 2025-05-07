@@ -136,6 +136,20 @@ export function MarketsTable({
     initialPageSize
   ]); // Dependencies for initial setup
 
+  // Effect to directly update searchTags from initialSearchQuery when not managing URL state
+  useEffect(() => {
+    if (!manageUrlState) {
+      setSearchTags(
+        initialSearchQuery
+          ? initialSearchQuery
+              .split(',')
+              .map((t) => t.trim())
+              .filter(Boolean)
+          : []
+      );
+    }
+  }, [initialSearchQuery, manageUrlState]);
+
   // Update URL when filters change (only if managing URL state)
   useEffect(() => {
     if (!manageUrlState || !router || !searchParams || !initialized) return;
@@ -358,15 +372,23 @@ export function MarketsTable({
         !selectedCategory ||
         (event.event_tags && event.event_tags.includes(selectedCategory));
 
+      const plainTagsMatchEvent =
+        plainTags.length === 0 ||
+        plainTags.every((tag) => eventMatchesTerm(tag));
+      const andTagsMatchEvent =
+        andTags.length === 0 || andTags.every((tag) => eventMatchesTerm(tag));
+      const mandatoryEventConditionsMet =
+        plainTagsMatchEvent && andTagsMatchEvent;
+
       let eventMatchesSearchLogic;
       if (orTags.length > 0) {
-        eventMatchesSearchLogic = orTags.some((tag) => eventMatchesTerm(tag));
-      } else {
+        const anyOrTagMatchesEvent = orTags.some((tag) =>
+          eventMatchesTerm(tag)
+        );
         eventMatchesSearchLogic =
-          (plainTags.length === 0 ||
-            plainTags.every((tag) => eventMatchesTerm(tag))) &&
-          (andTags.length === 0 ||
-            andTags.every((tag) => eventMatchesTerm(tag)));
+          mandatoryEventConditionsMet || anyOrTagMatchesEvent;
+      } else {
+        eventMatchesSearchLogic = mandatoryEventConditionsMet;
       }
 
       const eventNotMatchesNotTags =
@@ -383,17 +405,24 @@ export function MarketsTable({
         const marketSpecificMatch = (term: string) =>
           marketMatchesTerm(market, term);
 
+        const plainTagsMatchMarket =
+          plainTags.length === 0 ||
+          plainTags.every((tag) => marketSpecificMatch(tag));
+        const andTagsMatchMarket =
+          andTags.length === 0 ||
+          andTags.every((tag) => marketSpecificMatch(tag));
+        const mandatoryMarketConditionsMet =
+          plainTagsMatchMarket && andTagsMatchMarket;
+
         let marketMatchesSearchTermLogic;
         if (orTags.length > 0) {
-          marketMatchesSearchTermLogic = orTags.some((tag) =>
+          const anyOrTagMatchesMarket = orTags.some((tag) =>
             marketSpecificMatch(tag)
           );
-        } else {
           marketMatchesSearchTermLogic =
-            (plainTags.length === 0 ||
-              plainTags.every((tag) => marketSpecificMatch(tag))) &&
-            (andTags.length === 0 ||
-              andTags.every((tag) => marketSpecificMatch(tag)));
+            mandatoryMarketConditionsMet || anyOrTagMatchesMarket;
+        } else {
+          marketMatchesSearchTermLogic = mandatoryMarketConditionsMet;
         }
 
         const marketNotMatchesNotTags =
@@ -402,16 +431,28 @@ export function MarketsTable({
         return marketMatchesSearchTermLogic && marketNotMatchesNotTags;
       });
 
-      const isActiveFilterOnly =
-        selectedStatuses.length === 1 && selectedStatuses[0] === 'Active';
       let shouldInclude = false;
       if (categoryMatch) {
         if (searchTags.length > 0 || selectedCategory) {
-          shouldInclude = eventSearchCriteriaMet || matchingMarkets.length > 0;
-          if (isActiveFilterOnly && !eventSearchCriteriaMet) {
+          const statusCompatibleMarkets = eventAllMarkets.filter(
+            (market) =>
+              selectedStatuses.length === 0 ||
+              selectedStatuses.includes(market.market_status)
+          );
+
+          if (eventSearchCriteriaMet) {
+            // If the event entity itself matches the search/category,
+            // it should only be included if it also has markets that meet the status criteria.
+            shouldInclude = statusCompatibleMarkets.length > 0;
+          } else {
+            // Event entity itself does not match search/category.
+            // Inclusion depends on `matchingMarkets` (which are status AND search filtered).
             shouldInclude = matchingMarkets.length > 0;
           }
         } else {
+          // No search or category filter active.
+          // Inclusion depends only on markets matching selected statuses.
+          // `matchingMarkets` are already filtered by status (search terms are empty here).
           shouldInclude = matchingMarkets.length > 0;
         }
       }
@@ -494,10 +535,52 @@ export function MarketsTable({
   }, [filteredData.events.length, onFilteredCountChange]);
 
   if (isLoading && rawMarketData.length === 0) {
-    // Show loader if loading and no data yet
     return (
-      <div className="flex justify-center items-center h-64">
-        <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+      <div className="mt-2 bg-white shadow-sm rounded-lg overflow-hidden border border-gray-200 shadow-md">
+        <div className="overflow-x-auto">
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead className="bg-gray-100">
+              <tr>
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider w-8"></th>
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider min-w-[450px]">
+                  Title
+                </th>
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  Status
+                </th>
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  Open Interest
+                </th>
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  Volume
+                </th>
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  Start Date
+                </th>
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                  End Date
+                </th>
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider min-w-[170px]">
+                  Tags
+                </th>
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 w-[350px]">
+                  Description
+                </th>
+              </tr>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-200">
+              {Array.from({ length: 10 }).map((_, i) => (
+                <tr key={`skeleton-${i}`} className="bg-white">
+                  {Array.from({ length: 9 }).map((_, j) => (
+                    <td key={`skeleton-cell-${i}-${j}`} className="px-2 py-4">
+                      <div className="h-4 bg-gray-200 rounded animate-pulse"></div>
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     );
   }
@@ -550,17 +633,17 @@ export function MarketsTable({
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:col-span-3 gap-4 items-start">
             <div>
-              <StatusFilter
-                selectedStatuses={selectedStatuses}
-                onSelect={setSelectedStatuses}
-                availableStatuses={allStatuses}
-              />
-            </div>
-            <div>
               <CategorySelector
                 categories={availableCategories}
                 selectedCategory={selectedCategory}
                 onCategoryChange={setSelectedCategory}
+              />
+            </div>
+            <div>
+              <StatusFilter
+                selectedStatuses={selectedStatuses}
+                onSelect={setSelectedStatuses}
+                availableStatuses={allStatuses}
               />
             </div>
           </div>
@@ -568,7 +651,12 @@ export function MarketsTable({
       )}
 
       {/* Table Section */}
-      <div className="mt-2 bg-white shadow-sm rounded-lg overflow-hidden border border-gray-200 shadow-md">
+      <div className="mt-2 bg-white shadow-sm rounded-lg overflow-hidden border border-gray-200 shadow-md relative">
+        {isLoading && rawMarketData.length > 0 && (
+          <div className="absolute inset-0 bg-white/50 z-10 flex items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+          </div>
+        )}
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-100">
