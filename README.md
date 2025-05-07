@@ -7,3 +7,8 @@
 * Domain - GoDaddy
 * Jobs - GCP
 * Data - Goldsky & Polymarket API
+
+## To Dos
+
+* Make Market Search faster
+
