@@ -1864,30 +1864,34 @@ export function usePolymarketData() {
 
   const availableTagsQuery = (enabled: boolean = true) =>
     useQuery({
-      queryKey: ['availableTags', user?.id], // Include user id to refetch when user changes
+      queryKey: ['availableTags', user?.id],
       queryFn: fetchAvailableTags,
-      staleTime: 1000 * 60 * 60, // 1 hour, tags don't change *that* often
+      staleTime: 1000 * 60 * 15, // 15 minutes
       retry: 1,
-      enabled: enabled,
+      enabled: enabled && ready,
       refetchOnWindowFocus: false,
-      refetchOnMount: false, // Consider if this should be true
+      refetchOnMount: false,
       refetchOnReconnect: false
     });
 
-  // Add function to fetch grouped market data from new endpoint
-  const fetchGroupedMarketData = async () => {
+  const fetchGroupedMarketData = async (searchQuery?: string) => {
     try {
-      const response = await fetch('/api/markets-grouped', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
-      });
+      let url = '/api/markets-grouped';
+      if (searchQuery) {
+        url += `?q=${encodeURIComponent(searchQuery)}`;
+      }
+      // Changed to GET and updated URL construction
+      const response = await fetchWithRetry(
+        url,
+        { method: 'GET' }, // Changed to GET
+        'Failed to fetch grouped market data'
+      );
 
       if (!response.ok) {
         throw new Error(
           `Failed to fetch grouped market data: ${response.statusText}`
         );
       }
-
       const data = await response.json();
       return data.data || [];
     } catch (error) {
@@ -1896,12 +1900,11 @@ export function usePolymarketData() {
     }
   };
 
-  // Add query hook for the grouped market data
-  const groupedMarketQuery = (enabled: boolean = false) =>
+  const groupedMarketQuery = (enabled: boolean = false, searchQuery?: string) =>
     useQuery({
-      queryKey: ['groupedMarketData'],
-      queryFn: fetchGroupedMarketData,
-      staleTime: 1000 * 60 * 15, // 15 minutes
+      queryKey: ['groupedMarketData', searchQuery], // Added searchQuery to queryKey
+      queryFn: () => fetchGroupedMarketData(searchQuery), // Pass searchQuery
+      staleTime: 1000 * 60 * 5, // 5 minutes
       retry: 1,
       enabled: enabled,
       refetchOnWindowFocus: false,

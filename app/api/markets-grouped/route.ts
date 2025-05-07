@@ -29,9 +29,12 @@ export interface GroupedMarketStats {
 
 export const dynamic = 'force-dynamic'; // Disable caching for this route
 
-export async function POST(request: Request) {
+export async function GET(request: Request) {
   try {
-    const sqlQuery = `
+    const { searchParams } = new URL(request.url);
+    const query = searchParams.get('q');
+
+    let sqlQuery = `
       WITH moi AS (
           SELECT 
               m.event_id, 
@@ -102,6 +105,23 @@ export async function POST(request: Request) {
       
       LEFT JOIN moi ON m.market_id = moi.market_id
     `;
+
+    if (query) {
+      // Sanitize the query to prevent SQL injection.
+      // ClickHouse's escape-string function is not directly available here,
+      // so we'll use a simple replacement. For more robust sanitization,
+      // a dedicated library or parameterized queries (if supported by the client) would be better.
+      const sanitizedQuery = query.replace(/'/g, "''");
+      sqlQuery += `
+      WHERE
+        lowerUTF8(e.title) LIKE '%${sanitizedQuery.toLowerCase()}%' OR
+        lowerUTF8(m.groupitemtitle) LIKE '%${sanitizedQuery.toLowerCase()}%' OR
+        lowerUTF8(e.description) LIKE '%${sanitizedQuery.toLowerCase()}%' OR
+        lowerUTF8(e.tags) LIKE '%${sanitizedQuery.toLowerCase()}%' OR
+        lowerUTF8(o1.outcome_title) LIKE '%${sanitizedQuery.toLowerCase()}%' OR
+        lowerUTF8(o2.outcome_title) LIKE '%${sanitizedQuery.toLowerCase()}%'
+      `;
+    }
 
     const result = await clickhouseClient.query({
       query: sqlQuery,

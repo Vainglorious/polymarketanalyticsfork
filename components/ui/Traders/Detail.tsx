@@ -940,7 +940,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                         </span>
                       )}
                   </div>
-                  <div className="flex flex-col w-full sm:w-auto">
+                  <div className="flex flex-col w-full sm:w-auto col-span-2">
                     <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
                       <div className="grid grid-cols-3 gap-4">
                         <div>
@@ -972,6 +972,26 @@ const Detail = ({ traderId, traderName }: Props) => {
                         </div>
                       </div>
                     </div>
+                    {dataStates.polymarketValue !== null &&
+                      dataStates.polymarketValue !== 0 &&
+                      traderHeaderInfo?.total_current_value !== undefined && (
+                        <span className="mt-1 text-white/70 text-xs pl-1">
+                          {(
+                            (traderHeaderInfo.total_current_value /
+                              dataStates.polymarketValue -
+                              1) *
+                            100
+                          ).toFixed(1) === '-0.0'
+                            ? '0.0'
+                            : (
+                                (traderHeaderInfo.total_current_value /
+                                  dataStates.polymarketValue -
+                                  1) *
+                                100
+                              ).toFixed(1)}
+                          % diff from Polymarket
+                        </span>
+                      )}
                   </div>
                 </div>
               )}

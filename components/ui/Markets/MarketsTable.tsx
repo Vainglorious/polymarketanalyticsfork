@@ -82,7 +82,7 @@ export function MarketsTable({
       setSelectedStatuses(
         statusFilter
           ? statusFilter.split(',').filter(Boolean)
-          : initialSelectedStatuses || ['Active']
+          : initialSelectedStatuses || []
       );
 
       const categoryParam = searchParams.get('category');
@@ -119,7 +119,7 @@ export function MarketsTable({
               .filter(Boolean)
           : []
       );
-      setSelectedStatuses(initialSelectedStatuses || ['Active']);
+      setSelectedStatuses(initialSelectedStatuses || []);
       setSelectedCategory(initialSelectedCategory || '');
       setSorting(initialSorting || [{ id: 'event_open_interest', desc: true }]);
       setPageSize(initialPageSize || 10);
@@ -541,29 +541,29 @@ export function MarketsTable({
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-100">
               <tr>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider w-8"></th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider min-w-[450px]">
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider w-8"></th>
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider min-w-[450px]">
                   Title
                 </th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider">
                   Status
                 </th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider">
                   Open Interest
                 </th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider">
                   Volume
                 </th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider">
                   Start Date
                 </th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider">
                   End Date
                 </th>
                 <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider min-w-[170px]">
                   Tags
                 </th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 w-[350px]">
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider w-[350px]">
                   Description
                 </th>
               </tr>
@@ -661,7 +661,7 @@ export function MarketsTable({
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-100">
               <tr>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider w-8">
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider w-8">
                   <button
                     onClick={toggleAllEvents}
                     className="p-0.5 rounded-full hover:bg-gray-100 bg-gray-100 flex items-center justify-center w-5 h-5"
@@ -674,28 +674,28 @@ export function MarketsTable({
                     )}
                   </button>
                 </th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider min-w-[450px]">
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider min-w-[450px]">
                   {renderSortHeader('event_title', 'Title')}
                 </th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider">
                   {renderSortHeader('event_status', 'Status')}
                 </th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider">
                   {renderSortHeader('event_open_interest', 'Open Interest')}
                 </th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider">
                   {renderSortHeader('event_volume', 'Volume')}
                 </th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider">
                   {renderSortHeader('event_start_date', 'Start Date')}
                 </th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider">
                   {renderSortHeader('event_end_date', 'End Date')}
                 </th>
                 <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider min-w-[170px]">
                   Tags
                 </th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 w-[350px]">
+                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider w-[350px]">
                   Description
                 </th>
               </tr>

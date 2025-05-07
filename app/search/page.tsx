@@ -60,7 +60,7 @@ function SearchPageContent() {
 
   // Fetch data for MarketsTable using groupedMarketQuery
   const { data: rawGroupedMarketData = [], isLoading: isLoadingMarkets } =
-    groupedMarketQuery(true);
+    groupedMarketQuery(true, query);
 
   const { data: traderData = [], isLoading: isLoadingTraders } = traderPnlQuery(
     query,
@@ -227,20 +227,14 @@ function SearchPageContent() {
         </TabsList>
 
         <TabsContent value="markets">
-          {isLoadingMarkets && rawGroupedMarketData.length === 0 ? (
-            <div className="flex justify-center items-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
-            </div>
-          ) : (
-            <MarketsTable
-              rawMarketData={rawGroupedMarketData}
-              isLoading={isLoadingMarkets}
-              initialSearchQuery={query}
-              manageUrlState={false}
-              showFilters={false}
-              onFilteredCountChange={setFilteredMarketCount}
-            />
-          )}
+          <MarketsTable
+            rawMarketData={rawGroupedMarketData}
+            isLoading={isLoadingMarkets}
+            initialSearchQuery={query}
+            manageUrlState={false}
+            showFilters={false}
+            onFilteredCountChange={setFilteredMarketCount}
+          />
         </TabsContent>
 
         <TabsContent value="traders">
