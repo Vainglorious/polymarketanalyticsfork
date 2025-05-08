@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { SortingState } from '@tanstack/react-table';
+import { SortingState, ExpandedState } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { DashboardColumns } from '@/components/ui/CombinedMarkets/DashboardColumns';
 import StatusFilter from '@/components/ui/CombinedMarkets/StatusFilter';
@@ -98,6 +98,8 @@ export function Dashboard() {
     return [{ id: 'market_open_interest', desc: true }];
   });
 
+  const [expanded, setExpanded] = useState<ExpandedState>({});
+
   const [searchTags, setSearchTags] = useState<string[]>(() => {
     const query = searchParams.get('q');
     return query ? query.split(',').filter(Boolean) : [];
@@ -176,16 +178,32 @@ export function Dashboard() {
   const clientFilteredMarketData = React.useMemo(() => {
     if (searchTags.length === 0) return fetchedMarketData;
 
-    // Group tags by operator
-    const andTags = searchTags
-      .filter((tag) => tag.startsWith('+'))
-      .map((tag) => tag.substring(1).toLowerCase());
-    const orTags = searchTags
-      .filter((tag) => tag.startsWith('|'))
-      .map((tag) => tag.substring(1).toLowerCase());
-    const notTags = searchTags
-      .filter((tag) => tag.startsWith('-'))
-      .map((tag) => tag.substring(1).toLowerCase());
+    const terms = searchTags
+      .map((tag) => {
+        const originalTag = tag.trim();
+        let operator: string | null = null;
+        let value = originalTag.toLowerCase();
+
+        if (
+          value.startsWith('+') ||
+          value.startsWith('|') ||
+          value.startsWith('-')
+        ) {
+          operator = value[0];
+          value = value.substring(1);
+        }
+        return { originalTag, operator, value };
+      })
+      .filter((term) => term.value !== ''); // Filter out terms that are empty after operator removal
+
+    const notTermsValues = terms
+      .filter((t) => t.operator === '-')
+      .map((t) => t.value);
+
+    const positiveTerms = terms.filter((t) => t.operator !== '-');
+    const positiveTermValues = positiveTerms.map((t) => t.value);
+
+    const hasExplicitOrOperator = positiveTerms.some((t) => t.operator === '|');
 
     return fetchedMarketData.filter((market: CombinedMarketData) => {
       const marketTitleLower = market.market_title.toLowerCase();
@@ -194,30 +212,89 @@ export function Dashboard() {
         tag.toLowerCase()
       );
 
-      // Helper function to check if a term matches title or tags
-      const matchesTerm = (term: string) => {
+      const matchesTerm = (termValue: string) => {
+        if (!termValue) return false;
         return (
-          marketTitleLower.includes(term) ||
-          eventTitleLower.includes(term) ||
-          eventTagsLower.some((tag) => tag.includes(term))
+          marketTitleLower.includes(termValue) ||
+          eventTitleLower.includes(termValue) ||
+          eventTagsLower.some((tag) => tag.includes(termValue))
         );
       };
 
-      // If any OR tags exist, use only OR logic (ignore AND tags)
-      let matches;
-      if (orTags.length > 0) {
-        matches = orTags.some((tag) => matchesTerm(tag));
+      let mainConditionMatches;
+      if (positiveTermValues.length === 0) {
+        // No positive search terms (e.g., query was only '-foo' or operators like '+')
+        mainConditionMatches = true;
+      } else if (hasExplicitOrOperator) {
+        // If any OR operator is present, all positive terms are ORed
+        mainConditionMatches = positiveTermValues.some(matchesTerm);
       } else {
-        matches =
-          andTags.length === 0 || andTags.every((tag) => matchesTerm(tag));
+        // Default to AND logic for positive terms if no OR operator specified
+        mainConditionMatches = positiveTermValues.every(matchesTerm);
       }
-      // NOT tags always apply
-      const matchesNot =
-        notTags.length === 0 || !notTags.some((tag) => matchesTerm(tag));
 
-      return matches && matchesNot;
+      const notConditionSatisfied =
+        notTermsValues.length === 0 || !notTermsValues.some(matchesTerm);
+
+      return mainConditionMatches && notConditionSatisfied;
     });
   }, [fetchedMarketData, searchTags]);
+
+  // Group data by event_title for expandable rows
+  const groupedData = useMemo(() => {
+    if (clientFilteredMarketData.length === 0) {
+      return [];
+    }
+
+    const eventsMap = new Map<string, CombinedMarketData[]>();
+
+    clientFilteredMarketData.forEach((market: CombinedMarketData) => {
+      const key = market.event_title; // Group by event_title
+      if (!eventsMap.has(key)) {
+        eventsMap.set(key, []);
+      }
+      eventsMap.get(key)!.push(market);
+    });
+
+    return Array.from(eventsMap.entries()).map(
+      ([eventTitle, marketsGroup]: [string, CombinedMarketData[]]) => {
+        const representativeMarket = marketsGroup[0];
+
+        // Sort markets within the group by outcome_1_price in descending order
+        const sortedMarketsGroup = [...marketsGroup].sort((a, b) => {
+          const priceA = a.outcome_1_price ?? -Infinity; // Default null/undefined to -Infinity for sorting
+          const priceB = b.outcome_1_price ?? -Infinity; // Default null/undefined to -Infinity for sorting
+          return priceB - priceA; // For descending order
+        });
+
+        return {
+          ...representativeMarket, // Spread first market's data for the group row
+          event_id: representativeMarket.event_id + '_group', // Ensure unique ID for group row
+          market_id: representativeMarket.market_id + '_group_market', // Ensure unique ID for group row if needed by columns
+          market_title: eventTitle, // Explicitly set the group's title
+          source:
+            marketsGroup.length > 0
+              ? marketsGroup.every((m) => m.source === marketsGroup[0].source)
+                ? marketsGroup[0].source
+                : 'Mixed'
+              : 'N/A',
+          market_status: '', // Clear market-specific status for group row
+          outcome_1_price: NaN, // Clear market-specific price for group row
+          outcome_2_price: NaN, // Clear market-specific price for group row
+          market_volume: marketsGroup.reduce(
+            (acc, m: CombinedMarketData) => acc + (m.market_volume || 0),
+            0
+          ),
+          market_open_interest: marketsGroup.reduce(
+            (acc, m: CombinedMarketData) => acc + (m.market_open_interest || 0),
+            0
+          ),
+          subRows: sortedMarketsGroup, // Use the sorted markets for subRows
+          isGroupRow: true
+        };
+      }
+    );
+  }, [clientFilteredMarketData]);
 
   // Calculate aggregate metrics and prepare data for charts based on client-filtered data
   const { marketChartData, volumeChartData, oiChartData, totalMetrics } =
@@ -503,7 +580,7 @@ export function Dashboard() {
 
         <div className="mb-6">
           <h2 className="text-2xl font-display text-gray-800 border-b pb-2 border-gray-200 mb-4 mt-6">
-            Browse Markets
+            All Markets
           </h2>
           <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="md:col-span-2">
@@ -540,12 +617,15 @@ export function Dashboard() {
         <div>
           <DataTable
             columns={columns}
-            data={clientFilteredMarketData}
+            data={groupedData}
             sorting={sorting}
             onSortingChange={setSorting}
             pageSize={pageSize}
             isLoading={marketDataLoading}
             onPageSizeChange={setPageSize}
+            expanded={expanded}
+            onExpandedChange={setExpanded}
+            getSubRows={(originalRow: any) => originalRow.subRows}
           />
           <p className="mt-6 text-xs text-gray-500 italic">
             Note: Data is updated hourly.

@@ -1,6 +1,6 @@
-import { ColumnDef } from '@tanstack/react-table';
+import { ColumnDef, Row, Table } from '@tanstack/react-table';
 import { Button } from '@/components/ui/button';
-import { ArrowUpDown } from 'lucide-react';
+import { ArrowUpDown, Plus, Minus } from 'lucide-react';
 import React from 'react';
 import { tableStyles } from '@/lib/table-styles';
 import Link from 'next/link';
@@ -24,190 +24,216 @@ interface CombinedMarketData {
   source: string;
   market_volume: number;
   market_open_interest: number;
+  isGroupRow: boolean;
+  subRows?: CombinedMarketData[];
 }
+
+// Helper function to render status tag - moved here for reuse if needed or keep inline
+const renderStatusTag = (status: string) => {
+  let bgColor = 'bg-gray-50 text-gray-700'; // Default/fallback
+  if (status === 'open' || status === 'Active') {
+    bgColor = 'bg-green-100 text-green-700';
+  } else if (status === 'Upcoming') {
+    bgColor = 'bg-blue-100 text-blue-700';
+  } else if (
+    status === 'resolved' ||
+    status === 'Closed' ||
+    status === 'expired'
+  ) {
+    bgColor = 'bg-red-100 text-red-700';
+  }
+  return (
+    <span
+      className={`px-2 py-0.5 rounded-full text-xs font-medium ml-2 whitespace-nowrap ${bgColor}`}
+    >
+      {status}
+    </span>
+  );
+};
 
 export const DashboardColumns = (): ColumnDef<CombinedMarketData>[] => [
   {
     accessorKey: 'event_title',
-    header: ({ column }) => {
+    header: ({
+      column,
+      table
+    }: {
+      column: any;
+      table: Table<CombinedMarketData>;
+    }) => {
       return (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
-        >
-          Market
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
+        <div className="flex items-center">
+          <Button
+            onClick={() =>
+              table.toggleAllRowsExpanded(!table.getIsAllRowsExpanded())
+            }
+            variant="ghost"
+            size="sm"
+            className="p-0.5 rounded-full hover:bg-gray-200 bg-gray-100 flex items-center justify-center w-5 h-5 mr-2"
+            title={table.getIsAllRowsExpanded() ? 'Collapse All' : 'Expand All'}
+          >
+            {table.getIsAllRowsExpanded() ? (
+              <Minus className="h-3 w-3 text-gray-600" />
+            ) : (
+              <Plus className="h-3 w-3 text-gray-600" />
+            )}
+          </Button>
+          <Button
+            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+            className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent p-0 h-auto"
+          >
+            Market
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+          </Button>
+        </div>
       );
     },
-    cell: ({ row }) => {
+    cell: ({ row }: { row: Row<CombinedMarketData> }) => {
       const market = row.original;
       // Determine link based on source
       const href =
         market.source?.toLowerCase() === 'polymarket'
-          ? `/markets/${market.event_id}`
+          ? `/markets/${market.event_id.replace('_group', '')}`
           : market.event_slug || '#';
 
       // Determine if external link
       const isExternal = market.source?.toLowerCase() === 'kalshi';
 
-      return (
-        <div className="flex items-center min-w-[300px]">
-          {market.event_icon && (
-            <img
-              src={market.event_icon}
-              alt={market.event_title}
-              className="w-8 h-8 mr-2 rounded-full flex-shrink-0"
-            />
-          )}
-          <div className="flex-1">
-            {isExternal ? (
+      if (market.isGroupRow) {
+        // This is a group row (event title)
+        return (
+          <div className="flex items-center min-w-[300px]">
+            <Button
+              onClick={() => row.toggleExpanded()}
+              variant="ghost"
+              size="sm"
+              className="p-0.5 rounded-full hover:bg-gray-200 bg-gray-100 flex items-center justify-center w-5 h-5 mr-2"
+            >
+              {row.getIsExpanded() ? (
+                <Minus className="h-3 w-3 text-gray-600" />
+              ) : (
+                <Plus className="h-3 w-3 text-gray-600" />
+              )}
+            </Button>
+            {market.event_icon && (
+              <img
+                src={market.event_icon}
+                alt={market.market_title}
+                className="w-8 h-8 mr-2 rounded-full flex-shrink-0"
+              />
+            )}
+            {market.source?.toLowerCase() === 'kalshi' ? (
               <a
-                href={href}
+                href={market.event_slug || '#'}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={tableStyles.cell.link}
               >
-                {market.event_title}
+                {market.market_title}
               </a>
             ) : (
               <Link
-                href={href}
+                href={`/markets/${market.event_id.replace('_group', '')}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={tableStyles.cell.link}
               >
-                {market.event_title}
+                {market.market_title}
               </Link>
             )}
-            <div className="text-xs text-gray-500">{market.market_title}</div>
-          </div>
-        </div>
-      );
-    }
-  },
-  {
-    accessorKey: 'outcome_1_title',
-    header: ({ column }) => {
-      return (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
-        >
-          Outcome 1
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const title = row.getValue('outcome_1_title') as string;
-      const price = row.original.outcome_1_price;
-      const percentage = price * 100;
-      const source = row.original.source;
-      const barColorClass =
-        source?.toLowerCase() === 'polymarket' ? 'bg-blue-500' : 'bg-green-500';
-
-      return (
-        <div className="min-w-[120px] py-1">
-          <div className="text-xs text-gray-700">{title}</div>
-          <div className="flex items-center gap-2">
-            <div className="relative w-24 h-4 bg-gray-100 rounded">
-              <div
-                className={`absolute top-0 left-0 h-4 ${barColorClass} rounded`}
-                style={{ width: `${percentage}%` }}
-              />
-            </div>
-            <span className="text-xs font-medium text-gray-700">
-              {percentage.toFixed(0)}%
+            <span className="ml-1.5 text-xs text-gray-700 font-normal px-2 py-0.5 bg-gray-200 rounded-full">
+              {market.subRows ? market.subRows.length : 0} market(s)
             </span>
           </div>
-        </div>
-      );
-    }
-  },
-  {
-    accessorKey: 'outcome_2_title',
-    header: ({ column }) => {
-      return (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
-        >
-          Outcome 2
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const title = row.getValue('outcome_2_title') as string;
-      const price = row.original.outcome_2_price;
-      const percentage = price * 100;
-      const source = row.original.source;
-      const barColorClass =
-        source?.toLowerCase() === 'polymarket' ? 'bg-blue-500' : 'bg-green-500';
+        );
+      } else {
+        // This is a sub-row (individual market)
+        const barColorClass =
+          market.source?.toLowerCase() === 'polymarket'
+            ? 'bg-blue-500'
+            : 'bg-green-500';
 
-      return (
-        <div className="min-w-[120px] py-1">
-          <div className="text-xs text-gray-700">{title}</div>
-          <div className="flex items-center gap-2">
-            <div className="relative w-24 h-4 bg-gray-100 rounded">
-              <div
-                className={`absolute top-0 left-0 h-4 ${barColorClass} rounded`}
-                style={{ width: `${percentage}%` }}
-              />
+        // Updated priceTextColorClass logic
+        let priceTextColorClass = 'text-gray-700 bg-gray-100'; // Default/fallback
+        if (market.source?.toLowerCase() === 'polymarket') {
+          priceTextColorClass = 'text-blue-700 bg-blue-100';
+        } else if (market.source?.toLowerCase() === 'kalshi') {
+          priceTextColorClass = 'text-green-700 bg-green-100';
+        }
+
+        return (
+          <div className="flex items-center justify-between min-w-[450px] pl-8">
+            <div className="flex items-center flex-grow mr-3 overflow-hidden">
+              {market.event_icon && (
+                <img
+                  src={market.event_icon}
+                  alt={market.event_title}
+                  className="w-6 h-6 mr-2 rounded-full flex-shrink-0"
+                />
+              )}
+              <div className="flex-1 overflow-hidden">
+                <div className="flex items-center">
+                  {isExternal ? (
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`${tableStyles.cell.link} truncate`}
+                      title={market.market_title}
+                    >
+                      {market.market_title}
+                    </a>
+                  ) : (
+                    <Link
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`${tableStyles.cell.link} truncate`}
+                      title={market.market_title}
+                    >
+                      {market.market_title}
+                    </Link>
+                  )}
+                  {market.market_status &&
+                    renderStatusTag(market.market_status)}
+                </div>
+              </div>
             </div>
-            <span className="text-xs font-medium text-gray-700">
-              {percentage.toFixed(0)}%
-            </span>
+
+            <div className="w-44 flex-shrink-0 ml-2">
+              <div className="flex items-center justify-between text-xs text-gray-600 mb-0.5">
+                <span
+                  className="truncate w-1/3 text-left"
+                  title={market.outcome_2_title}
+                >
+                  {market.outcome_2_title || 'N/A'}
+                </span>
+                <span
+                  className={`font-medium px-1.5 py-0.5 rounded-full text-xs tabular-nums ${priceTextColorClass}`}
+                >
+                  {market.outcome_1_price != null
+                    ? `$${market.outcome_1_price.toFixed(2)}`
+                    : '-'}
+                </span>
+                <span
+                  className="truncate w-1/3 text-right"
+                  title={market.outcome_1_title}
+                >
+                  {market.outcome_1_title || 'N/A'}
+                </span>
+              </div>
+              <div className="h-3 relative bg-gray-200 rounded-md overflow-hidden">
+                <div
+                  className={`h-full rounded-md ${barColorClass}`}
+                  style={{
+                    width: `${market.outcome_1_price != null ? market.outcome_1_price * 100 : 50}%`
+                  }}
+                ></div>
+              </div>
+            </div>
           </div>
-        </div>
-      );
-    }
-  },
-  {
-    accessorKey: 'market_volume',
-    header: ({ column }) => {
-      return (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
-        >
-          Volume
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const volume = row.getValue('market_volume') as number;
-      return (
-        <div className="text-xs text-gray-700 min-w-[100px] text-right font-medium pr-4 tabular-nums">
-          {volume ? `$${Math.round(volume).toLocaleString()}` : 'N/A'}
-        </div>
-      );
-    }
-  },
-  {
-    accessorKey: 'market_open_interest',
-    header: ({ column }) => {
-      return (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
-        >
-          Open Interest
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const openInterest = row.getValue('market_open_interest') as number;
-      return (
-        <div className="text-xs text-gray-700 min-w-[120px] text-right font-medium pr-4 tabular-nums">
-          {openInterest
-            ? `$${Math.round(openInterest).toLocaleString()}`
-            : 'N/A'}
-        </div>
-      );
+        );
+      }
     }
   },
   {
@@ -223,29 +249,72 @@ export const DashboardColumns = (): ColumnDef<CombinedMarketData>[] => [
         </Button>
       );
     },
-    cell: ({ row }) => {
-      const source = row.getValue('source') as string;
+    cell: ({ row }: { row: Row<CombinedMarketData> }) => {
+      const market = row.original;
 
+      if (market.isGroupRow) {
+        const subRows = market.subRows;
+        if (subRows && subRows.length > 0) {
+          const firstSource = subRows[0].source?.toLowerCase();
+          const allSameSource = subRows.every(
+            (subMarket) => subMarket.source?.toLowerCase() === firstSource
+          );
+
+          if (allSameSource && firstSource === 'polymarket') {
+            return (
+              <div className="flex items-center justify-start w-[100px]">
+                <Image
+                  src="/polymarket-logo.png"
+                  alt="Polymarket Logo"
+                  width={80}
+                  height={16}
+                />
+              </div>
+            );
+          } else if (allSameSource && firstSource === 'kalshi') {
+            return (
+              <div className="flex items-center justify-start w-[100px]">
+                <Image
+                  src="/kalshi.svg"
+                  alt="Kalshi Logo"
+                  width={40}
+                  height={8}
+                />
+              </div>
+            );
+          } else {
+            return (
+              <div className="text-xs text-gray-700 min-w-[100px] text-center">
+                Mixed
+              </div>
+            );
+          }
+        } else {
+          return (
+            <div className="text-xs text-gray-500 min-w-[100px] text-center">
+              N/A
+            </div>
+          );
+        }
+      }
+
+      // For sub-rows (actual markets)
+      const source = market.source as string;
       if (source?.toLowerCase() === 'polymarket') {
         return (
           <div className="flex items-center justify-start w-[100px]">
             <Image
               src="/polymarket-logo.png"
               alt="Polymarket Logo"
-              width={80} // Adjust width as needed
-              height={16} // Adjust height as needed
+              width={80}
+              height={16}
             />
           </div>
         );
       } else if (source?.toLowerCase() === 'kalshi') {
         return (
           <div className="flex items-center justify-start w-[100px]">
-            <Image
-              src="/kalshi.svg"
-              alt="Kalshi Logo"
-              width={40} // Adjust width as needed
-              height={8} // Adjust height as needed
-            />
+            <Image src="/kalshi.svg" alt="Kalshi Logo" width={40} height={8} />
           </div>
         );
       } else {
@@ -264,32 +333,156 @@ export const DashboardColumns = (): ColumnDef<CombinedMarketData>[] => [
     }
   },
   {
-    accessorKey: 'market_status',
-    header: ({ column }) => {
+    accessorKey: 'market_volume',
+    header: ({
+      column,
+      table
+    }: {
+      column: any;
+      table: Table<CombinedMarketData>;
+    }) => {
       return (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
-        >
-          Status
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
+        <div className="flex items-center justify-end w-full">
+          <Button
+            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+            className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent p-0 h-auto text-right"
+          >
+            Volume
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+          </Button>
+        </div>
       );
     },
-    cell: ({ row }) => {
-      const status = row.original.market_status;
+    cell: ({
+      row,
+      table
+    }: {
+      row: Row<CombinedMarketData>;
+      table: Table<CombinedMarketData>;
+    }) => {
+      const market = row.original;
+      const volume = market.market_volume as number;
+      const allPageRows = table.getRowModel().rows;
+      let maxVolume = 0;
+
+      if (market.isGroupRow) {
+        const groupRowsOnPage = allPageRows.filter(
+          (r) => r.original.isGroupRow && r.original.market_volume != null
+        );
+        maxVolume = Math.max(
+          0,
+          ...groupRowsOnPage.map((r) => r.original.market_volume!)
+        );
+      } else {
+        const subRowsOnPage = allPageRows.filter(
+          (r) => !r.original.isGroupRow && r.original.market_volume != null
+        );
+        maxVolume = Math.max(
+          0,
+          ...subRowsOnPage.map((r) => r.original.market_volume!)
+        );
+      }
+
+      const percentage =
+        maxVolume > 0 && volume != null ? (volume / maxVolume) * 100 : 0;
+      let barColorClass = 'bg-gray-300'; // Default for Mixed or N/A source on group
+      if (market.source?.toLowerCase() === 'polymarket') {
+        barColorClass = 'bg-blue-500';
+      } else if (market.source?.toLowerCase() === 'kalshi') {
+        barColorClass = 'bg-green-500';
+      }
+
       return (
-        <span
-          className={`px-2 py-1 rounded-full text-xs ${
-            status === 'open' || status === 'Active'
-              ? 'bg-green-50 text-green-700'
-              : status === 'Upcoming'
-                ? 'bg-blue-50 text-blue-700'
-                : 'bg-red-50 text-red-700'
-          }`}
-        >
-          {status}
-        </span>
+        <div className="min-w-[150px] py-1 pr-2">
+          <div className="text-xs text-gray-700 text-right font-medium tabular-nums mb-0.5">
+            {volume != null ? `$${Math.round(volume).toLocaleString()}` : 'N/A'}
+          </div>
+          <div className="relative w-full h-2.5 bg-gray-200 rounded">
+            <div
+              className={`absolute top-0 left-0 h-full ${barColorClass} rounded`}
+              style={{ width: `${percentage}%` }}
+            />
+          </div>
+        </div>
+      );
+    }
+  },
+  {
+    accessorKey: 'market_open_interest',
+    header: ({
+      column,
+      table
+    }: {
+      column: any;
+      table: Table<CombinedMarketData>;
+    }) => {
+      return (
+        <div className="flex items-center justify-end w-full">
+          <Button
+            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+            className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent p-0 h-auto text-right"
+          >
+            Open Interest
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+          </Button>
+        </div>
+      );
+    },
+    cell: ({
+      row,
+      table
+    }: {
+      row: Row<CombinedMarketData>;
+      table: Table<CombinedMarketData>;
+    }) => {
+      const market = row.original;
+      const openInterest = market.market_open_interest as number;
+      const allPageRows = table.getRowModel().rows;
+      let maxOI = 0;
+
+      if (market.isGroupRow) {
+        const groupRowsOnPage = allPageRows.filter(
+          (r) =>
+            r.original.isGroupRow && r.original.market_open_interest != null
+        );
+        maxOI = Math.max(
+          0,
+          ...groupRowsOnPage.map((r) => r.original.market_open_interest!)
+        );
+      } else {
+        const subRowsOnPage = allPageRows.filter(
+          (r) =>
+            !r.original.isGroupRow && r.original.market_open_interest != null
+        );
+        maxOI = Math.max(
+          0,
+          ...subRowsOnPage.map((r) => r.original.market_open_interest!)
+        );
+      }
+
+      const percentage =
+        maxOI > 0 && openInterest != null ? (openInterest / maxOI) * 100 : 0;
+      let barColorClass = 'bg-gray-300'; // Default for Mixed or N/A source on group
+      if (market.source?.toLowerCase() === 'polymarket') {
+        barColorClass = 'bg-blue-500';
+      } else if (market.source?.toLowerCase() === 'kalshi') {
+        barColorClass = 'bg-green-500';
+      }
+
+      return (
+        <div className="min-w-[150px] py-1 pr-2">
+          <div className="text-xs text-gray-700 text-right font-medium tabular-nums mb-0.5">
+            {openInterest != null
+              ? `$${Math.round(openInterest).toLocaleString()}`
+              : 'N/A'}
+          </div>
+          <div className="relative w-full h-2.5 bg-gray-200 rounded">
+            <div
+              className={`absolute top-0 left-0 h-full ${barColorClass} rounded`}
+              style={{ width: `${percentage}%` }}
+            />
+          </div>
+        </div>
       );
     }
   }

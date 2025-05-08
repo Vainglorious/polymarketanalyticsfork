@@ -324,7 +324,8 @@ const Detail = ({ traderId, traderName }: Props) => {
       cryptoInfo: { crypto_wallet: string; crypto_name: string } | null;
       duneBalances: DuneBalanceItem[] | null;
     } | null,
-    lastFetchedHistoricalFilter: undefined as string | null | undefined // Added for historical data caching
+    lastFetchedHistoricalFilter: undefined as string | null | undefined, // Added for historical data caching
+    usdcValueOnPolygon: null as number | null // Added for USDC balance
   });
 
   const [tradersSorting, setTradersSorting] = useState<SortingState>([
@@ -482,8 +483,16 @@ const Detail = ({ traderId, traderName }: Props) => {
   }, [dataStates.cryptoInfo?.duneBalances]);
 
   const grandTotalValue = useMemo(() => {
-    return (traderHeaderInfo?.total_current_value || 0) + totalCryptoValue;
-  }, [traderHeaderInfo?.total_current_value, totalCryptoValue]);
+    return (
+      (traderHeaderInfo?.total_current_value || 0) +
+      totalCryptoValue +
+      (dataStates.usdcValueOnPolygon || 0)
+    );
+  }, [
+    traderHeaderInfo?.total_current_value,
+    totalCryptoValue,
+    dataStates.usdcValueOnPolygon
+  ]);
 
   const handleFavoriteClick = async () => {
     if (!authenticated) {
@@ -562,6 +571,7 @@ const Detail = ({ traderId, traderName }: Props) => {
           duneBalances: DuneBalanceItem[] | null;
         } | null = null;
         let positionsDataItems: Item[] = []; // For positions data
+        let usdcValueFromApi: number | null = null;
 
         // Process dashboard response
         if (
@@ -615,6 +625,10 @@ const Detail = ({ traderId, traderName }: Props) => {
             cryptoInfo: responsePayload?.cryptoInfo || null,
             duneBalances: parsedBalances
           };
+          // Extract USDC value
+          if (typeof responsePayload?.usdcValueOnPolygon === 'number') {
+            usdcValueFromApi = responsePayload.usdcValueOnPolygon;
+          }
         } else {
           console.error('Failed to fetch crypto data during initial load');
         }
@@ -637,7 +651,8 @@ const Detail = ({ traderId, traderName }: Props) => {
           ...prev,
           polymarketPnL: polyPnL,
           polymarketValue: polyValue,
-          cryptoInfo: cryptoInfoData
+          cryptoInfo: cryptoInfoData,
+          usdcValueOnPolygon: usdcValueFromApi // Set USDC value in state
         }));
       } catch (error) {
         console.error('Error fetching header data:', error);
@@ -648,7 +663,8 @@ const Detail = ({ traderId, traderName }: Props) => {
           ...prev,
           polymarketPnL: null,
           polymarketValue: null,
-          cryptoInfo: null
+          cryptoInfo: null,
+          usdcValueOnPolygon: null // Reset USDC value on error
         }));
       } finally {
         setLoadingStates((prev) => ({
@@ -821,6 +837,22 @@ const Detail = ({ traderId, traderName }: Props) => {
                         <StarIcon className="h-6 w-6 text-white" />
                       )}
                     </button>
+                    {/* Rank Card Moved Here */}
+                    {traderHeaderInfo?.rank !== undefined && (
+                      <div className="bg-amber-500/30 backdrop-blur-sm rounded-xl px-3 py-1.5 shadow border border-amber-500/50">
+                        <div className="flex items-center gap-2">
+                          <TrophyIcon className="h-4 w-4 text-amber-400" />
+                          <div>
+                            <div className="text-white font-semibold text-sm">
+                              <span className="text-white/70 text-sm mr-2">
+                                Rank
+                              </span>
+                              #{traderHeaderInfo.rank.toLocaleString()}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
@@ -835,21 +867,6 @@ const Detail = ({ traderId, traderName }: Props) => {
                 </div>
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-2 md:flex md:flex-row flex-wrap gap-3 mt-1">
-                  {traderHeaderInfo?.rank !== undefined && (
-                    <div className="flex flex-col w-full sm:w-auto col-span-1">
-                      <div className="bg-amber-500/30 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-amber-500/50">
-                        <div className="flex items-center gap-2">
-                          <TrophyIcon className="h-4 w-4 text-amber-400" />
-                          <div>
-                            <span className="text-white/70 text-xs">Rank</span>
-                            <div className="text-white font-semibold">
-                              #{traderHeaderInfo.rank.toLocaleString()}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
                   <div className="col-span-1 md:hidden"></div>{' '}
                   {/* Spacer for mobile grid */}
                   {/* Overall PnL Container */}
@@ -942,7 +959,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                   </div>
                   <div className="flex flex-col w-full sm:w-auto col-span-2">
                     <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
-                      <div className="grid grid-cols-3 gap-4">
+                      <div className="grid grid-cols-4 gap-4">
                         <div>
                           <span className="text-white/70 text-xs">
                             Total Value
@@ -953,7 +970,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                         </div>
                         <div className="border-l border-white/20 pl-4">
                           <span className="text-white/70 text-xs">
-                            Polymarket Value
+                            Polymarket Positions
                           </span>
                           <div className="text-white font-semibold">
                             $
@@ -962,6 +979,19 @@ const Detail = ({ traderId, traderName }: Props) => {
                             ).toLocaleString()}
                           </div>
                         </div>
+                        {dataStates.usdcValueOnPolygon !== null && (
+                          <div className="pl-4">
+                            <span className="text-white/70 text-xs">
+                              Polymarket USDC
+                            </span>
+                            <div className="text-white font-semibold">
+                              $
+                              {Math.round(
+                                dataStates.usdcValueOnPolygon
+                              ).toLocaleString()}
+                            </div>
+                          </div>
+                        )}
                         <div className="pl-4">
                           <span className="text-white/70 text-xs">
                             Crypto Holdings

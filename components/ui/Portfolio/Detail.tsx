@@ -79,6 +79,7 @@ interface CryptoDataResponse {
     crypto_name: string;
   } | null;
   duneBalancesRaw: string | null;
+  usdcValueOnPolygon?: number; // Added for Polymarket USDC balance
 }
 
 // Define PnL history data point structure
@@ -996,6 +997,23 @@ const PortfolioDetail = () => {
   const polymarketTotalValue = summaryData?.total_current_value || 0;
   const polymarketTotalGain = summaryData?.total_overall_gain || 0;
 
+  // Calculate total Polymarket USDC value from traders
+  const totalPolymarketUsdcValue = useMemo(() => {
+    let totalUsdc = 0;
+    selectedSources.forEach((source) => {
+      if (source.type === 'trader') {
+        const traderCryptoData = cryptoDataMap[source.id];
+        if (
+          traderCryptoData &&
+          typeof traderCryptoData.usdcValueOnPolygon === 'number'
+        ) {
+          totalUsdc += traderCryptoData.usdcValueOnPolygon;
+        }
+      }
+    });
+    return totalUsdc;
+  }, [cryptoDataMap, selectedSources]);
+
   // Calculate total crypto value
   const totalCryptoValue = useMemo(() => {
     if (!aggregatedCryptoBalances) return 0;
@@ -1005,14 +1023,20 @@ const PortfolioDetail = () => {
     }, 0);
   }, [aggregatedCryptoBalances]);
 
-  // Calculate Combined Total Value (Polymarket Traders + All Crypto)
-  const combinedTotalValue = polymarketTotalValue + totalCryptoValue;
+  // Calculate Combined Total Value (Polymarket Traders + All Crypto + Polymarket USDC)
+  const combinedTotalValue =
+    polymarketTotalValue + totalCryptoValue + totalPolymarketUsdcValue;
 
   // Data for Overview Charts
   const overallValueData = usePieData(
     [
       { label: 'Polymarket', value: polymarketTotalValue, fill: '#1652f0' }, // Blue
-      { label: 'Crypto', value: totalCryptoValue, fill: '#10b981' } // Green (emerald-500)
+      { label: 'Crypto', value: totalCryptoValue, fill: '#10b981' }, // Green (emerald-500)
+      {
+        label: 'Polymarket USDC',
+        value: totalPolymarketUsdcValue,
+        fill: '#9ca3af'
+      } // Gray-400 for USDC
     ],
     'value',
     'label',
@@ -1799,7 +1823,7 @@ const PortfolioDetail = () => {
           /^[1-9A-HJ-NP-Za-km-z]{44}$/.test(searchTerm.trim())
         ) &&
         searchResults.length > 0 && (
-          <div className="absolute z-30 mt-1 w-full bg-white rounded-md shadow-lg border border-gray-200 max-h-60 overflow-y-auto">
+          <div className="absolute z-30 mt-1 w-[400px] md:w-[800px] bg-white rounded-md shadow-lg border border-gray-200 max-h-60 overflow-y-auto">
             <ul>
               {searchResults.map((trader) => (
                 <li
@@ -1834,7 +1858,7 @@ const PortfolioDetail = () => {
         !isLoadingSearch &&
         searchResults.length === 0 &&
         debouncedSearchTerm.length >= 3 && (
-          <div className="absolute z-30 mt-1 w-full bg-white rounded-md shadow-lg border border-gray-200 p-3 text-sm text-gray-500">
+          <div className="absolute z-30 mt-1 w-[300px] md:w-[400px] bg-white rounded-md shadow-lg border border-gray-200 p-3 text-sm text-gray-500">
             {' '}
             {/* Reduced padding */}
             No traders found matching "{debouncedSearchTerm}".
@@ -2233,13 +2257,28 @@ const PortfolioDetail = () => {
                               {' '}
                               <div className="text-xs text-gray-500">
                                 {' '}
-                                Polymarket
+                                Polymarket Positions{' '}
+                                {/* Changed from Polymarket */}
                               </div>
                               <div className="text-lg font-medium text-gray-900">
                                 {' '}
                                 $
                                 {Math.round(
                                   polymarketTotalValue
+                                ).toLocaleString()}
+                              </div>
+                            </div>
+                          )}
+                          {/* Polymarket USDC Value */}
+                          {totalPolymarketUsdcValue > 0 && (
+                            <div className="pl-4 md:pl-6">
+                              <div className="text-xs text-gray-500">
+                                Polymarket USDC
+                              </div>
+                              <div className="text-lg font-medium text-gray-900">
+                                $
+                                {Math.round(
+                                  totalPolymarketUsdcValue
                                 ).toLocaleString()}
                               </div>
                             </div>
@@ -2251,11 +2290,11 @@ const PortfolioDetail = () => {
                               selectedSources.some(
                                 (s) => s.type === 'wallet'
                               ))) && ( // Show zero if wallets added and loaded
-                            <div className="border-l border-gray-300 pl-4 md:pl-6">
+                            <div className="pl-4 md:pl-6">
                               {' '}
                               <div className="text-xs text-gray-500">
                                 {' '}
-                                Crypto
+                                Crypto Holdings
                               </div>
                               <div className="text-lg font-medium text-gray-900">
                                 {' '}
@@ -2330,6 +2369,7 @@ const PortfolioDetail = () => {
                       {/* Conditionally render Polymarket tab */}
                       {(positions.length > 0 ||
                         isLoadingPositions ||
+                        totalPolymarketUsdcValue > 0 || // Show tab if there's USDC value
                         selectedSources.some((s) => s.type === 'trader')) && (
                         <TabsTrigger
                           value="polymarket"
@@ -2390,7 +2430,16 @@ const PortfolioDetail = () => {
                         <PieChartCard
                           title="Overall Value"
                           icon={LayoutGrid}
-                          pieChartData={overallValueData}
+                          pieChartData={overallValueData.map((entry) => {
+                            if (entry.question === 'Polymarket') {
+                              // Adjust Polymarket value to include USDC for the overview chart
+                              return {
+                                ...entry,
+                                value: entry.value + totalPolymarketUsdcValue
+                              };
+                            }
+                            return entry;
+                          })}
                           pieChartConfig={pieChartConfigOverall}
                           isLoss={false}
                         />
@@ -2429,6 +2478,7 @@ const PortfolioDetail = () => {
                   {/* Polymarket Positions Tab Content */}
                   {(positions.length > 0 ||
                     isLoadingPositions ||
+                    totalPolymarketUsdcValue > 0 || // Keep tab content if there's USDC value
                     selectedSources.some((s) => s.type === 'trader')) && (
                     <TabsContent value="polymarket" className="mt-0">
                       <div className="px-4 sm:px-0">
@@ -2460,6 +2510,19 @@ const PortfolioDetail = () => {
                             </p>
                           </div>
                         )}
+                        {/* Display Polymarket USDC if no positions but USDC exists */}
+                        {!isLoadingPositions &&
+                          positions.length === 0 &&
+                          totalPolymarketUsdcValue > 0 && (
+                            <div className="text-center py-10 px-4 bg-white rounded-lg shadow border border-gray-200 mt-4">
+                              <p className="text-gray-500">
+                                No active Polymarket positions found. The
+                                "Polymarket USDC" value of $
+                                {totalPolymarketUsdcValue.toLocaleString()} is
+                                displayed in the summary card above.
+                              </p>
+                            </div>
+                          )}
                       </div>
                     </TabsContent>
                   )}

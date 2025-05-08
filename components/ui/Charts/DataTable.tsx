@@ -9,7 +9,9 @@ import {
   getPaginationRowModel,
   useReactTable,
   OnChangeFn,
-  PaginationState
+  PaginationState,
+  ExpandedState,
+  getExpandedRowModel
 } from '@tanstack/react-table';
 
 import {
@@ -45,6 +47,9 @@ interface DataTableProps<TData, TValue> {
   pageCount?: number;
   pagination?: PaginationState;
   onPaginationChange?: OnChangeFn<PaginationState>;
+  expanded?: ExpandedState;
+  onExpandedChange?: OnChangeFn<ExpandedState>;
+  getSubRows?: (originalRow: TData) => TData[] | undefined;
 }
 
 export const DataTable = React.memo(function DataTable<TData, TValue>({
@@ -58,7 +63,10 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
   manualPagination = false,
   pageCount = -1,
   pagination,
-  onPaginationChange
+  onPaginationChange,
+  expanded,
+  onExpandedChange,
+  getSubRows
 }: DataTableProps<TData, TValue>) {
   // Validate columns prop
   if (!Array.isArray(columns)) {
@@ -70,11 +78,15 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
     columns,
     state: {
       sorting,
-      ...(manualPagination ? { pagination } : {})
+      ...(manualPagination ? { pagination } : {}),
+      expanded
     },
     onSortingChange: onSortingChange as OnChangeFn<SortingState>,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    getExpandedRowModel: getExpandedRowModel(),
+    onExpandedChange: onExpandedChange as OnChangeFn<ExpandedState>,
+    getSubRows: getSubRows,
     ...(manualPagination
       ? {
           manualPagination: true,

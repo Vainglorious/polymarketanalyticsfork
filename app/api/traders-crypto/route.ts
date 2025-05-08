@@ -15,6 +15,7 @@ interface CryptoInfo {
 interface CryptoDataResponse {
   cryptoInfo: CryptoInfo | null;
   duneBalancesRaw: string | null;
+  usdcValueOnPolygon?: number | null;
 }
 
 export async function POST(req: NextRequest) {
@@ -42,6 +43,7 @@ export async function POST(req: NextRequest) {
     let cryptoInfo: CryptoInfo | null = null;
     let duneBalancesRaw: string | null = null;
     let targetAddress: string | null = null;
+    let usdcValueOnPolygon: number | null = null;
 
     // Priority 1: Use direct crypto_address if provided
     if (crypto_address) {
@@ -144,10 +146,48 @@ export async function POST(req: NextRequest) {
       // cryptoInfo remains null, duneBalancesRaw remains null
     }
 
+    // Fetch USDC balance on Polygon specifically using trader_id
+    if (trader_id) {
+      // Assuming trader_id is an EVM address (e.g., length 42).
+      // A more robust check like `trader_id.length === 42` could be added if necessary.
+      const polygonUsdcUrl = `https://api.dune.com/api/echo/v1/balances/evm/${trader_id}?chain_ids=137&exclude_spam_tokens=true`;
+      const headers = { 'X-Dune-Api-Key': duneApiKey! }; // Define headers for this specific call
+
+      try {
+        const polygonUsdcResponse = await fetch(polygonUsdcUrl, { headers });
+        if (polygonUsdcResponse.ok) {
+          const polygonUsdcData = await polygonUsdcResponse.json();
+          if (polygonUsdcData && Array.isArray(polygonUsdcData.balances)) {
+            const usdcToken = polygonUsdcData.balances.find(
+              (balance: any) =>
+                balance.symbol === 'USDC' && balance.chain_id === 137
+            );
+            if (usdcToken && typeof usdcToken.value_usd === 'number') {
+              usdcValueOnPolygon = usdcToken.value_usd;
+            }
+          }
+        } else {
+          console.error(
+            `Dune API request for Polygon USDC failed for trader_id ${trader_id}: ${polygonUsdcResponse.status} ${polygonUsdcResponse.statusText}`
+          );
+          const errorText = await polygonUsdcResponse.text();
+          console.error(
+            `Dune API Polygon USDC Error Body (for trader_id ${trader_id}): ${errorText}`
+          );
+        }
+      } catch (polygonUsdcError) {
+        console.error(
+          `Error calling Dune API for Polygon USDC for trader_id ${trader_id}:`,
+          polygonUsdcError
+        );
+      }
+    }
+
     // 3. Return combined data
     const responseData: CryptoDataResponse = {
       cryptoInfo,
-      duneBalancesRaw
+      duneBalancesRaw,
+      usdcValueOnPolygon
     };
 
     return NextResponse.json({ data: responseData }, { status: 200 });
