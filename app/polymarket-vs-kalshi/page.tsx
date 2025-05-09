@@ -109,7 +109,7 @@ export default function CombinedMarketsPage() {
               <div className="flex items-center mb-4">
                 <Link href="https://polymarket.com" target="_blank">
                   <Image
-                    src="/polymarket-logo.png"
+                    src="/polymarket-logo-5.png"
                     alt="Polymarket Logo"
                     width={200}
                     height={100}

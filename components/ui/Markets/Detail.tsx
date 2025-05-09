@@ -520,7 +520,7 @@ export function Detail({
                               className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-1 py-1 rounded-lg hover:bg-white/20 transition-colors w-fit border border-white/20"
                             >
                               <img
-                                src="/polymarket.svg"
+                                src="/polymarket-icon.png"
                                 alt="Polymarket"
                                 className="h-5 w-5 drop-shadow-xl"
                               />

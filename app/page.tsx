@@ -182,7 +182,7 @@ export default function IndexPage() {
                 >
                   <div className="absolute inset-0 bg-primary/10 blur-lg opacity-0 group-hover:opacity-100 transition-opacity" />
                   <img
-                    src="poly.png"
+                    src="polymarket-logo-5.png"
                     className="md:h-8 h-6 w-auto"
                     alt="polymarket"
                   />

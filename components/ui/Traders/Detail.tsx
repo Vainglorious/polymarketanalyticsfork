@@ -808,51 +808,53 @@ const Detail = ({ traderId, traderName }: Props) => {
                 </div>
               ) : (
                 <div className="flex flex-col sm:flex-row items-start sm:items-center sm:justify-between gap-2 sm:gap-4">
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
                     <h1 className="text-4xl font-display text-white">
                       {selectedTraderName}
                     </h1>
-                    <a
-                      href={`https://polymarket.com/profile/${traderId}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-1 py-1 rounded-lg hover:bg-white/20 transition-colors w-fit border border-white/20"
-                    >
-                      <img
-                        src="/polymarket.svg"
-                        alt="Polymarket"
-                        className="h-5 w-5 drop-shadow-xl"
-                      />
-                    </a>
-                    <button
-                      onClick={handleFavoriteClick}
-                      disabled={isPendingFavorite}
-                      className="p-1 hover:bg-white/10 rounded-full transition-colors"
-                    >
-                      {isPendingFavorite ? (
-                        <Loader2 className="h-6 w-6 animate-spin text-white" />
-                      ) : isFavorite ? (
-                        <StarIcon className="h-6 w-6 text-yellow-500 fill-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]" />
-                      ) : (
-                        <StarIcon className="h-6 w-6 text-white" />
-                      )}
-                    </button>
-                    {/* Rank Card Moved Here */}
-                    {traderHeaderInfo?.rank !== undefined && (
-                      <div className="bg-amber-500/30 backdrop-blur-sm rounded-xl px-3 py-1.5 shadow border border-amber-500/50">
-                        <div className="flex items-center gap-2">
-                          <TrophyIcon className="h-4 w-4 text-amber-400" />
-                          <div>
-                            <div className="text-white font-semibold text-sm">
-                              <span className="text-white/70 text-sm mr-2">
-                                Rank
-                              </span>
-                              #{traderHeaderInfo.rank.toLocaleString()}
+                    <div className="flex items-center gap-3">
+                      <a
+                        href={`https://polymarket.com/profile/${traderId}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-1 py-1 rounded-lg hover:bg-white/20 transition-colors w-fit border border-white/20"
+                      >
+                        <img
+                          src="/polymarket-icon.png"
+                          alt="Polymarket"
+                          className="h-5 w-5 drop-shadow-xl"
+                        />
+                      </a>
+                      <button
+                        onClick={handleFavoriteClick}
+                        disabled={isPendingFavorite}
+                        className="p-1 hover:bg-white/10 rounded-full transition-colors"
+                      >
+                        {isPendingFavorite ? (
+                          <Loader2 className="h-6 w-6 animate-spin text-white" />
+                        ) : isFavorite ? (
+                          <StarIcon className="h-6 w-6 text-yellow-500 fill-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]" />
+                        ) : (
+                          <StarIcon className="h-6 w-6 text-white" />
+                        )}
+                      </button>
+                      {/* Rank Card - now in same row as icons on both mobile and desktop */}
+                      {traderHeaderInfo?.rank !== undefined && (
+                        <div className="bg-amber-500/30 backdrop-blur-sm rounded-xl px-3 py-1.5 shadow border border-amber-500/50">
+                          <div className="flex items-center gap-2">
+                            <TrophyIcon className="h-4 w-4 text-amber-400" />
+                            <div>
+                              <div className="text-white font-semibold text-sm">
+                                <span className="text-white/70 text-sm mr-2">
+                                  Rank
+                                </span>
+                                #{traderHeaderInfo.rank.toLocaleString()}
+                              </div>
                             </div>
                           </div>
                         </div>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
                 </div>
               )}
@@ -871,42 +873,43 @@ const Detail = ({ traderId, traderName }: Props) => {
                   {/* Spacer for mobile grid */}
                   {/* Overall PnL Container */}
                   <div className="flex flex-col w-full sm:w-auto col-span-2">
-                    {traderHeaderInfo && (
-                      <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3 shadow border border-white/10 flex-grow md:flex-grow-0">
-                        <div className="grid grid-cols-4 gap-4">
-                          <div className="col-span-1">
-                            <div className="text-white/70 text-xs">
-                              Polymarket PnL
-                            </div>
-                            <div className="text-white font-semibold text-lg">
-                              {traderHeaderInfo.overall_gain &&
-                              traderHeaderInfo.overall_gain < 0
-                                ? '-$' +
-                                  Math.abs(
-                                    traderHeaderInfo.overall_gain
-                                  ).toLocaleString(undefined, {
-                                    minimumFractionDigits: 0,
-                                    maximumFractionDigits: 0
-                                  })
-                                : '$' +
-                                  (traderHeaderInfo.overall_gain?.toLocaleString(
+                    <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-3 shadow border border-white/10 flex-grow md:flex-grow-0">
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div className="col-span-1 md:col-span-1">
+                          <div className="text-white/70 text-xs">
+                            Polymarket PnL
+                          </div>
+                          <div className="text-white font-semibold text-lg">
+                            {traderHeaderInfo?.overall_gain !== undefined &&
+                            traderHeaderInfo.overall_gain < 0
+                              ? `-$${Math.abs(
+                                  traderHeaderInfo.overall_gain
+                                ).toLocaleString(undefined, {
+                                  minimumFractionDigits: 0,
+                                  maximumFractionDigits: 0
+                                })}`
+                              : `$${
+                                  traderHeaderInfo?.overall_gain?.toLocaleString(
                                     undefined,
                                     {
                                       minimumFractionDigits: 0,
                                       maximumFractionDigits: 0
                                     }
-                                  ) ?? 'N/A')}
-                            </div>
+                                  ) ?? 'N/A'
+                                }`}
                           </div>
+                        </div>
 
-                          <div className="col-span-1 border-l border-white/20 pl-4">
+                        <div className="grid grid-cols-3 col-span-1 md:col-span-3 gap-4 mt-0 md:mt-0 pt-3 md:pt-0 border-t border-white/20 md:border-t-0">
+                          <div className="col-span-1 md:border-l md:border-white/20 md:pl-4">
                             <div className="text-white/70 text-xs">
                               Total Gains
                             </div>
                             <div className="text-green-300 font-semibold">
                               +$
-                              {Math.round(
-                                traderHeaderInfo.win_amount || 0
+                              {(traderHeaderInfo
+                                ? Math.round(traderHeaderInfo.win_amount || 0)
+                                : 0
                               ).toLocaleString()}
                             </div>
                           </div>
@@ -917,8 +920,13 @@ const Detail = ({ traderId, traderName }: Props) => {
                             </div>
                             <div className="text-red-300 font-semibold">
                               -$
-                              {Math.abs(
-                                Math.round(traderHeaderInfo.loss_amount || 0)
+                              {(traderHeaderInfo
+                                ? Math.abs(
+                                    Math.round(
+                                      traderHeaderInfo.loss_amount || 0
+                                    )
+                                  )
+                                : 0
                               ).toLocaleString()}
                             </div>
                           </div>
@@ -935,7 +943,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                           </div>
                         </div>
                       </div>
-                    )}
+                    </div>
                     {dataStates.polymarketPnL !== null &&
                       dataStates.polymarketPnL !== 0 &&
                       traderHeaderInfo?.overall_gain !== undefined && (
@@ -959,8 +967,8 @@ const Detail = ({ traderId, traderName }: Props) => {
                   </div>
                   <div className="flex flex-col w-full sm:w-auto col-span-2">
                     <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
-                      <div className="grid grid-cols-4 gap-4">
-                        <div>
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div className="col-span-1 md:col-span-1">
                           <span className="text-white/70 text-xs">
                             Total Value
                           </span>
@@ -968,36 +976,39 @@ const Detail = ({ traderId, traderName }: Props) => {
                             ${Math.round(grandTotalValue).toLocaleString()}
                           </div>
                         </div>
-                        <div className="border-l border-white/20 pl-4">
-                          <span className="text-white/70 text-xs">
-                            Polymarket Positions
-                          </span>
-                          <div className="text-white font-semibold">
-                            $
-                            {Math.round(
-                              traderHeaderInfo?.total_current_value || 0
-                            ).toLocaleString()}
-                          </div>
-                        </div>
-                        {dataStates.usdcValueOnPolygon !== null && (
-                          <div className="pl-4">
+
+                        <div className="grid grid-cols-3 col-span-1 md:col-span-3 gap-4 mt-0 md:mt-0 pt-3 md:pt-0 border-t border-white/20 md:border-t-0">
+                          <div className="col-span-1 md:border-l md:border-white/20 md:pl-4">
                             <span className="text-white/70 text-xs">
-                              Polymarket USDC
+                              Polymarket Positions
                             </span>
                             <div className="text-white font-semibold">
                               $
                               {Math.round(
-                                dataStates.usdcValueOnPolygon
+                                traderHeaderInfo?.total_current_value || 0
                               ).toLocaleString()}
                             </div>
                           </div>
-                        )}
-                        <div className="pl-4">
-                          <span className="text-white/70 text-xs">
-                            Crypto Holdings
-                          </span>
-                          <div className="text-white font-semibold">
-                            ${Math.round(totalCryptoValue).toLocaleString()}
+                          {dataStates.usdcValueOnPolygon !== null && (
+                            <div className="col-span-1">
+                              <span className="text-white/70 text-xs">
+                                Polymarket USDC
+                              </span>
+                              <div className="text-white font-semibold">
+                                $
+                                {Math.round(
+                                  dataStates.usdcValueOnPolygon
+                                ).toLocaleString()}
+                              </div>
+                            </div>
+                          )}
+                          <div className="col-span-1">
+                            <span className="text-white/70 text-xs">
+                              Crypto Holdings
+                            </span>
+                            <div className="text-white font-semibold">
+                              ${Math.round(totalCryptoValue).toLocaleString()}
+                            </div>
                           </div>
                         </div>
                       </div>

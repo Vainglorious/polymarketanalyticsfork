@@ -264,7 +264,7 @@ export const DashboardColumns = (): ColumnDef<CombinedMarketData>[] => [
             return (
               <div className="flex items-center justify-start w-[100px]">
                 <Image
-                  src="/polymarket-logo.png"
+                  src="/polymarket-logo-5.png"
                   alt="Polymarket Logo"
                   width={80}
                   height={16}
@@ -304,7 +304,7 @@ export const DashboardColumns = (): ColumnDef<CombinedMarketData>[] => [
         return (
           <div className="flex items-center justify-start w-[100px]">
             <Image
-              src="/polymarket-logo.png"
+              src="/polymarket-logo-5.png"
               alt="Polymarket Logo"
               width={80}
               height={16}

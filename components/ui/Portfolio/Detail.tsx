@@ -1030,13 +1030,12 @@ const PortfolioDetail = () => {
   // Data for Overview Charts
   const overallValueData = usePieData(
     [
-      { label: 'Polymarket', value: polymarketTotalValue, fill: '#1652f0' }, // Blue
-      { label: 'Crypto', value: totalCryptoValue, fill: '#10b981' }, // Green (emerald-500)
       {
-        label: 'Polymarket USDC',
-        value: totalPolymarketUsdcValue,
-        fill: '#9ca3af'
-      } // Gray-400 for USDC
+        label: 'Polymarket',
+        value: polymarketTotalValue + totalPolymarketUsdcValue,
+        fill: '#1652f0'
+      }, // Blue - Combined Polymarket value including USDC
+      { label: 'Crypto', value: totalCryptoValue, fill: '#10b981' } // Green (emerald-500)
     ],
     'value',
     'label',
@@ -2430,16 +2429,7 @@ const PortfolioDetail = () => {
                         <PieChartCard
                           title="Overall Value"
                           icon={LayoutGrid}
-                          pieChartData={overallValueData.map((entry) => {
-                            if (entry.question === 'Polymarket') {
-                              // Adjust Polymarket value to include USDC for the overview chart
-                              return {
-                                ...entry,
-                                value: entry.value + totalPolymarketUsdcValue
-                              };
-                            }
-                            return entry;
-                          })}
+                          pieChartData={overallValueData}
                           pieChartConfig={pieChartConfigOverall}
                           isLoss={false}
                         />
