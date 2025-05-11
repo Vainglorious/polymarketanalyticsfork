@@ -479,7 +479,7 @@ export function Detail({
                       </div>
                     </div>
                     {/* Stats Cards Skeleton */}
-                    <div className="grid grid-cols-2 sm:flex sm:flex-row flex-wrap gap-3 mt-4 mb-4">
+                    <div className="grid grid-cols-3 sm:flex sm:flex-row flex-wrap gap-3 mt-4 mb-4">
                       <div className="h-14 w-24 bg-white/10 rounded-xl animate-pulse"></div>
                       <div className="h-14 w-32 bg-white/10 rounded-xl animate-pulse"></div>
                       <div className="h-14 w-28 bg-white/10 rounded-xl animate-pulse"></div>
@@ -508,11 +508,11 @@ export function Detail({
                         />
                       )}
                       <div className="flex-1">
-                        <div className="flex items-start gap-4 justify-between mb-1">
-                          <div className="flex items-start gap-2">
-                            <h1 className="text-2xl sm:text-4xl font-display text-white -mt-1">
-                              {eventStates.title || 'Market Details'}
-                            </h1>
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center sm:justify-between mb-1">
+                          <h1 className="text-2xl sm:text-4xl font-display text-white -mt-1">
+                            {eventStates.title || 'Market Details'}
+                          </h1>
+                          <div className="flex items-center gap-3 mt-2 sm:mt-0">
                             <a
                               href={`https://polymarket.com/event/${eventStates.slug}`}
                               target="_blank"
@@ -528,7 +528,7 @@ export function Detail({
                             <button
                               onClick={handleFavoriteClick}
                               disabled={isUpdatingFavorite}
-                              className="p-1 hover:bg-white/10 rounded-full"
+                              className="p-1 hover:bg-white/10 rounded-full transition-colors"
                             >
                               {isUpdatingFavorite ? (
                                 <Loader2 className="h-6 w-6 animate-spin text-white" />
@@ -549,7 +549,7 @@ export function Detail({
                         </div>
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 sm:flex sm:flex-row flex-wrap gap-3 mt-4 mb-4">
+                    <div className="grid grid-cols-3 sm:flex sm:flex-row flex-wrap gap-3 mt-4 mb-4">
                       {/* Volume Card */}
                       <div className="flex flex-col sm:w-auto">
                         <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
