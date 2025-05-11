@@ -479,7 +479,7 @@ export function Detail({
                       </div>
                     </div>
                     {/* Stats Cards Skeleton */}
-                    <div className="grid grid-cols-3 sm:flex sm:flex-row flex-wrap gap-3 mt-4 mb-4">
+                    <div className="grid grid-cols-2 sm:flex sm:flex-row flex-wrap gap-3 mt-4 mb-4">
                       <div className="h-14 w-24 bg-white/10 rounded-xl animate-pulse"></div>
                       <div className="h-14 w-32 bg-white/10 rounded-xl animate-pulse"></div>
                       <div className="h-14 w-28 bg-white/10 rounded-xl animate-pulse"></div>
@@ -512,7 +512,7 @@ export function Detail({
                           <h1 className="text-2xl sm:text-4xl font-display text-white -mt-1">
                             {eventStates.title || 'Market Details'}
                           </h1>
-                          <div className="flex items-center gap-3 mt-2 sm:mt-0">
+                          <div className="hidden sm:flex items-center gap-3 mt-2 sm:mt-0">
                             <a
                               href={`https://polymarket.com/event/${eventStates.slug}`}
                               target="_blank"
@@ -546,10 +546,37 @@ export function Detail({
                           >
                             {eventStates.closed ? 'Closed' : 'Active'}
                           </span>
+                          <div className="flex sm:hidden items-center gap-2 ml-2">
+                            <a
+                              href={`https://polymarket.com/event/${eventStates.slug}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-2 bg-white/10 backdrop-blur-sm p-0.5 sm:px-2 rounded-lg hover:bg-white/20 transition-colors w-fit border border-white/20"
+                            >
+                              <img
+                                src="/polymarket-icon.png"
+                                alt="Polymarket"
+                                className="h-4 w-4 sm:h-5 sm:w-5 drop-shadow-xl"
+                              />
+                            </a>
+                            <button
+                              onClick={handleFavoriteClick}
+                              disabled={isUpdatingFavorite}
+                              className="p-1 hover:bg-white/10 rounded-full transition-colors"
+                            >
+                              {isUpdatingFavorite ? (
+                                <Loader2 className="h-6 w-6 animate-spin text-white" />
+                              ) : (
+                                <StarIcon
+                                  className={`h-4 w-4 sm:h-6 sm:w-6 transition-colors ${isFavorite ? 'text-yellow-500 fill-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]' : 'text-white'}`}
+                                />
+                              )}
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>
-                    <div className="grid grid-cols-3 sm:flex sm:flex-row flex-wrap gap-3 mt-4 mb-4">
+                    <div className="grid grid-cols-2 sm:flex sm:flex-row flex-wrap gap-3 mt-4 mb-4">
                       {/* Volume Card */}
                       <div className="flex flex-col sm:w-auto">
                         <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2 shadow border border-white/10">
