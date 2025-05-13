@@ -6,8 +6,7 @@ import {
   MarketStats,
   PriceData,
   FavoriteParams,
-  SavedTraderView,
-  MarketSummaryData
+  SavedTraderView
 } from '@/utils/types';
 import { toast } from '@/components/ui/Toasts/use-toast';
 import { SortingState } from '@tanstack/react-table';
@@ -25,6 +24,27 @@ interface FeaturedPricePoint {
 // Record<marketTitle, PricePoint[]>
 // e.g. { "NBA Champion..." : [PricePoint, PricePoint], ... }
 type FeaturedMarketPricesResponse = Record<string, FeaturedPricePoint[]>;
+
+// Interface for Home Events API
+interface HomeEvent {
+  event_id: string;
+  title: string;
+  enddate?: string; // For ending soon
+  startdate?: string; // For new markets
+  icon: string | null;
+  volume: number;
+}
+
+// Interface for Trader Performance Highlights API
+interface PerformanceHighlight {
+  trader_id: string;
+  trader_name: string | null;
+  event_id: string;
+  event_title: string;
+  icon: string | null;
+  overall_gain: number;
+  rank: number;
+}
 
 interface TerminalApiFilters {
   selectedEvents?: string[];
@@ -1974,6 +1994,92 @@ export function usePolymarketData() {
       refetchOnReconnect: false
     });
 
+  // --- NEW fetch function for Home Events ---
+  const fetchHomeEvents = async (
+    type: 'endingSoon' | 'newMarkets'
+  ): Promise<HomeEvent[]> => {
+    try {
+      const response = await fetch(`/api/home-events?type=${type}`);
+      if (!response.ok) {
+        const errorData = await response
+          .json()
+          .catch(() => ({ error: `Failed to fetch ${type} events` }));
+        throw new Error(errorData.error || `Failed to fetch ${type} events`);
+      }
+      const data: HomeEvent[] = await response.json();
+      return data;
+    } catch (error) {
+      console.error(`Error fetching ${type} events:`, error);
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error(
+        `An unknown error occurred while fetching ${type} events`
+      );
+    }
+  };
+
+  // --- NEW query hook for Home Events ---
+  const homeEventsQuery = (
+    type: 'endingSoon' | 'newMarkets',
+    enabled: boolean = true
+  ) =>
+    useQuery<HomeEvent[], Error>({
+      queryKey: ['homeEvents', type],
+      queryFn: () => fetchHomeEvents(type),
+      staleTime: 1000 * 60 * 5, // 5 minutes (matches API revalidate)
+      retry: 1,
+      enabled: enabled,
+      refetchOnWindowFocus: false,
+      refetchOnMount: true,
+      refetchOnReconnect: false
+    });
+
+  // --- NEW fetch function for Trader Performance Highlights ---
+  const fetchTraderPerformanceHighlights = async (
+    type: 'Big Wins' | 'Big Losses'
+  ): Promise<PerformanceHighlight[]> => {
+    try {
+      const response = await fetch(
+        `/api/trader-performance-highlights?type=${encodeURIComponent(type)}`
+      );
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({
+          error: `Failed to fetch trader performance ${type}`
+        }));
+        throw new Error(
+          errorData.error || `Failed to fetch trader performance ${type}`
+        );
+      }
+      const data: PerformanceHighlight[] = await response.json();
+      return data;
+    } catch (error) {
+      console.error(`Error fetching trader performance ${type}:`, error);
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error(
+        `An unknown error occurred while fetching trader performance ${type}`
+      );
+    }
+  };
+
+  // --- NEW query hook for Trader Performance Highlights ---
+  const traderPerformanceHighlightsQuery = (
+    type: 'Big Wins' | 'Big Losses',
+    enabled: boolean = true
+  ) =>
+    useQuery<PerformanceHighlight[], Error>({
+      queryKey: ['traderPerformanceHighlights', type],
+      queryFn: () => fetchTraderPerformanceHighlights(type),
+      staleTime: 1000 * 60 * 5, // 5 minutes (matches API revalidate)
+      retry: 1,
+      enabled: enabled,
+      refetchOnWindowFocus: false,
+      refetchOnMount: true,
+      refetchOnReconnect: false
+    });
+
   return {
     marketQuery,
     priceQuery,
@@ -2008,6 +2114,8 @@ export function usePolymarketData() {
     availableTagsQuery,
     fetchGroupedMarketData,
     groupedMarketQuery,
-    featuredMarketPricesQuery
+    featuredMarketPricesQuery,
+    homeEventsQuery,
+    traderPerformanceHighlightsQuery
   };
 }

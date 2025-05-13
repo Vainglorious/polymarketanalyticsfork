@@ -1,0 +1,70 @@
+import { NextResponse } from 'next/server';
+import { clickhouseClient } from '@/lib/clickhouse';
+
+export const revalidate = 300; // Cache for 5 minutes
+
+interface Event {
+  event_id: string;
+  title: string;
+  enddate?: string; // For ending soon
+  startdate?: string; // For new markets
+  icon: string | null;
+  volume: number;
+  // tags: string[] | null; // Removed
+}
+
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const type = searchParams.get('type');
+
+  try {
+    let query = '';
+    if (type === 'endingSoon') {
+      query = `
+        SELECT event_id, title, enddate, icon, volume
+        FROM polymarket_events
+        WHERE active = true
+          AND closed = false
+          AND archived = false
+          AND enddate >= now()
+          AND enddate <= now() + INTERVAL 1 DAY
+        ORDER BY enddate ASC
+      `;
+    } else if (type === 'newMarkets') {
+      query = `
+        SELECT event_id, title, startdate, icon, volume
+        FROM polymarket_events
+        WHERE active = true
+          AND closed = false
+          AND archived = false
+          AND startdate >= now() - INTERVAL 1 DAY
+          AND startdate <= now()
+        ORDER BY startdate DESC
+      `;
+    } else {
+      return NextResponse.json(
+        { error: 'Invalid type parameter' },
+        { status: 400 }
+      );
+    }
+
+    const result = await clickhouseClient.query({
+      query: query,
+      format: 'JSONEachRow'
+    });
+
+    const events = (await result.json()) as Event[];
+
+    return NextResponse.json(events, {
+      headers: {
+        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600'
+      }
+    });
+  } catch (error) {
+    console.error(`Error fetching ${type} events:`, error);
+    return NextResponse.json(
+      { error: `Failed to fetch ${type} events` },
+      { status: 500 }
+    );
+  }
+}
