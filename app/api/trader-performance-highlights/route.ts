@@ -4,45 +4,60 @@ import { clickhouseClient } from '@/lib/clickhouse';
 export const revalidate = 300; // Cache for 5 minutes
 
 interface PerformanceHighlight {
+  period: string;
+  type: string;
   trader_id: string;
   trader_name: string | null;
   event_id: string;
   event_title: string;
   icon: string | null;
   overall_gain: number;
-  rank: number;
+  closeddate: string | null;
 }
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const type = searchParams.get('type'); // 'Big Wins' or 'Big Losses'
+  const type = searchParams.get('type'); // 'Wins' or 'Losses'
+  const period = searchParams.get('period'); // '1D', '1W', '1M'
 
-  if (!type || (type !== 'Big Wins' && type !== 'Big Losses')) {
+  if (!type || (type !== 'Wins' && type !== 'Losses')) {
     return NextResponse.json(
-      { error: "Invalid type parameter. Must be 'Big Wins' or 'Big Losses'." },
+      { error: "Invalid type parameter. Must be 'Wins' or 'Losses'." },
+      { status: 400 }
+    );
+  }
+
+  if (!period || !['1D', '1W', '1M'].includes(period)) {
+    return NextResponse.json(
+      { error: "Invalid period parameter. Must be '1D', '1W', or '1M'." },
       { status: 400 }
     );
   }
 
   try {
+    const orderByDirection = type === 'Wins' ? 'DESC' : 'ASC';
     const query = `
       SELECT 
+        period,
+        type,
         trader_id,
         trader_name,
         event_id,
         event_title,
         icon,
         overall_gain,
-        rank
+        closeddate
       FROM polymarket_big_wins_losses
-      WHERE type = {type:String}
-      ORDER BY rank ASC
+      WHERE type = {type:String} AND period = {period:String}
+      ORDER BY overall_gain ${orderByDirection}
+      LIMIT 10
     `;
 
     const result = await clickhouseClient.query({
       query: query,
       query_params: {
-        type: type
+        type: type,
+        period: period
       },
       format: 'JSONEachRow'
     });
@@ -55,9 +70,9 @@ export async function GET(request: Request) {
       }
     });
   } catch (error) {
-    console.error(`Error fetching ${type}:`, error);
+    console.error(`Error fetching ${type} for period ${period}:`, error);
     return NextResponse.json(
-      { error: `Failed to fetch ${type}` },
+      { error: `Failed to fetch ${type} for period ${period}` },
       { status: 500 }
     );
   }

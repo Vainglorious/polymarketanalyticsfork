@@ -10,6 +10,7 @@ interface Event {
   startdate?: string; // For new markets
   icon: string | null;
   volume: number;
+  tags: string | null; // Added tags
   // tags: string[] | null; // Removed
 }
 
@@ -21,7 +22,7 @@ export async function GET(request: Request) {
     let query = '';
     if (type === 'endingSoon') {
       query = `
-        SELECT event_id, title, enddate, icon, volume
+        SELECT event_id, title, enddate, icon, volume, tags
         FROM polymarket_events
         WHERE active = true
           AND closed = false
@@ -32,7 +33,7 @@ export async function GET(request: Request) {
       `;
     } else if (type === 'newMarkets') {
       query = `
-        SELECT event_id, title, startdate, icon, volume
+        SELECT event_id, title, startdate, icon, volume, tags
         FROM polymarket_events
         WHERE active = true
           AND closed = false

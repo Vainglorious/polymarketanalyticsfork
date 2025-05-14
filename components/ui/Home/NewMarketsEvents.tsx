@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Sparkles, Calendar } from 'lucide-react';
+import { Sparkles, Calendar, TrendingUp } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePolymarketData } from '@/context/DataContext';
 
@@ -59,12 +59,13 @@ const getTimeAgo = (startDate?: string) => {
 export function NewMarketsEvents() {
   const { homeEventsQuery } = usePolymarketData();
   const {
-    data: events = [],
+    data: allEvents = [],
     isLoading,
     isError,
     error
   } = homeEventsQuery('newMarkets', true);
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [selectedTag, setSelectedTag] = useState('All');
 
   useEffect(() => {
     // Update the time every minute
@@ -74,6 +75,13 @@ export function NewMarketsEvents() {
 
     return () => clearInterval(timer);
   }, []);
+
+  // Filter events based on selected tag
+  const filteredEvents = allEvents.filter((event) => {
+    if (selectedTag === 'All') return true;
+    if (!event.tags) return false;
+    return event.tags.toLowerCase().includes(selectedTag.toLowerCase());
+  });
 
   // Animation variants
   const container = {
@@ -94,6 +102,25 @@ export function NewMarketsEvents() {
   // Card height for consistency
   const cardHeight = 'h-[420px]';
 
+  const renderFilterButtons = () => (
+    <div className="px-3 pt-2 pb-1 flex items-center space-x-2">
+      {['All', 'Politics', 'Crypto', 'Sports'].map((tag) => (
+        <button
+          key={tag}
+          onClick={() => setSelectedTag(tag)}
+          className={`px-3 py-1 text-xs font-medium rounded-md transition-colors
+            ${
+              selectedTag === tag
+                ? 'bg-blue-500 text-white'
+                : 'bg-white/10 text-white/70 hover:bg-white/20'
+            }`}
+        >
+          {tag}
+        </button>
+      ))}
+    </div>
+  );
+
   if (isLoading) {
     return (
       <div
@@ -107,6 +134,7 @@ export function NewMarketsEvents() {
             Recently Started
           </h2>
         </div>
+        {renderFilterButtons()}
         <div className="p-3 flex-grow">
           <div className="space-y-2 animate-pulse">
             {[...Array(3)].map((_, i) => (
@@ -143,6 +171,7 @@ export function NewMarketsEvents() {
             Recently Started
           </h2>
         </div>
+        {renderFilterButtons()}
         <div className="p-3 flex-grow flex items-center justify-center">
           <p className="text-red-300 text-sm bg-red-500/10 px-4 py-2 rounded-lg border border-red-500/20">
             Error:{' '}
@@ -153,7 +182,7 @@ export function NewMarketsEvents() {
     );
   }
 
-  if (!events || events.length === 0) {
+  if (!filteredEvents || filteredEvents.length === 0) {
     return (
       <div
         className={`${cardHeight} bg-blue-900 text-white rounded-xl shadow-lg border border-blue-800/50 flex flex-col h-full overflow-hidden`}
@@ -166,6 +195,7 @@ export function NewMarketsEvents() {
             Recently Started
           </h2>
         </div>
+        {renderFilterButtons()}
         <div className="p-3 flex-grow flex items-center justify-center">
           <p className="text-white/80 text-sm bg-white/10 px-4 py-2 rounded-lg">
             No new markets recently.
@@ -177,7 +207,7 @@ export function NewMarketsEvents() {
 
   return (
     <div
-      className={`${cardHeight} bg-blue-900 text-white rounded-xl shadow-lg border border-blue-800/50 flex flex-col h-full overflow-hidden pb-3`}
+      className={`${cardHeight} bg-blue-900 text-white rounded-xl shadow-lg border border-blue-800/50 flex flex-col h-full overflow-hidden`}
     >
       <div className="bg-blue-900 px-3 py-2 border-b border-blue-800/50">
         <h2 className="text-base font-semibold flex items-center">
@@ -187,10 +217,11 @@ export function NewMarketsEvents() {
           Recently Started
         </h2>
         <p className="text-xs text-white/70 mt-0.5 pl-7">
-          Started in past 24 hrs with volume
+          Events Started in Past 24 hrs with Volume
         </p>
       </div>
-      <div className="p-3 flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent">
+      {renderFilterButtons()}
+      <div className="p-3 flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent pb-3">
         <motion.div
           className="space-y-2"
           variants={container}
@@ -198,7 +229,7 @@ export function NewMarketsEvents() {
           animate="show"
         >
           <AnimatePresence>
-            {events.map((event) => (
+            {filteredEvents.map((event) => (
               <motion.div
                 key={event.event_id}
                 variants={itemAnimation}
@@ -252,6 +283,11 @@ export function NewMarketsEvents() {
             ))}
           </AnimatePresence>
         </motion.div>
+        {filteredEvents.length === 0 && selectedTag !== 'All' && (
+          <div className="text-center text-white/60 py-10">
+            No events found for "{selectedTag}".
+          </div>
+        )}
       </div>
     </div>
   );

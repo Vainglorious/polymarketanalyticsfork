@@ -162,7 +162,7 @@ export function Home() {
               }}
               whileTap={{ scale: 0.98 }}
             >
-              <div className="h-[90px] mx-auto backdrop-blur-xl shadow-lg rounded-xl overflow-hidden relative transition-all duration-300 p-4 text-center border border-white/20 bg-white/15 flex flex-col justify-center">
+              <div className="h-[70px] md:h-[90px] mx-auto backdrop-blur-xl shadow-lg rounded-xl overflow-hidden relative transition-all duration-300 p-4 text-center border border-white/20 bg-white/15 flex flex-col justify-center">
                 <div className="text-2xl md:text-3xl font-bold mb-1 text-white">
                   {isLoadingOverallStats ? (
                     <div className="h-8 w-20 mx-auto bg-white/10 animate-pulse rounded-lg" />
@@ -190,7 +190,7 @@ export function Home() {
               }}
               whileTap={{ scale: 0.98 }}
             >
-              <div className="h-[90px] mx-auto backdrop-blur-xl shadow-lg rounded-xl overflow-hidden relative transition-all duration-300 p-4 text-center border border-white/20 bg-white/15 flex flex-col justify-center">
+              <div className="h-[70px] md:h-[90px] mx-auto backdrop-blur-xl shadow-lg rounded-xl overflow-hidden relative transition-all duration-300 p-4 text-center border border-white/20 bg-white/15 flex flex-col justify-center">
                 <div className="text-2xl md:text-3xl font-bold mb-1 text-white">
                   {isLoadingOverallStats ? (
                     <div className="h-8 w-20 mx-auto bg-white/10 animate-pulse rounded-lg" />

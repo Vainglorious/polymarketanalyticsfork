@@ -4,9 +4,28 @@ import Link from 'next/link';
 import { TrendingUp, UserCircle, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePolymarketData } from '@/context/DataContext';
+import { useState } from 'react';
 
 const formatCurrency = (amount: number) => {
   return `$${Math.abs(amount).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+};
+
+const formatDateToLocal = (dateString?: string | null) => {
+  if (!dateString) return '';
+  try {
+    // Assuming dateString is a UTC date string
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) return ''; // Return empty for invalid date
+    return date.toLocaleDateString(undefined, {
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true
+    });
+  } catch (e) {
+    return ''; // Return empty on error
+  }
 };
 
 const truncateString = (str: string | null, num: number) => {
@@ -18,13 +37,14 @@ const truncateString = (str: string | null, num: number) => {
 };
 
 export function BiggestWinners() {
+  const [selectedPeriod, setSelectedPeriod] = useState('1D');
   const { traderPerformanceHighlightsQuery } = usePolymarketData();
   const {
     data: highlights = [],
     isLoading,
     isError,
     error
-  } = traderPerformanceHighlightsQuery('Big Wins', true);
+  } = traderPerformanceHighlightsQuery('Wins', selectedPeriod, true);
 
   // Animation variants
   const container = {
@@ -45,6 +65,25 @@ export function BiggestWinners() {
   // Card height for consistency
   const cardHeight = 'h-[420px]';
 
+  const renderFilterButtons = () => (
+    <div className="px-3 pt-2 pb-1 flex items-center space-x-2 border-b border-blue-800/50">
+      {['1D', '1W', '1M'].map((period) => (
+        <button
+          key={period}
+          onClick={() => setSelectedPeriod(period)}
+          className={`px-3 py-1 text-xs font-medium rounded-md transition-colors
+            ${
+              selectedPeriod === period
+                ? 'bg-emerald-500 text-white'
+                : 'bg-white/10 text-white/70 hover:bg-white/20'
+            }`}
+        >
+          {period}
+        </button>
+      ))}
+    </div>
+  );
+
   if (isLoading) {
     return (
       <div
@@ -58,6 +97,7 @@ export function BiggestWinners() {
             Biggest Wins
           </h2>
         </div>
+        {renderFilterButtons()}
         <div className="p-3 flex-grow">
           <div className="space-y-2 animate-pulse">
             {[...Array(3)].map((_, i) => (
@@ -94,6 +134,7 @@ export function BiggestWinners() {
             Biggest Wins
           </h2>
         </div>
+        {renderFilterButtons()}
         <div className="p-3 flex-grow flex items-center justify-center">
           <p className="text-red-300 text-sm bg-red-500/10 px-4 py-2 rounded-lg border border-red-500/20">
             Error:{' '}
@@ -117,9 +158,10 @@ export function BiggestWinners() {
             Biggest Wins
           </h2>
         </div>
+        {renderFilterButtons()}
         <div className="p-3 flex-grow flex items-center justify-center">
           <p className="text-white/80 text-sm bg-white/10 px-4 py-2 rounded-lg">
-            No recent big wins found.
+            No big wins found for {selectedPeriod}.
           </p>
         </div>
       </div>
@@ -128,20 +170,21 @@ export function BiggestWinners() {
 
   return (
     <div
-      className={`${cardHeight} bg-blue-900 text-white rounded-xl shadow-lg border border-blue-800/50 flex flex-col h-full overflow-hidden pb-3`}
+      className={`${cardHeight} bg-blue-900 text-white rounded-xl shadow-lg border border-blue-800/50 flex flex-col h-full overflow-hidden pb-0`}
     >
       <div className="bg-blue-900 px-3 py-2 border-b border-blue-800/50">
         <h2 className="text-base font-semibold flex items-center">
           <div className="bg-emerald-500/20 p-1 rounded-full mr-2">
             <TrendingUp className="text-emerald-400 h-4 w-4" />
           </div>
-          Top 10 Recent Wins
+          Top 10 Wins
         </h2>
         <p className="text-xs text-white/70 mt-0.5 pl-7">
-          Largest +PnL for events closed in past 24 hrs
+          Biggest Wins in Past Day/Week/Month
         </p>
       </div>
-      <div className="p-3 flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent">
+      {renderFilterButtons()}
+      <div className="p-3 flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent pb-3">
         <motion.div
           className="space-y-2"
           variants={container}
@@ -151,7 +194,7 @@ export function BiggestWinners() {
           <AnimatePresence>
             {highlights.map((item) => (
               <motion.div
-                key={item.rank}
+                key={item.trader_id + '-' + item.event_id}
                 variants={itemAnimation}
                 className="bg-white/10 p-3 rounded-lg border border-white/10 hover:bg-white/15 transition-colors hover:shadow-sm group"
                 whileHover={{ scale: 1.02 }}
@@ -192,13 +235,18 @@ export function BiggestWinners() {
                     </div>
                   )}
                   <span
-                    className="text-xs text-white/80 group-hover/market:text-white truncate leading-snug transition-colors"
+                    className="text-sm text-white/80 group-hover/market:text-white truncate leading-snug transition-colors"
                     title={item.event_title}
                   >
                     {item.event_title}
                   </span>
                   <ExternalLink className="h-3 w-3 ml-1 text-white/70 group-hover/market:text-white flex-shrink-0 opacity-0 group-hover/market:opacity-100 transition-opacity" />
                 </Link>
+                {item.closeddate && (
+                  <div className="text-xs text-white/60 mt-0.5 pl-[22px]">
+                    {formatDateToLocal(item.closeddate)}
+                  </div>
+                )}
               </motion.div>
             ))}
           </AnimatePresence>

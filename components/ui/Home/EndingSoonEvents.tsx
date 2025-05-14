@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { CalendarClock, Clock } from 'lucide-react';
+import { CalendarClock, Clock, TrendingUp } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePolymarketData } from '@/context/DataContext';
 
@@ -58,13 +58,14 @@ const getTimeRemaining = (endDate?: string) => {
 export function EndingSoonEvents() {
   const { homeEventsQuery } = usePolymarketData();
   const {
-    data: events = [],
+    data: allEvents = [],
     isLoading,
     isError,
     error
   } = homeEventsQuery('endingSoon', true);
 
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [selectedTag, setSelectedTag] = useState('All');
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -72,6 +73,12 @@ export function EndingSoonEvents() {
     }, 60000);
     return () => clearInterval(timer);
   }, []);
+
+  const filteredEvents = allEvents.filter((event) => {
+    if (selectedTag === 'All') return true;
+    if (!event.tags) return false;
+    return event.tags.toLowerCase().includes(selectedTag.toLowerCase());
+  });
 
   const container = {
     hidden: { opacity: 0 },
@@ -90,6 +97,25 @@ export function EndingSoonEvents() {
 
   const cardHeight = 'h-[420px]';
 
+  const renderFilterButtons = () => (
+    <div className="px-3 pt-2 pb-1 flex items-center space-x-2">
+      {['All', 'Politics', 'Crypto', 'Sports'].map((tag) => (
+        <button
+          key={tag}
+          onClick={() => setSelectedTag(tag)}
+          className={`px-3 py-1 text-xs font-medium rounded-md transition-colors
+            ${
+              selectedTag === tag
+                ? 'bg-blue-500 text-white'
+                : 'bg-white/10 text-white/70 hover:bg-white/20'
+            }`}
+        >
+          {tag}
+        </button>
+      ))}
+    </div>
+  );
+
   if (isLoading) {
     return (
       <div
@@ -103,6 +129,7 @@ export function EndingSoonEvents() {
             Ending Soon
           </h2>
         </div>
+        {renderFilterButtons()}
         <div className="p-3 flex-grow">
           <div className="space-y-2 animate-pulse">
             {[...Array(3)].map((_, i) => (
@@ -139,6 +166,7 @@ export function EndingSoonEvents() {
             Ending Soon
           </h2>
         </div>
+        {renderFilterButtons()}
         <div className="p-3 flex-grow flex items-center justify-center">
           <p className="text-red-300 text-sm bg-red-500/10 px-4 py-2 rounded-lg border border-red-500/20">
             Error:{' '}
@@ -149,7 +177,7 @@ export function EndingSoonEvents() {
     );
   }
 
-  if (!events || events.length === 0) {
+  if (!allEvents || allEvents.length === 0) {
     return (
       <div
         className={`${cardHeight} bg-blue-900 text-white rounded-xl shadow-lg border border-blue-800/50 flex flex-col h-full overflow-hidden`}
@@ -162,6 +190,7 @@ export function EndingSoonEvents() {
             Ending Soon
           </h2>
         </div>
+        {renderFilterButtons()}
         <div className="p-3 flex-grow flex items-center justify-center">
           <p className="text-white/80 text-sm bg-white/10 px-4 py-2 rounded-lg">
             No events ending soon.
@@ -173,7 +202,7 @@ export function EndingSoonEvents() {
 
   return (
     <div
-      className={`${cardHeight} bg-blue-900 text-white rounded-xl shadow-lg border border-blue-800/50 flex flex-col h-full overflow-hidden pb-3`}
+      className={`${cardHeight} bg-blue-900 text-white rounded-xl shadow-lg border border-blue-800/50 flex flex-col h-full overflow-hidden`}
     >
       <div className="bg-blue-900 px-3 py-2 border-b border-blue-800/50">
         <h2 className="text-base font-semibold flex items-center">
@@ -183,10 +212,11 @@ export function EndingSoonEvents() {
           Ending Soon
         </h2>
         <p className="text-xs text-white/70 mt-0.5 pl-7">
-          Ends in next 24 hrs with volume
+          Events End in Next 24 hrs with Volume
         </p>
       </div>
-      <div className="p-3 flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent">
+      {renderFilterButtons()}
+      <div className="p-3 flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent pb-3">
         <motion.div
           className="space-y-2"
           variants={container}
@@ -194,7 +224,7 @@ export function EndingSoonEvents() {
           animate="show"
         >
           <AnimatePresence>
-            {events.map((event) => (
+            {filteredEvents.map((event) => (
               <motion.div
                 key={event.event_id}
                 variants={itemAnimation}
@@ -248,6 +278,11 @@ export function EndingSoonEvents() {
             ))}
           </AnimatePresence>
         </motion.div>
+        {filteredEvents.length === 0 && selectedTag !== 'All' && (
+          <div className="text-center text-white/60 py-10">
+            No events found for "{selectedTag}".
+          </div>
+        )}
       </div>
     </div>
   );

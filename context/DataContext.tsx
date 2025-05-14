@@ -33,17 +33,21 @@ interface HomeEvent {
   startdate?: string; // For new markets
   icon: string | null;
   volume: number;
+  tags?: string | null; // Added tags property
 }
 
 // Interface for Trader Performance Highlights API
 interface PerformanceHighlight {
+  period: string; // Added
+  type: string; // Type will be 'Wins' or 'Losses'
   trader_id: string;
   trader_name: string | null;
   event_id: string;
   event_title: string;
   icon: string | null;
   overall_gain: number;
-  rank: number;
+  closeddate: string | null; // Added closeddate
+  // rank: number; // Removed
 }
 
 interface TerminalApiFilters {
@@ -2037,41 +2041,47 @@ export function usePolymarketData() {
 
   // --- NEW fetch function for Trader Performance Highlights ---
   const fetchTraderPerformanceHighlights = async (
-    type: 'Big Wins' | 'Big Losses'
+    type: 'Wins' | 'Losses',
+    period: string // Added period
   ): Promise<PerformanceHighlight[]> => {
     try {
       const response = await fetch(
-        `/api/trader-performance-highlights?type=${encodeURIComponent(type)}`
+        `/api/trader-performance-highlights?type=${encodeURIComponent(type)}&period=${encodeURIComponent(period)}` // Added period to API call
       );
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({
-          error: `Failed to fetch trader performance ${type}`
+          error: `Failed to fetch trader performance ${type} for ${period}`
         }));
         throw new Error(
-          errorData.error || `Failed to fetch trader performance ${type}`
+          errorData.error ||
+            `Failed to fetch trader performance ${type} for ${period}`
         );
       }
       const data: PerformanceHighlight[] = await response.json();
       return data;
     } catch (error) {
-      console.error(`Error fetching trader performance ${type}:`, error);
+      console.error(
+        `Error fetching trader performance ${type} for ${period}:`,
+        error
+      );
       if (error instanceof Error) {
         throw error;
       }
       throw new Error(
-        `An unknown error occurred while fetching trader performance ${type}`
+        `An unknown error occurred while fetching trader performance ${type} for ${period}`
       );
     }
   };
 
   // --- NEW query hook for Trader Performance Highlights ---
   const traderPerformanceHighlightsQuery = (
-    type: 'Big Wins' | 'Big Losses',
+    type: 'Wins' | 'Losses',
+    period: string, // Added period
     enabled: boolean = true
   ) =>
     useQuery<PerformanceHighlight[], Error>({
-      queryKey: ['traderPerformanceHighlights', type],
-      queryFn: () => fetchTraderPerformanceHighlights(type),
+      queryKey: ['traderPerformanceHighlights', type, period], // Added period to queryKey
+      queryFn: () => fetchTraderPerformanceHighlights(type, period),
       staleTime: 1000 * 60 * 5, // 5 minutes (matches API revalidate)
       retry: 1,
       enabled: enabled,

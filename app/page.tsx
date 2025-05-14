@@ -88,7 +88,7 @@ export default function IndexPage() {
         <div className="bg-blue-600 pt-2 pb-8">
           <div className="max-w-xl mx-auto px-4 flex flex-col items-center relative z-10">
             <div className="w-full max-w-md">
-              <div className="bg-white/15 backdrop-blur-md p-2 rounded-xl shadow-lg border border-white/20">
+              <div className="bg-white/15 backdrop-blur-md rounded-xl shadow-lg border border-white/20">
                 <Search />
               </div>
             </div>
@@ -99,10 +99,18 @@ export default function IndexPage() {
         {/* <div className="bg-blue-600 pt-4 pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <EndingSoonEvents />
-              <NewMarketsEvents />
-              <BiggestWinners />
-              <BiggestLosers />
+              <div className="max-h-[500px] overflow-y-auto rounded-lg">
+                <EndingSoonEvents />
+              </div>
+              <div className="max-h-[500px] overflow-y-auto rounded-lg">
+                <NewMarketsEvents />
+              </div>
+              <div className="max-h-[500px] overflow-y-auto rounded-lg">
+                <BiggestWinners />
+              </div>
+              <div className="max-h-[500px] overflow-y-auto rounded-lg">
+                <BiggestLosers />
+              </div>
             </div>
           </div>
         </div> */}
