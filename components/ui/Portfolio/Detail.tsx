@@ -1179,20 +1179,49 @@ const PortfolioDetail = () => {
           }).then((res) => res.json())
         );
 
-        const pnlResults = await Promise.all(pnlDataPromises);
-        const positionResults = await Promise.all(positionHistoryPromises);
+        const pnlResults = await Promise.allSettled(pnlDataPromises); // Changed to allSettled
+        const positionResults = await Promise.allSettled(
+          positionHistoryPromises
+        ); // Changed to allSettled
 
         // Combine PnL data from all traders
         const combinedPnlData: Record<string, number> = {};
-        pnlResults.forEach((result) => {
-          if (result.data) {
-            result.data.forEach((point: PnLDataPoint) => {
-              const date = point.dt;
-              if (!combinedPnlData[date]) {
-                combinedPnlData[date] = 0;
-              }
-              combinedPnlData[date] += point.daily_pnl_usd;
-            });
+        pnlResults.forEach((settledResult, index) => {
+          // Added index
+          if (settledResult.status === 'fulfilled') {
+            const result = settledResult.value;
+            if (result && result.data && Array.isArray(result.data)) {
+              // Check result and result.data
+              result.data.forEach((point: PnLDataPoint) => {
+                const date = point.dt;
+                if (
+                  typeof point.daily_pnl_usd === 'number' &&
+                  !isNaN(point.daily_pnl_usd)
+                ) {
+                  // Ensure PnL is a valid number
+                  if (!combinedPnlData[date]) {
+                    combinedPnlData[date] = 0;
+                  }
+                  combinedPnlData[date] += point.daily_pnl_usd;
+                } else {
+                  console.warn(
+                    `Invalid PnL data for trader ${traderSources[index]?.id} on date ${date}:`,
+                    point
+                  );
+                }
+              });
+            } else {
+              console.warn(
+                `No PnL data or invalid format for trader ${traderSources[index]?.id}:`,
+                result
+              );
+            }
+          } else {
+            // Log rejected promises
+            console.error(
+              `Error fetching PnL for trader ${traderSources[index]?.id}:`,
+              settledResult.reason
+            );
           }
         });
 
@@ -1206,17 +1235,32 @@ const PortfolioDetail = () => {
 
         // Combine position history data
         const allPositionHistory: HistoryItem[] = [];
-        positionResults.forEach((result, index) => {
-          if (result.data) {
-            const traderName = traderSources[index].name;
-            const traderId = traderSources[index].id; // Get trader ID for linking
-            result.data.forEach((item: HistoryItem) => {
-              allPositionHistory.push({
-                ...item,
-                trader_name: traderName, // Add trader name
-                trader_id: traderId // Add trader ID
+        positionResults.forEach((settledResult, index) => {
+          // Added index
+          if (settledResult.status === 'fulfilled') {
+            const result = settledResult.value;
+            if (result && result.data && Array.isArray(result.data)) {
+              // Check result and result.data
+              const traderName = traderSources[index]?.name; // Safe access with optional chaining
+              const traderId = traderSources[index]?.id; // Safe access
+              result.data.forEach((item: HistoryItem) => {
+                allPositionHistory.push({
+                  ...item,
+                  trader_name: traderName, // Add trader name
+                  trader_id: traderId // Add trader ID
+                });
               });
-            });
+            } else {
+              console.warn(
+                `No position history data or invalid format for trader ${traderSources[index]?.id}:`,
+                result
+              );
+            }
+          } else {
+            console.error(
+              `Error fetching position history for trader ${traderSources[index]?.id}:`,
+              settledResult.reason
+            );
           }
         });
 
