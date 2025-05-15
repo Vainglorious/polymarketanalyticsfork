@@ -13,10 +13,9 @@ import {
   Briefcase,
   LayoutDashboard
 } from 'lucide-react';
-import { EndingSoonEvents } from '@/components/ui/Home/EndingSoonEvents';
-import { NewMarketsEvents } from '@/components/ui/Home/NewMarketsEvents';
-import { BiggestWinners } from '@/components/ui/Home/BiggestWinners';
-import { BiggestLosers } from '@/components/ui/Home/BiggestLosers';
+import { Markets } from '@/components/ui/Home/Markets';
+import { Traders } from '@/components/ui/Home/Traders';
+import { Prices } from '@/components/ui/Home/Prices';
 
 const websiteSchema = {
   '@context': 'https://schema.org',
@@ -81,11 +80,11 @@ export const metadata: Metadata = {
 export default function IndexPage() {
   return (
     <main className="w-full overflow-x-hidden">
-      <div className="bg-white">
+      <div className="bg-blue-600">
         <Home />
 
         {/* Search and Navigation Section */}
-        <div className="bg-blue-600 pt-2 pb-8">
+        <div className="bg-blue-600 pt-0 pb-8">
           <div className="max-w-xl mx-auto px-4 flex flex-col items-center relative z-10">
             <div className="w-full max-w-md">
               <div className="bg-white/15 backdrop-blur-md rounded-xl shadow-lg border border-white/20">
@@ -95,28 +94,8 @@ export default function IndexPage() {
           </div>
         </div>
 
-        {/* Latest Activities Section */}
-        {/* <div className="bg-blue-600 pt-4 pb-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="max-h-[500px] overflow-y-auto rounded-lg">
-                <EndingSoonEvents />
-              </div>
-              <div className="max-h-[500px] overflow-y-auto rounded-lg">
-                <NewMarketsEvents />
-              </div>
-              <div className="max-h-[500px] overflow-y-auto rounded-lg">
-                <BiggestWinners />
-              </div>
-              <div className="max-h-[500px] overflow-y-auto rounded-lg">
-                <BiggestLosers />
-              </div>
-            </div>
-          </div>
-        </div> */}
-
         {/* Citations Section */}
-        <div className="bg-gray-50 py-4 border-b border-gray-100 shadow-lg">
+        <div className="bg-gradient-to-r from-blue-100 via-blue-50 to-blue-200 shadow-2xl border border-blue-200/60 py-2 mx-2 md:mx-0">
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 md:gap-16 md:flex-nowrap md:flex-row">
               <div className="flex items-center gap-2 md:gap-4 whitespace-nowrap w-full md:w-auto justify-center md:justify-start py-1">
@@ -214,161 +193,180 @@ export default function IndexPage() {
           </div>
         </div>
 
+        {/* Latest Activities Section */}
+        <div className="bg-blue-600 pt-8 pb-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="rounded-lg">
+                <Markets />
+              </div>
+              <div className="rounded-lg">
+                <Traders />
+              </div>
+              <div className="rounded-lg">
+                <Prices />
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Updated Introduction Section with Unique Features */}
-        <div className="max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-center text-gray-900 mb-6">
-            Real-Time Prediction Market Data, Analytics, and Dashboards
-          </h2>
-          <p className="text-lg text-center text-gray-700 mb-12 max-w-4xl mx-auto leading-relaxed">
-            Polymarket Analytics provides prediction market insights with
-            comprehensive data updated every 5 minutes. Our platform offers
-            unique features you won't find anywhere else.
-          </p>
+        <div className="bg-white py-16 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto">
+            <h2 className="text-3xl font-bold text-center text-gray-900 mb-6">
+              Real-Time Prediction Market Data, Analytics, and Dashboards
+            </h2>
+            <p className="text-lg text-center text-gray-700 mb-12 max-w-4xl mx-auto leading-relaxed">
+              Polymarket Analytics provides prediction market insights with
+              comprehensive data updated every 5 minutes. Our platform offers
+              unique features you won't find anywhere else.
+            </p>
 
-          {/* Feature Cards Section - Redesigned */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* PnL Tracking Feature */}
-            <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 border border-blue-200 p-6 flex flex-col h-full">
-              <div className="flex items-center mb-4">
-                <div className="bg-white p-3 rounded-full mr-3 shadow-sm">
-                  <BarChart3 className="h-6 w-6 text-blue-600" />
+            {/* Feature Cards Section - Redesigned */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {/* PnL Tracking Feature */}
+              <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 border border-blue-200 p-6 flex flex-col h-full">
+                <div className="flex items-center mb-4">
+                  <div className="bg-white p-3 rounded-full mr-3 shadow-sm">
+                    <BarChart3 className="h-6 w-6 text-blue-600" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-gray-900">
+                    Complete PnL Tracking
+                  </h3>
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900">
-                  Complete PnL Tracking
-                </h3>
+                <p className="text-gray-700 mb-4 flex-grow">
+                  View profit and loss for every position across every market
+                  and trader. See all Trader's wins/losses and analyze the
+                  biggest winners/losers for any specific market.
+                </p>
+                <Link
+                  href="/traders"
+                  className="text-blue-600 hover:text-blue-800 font-medium flex items-center group mt-2"
+                >
+                  Explore Trader PnL{' '}
+                  <ArrowRight className="ml-1 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
               </div>
-              <p className="text-gray-700 mb-4 flex-grow">
-                View profit and loss for every position across every market and
-                trader. See all Trader's wins/losses and analyze the biggest
-                winners/losers for any specific market.
-              </p>
-              <Link
-                href="/traders"
-                className="text-blue-600 hover:text-blue-800 font-medium flex items-center group mt-2"
-              >
-                Explore Trader PnL{' '}
-                <ArrowRight className="ml-1 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-            </div>
 
-            {/* PnL Over Time Feature */}
-            <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 border border-blue-200 p-6 flex flex-col h-full">
-              <div className="flex items-center mb-4">
-                <div className="bg-white p-3 rounded-full mr-3 shadow-sm">
-                  <LineChart className="h-6 w-6 text-blue-600" />
+              {/* PnL Over Time Feature */}
+              <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 border border-blue-200 p-6 flex flex-col h-full">
+                <div className="flex items-center mb-4">
+                  <div className="bg-white p-3 rounded-full mr-3 shadow-sm">
+                    <LineChart className="h-6 w-6 text-blue-600" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-gray-900">
+                    PnL Over Time
+                  </h3>
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900">
-                  PnL Over Time
-                </h3>
+                <p className="text-gray-700 mb-4 flex-grow">
+                  Track trader performance over time with detailed charts
+                  showing overall PnL trends and market-specific performance.
+                  Identify consistent winners and analyze performance patterns.
+                </p>
+                <Link
+                  href="/traders"
+                  className="text-blue-600 hover:text-blue-800 font-medium flex items-center group mt-2"
+                >
+                  View Performance Charts{' '}
+                  <ArrowRight className="ml-1 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
               </div>
-              <p className="text-gray-700 mb-4 flex-grow">
-                Track trader performance over time with detailed charts showing
-                overall PnL trends and market-specific performance. Identify
-                consistent winners and analyze performance patterns.
-              </p>
-              <Link
-                href="/traders"
-                className="text-blue-600 hover:text-blue-800 font-medium flex items-center group mt-2"
-              >
-                View Performance Charts{' '}
-                <ArrowRight className="ml-1 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-            </div>
 
-            {/* Open Interest Tracking */}
-            <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 border border-blue-200 p-6 flex flex-col h-full">
-              <div className="flex items-center mb-4">
-                <div className="bg-white p-3 rounded-full mr-3 shadow-sm">
-                  <BarChart2 className="h-6 w-6 text-blue-600" />
+              {/* Open Interest Tracking */}
+              <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 border border-blue-200 p-6 flex flex-col h-full">
+                <div className="flex items-center mb-4">
+                  <div className="bg-white p-3 rounded-full mr-3 shadow-sm">
+                    <BarChart2 className="h-6 w-6 text-blue-600" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-gray-900">
+                    Open Interest Insights
+                  </h3>
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900">
-                  Open Interest Insights
-                </h3>
+                <p className="text-gray-700 mb-4 flex-grow">
+                  Monitor current open interest for every market as well as over
+                  time. Open Interest is a critical metric showing demand and a
+                  great indicator of market significance in addition to volume.
+                </p>
+                <Link
+                  href="/markets"
+                  className="text-blue-600 hover:text-blue-800 font-medium flex items-center group mt-2"
+                >
+                  Explore Open Interest{' '}
+                  <ArrowRight className="ml-1 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
               </div>
-              <p className="text-gray-700 mb-4 flex-grow">
-                Monitor current open interest for every market as well as over
-                time. Open Interest is a critical metric showing demand and a
-                great indicator of market significance in addition to volume.
-              </p>
-              <Link
-                href="/markets"
-                className="text-blue-600 hover:text-blue-800 font-medium flex items-center group mt-2"
-              >
-                Explore Open Interest{' '}
-                <ArrowRight className="ml-1 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-            </div>
 
-            {/* Cross-Platform Search */}
-            <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 border border-blue-200 p-6 flex flex-col h-full">
-              <div className="flex items-center mb-4">
-                <div className="bg-white p-3 rounded-full mr-3 shadow-sm">
-                  <SearchIcon className="h-6 w-6 text-blue-600" />
+              {/* Cross-Platform Search */}
+              <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 border border-blue-200 p-6 flex flex-col h-full">
+                <div className="flex items-center mb-4">
+                  <div className="bg-white p-3 rounded-full mr-3 shadow-sm">
+                    <SearchIcon className="h-6 w-6 text-blue-600" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-gray-900">
+                    Cross-Platform Search
+                  </h3>
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900">
-                  Cross-Platform Search
-                </h3>
+                <p className="text-gray-700 mb-4 flex-grow">
+                  Search the leading prediction market platforms, Polymarket and
+                  Kalshi, in one unified view. Find markets across platforms,
+                  compare prices, and identify arbitrage opportunities.
+                </p>
+                <Link
+                  href="/polymarket-vs-kalshi"
+                  className="text-blue-600 hover:text-blue-800 font-medium flex items-center group mt-2"
+                >
+                  Try Cross-Platform Search{' '}
+                  <ArrowRight className="ml-1 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
               </div>
-              <p className="text-gray-700 mb-4 flex-grow">
-                Search the leading prediction market platforms, Polymarket and
-                Kalshi, in one unified view. Find markets across platforms,
-                compare prices, and identify arbitrage opportunities.
-              </p>
-              <Link
-                href="/polymarket-vs-kalshi"
-                className="text-blue-600 hover:text-blue-800 font-medium flex items-center group mt-2"
-              >
-                Try Cross-Platform Search{' '}
-                <ArrowRight className="ml-1 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-            </div>
 
-            {/* Trader Performance by Category */}
-            <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 border border-blue-200 p-6 flex flex-col h-full">
-              <div className="flex items-center mb-4">
-                <div className="bg-white p-3 rounded-full mr-3 shadow-sm">
-                  <LayoutDashboard className="h-6 w-6 text-blue-600" />
+              {/* Trader Performance by Category */}
+              <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 border border-blue-200 p-6 flex flex-col h-full">
+                <div className="flex items-center mb-4">
+                  <div className="bg-white p-3 rounded-full mr-3 shadow-sm">
+                    <LayoutDashboard className="h-6 w-6 text-blue-600" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-gray-900">
+                    Category Performance
+                  </h3>
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900">
-                  Category Performance
-                </h3>
+                <p className="text-gray-700 mb-4 flex-grow">
+                  View trader performance (PnL, Win Rate, etc.) broken down by
+                  category. Discover specialists in categories like Crypto,
+                  Politics, Sports, and more!
+                </p>
+                <Link
+                  href="/traders?#categories"
+                  className="text-blue-600 hover:text-blue-800 font-medium flex items-center group mt-2"
+                >
+                  View Category Leaderboards{' '}
+                  <ArrowRight className="ml-1 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
               </div>
-              <p className="text-gray-700 mb-4 flex-grow">
-                View trader performance (PnL, Win Rate, etc.) broken down by
-                category. Discover specialists in categories like Crypto,
-                Politics, Sports, and more!
-              </p>
-              <Link
-                href="/traders?#categories"
-                className="text-blue-600 hover:text-blue-800 font-medium flex items-center group mt-2"
-              >
-                View Category Leaderboards{' '}
-                <ArrowRight className="ml-1 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-            </div>
 
-            {/* Multi-Account Portfolio */}
-            <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 border border-blue-200 p-6 flex flex-col h-full">
-              <div className="flex items-center mb-4">
-                <div className="bg-white p-3 rounded-full mr-3 shadow-sm">
-                  <Briefcase className="h-6 w-6 text-blue-600" />
+              {/* Multi-Account Portfolio */}
+              <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 border border-blue-200 p-6 flex flex-col h-full">
+                <div className="flex items-center mb-4">
+                  <div className="bg-white p-3 rounded-full mr-3 shadow-sm">
+                    <Briefcase className="h-6 w-6 text-blue-600" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-gray-900">
+                    Multi-Account Portfolio
+                  </h3>
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900">
-                  Multi-Account Portfolio
-                </h3>
+                <p className="text-gray-700 mb-4 flex-grow">
+                  Track PnL and positions across multiple accounts in one
+                  consolidated view. Perfect for traders who operate with
+                  several wallets or manage team accounts.
+                </p>
+                <Link
+                  href="/portfolio"
+                  className="text-blue-600 hover:text-blue-800 font-medium flex items-center group mt-2"
+                >
+                  Build Your Portfolio{' '}
+                  <ArrowRight className="ml-1 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
               </div>
-              <p className="text-gray-700 mb-4 flex-grow">
-                Track PnL and positions across multiple accounts in one
-                consolidated view. Perfect for traders who operate with several
-                wallets or manage team accounts.
-              </p>
-              <Link
-                href="/portfolio"
-                className="text-blue-600 hover:text-blue-800 font-medium flex items-center group mt-2"
-              >
-                Build Your Portfolio{' '}
-                <ArrowRight className="ml-1 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
             </div>
           </div>
         </div>

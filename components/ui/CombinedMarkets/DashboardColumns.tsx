@@ -194,8 +194,7 @@ export const DashboardColumns = (): ColumnDef<CombinedMarketData>[] => [
                       {market.market_title}
                     </Link>
                   )}
-                  {market.market_status &&
-                    renderStatusTag(market.market_status)}
+                  {/* market.market_status && renderStatusTag(market.market_status) */}
                 </div>
               </div>
             </div>

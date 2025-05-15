@@ -69,6 +69,19 @@ interface TerminalApiParams extends TerminalApiFilters {
   sorting?: SortingState;
 }
 
+// Interface for Price Changes API
+interface PriceChange {
+  event_id: string;
+  market_id: string;
+  question: string;
+  outcome: string;
+  outcome_price: number;
+  one_day_price_change: number;
+  one_day_price_pct_change: number;
+  tags: string | null;
+  icon: string | null;
+}
+
 export function usePolymarketData() {
   const { user, getAccessToken, ready } = usePrivy();
   const queryClient = useQueryClient();
@@ -2090,6 +2103,52 @@ export function usePolymarketData() {
       refetchOnReconnect: false
     });
 
+  // --- NEW fetch function for Price Changes (Gainers/Losers) ---
+  const fetchPriceChanges = async (
+    type: 'gainers' | 'losers',
+    tag?: string | null
+  ): Promise<PriceChange[]> => {
+    try {
+      let url = `/api/price-changes?type=${type}`;
+      if (tag && tag !== 'All') {
+        url += `&tag=${encodeURIComponent(tag)}`;
+      }
+
+      const response = await fetch(url);
+      if (!response.ok) {
+        const errorData = await response
+          .json()
+          .catch(() => ({ error: `Failed to fetch price ${type}` }));
+        throw new Error(errorData.error || `Failed to fetch price ${type}`);
+      }
+      const data: PriceChange[] = await response.json();
+      return data;
+    } catch (error) {
+      console.error(`Error fetching price ${type}:`, error);
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error(`An unknown error occurred while fetching price ${type}`);
+    }
+  };
+
+  // --- NEW query hook for Price Changes ---
+  const priceChangesQuery = (
+    type: 'gainers' | 'losers',
+    tag?: string | null,
+    enabled: boolean = true
+  ) =>
+    useQuery<PriceChange[], Error>({
+      queryKey: ['priceChanges', type, tag],
+      queryFn: () => fetchPriceChanges(type, tag),
+      staleTime: 1000 * 60 * 5, // 5 minutes (matches API revalidate)
+      retry: 1,
+      enabled: enabled,
+      refetchOnWindowFocus: false,
+      refetchOnMount: true,
+      refetchOnReconnect: false
+    });
+
   return {
     marketQuery,
     priceQuery,
@@ -2126,6 +2185,7 @@ export function usePolymarketData() {
     groupedMarketQuery,
     featuredMarketPricesQuery,
     homeEventsQuery,
-    traderPerformanceHighlightsQuery
+    traderPerformanceHighlightsQuery,
+    priceChangesQuery
   };
 }

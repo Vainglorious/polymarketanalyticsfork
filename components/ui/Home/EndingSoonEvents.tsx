@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { CalendarClock, Clock, TrendingUp } from 'lucide-react';
+import { Clock } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePolymarketData } from '@/context/DataContext';
 
@@ -64,15 +64,7 @@ export function EndingSoonEvents() {
     error
   } = homeEventsQuery('endingSoon', true);
 
-  const [currentTime, setCurrentTime] = useState(new Date());
   const [selectedTag, setSelectedTag] = useState('All');
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 60000);
-    return () => clearInterval(timer);
-  }, []);
 
   const filteredEvents = allEvents.filter((event) => {
     if (selectedTag === 'All') return true;
@@ -95,10 +87,8 @@ export function EndingSoonEvents() {
     show: { opacity: 1, y: 0 }
   };
 
-  const cardHeight = 'h-[420px]';
-
   const renderFilterButtons = () => (
-    <div className="px-3 pt-2 pb-1 flex items-center space-x-2">
+    <div className="px-3 pt-3 pb-2 flex items-center space-x-2">
       {['All', 'Politics', 'Crypto', 'Sports'].map((tag) => (
         <button
           key={tag}
@@ -106,7 +96,7 @@ export function EndingSoonEvents() {
           className={`px-3 py-1 text-xs font-medium rounded-md transition-colors
             ${
               selectedTag === tag
-                ? 'bg-blue-500 text-white'
+                ? 'bg-amber-500 text-white'
                 : 'bg-white/10 text-white/70 hover:bg-white/20'
             }`}
         >
@@ -118,17 +108,7 @@ export function EndingSoonEvents() {
 
   if (isLoading) {
     return (
-      <div
-        className={`${cardHeight} bg-blue-900 text-white rounded-xl shadow-lg border border-blue-800/50 flex flex-col h-full overflow-hidden`}
-      >
-        <div className="bg-blue-900 px-3 py-2 border-b border-blue-800/50">
-          <h2 className="text-base font-semibold flex items-center">
-            <div className="bg-amber-500/20 p-1 rounded-full mr-2">
-              <CalendarClock className="text-amber-400 h-4 w-4" />
-            </div>
-            Ending Soon
-          </h2>
-        </div>
+      <div className="flex flex-col h-full overflow-hidden">
         {renderFilterButtons()}
         <div className="p-3 flex-grow">
           <div className="space-y-2 animate-pulse">
@@ -155,17 +135,7 @@ export function EndingSoonEvents() {
 
   if (isError) {
     return (
-      <div
-        className={`${cardHeight} bg-blue-900 text-white rounded-xl shadow-lg border border-blue-800/50 flex flex-col h-full overflow-hidden`}
-      >
-        <div className="bg-blue-900 px-3 py-2 border-b border-blue-800/50">
-          <h2 className="text-base font-semibold flex items-center">
-            <div className="bg-amber-500/20 p-1 rounded-full mr-2">
-              <CalendarClock className="text-amber-400 h-4 w-4" />
-            </div>
-            Ending Soon
-          </h2>
-        </div>
+      <div className="flex flex-col h-full overflow-hidden">
         {renderFilterButtons()}
         <div className="p-3 flex-grow flex items-center justify-center">
           <p className="text-red-300 text-sm bg-red-500/10 px-4 py-2 rounded-lg border border-red-500/20">
@@ -177,23 +147,15 @@ export function EndingSoonEvents() {
     );
   }
 
-  if (!allEvents || allEvents.length === 0) {
+  if (!filteredEvents || filteredEvents.length === 0) {
     return (
-      <div
-        className={`${cardHeight} bg-blue-900 text-white rounded-xl shadow-lg border border-blue-800/50 flex flex-col h-full overflow-hidden`}
-      >
-        <div className="bg-blue-900 px-3 py-2 border-b border-blue-800/50">
-          <h2 className="text-base font-semibold flex items-center">
-            <div className="bg-amber-500/20 p-1 rounded-full mr-2">
-              <CalendarClock className="text-amber-400 h-4 w-4" />
-            </div>
-            Ending Soon
-          </h2>
-        </div>
+      <div className="flex flex-col h-full overflow-hidden">
         {renderFilterButtons()}
         <div className="p-3 flex-grow flex items-center justify-center">
           <p className="text-white/80 text-sm bg-white/10 px-4 py-2 rounded-lg">
-            No events ending soon.
+            {selectedTag === 'All'
+              ? 'No events ending soon.'
+              : `No events for "${selectedTag}" ending soon.`}
           </p>
         </div>
       </div>
@@ -201,20 +163,7 @@ export function EndingSoonEvents() {
   }
 
   return (
-    <div
-      className={`${cardHeight} bg-blue-900 text-white rounded-xl shadow-lg border border-blue-800/50 flex flex-col h-full overflow-hidden`}
-    >
-      <div className="bg-blue-900 px-3 py-2 border-b border-blue-800/50">
-        <h2 className="text-base font-semibold flex items-center">
-          <div className="bg-amber-500/20 p-1 rounded-full mr-2">
-            <CalendarClock className="text-amber-400 h-4 w-4" />
-          </div>
-          Ending Soon
-        </h2>
-        <p className="text-xs text-white/70 mt-0.5 pl-7">
-          Events End in Next 24 hrs with Volume
-        </p>
-      </div>
+    <div className="flex flex-col h-full overflow-hidden">
       {renderFilterButtons()}
       <div className="p-3 flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent pb-3">
         <motion.div

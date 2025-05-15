@@ -52,7 +52,7 @@ const parseSearchTerm = (term: string): ParsedSearchTerm => {
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
-    const { searchQuery, selectedStatuses, selectedSources } = body;
+    const { searchQuery, selectedSources } = body;
 
     // Build WHERE clauses based on filters
     let whereConditions = [];
@@ -93,7 +93,6 @@ export async function POST(request: Request) {
               market_title ILIKE '%${term}%' OR 
               outcome_1_title ILIKE '%${term}%' OR 
               outcome_2_title ILIKE '%${term}%' OR 
-              market_status ILIKE '%${term}%' OR 
               source ILIKE '%${term}%' OR 
               toString(event_start_date) ILIKE '%${term}%' OR 
               toString(event_end_date) ILIKE '%${term}%')`;
@@ -108,7 +107,6 @@ export async function POST(request: Request) {
               market_title ILIKE '%${term}%' OR 
               outcome_1_title ILIKE '%${term}%' OR 
               outcome_2_title ILIKE '%${term}%' OR 
-              market_status ILIKE '%${term}%' OR 
               source ILIKE '%${term}%' OR 
               toString(event_start_date) ILIKE '%${term}%' OR 
               toString(event_end_date) ILIKE '%${term}%')`;
@@ -123,7 +121,6 @@ export async function POST(request: Request) {
               market_title NOT ILIKE '%${term}%' AND 
               outcome_1_title NOT ILIKE '%${term}%' AND 
               outcome_2_title NOT ILIKE '%${term}%' AND 
-              market_status NOT ILIKE '%${term}%' AND 
               source NOT ILIKE '%${term}%' AND 
               toString(event_start_date) NOT ILIKE '%${term}%' AND 
               toString(event_end_date) NOT ILIKE '%${term}%')`;
@@ -133,13 +130,6 @@ export async function POST(request: Request) {
           });
         }
       }
-    }
-
-    if (selectedStatuses && selectedStatuses.length > 0) {
-      const statusConditions = selectedStatuses
-        .map((status: string) => `market_status = '${status}'`)
-        .join(' OR ');
-      whereConditions.push(`(${statusConditions})`);
     }
 
     if (selectedSources && selectedSources.length > 0) {
@@ -162,7 +152,7 @@ export async function POST(request: Request) {
         market_title,
         event_start_date,
         event_end_date,
-        if(event_start_date > today(), 'Upcoming', market_status) as market_status,
+        market_status,
         outcome_1_title,
         outcome_2_title,
         outcome_1_price,

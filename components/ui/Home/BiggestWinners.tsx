@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { TrendingUp, UserCircle, ExternalLink } from 'lucide-react';
+import { UserCircle, ExternalLink } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePolymarketData } from '@/context/DataContext';
 import { useState } from 'react';
@@ -13,9 +13,8 @@ const formatCurrency = (amount: number) => {
 const formatDateToLocal = (dateString?: string | null) => {
   if (!dateString) return '';
   try {
-    // Assuming dateString is a UTC date string
     const date = new Date(dateString);
-    if (isNaN(date.getTime())) return ''; // Return empty for invalid date
+    if (isNaN(date.getTime())) return '';
     return date.toLocaleDateString(undefined, {
       month: 'short',
       day: 'numeric',
@@ -24,7 +23,7 @@ const formatDateToLocal = (dateString?: string | null) => {
       hour12: true
     });
   } catch (e) {
-    return ''; // Return empty on error
+    return '';
   }
 };
 
@@ -46,7 +45,6 @@ export function BiggestWinners() {
     error
   } = traderPerformanceHighlightsQuery('Wins', selectedPeriod, true);
 
-  // Animation variants
   const container = {
     hidden: { opacity: 0 },
     show: {
@@ -62,11 +60,8 @@ export function BiggestWinners() {
     show: { opacity: 1, y: 0 }
   };
 
-  // Card height for consistency
-  const cardHeight = 'h-[420px]';
-
   const renderFilterButtons = () => (
-    <div className="px-3 pt-2 pb-1 flex items-center space-x-2 border-b border-blue-800/50">
+    <div className="px-3 pt-3 pb-2 flex items-center space-x-2">
       {['1D', '1W', '1M'].map((period) => (
         <button
           key={period}
@@ -86,17 +81,7 @@ export function BiggestWinners() {
 
   if (isLoading) {
     return (
-      <div
-        className={`${cardHeight} bg-blue-900 text-white rounded-xl shadow-lg border border-blue-800/50 flex flex-col h-full overflow-hidden`}
-      >
-        <div className="bg-blue-900 px-3 py-2 border-b border-blue-800/50">
-          <h2 className="text-base font-semibold flex items-center">
-            <div className="bg-emerald-500/20 p-1 rounded-full mr-2">
-              <TrendingUp className="text-emerald-400 h-4 w-4" />
-            </div>
-            Biggest Wins
-          </h2>
-        </div>
+      <div className="flex flex-col h-full overflow-hidden">
         {renderFilterButtons()}
         <div className="p-3 flex-grow">
           <div className="space-y-2 animate-pulse">
@@ -123,22 +108,11 @@ export function BiggestWinners() {
 
   if (isError) {
     return (
-      <div
-        className={`${cardHeight} bg-blue-900 text-white rounded-xl shadow-lg border border-blue-800/50 flex flex-col h-full overflow-hidden`}
-      >
-        <div className="bg-blue-900 px-3 py-2 border-b border-blue-800/50">
-          <h2 className="text-base font-semibold flex items-center">
-            <div className="bg-emerald-500/20 p-1 rounded-full mr-2">
-              <TrendingUp className="text-emerald-400 h-4 w-4" />
-            </div>
-            Biggest Wins
-          </h2>
-        </div>
+      <div className="flex flex-col h-full overflow-hidden">
         {renderFilterButtons()}
         <div className="p-3 flex-grow flex items-center justify-center">
           <p className="text-red-300 text-sm bg-red-500/10 px-4 py-2 rounded-lg border border-red-500/20">
-            Error:{' '}
-            {error instanceof Error ? error.message : 'Failed to load data'}
+            Error: {error ? (error as Error).message : 'Failed to load data'}
           </p>
         </div>
       </div>
@@ -147,17 +121,7 @@ export function BiggestWinners() {
 
   if (!highlights || highlights.length === 0) {
     return (
-      <div
-        className={`${cardHeight} bg-blue-900 text-white rounded-xl shadow-lg border border-blue-800/50 flex flex-col h-full overflow-hidden`}
-      >
-        <div className="bg-blue-900 px-3 py-2 border-b border-blue-800/50">
-          <h2 className="text-base font-semibold flex items-center">
-            <div className="bg-emerald-500/20 p-1 rounded-full mr-2">
-              <TrendingUp className="text-emerald-400 h-4 w-4" />
-            </div>
-            Biggest Wins
-          </h2>
-        </div>
+      <div className="flex flex-col h-full overflow-hidden">
         {renderFilterButtons()}
         <div className="p-3 flex-grow flex items-center justify-center">
           <p className="text-white/80 text-sm bg-white/10 px-4 py-2 rounded-lg">
@@ -169,20 +133,7 @@ export function BiggestWinners() {
   }
 
   return (
-    <div
-      className={`${cardHeight} bg-blue-900 text-white rounded-xl shadow-lg border border-blue-800/50 flex flex-col h-full overflow-hidden pb-0`}
-    >
-      <div className="bg-blue-900 px-3 py-2 border-b border-blue-800/50">
-        <h2 className="text-base font-semibold flex items-center">
-          <div className="bg-emerald-500/20 p-1 rounded-full mr-2">
-            <TrendingUp className="text-emerald-400 h-4 w-4" />
-          </div>
-          Top 10 Wins
-        </h2>
-        <p className="text-xs text-white/70 mt-0.5 pl-7">
-          Biggest Wins in Past Day/Week/Month
-        </p>
-      </div>
+    <div className="flex flex-col h-full overflow-hidden">
       {renderFilterButtons()}
       <div className="p-3 flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent pb-3">
         <motion.div

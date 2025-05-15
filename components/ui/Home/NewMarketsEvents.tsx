@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { Sparkles, Calendar, TrendingUp } from 'lucide-react';
+import { Calendar } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePolymarketData } from '@/context/DataContext';
 
@@ -64,26 +64,14 @@ export function NewMarketsEvents() {
     isError,
     error
   } = homeEventsQuery('newMarkets', true);
-  const [currentTime, setCurrentTime] = useState(new Date());
   const [selectedTag, setSelectedTag] = useState('All');
 
-  useEffect(() => {
-    // Update the time every minute
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 60000);
-
-    return () => clearInterval(timer);
-  }, []);
-
-  // Filter events based on selected tag
   const filteredEvents = allEvents.filter((event) => {
     if (selectedTag === 'All') return true;
     if (!event.tags) return false;
     return event.tags.toLowerCase().includes(selectedTag.toLowerCase());
   });
 
-  // Animation variants
   const container = {
     hidden: { opacity: 0 },
     show: {
@@ -99,11 +87,8 @@ export function NewMarketsEvents() {
     show: { opacity: 1, y: 0 }
   };
 
-  // Card height for consistency
-  const cardHeight = 'h-[420px]';
-
   const renderFilterButtons = () => (
-    <div className="px-3 pt-2 pb-1 flex items-center space-x-2">
+    <div className="px-3 pt-3 pb-2 flex items-center space-x-2">
       {['All', 'Politics', 'Crypto', 'Sports'].map((tag) => (
         <button
           key={tag}
@@ -111,7 +96,7 @@ export function NewMarketsEvents() {
           className={`px-3 py-1 text-xs font-medium rounded-md transition-colors
             ${
               selectedTag === tag
-                ? 'bg-blue-500 text-white'
+                ? 'bg-purple-500 text-white'
                 : 'bg-white/10 text-white/70 hover:bg-white/20'
             }`}
         >
@@ -123,17 +108,7 @@ export function NewMarketsEvents() {
 
   if (isLoading) {
     return (
-      <div
-        className={`${cardHeight} bg-blue-900 text-white rounded-xl shadow-lg border border-blue-800/50 flex flex-col h-full overflow-hidden`}
-      >
-        <div className="bg-blue-900 px-3 py-2 border-b border-blue-800/50">
-          <h2 className="text-base font-semibold flex items-center">
-            <div className="bg-purple-500/20 p-1 rounded-full mr-2">
-              <Sparkles className="text-purple-400 h-4 w-4" />
-            </div>
-            Recently Started
-          </h2>
-        </div>
+      <div className="flex flex-col h-full overflow-hidden">
         {renderFilterButtons()}
         <div className="p-3 flex-grow">
           <div className="space-y-2 animate-pulse">
@@ -160,17 +135,7 @@ export function NewMarketsEvents() {
 
   if (isError) {
     return (
-      <div
-        className={`${cardHeight} bg-blue-900 text-white rounded-xl shadow-lg border border-blue-800/50 flex flex-col h-full overflow-hidden`}
-      >
-        <div className="bg-blue-900 px-3 py-2 border-b border-blue-800/50">
-          <h2 className="text-base font-semibold flex items-center">
-            <div className="bg-purple-500/20 p-1 rounded-full mr-2">
-              <Sparkles className="text-purple-400 h-4 w-4" />
-            </div>
-            Recently Started
-          </h2>
-        </div>
+      <div className="flex flex-col h-full overflow-hidden">
         {renderFilterButtons()}
         <div className="p-3 flex-grow flex items-center justify-center">
           <p className="text-red-300 text-sm bg-red-500/10 px-4 py-2 rounded-lg border border-red-500/20">
@@ -184,21 +149,11 @@ export function NewMarketsEvents() {
 
   if (!filteredEvents || filteredEvents.length === 0) {
     return (
-      <div
-        className={`${cardHeight} bg-blue-900 text-white rounded-xl shadow-lg border border-blue-800/50 flex flex-col h-full overflow-hidden`}
-      >
-        <div className="bg-blue-900 px-3 py-2 border-b border-blue-800/50">
-          <h2 className="text-base font-semibold flex items-center">
-            <div className="bg-purple-500/20 p-1 rounded-full mr-2">
-              <Sparkles className="text-purple-400 h-4 w-4" />
-            </div>
-            Recently Started
-          </h2>
-        </div>
+      <div className="flex flex-col h-full overflow-hidden">
         {renderFilterButtons()}
         <div className="p-3 flex-grow flex items-center justify-center">
           <p className="text-white/80 text-sm bg-white/10 px-4 py-2 rounded-lg">
-            No new markets recently.
+            No new markets recently for "{selectedTag}".
           </p>
         </div>
       </div>
@@ -206,20 +161,7 @@ export function NewMarketsEvents() {
   }
 
   return (
-    <div
-      className={`${cardHeight} bg-blue-900 text-white rounded-xl shadow-lg border border-blue-800/50 flex flex-col h-full overflow-hidden`}
-    >
-      <div className="bg-blue-900 px-3 py-2 border-b border-blue-800/50">
-        <h2 className="text-base font-semibold flex items-center">
-          <div className="bg-purple-500/20 p-1 rounded-full mr-2">
-            <Sparkles className="text-purple-400 h-4 w-4" />
-          </div>
-          Recently Started
-        </h2>
-        <p className="text-xs text-white/70 mt-0.5 pl-7">
-          Events Started in Past 24 hrs with Volume
-        </p>
-      </div>
+    <div className="flex flex-col h-full overflow-hidden">
       {renderFilterButtons()}
       <div className="p-3 flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent pb-3">
         <motion.div

@@ -4,7 +4,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { SortingState, ExpandedState } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { DashboardColumns } from '@/components/ui/CombinedMarkets/DashboardColumns';
-import StatusFilter from '@/components/ui/CombinedMarkets/StatusFilter';
 import SourceFilter from '@/components/ui/CombinedMarkets/SourceFilter';
 import TagsInput from '@/components/ui/Search/TagsInput';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -330,10 +329,6 @@ export function Dashboard() {
     return query ? query.split(',').filter(Boolean) : [];
   });
 
-  const [selectedStatuses, setSelectedStatuses] = useState<string[]>(() => {
-    return ['Active'];
-  });
-
   const [selectedSources, setSelectedSources] = useState<string[]>(() => {
     return [];
   });
@@ -367,11 +362,6 @@ export function Dashboard() {
       params.set('q', searchQuery);
     }
 
-    const statusFilter = selectedStatuses.join(',');
-    if (statusFilter && statusFilter !== 'Active') {
-      params.set('statusFilter', statusFilter);
-    }
-
     const sourcesFilter = selectedSources.join(',');
     if (sourcesFilter) {
       params.set('sources', sourcesFilter);
@@ -395,19 +385,12 @@ export function Dashboard() {
         }
       );
     }
-  }, [
-    searchTags,
-    selectedStatuses,
-    selectedSources,
-    sorting,
-    router,
-    searchParams
-  ]);
+  }, [searchTags, selectedSources, sorting, router, searchParams]);
 
   const { data: fetchedMarketData = [], isLoading: marketDataLoading } =
     usePolymarketDataCombinedMarketsQuery(
       undefined,
-      selectedStatuses.length > 0 ? selectedStatuses : undefined,
+      undefined,
       selectedSources.length > 0 ? selectedSources : undefined
     );
 
@@ -781,6 +764,12 @@ export function Dashboard() {
   return (
     <section className="w-full max-w-7xl">
       <div>
+        <h2 className="text-2xl font-display text-gray-800 border-b pb-2 border-gray-200 mb-2 -mt-2">
+          Summary Metrics*
+        </h2>
+        <p className="text-gray-400 text-xs mb-4 italic">
+          *For active markets only, updated hourly.
+        </p>
         {/* Aggregate Metrics Charts */}
         <div className="grid gap-6 md:grid-cols-3 mb-6 -mt-2">
           {/* Market Count Chart */}
@@ -1337,10 +1326,10 @@ export function Dashboard() {
 
         <div className="mb-6">
           <h2 className="text-2xl font-display text-gray-800 border-b pb-2 border-gray-200 mb-4 mt-8">
-            All Markets
+            Active Markets
           </h2>
           <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="md:col-span-2">
+            <div className="md:col-span-3">
               <TagsInput
                 tags={searchTags}
                 onTagsChange={setSearchTags}
@@ -1357,14 +1346,6 @@ export function Dashboard() {
                 sources={allSources}
                 selectedSources={selectedSources}
                 onSelect={setSelectedSources}
-                className="w-full"
-              />
-            </div>
-            <div className="flex items-start gap-2">
-              <StatusFilter
-                selectedStatuses={selectedStatuses}
-                onSelect={setSelectedStatuses}
-                availableStatuses={allStatuses}
                 className="w-full"
               />
             </div>
