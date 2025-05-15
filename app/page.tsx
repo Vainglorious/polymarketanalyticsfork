@@ -95,9 +95,9 @@ export default function IndexPage() {
         </div>
 
         {/* Citations Section */}
-        <div className="bg-gradient-to-r from-blue-100 via-blue-50 to-blue-200 shadow-2xl border border-blue-200/60 py-2 mx-2 md:mx-0">
+        <div className="bg-gradient-to-r from-blue-100 via-blue-50 to-blue-200 shadow-2xl border border-blue-200/60 py-2 mx-2 mx-0">
           <div className="max-w-7xl mx-auto">
-            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 md:gap-16 md:flex-nowrap md:flex-row">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 md:gap-16 md:flex-nowrap md:flex-row">
               <div className="flex items-center gap-2 md:gap-4 whitespace-nowrap w-full md:w-auto justify-center md:justify-start py-1">
                 <span className="md:text-sm text-xs text-muted-foreground">
                   Cited by:
@@ -142,7 +142,7 @@ export default function IndexPage() {
               <div className="h-4 w-px bg-border/5 hidden md:block" />
 
               {/* Powered by Section - Restored */}
-              <div className="flex items-center gap-2 md:gap-4 whitespace-nowrap py-1">
+              <div className="flex items-center gap-1 md:gap-4 whitespace-nowrap py-1">
                 <span className="md:text-sm text-xs text-muted-foreground">
                   Powered by:
                 </span>
@@ -171,7 +171,7 @@ export default function IndexPage() {
               <div className="h-4 w-px bg-border/5 hidden md:block" />
 
               {/* Supported by Section - Restored */}
-              <div className="flex items-center gap-2 md:gap-4 whitespace-nowrap py-1">
+              <div className="flex items-center gap-1 md:gap-4 whitespace-nowrap py-1">
                 <span className="md:text-sm text-xs text-muted-foreground">
                   Supported by:
                 </span>
