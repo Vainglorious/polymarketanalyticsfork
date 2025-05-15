@@ -84,7 +84,7 @@ export default function IndexPage() {
         <Home />
 
         {/* Search and Navigation Section */}
-        <div className="bg-blue-600 pt-0 pb-8">
+        <div className="bg-blue-600 pt-0 pb-4 sm:pb-8">
           <div className="max-w-xl mx-auto px-4 flex flex-col items-center relative z-10">
             <div className="w-full max-w-md">
               <div className="bg-white/15 backdrop-blur-md rounded-xl shadow-lg border border-white/20">
@@ -95,7 +95,7 @@ export default function IndexPage() {
         </div>
 
         {/* Citations Section */}
-        <div className="bg-gradient-to-r from-blue-100 via-blue-50 to-blue-200 shadow-2xl border border-blue-200/60 py-2 mx-2 mx-0">
+        <div className="bg-gradient-to-r from-blue-100 via-blue-50 to-blue-200 shadow-2xl border border-blue-200/60 pt-2 pb-0 sm:pb-2 mx-0">
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 md:gap-16 md:flex-nowrap md:flex-row">
               <div className="flex items-center gap-2 md:gap-4 whitespace-nowrap w-full md:w-auto justify-center md:justify-start py-1">
@@ -194,7 +194,7 @@ export default function IndexPage() {
         </div>
 
         {/* Latest Activities Section */}
-        <div className="bg-blue-600 pt-8 pb-12">
+        <div className="bg-blue-600 pt-4 sm:pt-8 pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <div className="rounded-lg max-h-[500px]">
