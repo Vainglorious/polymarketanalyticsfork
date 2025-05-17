@@ -6,10 +6,8 @@ import { FavoriteTags } from './FavoriteTags';
 import { FavoriteTraders } from './FavoriteTraders';
 import { FavoritesMarkets } from './FavoriteMarkets';
 import { FavoriteCreators } from './FavoriteCreators';
-import { SavedTraderViews } from './SavedTraderViews';
 import { Loader2 } from 'lucide-react';
 import { MarketStats } from '@/utils/types';
-import { PriceData } from '@/utils/types';
 import { TraderPnlItem } from '@/utils/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/utils/cn';
@@ -23,16 +21,9 @@ interface AvailableTagWithCount {
 }
 
 export default function ProfileDashboard() {
-  const {
-    savedTraderViewsQuery,
-    marketQuery,
-    traderPnlQuery,
-    availableTagsQuery,
-    creatorDataQuery
-  } = usePolymarketData();
+  const { marketQuery, traderPnlQuery, availableTagsQuery, creatorDataQuery } =
+    usePolymarketData();
 
-  const { data: savedTraderViews = [], isLoading: isSavedTraderViewsLoading } =
-    savedTraderViewsQuery(true);
   const { data: marketData = [], isLoading: isMarketsLoading } =
     marketQuery(true);
   const { data: traderData = [], isLoading: isTradersLoading } =
@@ -45,11 +36,7 @@ export default function ProfileDashboard() {
     creatorDataQuery(undefined, undefined, true);
 
   const isLoading =
-    isSavedTraderViewsLoading ||
-    isMarketsLoading ||
-    isTradersLoading ||
-    isTagsLoading ||
-    isCreatorsLoading;
+    isMarketsLoading || isTradersLoading || isTagsLoading || isCreatorsLoading;
 
   if (isLoading) {
     return (
@@ -68,9 +55,7 @@ export default function ProfileDashboard() {
     (availableTags as AvailableTagWithCount[]).some((t) => t.isFavorite) ||
     (creatorData as CreatorData[]).some((c: CreatorData) => c.isFavorite);
 
-  const hasSavedViews = savedTraderViews.length > 0;
-
-  if (!hasFavorites && !hasSavedViews) {
+  if (!hasFavorites) {
     return (
       <section className="w-[50%] max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <motion.div
@@ -212,30 +197,7 @@ export default function ProfileDashboard() {
                 </span>
               </div>
             </TabsTrigger>
-            <TabsTrigger
-              value="views"
-              className={cn(
-                'relative px-6 py-3 rounded-lg text-lg',
-                'data-[state=inactive]:bg-white data-[state=inactive]:border data-[state=inactive]:border-gray-200 data-[state=inactive]:text-gray-500',
-                'data-[state=active]:bg-[#1652f0] data-[state=active]:text-white'
-              )}
-            >
-              <div className="flex items-center">
-                Saved Views
-                <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-gray-200 text-gray-500">
-                  {savedTraderViews.length}
-                </span>
-              </div>
-            </TabsTrigger>
           </TabsList>
-
-          {/* Views content */}
-          <TabsContent value="views">
-            <SavedTraderViews
-              savedViews={savedTraderViews}
-              isLoading={isSavedTraderViewsLoading}
-            />
-          </TabsContent>
 
           {/* Favorites content */}
           <TabsContent value="favorites">

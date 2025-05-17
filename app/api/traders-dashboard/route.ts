@@ -20,7 +20,6 @@ interface QueryParams {
   sortColumn?: string;
   sortDirection?: string;
   favoriteTraderIds?: string[];
-  getGlobalRange?: boolean;
   minPnL?: number;
   maxPnL?: number;
   minActivePositions?: number;
@@ -58,51 +57,6 @@ export async function POST(request: Request) {
   try {
     // Parse and sanitize request parameters
     const params = await parseAndSanitizeParams(request);
-
-    // If requesting global range, return min/max values
-    if (params.getGlobalRange) {
-      const result = await clickhouseClient.query({
-        query: `
-          SELECT 
-            min(overall_gain) as minPnL,
-            max(overall_gain) as maxPnL,
-            min(active_positions) as minActivePositions,
-            max(active_positions) as maxActivePositions,
-            min(win_amount) as minWinAmount,
-            max(win_amount) as maxWinAmount,
-            min(loss_amount) as minLossAmount,
-            max(loss_amount) as maxLossAmount,
-            min(win_rate * 100) as minWinRate,
-            max(win_rate * 100) as maxWinRate,
-            min(total_current_value) as minCurrentValue,
-            max(total_current_value) as maxCurrentValue,
-            min(total_positions) as minTotalPositions,
-            max(total_positions) as maxTotalPositions
-          FROM polymarket_trader_leaderboard
-          where win_amount < 25000000
-        `,
-        format: 'JSONEachRow'
-      });
-
-      const range = (await result.json()) as GlobalRange[];
-      return NextResponse.json({
-        minPnL: range[0].minPnL,
-        maxPnL: range[0].maxPnL,
-        minActivePositions: range[0].minActivePositions,
-        maxActivePositions: range[0].maxActivePositions,
-        minWinAmount: range[0].minWinAmount,
-        maxWinAmount: range[0].maxWinAmount,
-        minLossAmount: range[0].minLossAmount,
-        maxLossAmount: range[0].maxLossAmount,
-        minWinRate: range[0].minWinRate,
-        maxWinRate: range[0].maxWinRate,
-        minCurrentValue: range[0].minCurrentValue,
-        maxCurrentValue: range[0].maxCurrentValue,
-        minTotalPositions: range[0].minTotalPositions,
-        maxTotalPositions: range[0].maxTotalPositions,
-        success: true
-      });
-    }
 
     // Fetch main trader data (top 1000)
     const mainTraderData = await fetchMainTraderData(params);
@@ -180,9 +134,6 @@ async function parseAndSanitizeParams(request: Request): Promise<QueryParams> {
       ? body.favoriteTraderIds
       : defaultParams.favoriteTraderIds;
 
-    const getGlobalRange =
-      typeof body.getGlobalRange === 'boolean' ? body.getGlobalRange : false;
-
     const minPnL = typeof body.minPnL === 'number' ? body.minPnL : undefined;
     const maxPnL = typeof body.maxPnL === 'number' ? body.maxPnL : undefined;
     const minActivePositions =
@@ -230,7 +181,6 @@ async function parseAndSanitizeParams(request: Request): Promise<QueryParams> {
       sortColumn,
       sortDirection,
       favoriteTraderIds,
-      getGlobalRange,
       minPnL,
       maxPnL,
       minActivePositions,

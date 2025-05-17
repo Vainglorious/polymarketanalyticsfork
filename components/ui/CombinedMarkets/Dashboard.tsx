@@ -773,7 +773,7 @@ export function Dashboard() {
         {/* Aggregate Metrics Charts */}
         <div className="grid gap-6 md:grid-cols-3 mb-6 -mt-2">
           {/* Market Count Chart */}
-          <div className="p-4 border rounded-lg shadow-sm">
+          <div className="p-4 border rounded-lg shadow-sm bg-white">
             <h3 className="text-sm font-medium text-center mb-1 text-gray-700">
               Market Count
             </h3>
@@ -822,7 +822,7 @@ export function Dashboard() {
           </div>
 
           {/* Volume Chart */}
-          <div className="p-4 border rounded-lg shadow-sm">
+          <div className="p-4 border rounded-lg shadow-sm bg-white">
             <h3 className="text-sm font-medium text-center mb-1 text-gray-700">
               Total Volume
             </h3>
@@ -871,7 +871,7 @@ export function Dashboard() {
           </div>
 
           {/* Open Interest Chart */}
-          <div className="p-4 border rounded-lg shadow-sm">
+          <div className="p-4 border rounded-lg shadow-sm bg-white">
             <h3 className="text-sm font-medium text-center mb-1 text-gray-700">
               Total Open Interest
             </h3>
@@ -955,7 +955,7 @@ export function Dashboard() {
                     return (
                       <div
                         key={marketTitle}
-                        className="p-4 border rounded-lg shadow-sm"
+                        className="p-4 border rounded-lg shadow-sm bg-white"
                       >
                         <h3 className="text-md font-medium text-center mb-2 text-gray-700">
                           {marketTitle}
@@ -973,7 +973,7 @@ export function Dashboard() {
                     return (
                       <div
                         key={marketTitle}
-                        className="p-4 border rounded-lg shadow-sm"
+                        className="p-4 border rounded-lg shadow-sm bg-white"
                       >
                         <h3 className="text-md font-medium text-center mb-2 text-gray-700">
                           {marketTitle}
@@ -991,7 +991,7 @@ export function Dashboard() {
                   return (
                     <div
                       key={marketTitle}
-                      className="p-4 border rounded-lg shadow-sm relative"
+                      className="p-4 border rounded-lg shadow-sm relative bg-white"
                     >
                       <div className="flex justify-between items-start mb-1">
                         <h3

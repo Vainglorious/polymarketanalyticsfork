@@ -10,7 +10,12 @@ export async function GET() {
         trim(tag) AS tag, 
         count(distinct event_id) AS event_count
       FROM polymarket_events 
-      ARRAY JOIN splitByChar(';', tags) AS tag 
+      ARRAY JOIN splitByChar(';', 
+          CASE 
+              WHEN tags = '' THEN 'Overall' 
+              ELSE concat(tags, '; Overall')
+          END
+      ) AS tag
       WHERE tag != 'All'
       and tag != ''
       GROUP BY tag

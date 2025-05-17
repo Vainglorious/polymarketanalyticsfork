@@ -2,12 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePrivy } from '@privy-io/react-auth';
-import {
-  MarketStats,
-  PriceData,
-  FavoriteParams,
-  SavedTraderView
-} from '@/utils/types';
+import { MarketStats, PriceData, FavoriteParams } from '@/utils/types';
 import { toast } from '@/components/ui/Toasts/use-toast';
 import { SortingState } from '@tanstack/react-table';
 
@@ -1125,12 +1120,12 @@ export function usePolymarketData() {
     totalLossesRange?: [number, number],
     winRateRange?: [number, number],
     currentValueRange?: [number, number],
-    totalPositionsRange?: [number, number]
+    totalPositionsRange?: [number, number],
+    tag?: string
   ) => {
     try {
       const token = await getAccessToken();
 
-      // Fetch favorites first
       const favoritesRes = user?.id
         ? await fetch(`/api/favorites/traders?userId=${user.id}`, {
             method: 'GET',
@@ -1141,41 +1136,45 @@ export function usePolymarketData() {
           }).catch(() => null)
         : null;
 
-      // Get favorite trader IDs
       const favorites = favoritesRes ? await favoritesRes.json() : [];
       const favoriteTraderIds = favorites
         .map((fav: { traderId: string }) => fav.traderId)
         .filter(Boolean);
 
-      // Use the fetchWithRetry helper
+      // Always use traders-tag-performance endpoint
+      const endpoint = '/api/traders-tag-performance';
+
+      const body: any = {
+        tag: tag, // Always pass the tag, which can be "Overall"
+        searchQuery: search || undefined,
+        sortColumn: sorting?.id || undefined,
+        sortDirection: sorting?.desc ? 'DESC' : 'ASC',
+        minPnL: pnlRange?.[0],
+        maxPnL: pnlRange?.[1],
+        minActivePositions: activePositionsRange?.[0],
+        maxActivePositions: activePositionsRange?.[1],
+        minWinAmount: totalWinsRange?.[0],
+        maxWinAmount: totalWinsRange?.[1],
+        minLossAmount: totalLossesRange?.[0],
+        maxLossAmount: totalLossesRange?.[1],
+        minWinRate: winRateRange?.[0],
+        maxWinRate: winRateRange?.[1],
+        minCurrentValue: currentValueRange?.[0],
+        maxCurrentValue: currentValueRange?.[1],
+        minTotalPositions: totalPositionsRange?.[0],
+        maxTotalPositions: totalPositionsRange?.[1],
+        favoriteTraderIds:
+          favoriteTraderIds.length > 0 ? favoriteTraderIds : undefined // Pass if available
+      };
+
       const tradersResponse = await fetchWithRetry(
-        '/api/traders-dashboard',
+        endpoint,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            searchQuery: search || undefined,
-            sortColumn: sorting?.id || undefined,
-            sortDirection: sorting?.desc ? 'DESC' : 'ASC',
-            // Only include favoriteTraderIds if we're not filtering by PnL range
-            ...(pnlRange ? {} : { favoriteTraderIds }),
-            minPnL: pnlRange?.[0],
-            maxPnL: pnlRange?.[1],
-            minActivePositions: activePositionsRange?.[0],
-            maxActivePositions: activePositionsRange?.[1],
-            minWinAmount: totalWinsRange?.[0],
-            maxWinAmount: totalWinsRange?.[1],
-            minLossAmount: totalLossesRange?.[0],
-            maxLossAmount: totalLossesRange?.[1],
-            minWinRate: winRateRange?.[0],
-            maxWinRate: winRateRange?.[1],
-            minCurrentValue: currentValueRange?.[0],
-            maxCurrentValue: currentValueRange?.[1],
-            minTotalPositions: totalPositionsRange?.[0],
-            maxTotalPositions: totalPositionsRange?.[1]
-          })
+          body: JSON.stringify(body)
         },
-        'Failed to fetch trader data',
+        `Failed to fetch trader data from ${endpoint}`,
         4,
         1500
       );
@@ -1199,16 +1198,21 @@ export function usePolymarketData() {
       const result = new Array(traderData.data.length);
       for (let i = 0; i < traderData.data.length; i++) {
         const trader = traderData.data[i];
-        // Only mark as favorite if it's in the favorite set AND within the PnL range
         const isFavorite = favoriteSet.has(trader.trader);
+
+        // Adjust isInPnLRange logic if pnlRange is not always set
         const isInPnLRange =
           !pnlRange ||
-          (trader.overall_gain >= pnlRange[0] &&
-            trader.overall_gain <= pnlRange[1]);
+          (trader.overall_gain >= (pnlRange[0] ?? -Infinity) &&
+            trader.overall_gain <= (pnlRange[1] ?? Infinity));
 
         result[i] = {
           ...trader,
-          isFavorite: isFavorite && isInPnLRange
+          // isFavorite: isFavorite && isInPnLRange // Original logic
+          // For tag-specific views, isFavorite might just depend on the favoriteSet
+          // For overall view, isInPnLRange might be more relevant for the isFavorite flag display
+          isFavorite:
+            isFavorite && (tag && tag !== 'Overall' ? true : isInPnLRange)
         };
       }
 
@@ -1228,7 +1232,8 @@ export function usePolymarketData() {
     totalLossesRange?: [number, number],
     winRateRange?: [number, number],
     currentValueRange?: [number, number],
-    totalPositionsRange?: [number, number]
+    totalPositionsRange?: [number, number],
+    tag?: string
   ) =>
     useQuery({
       queryKey: [
@@ -1241,7 +1246,8 @@ export function usePolymarketData() {
         totalLossesRange,
         winRateRange,
         currentValueRange,
-        totalPositionsRange
+        totalPositionsRange,
+        tag
       ],
       queryFn: () =>
         fetchTraderData(
@@ -1253,7 +1259,8 @@ export function usePolymarketData() {
           totalLossesRange,
           winRateRange,
           currentValueRange,
-          totalPositionsRange
+          totalPositionsRange,
+          tag
         ),
       staleTime: 1000 * 60 * 15, // 15 minutes
       retry: 1,
@@ -1752,119 +1759,6 @@ export function usePolymarketData() {
       refetchOnReconnect: false
     });
 
-  // Trader view related functions
-  const { mutateAsync: saveTraderView } = useMutation({
-    mutationFn: async ({
-      name,
-      filters
-    }: {
-      name: string;
-      filters: SavedTraderView['filters'];
-    }) => {
-      const token = await getAccessToken();
-      const response = await fetch('/api/favorites/trader-views', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          userId: user?.id,
-          name,
-          filters
-        })
-      });
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || 'Failed to save view');
-      }
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ['savedTraderViews', user?.id]
-      });
-      toast({
-        title: 'View saved',
-        description: 'Your trader view has been saved',
-        variant: 'default',
-        duration: 3000
-      });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: error.message.includes('already exists')
-          ? 'Duplicate View Name'
-          : 'Error',
-        description: error.message.includes('already exists')
-          ? 'A view with this name already exists. Please choose a different name.'
-          : 'Failed to save trader view',
-        variant: 'destructive',
-        duration: 3000
-      });
-    }
-  });
-
-  const { mutateAsync: deleteTraderView } = useMutation({
-    mutationFn: async (viewId: number) => {
-      const token = await getAccessToken();
-      const response = await fetch('/api/favorites/trader-views', {
-        method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({ viewId })
-      });
-      if (!response.ok) throw new Error('Failed to delete trader view');
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['savedTraderViews'] });
-      toast({
-        title: 'View deleted successfully',
-        description: 'Your trader view has been deleted.',
-        duration: 3000
-      });
-    },
-    onError: () => {
-      toast({
-        title: 'Failed to delete view',
-        description: 'There was an error deleting your trader view.',
-        variant: 'destructive',
-        duration: 3000
-      });
-    }
-  });
-
-  const fetchSavedTraderViews = async () => {
-    if (!user?.id || !ready) return [];
-    const token = await getAccessToken();
-    const response = await fetch(
-      `/api/favorites/trader-views?userId=${user.id}`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      }
-    );
-    if (!response.ok) throw new Error('Failed to fetch saved trader views');
-    const data = await response.json();
-    return data as SavedTraderView[];
-  };
-
-  const savedTraderViewsQuery = (enabled: boolean = false) =>
-    useQuery({
-      queryKey: ['savedTraderViews', user?.id],
-      queryFn: fetchSavedTraderViews,
-      enabled: !!user?.id && ready && enabled,
-      refetchOnWindowFocus: false,
-      refetchOnMount: false,
-      refetchOnReconnect: false,
-      retry: 1,
-      staleTime: 1000 * 60 * 15
-    });
-
   // Fetch available tags (just names)
   const fetchAvailableTags = async () => {
     try {
@@ -2157,9 +2051,6 @@ export function usePolymarketData() {
     tagDataQuery,
     updateFavorite,
     isUpdatingFavorite,
-    saveTraderView,
-    deleteTraderView,
-    savedTraderViewsQuery,
     overallStatsQuery,
     singleMarketDetailsQuery,
     marketPositionsQuery,

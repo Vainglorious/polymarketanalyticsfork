@@ -20,6 +20,7 @@ const formatCurrency = (value: number | null | undefined): string => {
 
 export interface CategoryPerformanceItem {
   tag: string;
+  rank?: number;
   total_positions: number;
   active_positions: number;
   event_ct: number;
@@ -57,6 +58,29 @@ export const CategoryPerformanceColumns: ColumnDef<CategoryPerformanceItem>[] =
           </Link>
         );
       }
+    },
+    {
+      accessorKey: 'rank',
+      header: ({ column }) => {
+        return (
+          <Button
+            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+            className={tableStyles.headerButtonEnd}
+          >
+            Rank
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+          </Button>
+        );
+      },
+      cell: ({ row }) => {
+        const value = row.getValue('rank') as number | undefined;
+        return (
+          <div className="text-right text-gray-700 pr-2">
+            {value !== undefined ? `#${value.toLocaleString()}` : 'N/A'}
+          </div>
+        );
+      },
+      size: 80
     },
     {
       accessorKey: 'total_positions',
@@ -178,24 +202,24 @@ export const CategoryPerformanceColumns: ColumnDef<CategoryPerformanceItem>[] =
         );
       }
     },
-    {
-      accessorKey: 'win_count',
-      header: ({ column }) => {
-        return (
-          <Button
-            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-            className={tableStyles.headerButtonEnd}
-          >
-            Wins
-            <ArrowUpDown className="ml-2 h-4 w-4" />
-          </Button>
-        );
-      },
-      cell: ({ row }) => {
-        const value = row.getValue('win_count') as number;
-        return <div className="text-right text-gray-700">{value}</div>;
-      }
-    },
+    // {
+    //   accessorKey: 'win_count',
+    //   header: ({ column }) => {
+    //     return (
+    //       <Button
+    //         onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+    //         className={tableStyles.headerButtonEnd}
+    //       >
+    //         Wins
+    //         <ArrowUpDown className="ml-2 h-4 w-4" />
+    //       </Button>
+    //     );
+    //   },
+    //   cell: ({ row }) => {
+    //     const value = row.getValue('win_count') as number;
+    //     return <div className="text-right text-gray-700">{value}</div>;
+    //   }
+    // },
     {
       accessorKey: 'win_amount',
       header: ({ column }) => {

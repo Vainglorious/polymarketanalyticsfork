@@ -1340,6 +1340,10 @@ const Detail = ({ traderId, traderName }: Props) => {
                       tags={dataStates.tagPerformanceItems
                         .map((item) => item.tag)
                         .filter(
+                          (tag): tag is string =>
+                            typeof tag === 'string' && tag.trim() !== ''
+                        )
+                        .filter(
                           (tag, index, self) => self.indexOf(tag) === index
                         )
                         .sort((a, b) => a.localeCompare(b))}
