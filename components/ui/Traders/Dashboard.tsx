@@ -178,7 +178,7 @@ export function Dashboard() {
     string[]
   >([]);
 
-  const [showTraderTags, setShowTraderTags] = useState<boolean>(true);
+  const [showTraderTags, setShowTraderTags] = useState<boolean>(false);
 
   const prevSelectedOverallCategory = useRef(selectedOverallCategory);
 
