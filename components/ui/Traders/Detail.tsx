@@ -61,6 +61,7 @@ interface TraderHeaderInfo {
   loss_amount?: number;
   win_rate?: number;
   total_current_value?: number;
+  tags?: string;
 }
 
 interface Props {
@@ -1036,6 +1037,24 @@ const Detail = ({ traderId, traderName }: Props) => {
                   </div>
                 </div>
               )}
+              {/* Display Tags START */}
+              {loadingStates.header ? (
+                <div className="h-6 bg-white/20 rounded w-3/4 animate-pulse mt-2"></div>
+              ) : (
+                traderHeaderInfo?.tags && (
+                  <div className="flex flex-wrap gap-2">
+                    {traderHeaderInfo.tags.split(';').map((tag, index) => (
+                      <span
+                        key={index}
+                        className="bg-blue-100/80 text-blue-700 text-xs font-semibold px-2.5 py-1 rounded-full border border-blue-400 shadow-sm backdrop-blur-sm"
+                      >
+                        {tag.trim()}
+                      </span>
+                    ))}
+                  </div>
+                )
+              )}
+              {/* Display Tags END */}
             </div>
           </div>
         </div>

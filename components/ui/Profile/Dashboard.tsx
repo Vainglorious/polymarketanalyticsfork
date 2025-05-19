@@ -1,6 +1,6 @@
 'use client';
 import { usePolymarketData } from '@/context/DataContext';
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { FavoriteTags } from './FavoriteTags';
 import { FavoriteTraders } from './FavoriteTraders';
@@ -12,6 +12,7 @@ import { TraderPnlItem } from '@/utils/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/utils/cn';
 import { CreatorData } from '@/utils/types';
+import { SortingState } from '@tanstack/react-table';
 
 // Define interface to match what's in DashboardColumns
 interface AvailableTagWithCount {
@@ -24,10 +25,16 @@ export default function ProfileDashboard() {
   const { marketQuery, traderPnlQuery, availableTagsQuery, creatorDataQuery } =
     usePolymarketData();
 
+  const [traderSorting] = useState<SortingState>([
+    { id: 'overall_gain', desc: true }
+  ]);
+
   const { data: marketData = [], isLoading: isMarketsLoading } =
     marketQuery(true);
-  const { data: traderData = [], isLoading: isTradersLoading } =
-    traderPnlQuery('');
+  const { data: traderData = [], isLoading: isTradersLoading } = traderPnlQuery(
+    '',
+    traderSorting[0]
+  );
 
   const { data: availableTags = [], isLoading: isTagsLoading } =
     availableTagsQuery(true);

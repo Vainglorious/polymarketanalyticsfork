@@ -8,6 +8,7 @@ import { DashboardColumns } from './DashboardColumns';
 import { usePolymarketData } from '@/context/DataContext';
 import RangeFilter from '../Filters/RangeFilter';
 import { toast } from '@/components/ui/Toasts/use-toast';
+import TagFilter from '../Filters/TagFilter';
 
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import {
@@ -18,15 +19,19 @@ import {
 } from '@/components/ui/accordion';
 import { cn } from '@/lib/utils';
 import CategorySelector from '../Filters/CategorySelector';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 
 export function Dashboard() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const { traderPnlQuery, availableTraderTagsQuery } = usePolymarketData();
+  const { traderPnlQuery, availableTraderTagsQuery, uniqueTraderTagsQuery } =
+    usePolymarketData();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [inputValue, setInputValue] = useState('');
+  const [selectedTraderTags, setSelectedTraderTags] = useState<string[]>([]);
   const [traderPnlSorting, setTraderPnlSorting] = useState<SortingState>([
     { id: 'overall_gain', desc: true }
   ]);
@@ -72,7 +77,8 @@ export function Dashboard() {
     winRateRange,
     currentValueRange,
     totalPositionsRange,
-    selectedOverallCategory
+    selectedOverallCategory,
+    selectedTraderTags
   );
 
   const [globalMinPnL, setGlobalMinPnL] = useState<number>(0);
@@ -168,11 +174,22 @@ export function Dashboard() {
     [number, number]
   >([0, 0]);
   const [tempInputValue, setTempInputValue] = useState('');
+  const [tempSelectedTraderTags, setTempSelectedTraderTags] = useState<
+    string[]
+  >([]);
+
+  const [showTraderTags, setShowTraderTags] = useState<boolean>(true);
 
   const prevSelectedOverallCategory = useRef(selectedOverallCategory);
 
+  const columns = useMemo(
+    () => DashboardColumns({ showTraderTags }),
+    [showTraderTags]
+  );
+
   useEffect(() => {
     setTempInputValue('');
+    setTempSelectedTraderTags([]);
     if (!isLoadingGlobalRange) {
       setTempPnlRange([globalMinPnL, globalMaxPnL]);
       setTempActivePositionsRange([
@@ -213,6 +230,7 @@ export function Dashboard() {
       const currentSearchFromUrl = searchParams.get('search') || '';
       const currentOverallCategoryFromUrl =
         searchParams.get('overallCategory') || 'Overall';
+      const currentTraderTagFromUrl = searchParams.get('traderTag') || '';
 
       if (selectedOverallCategory !== currentOverallCategoryFromUrl) {
         setSelectedOverallCategory(currentOverallCategoryFromUrl);
@@ -270,6 +288,9 @@ export function Dashboard() {
       ) {
         setSearchQuery(currentSearchFromUrl);
         setInputValue(currentSearchFromUrl);
+        setSelectedTraderTags(
+          currentTraderTagFromUrl ? [currentTraderTagFromUrl] : []
+        );
         setPnlRange([pnlMinFromUrl, pnlMaxFromUrl]);
         setActivePositionsRange([
           activePositionsMinFromUrl,
@@ -285,6 +306,9 @@ export function Dashboard() {
         ]);
 
         setTempInputValue(currentSearchFromUrl);
+        setTempSelectedTraderTags(
+          currentTraderTagFromUrl ? [currentTraderTagFromUrl] : []
+        );
         setTempPnlRange([pnlMinFromUrl, pnlMaxFromUrl]);
         setTempActivePositionsRange([
           activePositionsMinFromUrl,
@@ -367,6 +391,7 @@ export function Dashboard() {
 
   const handleFilter = () => {
     setSearchQuery(tempInputValue);
+    setSelectedTraderTags(tempSelectedTraderTags);
     setPnlRange(tempPnlRange);
     setActivePositionsRange(tempActivePositionsRange);
     setTotalWinsRange(tempTotalWinsRange);
@@ -438,6 +463,10 @@ export function Dashboard() {
       params.set('totalPositionsMax', tempTotalPositionsRange[1].toString());
     }
 
+    if (tempSelectedTraderTags.length > 0) {
+      params.set('traderTag', tempSelectedTraderTags[0]);
+    }
+
     if (traderPnlSorting.length > 0) {
       params.set('sortBy', traderPnlSorting[0].id);
       params.set('sortDesc', traderPnlSorting[0].desc.toString());
@@ -448,6 +477,7 @@ export function Dashboard() {
 
   const handleReset = () => {
     setSearchQuery('');
+    setSelectedTraderTags([]);
     setSelectedOverallCategory('Overall');
 
     const params = new URLSearchParams();
@@ -507,9 +537,14 @@ export function Dashboard() {
   const { data: availableTagsData, isLoading: isLoadingTags } =
     availableTraderTagsQuery(true);
 
+  const { data: uniqueTraderTagsData, isLoading: isLoadingTraderTags } =
+    uniqueTraderTagsQuery(true);
+
   const [overallTabCategories, setOverallTabCategories] = useState<
     Array<{ tag: string; event_count: number }>
   >([{ tag: 'Overall', event_count: -1 }]);
+
+  const [allTraderTags, setAllTraderTags] = useState<string[]>([]);
 
   useEffect(() => {
     if (availableTagsData?.data && availableTagsData.data.length > 0) {
@@ -524,6 +559,17 @@ export function Dashboard() {
       setOverallTabCategories([{ tag: 'Overall', event_count: -1 }]);
     }
   }, [availableTagsData]);
+
+  useEffect(() => {
+    if (uniqueTraderTagsData?.data && uniqueTraderTagsData.data.length > 0) {
+      const traderTags = uniqueTraderTagsData.data.map(
+        (item: { tag: string }) => item.tag
+      );
+      setAllTraderTags(traderTags);
+    } else {
+      setAllTraderTags([]);
+    }
+  }, [uniqueTraderTagsData]);
 
   const handleOverallCategoryChange = (newCategory: string) => {
     setSelectedOverallCategory(newCategory);
@@ -557,6 +603,7 @@ export function Dashboard() {
         key !== 'overallCategory'
       ) {
         if (key === 'search' && value) active = true;
+        if (key === 'traderTag' && value) active = true;
         if (
           key.startsWith('pnl') ||
           key.startsWith('activePositions') ||
@@ -652,6 +699,27 @@ export function Dashboard() {
                   >
                     <div className="bg-white rounded-lg border border-gray-200 space-y-4 p-4 sm:shadow-xl">
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="w-full">
+                          <label className="block text-xs font-medium text-gray-700 mb-1">
+                            Trader Tags
+                          </label>
+                          {isLoadingTraderTags ? (
+                            <div className="flex items-center space-x-2 p-2 border border-gray-200 rounded-lg">
+                              <Loader2 className="h-4 w-4 animate-spin text-gray-400" />
+                              <span className="text-xs text-gray-500">
+                                Loading trader tags...
+                              </span>
+                            </div>
+                          ) : (
+                            <TagFilter
+                              tags={allTraderTags}
+                              selectedTags={tempSelectedTraderTags}
+                              onSelect={setTempSelectedTraderTags}
+                              className="w-full"
+                              singleSelect={true}
+                            />
+                          )}
+                        </div>
                         <RangeFilter
                           min={globalMinPnL}
                           max={globalMaxPnL}
@@ -755,10 +823,27 @@ export function Dashboard() {
                 </AccordionItem>
               </Accordion>
             </div>
+
+            {/* Trader Tags Toggle Switch */}
+            <div className="flex items-center space-x-2 pb-1 sm:pb-0 sm:ml-1 mb-1.5">
+              <Switch
+                id="trader-tags-toggle"
+                checked={showTraderTags}
+                onCheckedChange={setShowTraderTags}
+                aria-label="Toggle trader tags"
+                className="data-[state=checked]:bg-[#1652f0]"
+              />
+              <Label
+                htmlFor="trader-tags-toggle"
+                className="text-sm text-gray-700"
+              >
+                Show Trader Tags
+              </Label>
+            </div>
           </div>
 
           <DataTable
-            columns={DashboardColumns}
+            columns={columns}
             data={traderPnlData || []}
             sorting={traderPnlSorting}
             onSortingChange={handleSortingChange}
@@ -775,6 +860,7 @@ export function Dashboard() {
             )}
             {(searchQuery ||
               selectedOverallCategory !== 'Overall' ||
+              selectedTraderTags.length > 0 ||
               pnlRange[0] !== globalMinPnL ||
               pnlRange[1] !== globalMaxPnL ||
               activePositionsRange[0] !== globalMinActivePositions ||
@@ -790,6 +876,12 @@ export function Dashboard() {
               totalPositionsRange[0] !== globalMinTotalPositions ||
               totalPositionsRange[1] !== globalMaxTotalPositions) &&
               'matching your filters'}
+            {selectedTraderTags.length > 0 && (
+              <>
+                {' '}
+                with trader tag: <strong>{selectedTraderTags[0]}</strong>
+              </>
+            )}
           </div>
         </div>
       )}

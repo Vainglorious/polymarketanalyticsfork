@@ -1121,7 +1121,8 @@ export function usePolymarketData() {
     winRateRange?: [number, number],
     currentValueRange?: [number, number],
     totalPositionsRange?: [number, number],
-    tag?: string
+    tag?: string,
+    selectedTraderTags?: string[]
   ) => {
     try {
       const token = await getAccessToken();
@@ -1144,8 +1145,10 @@ export function usePolymarketData() {
       // Always use traders-tag-performance endpoint
       const endpoint = '/api/traders-tag-performance';
 
+      const effectiveTag = tag === undefined || tag === '' ? 'Overall' : tag;
+
       const body: any = {
-        tag: tag, // Always pass the tag, which can be "Overall"
+        tag: effectiveTag, // Use effectiveTag which defaults to "Overall"
         searchQuery: search || undefined,
         sortColumn: sorting?.id || undefined,
         sortDirection: sorting?.desc ? 'DESC' : 'ASC',
@@ -1163,6 +1166,10 @@ export function usePolymarketData() {
         maxCurrentValue: currentValueRange?.[1],
         minTotalPositions: totalPositionsRange?.[0],
         maxTotalPositions: totalPositionsRange?.[1],
+        selectedTraderTags:
+          selectedTraderTags && selectedTraderTags.length > 0
+            ? selectedTraderTags
+            : undefined,
         favoriteTraderIds:
           favoriteTraderIds.length > 0 ? favoriteTraderIds : undefined // Pass if available
       };
@@ -1233,7 +1240,8 @@ export function usePolymarketData() {
     winRateRange?: [number, number],
     currentValueRange?: [number, number],
     totalPositionsRange?: [number, number],
-    tag?: string
+    tag?: string,
+    selectedTraderTags?: string[]
   ) =>
     useQuery({
       queryKey: [
@@ -1247,7 +1255,8 @@ export function usePolymarketData() {
         winRateRange,
         currentValueRange,
         totalPositionsRange,
-        tag
+        tag,
+        selectedTraderTags
       ],
       queryFn: () =>
         fetchTraderData(
@@ -1260,7 +1269,8 @@ export function usePolymarketData() {
           winRateRange,
           currentValueRange,
           totalPositionsRange,
-          tag
+          tag,
+          selectedTraderTags
         ),
       staleTime: 1000 * 60 * 15, // 15 minutes
       retry: 1,
@@ -2043,6 +2053,32 @@ export function usePolymarketData() {
       refetchOnReconnect: false
     });
 
+  // Add new function to fetch unique trader tags
+  const fetchUniqueTraderTags = async () => {
+    const response = await fetchWithRetry(
+      '/api/traders-unique-tags',
+      {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' }
+      },
+      'Failed to fetch unique trader tags'
+    );
+    return response.json();
+  };
+
+  // Add new query hook for unique trader tags
+  const uniqueTraderTagsQuery = (enabled: boolean = true) =>
+    useQuery({
+      queryKey: ['uniqueTraderTags'],
+      queryFn: fetchUniqueTraderTags,
+      enabled: enabled,
+      staleTime: 1000 * 60 * 60, // 1 hour
+      retry: 1,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
+    });
+
   return {
     marketQuery,
     priceQuery,
@@ -2066,6 +2102,7 @@ export function usePolymarketData() {
     traderTagPerformanceQuery,
     tradersByTagQuery,
     availableTraderTagsQuery,
+    uniqueTraderTagsQuery,
     terminalFilterOptionsQuery,
     marketsTerminalQuery,
     marketSummaryQuery,

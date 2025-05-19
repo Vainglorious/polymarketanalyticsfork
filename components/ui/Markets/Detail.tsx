@@ -31,6 +31,8 @@ import { usePrivy } from '@privy-io/react-auth';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { cn } from '@/lib/utils';
 import { OpenInterestLineChart } from '@/components/ui/Charts/OpenInterestLineChart';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 
 const useTotalGainsLossesBarChartData = (filteredItems: Item[]) => {
   return useCallback(() => {
@@ -152,12 +154,12 @@ export function Detail({
     return 'overview'; // Default tab
   };
 
-  const [activeTab, setActiveTab] = useState<string>(getTabFromHash);
+  const [activeTab, setActiveTab] = useState<string>('overview'); // Initialize with default
 
   // Effect to set initial tab based on hash after mount
   useEffect(() => {
     setActiveTab(getTabFromHash());
-  }, [pathname]); // Re-run if pathname changes (though hash changes don't trigger this)
+  }, []); // Run only once after mount
 
   // Handler to update state and URL hash
   const handleTabChange = (value: string) => {
@@ -196,7 +198,8 @@ export function Detail({
     selectedQuestions: [] as string[],
     showAllCharts: false,
     showAllMarkets: false,
-    showAllSummaryCharts: false
+    showAllSummaryCharts: false,
+    showTraderTags: true
   });
 
   // Table sorting state
@@ -345,6 +348,13 @@ export function Detail({
     setUiStates((prev) => ({
       ...prev,
       showAllSummaryCharts: !prev.showAllSummaryCharts
+    }));
+  };
+
+  const toggleShowTraderTags = () => {
+    setUiStates((prev) => ({
+      ...prev,
+      showTraderTags: !prev.showTraderTags
     }));
   };
 
@@ -996,7 +1006,7 @@ export function Detail({
                         Positions
                       </h2>
                       {/* Add Trader and Question Filters */}
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6 items-center">
                         <div>
                           <TraderFilter
                             traders={traders}
@@ -1011,9 +1021,23 @@ export function Detail({
                             onSelect={handleQuestionSelect}
                           />
                         </div>
+                        {/* Toggle Switch for Trader Tags */}
+                        <div className="flex items-center space-x-2 text-gray-700">
+                          <Switch
+                            id="trader-tags-toggle"
+                            checked={uiStates.showTraderTags}
+                            onCheckedChange={toggleShowTraderTags}
+                            className="data-[state=checked]:bg-[#1652f0]"
+                          />
+                          <Label htmlFor="trader-tags-toggle">
+                            Show Trader Tags
+                          </Label>
+                        </div>
                       </div>
                       <DataTable
-                        columns={DetailColumns}
+                        columns={DetailColumns({
+                          showTraderTags: uiStates.showTraderTags
+                        })}
                         data={filteredItems}
                         sorting={marketsSorting}
                         onSortingChange={setMarketsSorting}

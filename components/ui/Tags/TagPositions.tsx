@@ -30,7 +30,7 @@ export function TagPositions({
       ) : (
         <div>
           <DataTable
-            columns={DetailColumns}
+            columns={DetailColumns({ showTraderTags: false })}
             data={positions}
             sorting={positionsSorting}
             onSortingChange={setPositionsSorting}

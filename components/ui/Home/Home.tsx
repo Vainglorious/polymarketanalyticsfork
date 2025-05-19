@@ -16,7 +16,7 @@ export function Home() {
     isError: isErrorOverallStats
   } = overallStatsQuery(true);
 
-  const MotionLink = motion(Link);
+  const MotionLink = motion.create(Link);
 
   const container = {
     hidden: { opacity: 0 },

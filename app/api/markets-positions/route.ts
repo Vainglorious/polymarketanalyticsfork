@@ -15,6 +15,7 @@ interface Position {
   tags?: string;
   creator_name?: string;
   market_icon?: string;
+  trader_tags?: string;
 }
 
 export async function POST(request: Request) {
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
 
     const sqlQuery = `
       SELECT 
-        t.trader_id,
+        t.trader_id trader_id,
         t.trader_name,
         t.event_id,
         t.event_title,
@@ -49,10 +50,13 @@ export async function POST(request: Request) {
         t.overall_gain_usd,
         e.tags,
         e.creator_name,
-        t.market_icon
+        t.market_icon,
+        tt.tags trader_tags
       FROM polymarket_trader_positions_pnl_latest t
       LEFT JOIN polymarket_events e
         ON t.event_id = e.event_id
+      LEFT JOIN polymarket_trader_tags as tt
+        ON lower(t.trader_id) = lower(tt.trader_id)
       ${whereClause}
       ORDER BY abs(t.overall_gain_usd) DESC
       LIMIT 10000

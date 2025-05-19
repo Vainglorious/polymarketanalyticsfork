@@ -7,13 +7,15 @@ interface TagFilterProps {
   selectedTags: string[];
   onSelect: (tags: string[]) => void;
   className?: string;
+  singleSelect?: boolean;
 }
 
 const TagFilter: React.FC<TagFilterProps> = ({
   tags,
   selectedTags,
   onSelect,
-  className
+  className,
+  singleSelect = false
 }) => {
   const [query, setQuery] = useState('');
   const [showDropdown, setShowDropdown] = useState(false);
@@ -44,13 +46,24 @@ const TagFilter: React.FC<TagFilterProps> = ({
   }, []);
 
   const handleSelect = (tag: string) => {
-    let newSelection: string[];
-    if (selectedTags.includes(tag)) {
-      newSelection = selectedTags.filter((t) => t !== tag);
+    if (singleSelect) {
+      // For single-select mode
+      if (selectedTags.includes(tag)) {
+        onSelect([]);
+      } else {
+        onSelect([tag]);
+      }
+      setShowDropdown(false);
     } else {
-      newSelection = [...selectedTags, tag];
+      // For multi-select mode
+      let newSelection: string[];
+      if (selectedTags.includes(tag)) {
+        newSelection = selectedTags.filter((t) => t !== tag);
+      } else {
+        newSelection = [...selectedTags, tag];
+      }
+      onSelect(newSelection);
     }
-    onSelect(newSelection);
   };
 
   const getDisplayText = () => {

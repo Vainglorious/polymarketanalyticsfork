@@ -58,7 +58,8 @@ export async function POST(request: NextRequest) {
       minCurrentValue,
       maxCurrentValue,
       minTotalPositions,
-      maxTotalPositions
+      maxTotalPositions,
+      selectedTraderTags
       // favoriteTraderIds, // favoriteTraderIds are available if needed for highlighting (not used in SQL filtering here)
       // limit = 100, // Default limit for data fetching
       // offset = 0,  // Default offset for data fetching
@@ -85,24 +86,16 @@ export async function POST(request: NextRequest) {
           min(total_positions) as minTotalPositions,
           max(total_positions) as maxTotalPositions
       `;
-      // This condition might be a global rule, adjust if it's tag-specific or not needed for all tags.
       const globalWinAmountCondition = 'win_amount < 25000000';
 
-      if (tag && tag !== 'Overall') {
-        sqlQuery = `
-          ${baseSelectMinMax}
-          FROM polymarket_trader_leaderboard_tag
-          WHERE tag = {tag_val:String} AND ${globalWinAmountCondition} 
-        `;
-        query_params['tag_val'] = tag;
-      } else {
-        // "Overall"
-        sqlQuery = `
-          ${baseSelectMinMax}
-          FROM polymarket_trader_leaderboard 
-          WHERE ${globalWinAmountCondition} 
-        `;
-      }
+      // Always use polymarket_trader_leaderboard_tag and filter by the provided tag
+      // The 'tag' variable comes from the request body (body.tag)
+      sqlQuery = `
+        ${baseSelectMinMax}
+        FROM polymarket_trader_leaderboard_tag
+        WHERE tag = {tag_val:String} AND ${globalWinAmountCondition} 
+      `;
+      query_params['tag_val'] = tag; // 'tag' can be "Overall" or any specific tag
 
       const result = await clickhouseClient.query({
         query: sqlQuery,
@@ -170,51 +163,59 @@ export async function POST(request: NextRequest) {
       });
     } else {
       // Path for general trader leaderboard (can be for "Overall" or a specific tag)
-      let baseTable: string;
+      const baseTable = 'polymarket_trader_leaderboard_tag'; // Always use this table
       let whereClauses: string[] = [];
-      // Base columns for general leaderboard view
-      let columnsToSelect = [
-        'trader',
-        'trader_name',
-        'overall_gain',
-        'active_positions',
-        'win_amount',
-        'loss_amount',
-        'win_rate',
-        'total_current_value',
-        'total_positions',
-        'rank' // Rank is typical for overall leaderboards
-      ];
 
-      if (tag && tag !== 'Overall') {
-        // Viewing leaderboard for a specific tag
-        baseTable = 'polymarket_trader_leaderboard_tag';
-        whereClauses.push('tag = {tag_val:String}');
-        query_params['tag_val'] = tag;
-        // Add tag-specific columns if querying the tag table
-        columnsToSelect = Array.from(
-          new Set([
-            ...columnsToSelect,
-            ...[
-              'tag', // Essential as we are filtering by it / displaying it
-              'event_ct',
-              'win_count'
-              // 'rank' might be different or not present in _tag table in the same meaning
-            ]
-          ])
-        );
-        // Ensure 'rank' is appropriate here or handle its potential absence from _tag table if it's only in the main one
-      } else {
-        // Viewing "Overall" leaderboard
-        baseTable = 'polymarket_trader_leaderboard';
-        // `columnsToSelect` remains as defined for the general leaderboard (no 'tag', 'event_ct', 'win_count' unless they exist in main table)
-      }
+      // Columns for general leaderboard view, now always from polymarket_trader_leaderboard_tag
+      // Includes 'tag', 'event_ct', 'win_count' as they are expected in this table
+      let columnsToSelect = [
+        'l.trader',
+        'l.trader_name',
+        'l.tag',
+        'l.overall_gain',
+        'l.active_positions',
+        'l.win_amount',
+        'l.loss_amount',
+        'l.win_rate',
+        'l.total_current_value',
+        'l.total_positions',
+        'l.event_ct',
+        'l.win_count',
+        'l.rank',
+        'tt.tags as trader_tags' // Added trader_tags
+      ];
+      columnsToSelect = [...new Set(columnsToSelect)]; // Ensure unique columns
+
+      // Filter by the provided tag (e.g., "Overall", "Sports")
+      // The 'tag' variable comes from the request body (body.tag)
+      whereClauses.push('tag = {tag_val:String}');
+      query_params['tag_val'] = tag;
 
       if (searchQuery) {
         whereClauses.push(
           '(ilike(trader_name, {search_val:String}) OR ilike(trader, {search_val:String}))'
         );
         query_params['search_val'] = `%${searchQuery}%`;
+      }
+
+      // Add filter for trader tags if provided
+      if (
+        selectedTraderTags &&
+        Array.isArray(selectedTraderTags) &&
+        selectedTraderTags.length > 0
+      ) {
+        // Create an array of conditions for each tag
+        const tagConditions = selectedTraderTags.map((_, index) => {
+          return `position(tt.tags, {trader_tag_${index}:String}) > 0`;
+        });
+
+        // Add each tag to the query parameters
+        selectedTraderTags.forEach((tag, index) => {
+          query_params[`trader_tag_${index}`] = tag;
+        });
+
+        // Join the conditions with OR to find traders that have at least one of the selected tags
+        whereClauses.push(`(${tagConditions.join(' OR ')})`);
       }
 
       // Add range filters
@@ -285,30 +286,18 @@ export async function POST(request: NextRequest) {
       const whereString =
         whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
 
-      const mappedSortColumn =
-        columnMapping[sortColumn] ||
-        (baseTable === 'polymarket_trader_leaderboard_tag'
-          ? 'overall_gain'
-          : 'rank');
+      const mappedSortColumn = columnMapping[sortColumn] || 'overall_gain'; // Simplified default sort column
       const sortOrder = sortDirection.toUpperCase() === 'ASC' ? 'ASC' : 'DESC';
-      const orderByString = `ORDER BY ${mappedSortColumn} ${sortOrder}`;
+      // Adjust sort column to use alias if necessary, e.g., l.overall_gain
+      const orderByString = `ORDER BY l.${mappedSortColumn} ${sortOrder}`;
 
-      // Ensure columns are unique and appropriate for the table
-      columnsToSelect = [...new Set(columnsToSelect)];
-      if (
-        baseTable === 'polymarket_trader_leaderboard' &&
-        columnsToSelect.includes('event_ct')
-      ) {
-        // Remove columns not in main leaderboard if they were accidentally added
-        columnsToSelect = columnsToSelect.filter(
-          (col) =>
-            !['event_ct', 'win_count', 'tag'].includes(col) || col === 'rank'
-        );
-      }
+      // No longer need to conditionally filter columns, as we always use polymarket_trader_leaderboard_tag
+      // and expect it to have all necessary columns for any tag including "Overall".
 
       sqlQuery = `
         SELECT ${columnsToSelect.join(', ')}
-        FROM ${baseTable}
+        FROM ${baseTable} l
+        LEFT JOIN polymarket_trader_tags tt ON l.trader = tt.trader_id
         ${whereString}
         ${orderByString}
         LIMIT 1000 -- Example fixed limit, consider making this dynamic via request body

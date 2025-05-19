@@ -114,6 +114,7 @@ export interface Item {
   overall_gain_usd: number;
   rank?: number;
   tags?: string;
+  trader_tags?: string;
   market_icon?: string;
 }
 
@@ -142,6 +143,7 @@ export interface TraderPnlItem {
   loss_amount: number;
   win_rate: number;
   isFavorite?: boolean;
+  trader_tags?: string;
 }
 
 export interface ExtendedTraderPnlItem extends TraderPnlItem {

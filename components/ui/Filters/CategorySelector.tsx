@@ -119,13 +119,20 @@ export default function CategorySelector({
         <span className="truncate">{getDisplayValue()}</span>
         <div className="flex items-center">
           {selectedCategory && (
-            <button
-              type="button"
+            <span
+              role="button"
+              tabIndex={0}
               onClick={(e) => {
                 e.stopPropagation();
                 onCategoryChange('');
               }}
-              className="mr-1 p-0.5 hover:bg-gray-100 rounded-full"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.stopPropagation();
+                  onCategoryChange('');
+                }
+              }}
+              className="mr-1 p-0.5 hover:bg-gray-100 rounded-full cursor-pointer"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -142,7 +149,7 @@ export default function CategorySelector({
                 <path d="M18 6 6 18" />
                 <path d="m6 6 12 12" />
               </svg>
-            </button>
+            </span>
           )}
           <ChevronsUpDown
             className="h-4 w-4 shrink-0 text-blue-600" // Match shadcn/ui icon style

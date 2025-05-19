@@ -6,7 +6,13 @@ import { Button } from '@/components/ui/Button/Button';
 import { Item } from '@/utils/types';
 import { tableStyles } from '@/lib/table-styles';
 
-export const DetailColumns: ColumnDef<Item>[] = [
+interface DetailColumnsProps {
+  showTraderTags: boolean;
+}
+
+export const DetailColumns = ({
+  showTraderTags
+}: DetailColumnsProps): ColumnDef<Item>[] => [
   {
     accessorKey: 'trader_name',
     header: ({ column }) => {
@@ -27,47 +33,66 @@ export const DetailColumns: ColumnDef<Item>[] = [
         traderName.length > 18
           ? `${traderName.slice(0, 4)}...${traderName.slice(-4)}`
           : traderName;
-      return (
-        <a href={`/traders/${traderId}`} className={tableStyles.cell.link}>
-          {displayName}
-        </a>
-      );
-    }
-  },
-  {
-    accessorKey: 'event_title',
-    header: ({ column }) => {
-      return (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className={tableStyles.headerButton}
-        >
-          Event
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const eventTitle = row.getValue('event_title') as string;
-      const eventId = row.original.event_id;
-      const marketIcon = row.original.market_icon;
+      const tags = row.original.trader_tags;
 
       return (
-        <a href={`/markets/${eventId}`} className={tableStyles.cell.link}>
-          <div className="flex items-center">
-            {marketIcon && (
-              <img
-                src={marketIcon}
-                alt={eventTitle}
-                className="w-5 h-5 mr-2 rounded-full flex-shrink-0"
-              />
-            )}
-            <span>{eventTitle}</span>
-          </div>
-        </a>
+        <div className="flex flex-col">
+          <a
+            href={`/traders/${traderId}`}
+            className={`${tableStyles.cell.link} text-[13px] font-medium`}
+          >
+            {displayName}
+          </a>
+          {showTraderTags && tags && (
+            <div className="flex flex-wrap gap-1 mt-2">
+              {tags.split(';').map((tag, index) => (
+                <span
+                  key={index}
+                  className="bg-gray-100 text-gray-600 text-[9px] font-normal px-1 py-0.5 rounded-full border border-gray-300"
+                >
+                  {tag.trim()}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
       );
     }
   },
+  // {
+  //   accessorKey: 'event_title',
+  //   header: ({ column }) => {
+  //     return (
+  //       <Button
+  //         onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+  //         className={tableStyles.headerButton}
+  //       >
+  //         Event
+  //         <ArrowUpDown className="ml-2 h-4 w-4" />
+  //       </Button>
+  //     );
+  //   },
+  //   cell: ({ row }) => {
+  //     const eventTitle = row.getValue('event_title') as string;
+  //     const eventId = row.original.event_id;
+  //     const marketIcon = row.original.market_icon;
+
+  //     return (
+  //       <a href={`/markets/${eventId}`} className={tableStyles.cell.link}>
+  //         <div className="flex items-center">
+  //           {marketIcon && (
+  //             <img
+  //               src={marketIcon}
+  //               alt={eventTitle}
+  //               className="w-5 h-5 mr-2 rounded-full flex-shrink-0"
+  //             />
+  //           )}
+  //           <span>{eventTitle}</span>
+  //         </div>
+  //       </a>
+  //     );
+  //   }
+  // },
   {
     accessorKey: 'question',
     header: ({ column }) => {

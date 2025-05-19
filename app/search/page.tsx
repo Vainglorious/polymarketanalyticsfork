@@ -10,8 +10,7 @@ import { CreatorColumns } from '@/components/ui/Creators/DashboardColumns';
 import { usePolymarketData } from '@/context/DataContext';
 import { SortingState } from '@tanstack/react-table';
 import { Loader2 } from 'lucide-react';
-import { MarketStats, CreatorData } from '@/utils/types';
-import { GroupedMarketStats } from '@/app/api/markets-grouped/route';
+import { CreatorData } from '@/utils/types';
 import { cn } from '@/utils/cn';
 import { MarketsTable } from '@/components/ui/Markets/MarketsTable';
 
@@ -250,7 +249,7 @@ function SearchPageContent() {
             </div>
           ) : (
             <DataTable
-              columns={TraderColumns}
+              columns={TraderColumns({ showTraderTags: false })}
               data={traderData}
               sorting={traderSorting}
               onSortingChange={setTraderSorting}

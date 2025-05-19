@@ -128,7 +128,7 @@ export function PriceLosers() {
           <AnimatePresence>
             {priceChanges.map((item) => (
               <motion.div
-                key={`${item.event_id}-${item.outcome}`}
+                key={`${item.event_id}-${item.market_id}-${item.outcome}`}
                 variants={itemAnimation}
                 className="bg-white/10 p-3 rounded-lg border border-white/10 hover:bg-white/15 transition-colors hover:shadow-sm group"
                 whileHover={{ scale: 1.02 }}

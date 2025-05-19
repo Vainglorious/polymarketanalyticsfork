@@ -16,7 +16,13 @@ import {
 } from '@/components/ui/dialog';
 import { tableStyles } from '@/lib/table-styles';
 
-export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
+interface DashboardColumnsProps {
+  showTraderTags: boolean;
+}
+
+export const DashboardColumns = ({
+  showTraderTags
+}: DashboardColumnsProps): ColumnDef<TraderPnlItem>[] => [
   {
     id: 'favorite',
     header: '',
@@ -124,7 +130,6 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
         </Button>
       );
     },
-    size: 120,
     cell: ({ row }) => {
       const traderId = row.original.trader;
       const traderName = row.original.trader_name;
@@ -143,11 +148,28 @@ export const DashboardColumns: ColumnDef<TraderPnlItem>[] = [
       } else {
         displayName = traderName;
       }
+      const tags = row.original.trader_tags;
 
       return (
-        <a href={`/traders/${traderId}`} className={tableStyles.cell.link}>
-          {displayName}
-        </a>
+        <div className={showTraderTags ? 'md:min-w-[220px]' : ''}>
+          <div className="flex flex-col">
+            <a href={`/traders/${traderId}`} className={tableStyles.cell.link}>
+              {displayName}
+            </a>
+            {showTraderTags && tags && (
+              <div className="flex flex-wrap gap-1 mt-2">
+                {tags.split(';').map((tag: string, index: number) => (
+                  <span
+                    key={index}
+                    className="bg-gray-100 text-gray-600 text-[9px] font-normal px-1 py-0.5 rounded-full border border-gray-300"
+                  >
+                    {tag.trim()}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       );
     }
   },

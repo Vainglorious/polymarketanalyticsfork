@@ -19,7 +19,10 @@ export function FavoriteTraders({ traders }: FavoriteTradersProps) {
         Favorite Traders
       </h2>
       <div className="py-6 pr-6 rounded-lg w-full">
-        <DataTable columns={DashboardColumns} data={favoriteTraders} />
+        <DataTable
+          columns={DashboardColumns({ showTraderTags: false })}
+          data={favoriteTraders}
+        />
       </div>
     </div>
   );
