@@ -1,0 +1,6 @@
+{
+  "snapshot": "snapshot-20250521-60e071f7-f52d-4dbe-ac9c-6ad29789e703",
+  "install": "pnpm install",
+  "start": "pnpm run dev",
+  "terminals": []
+}
