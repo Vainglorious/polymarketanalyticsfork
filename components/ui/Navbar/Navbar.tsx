@@ -38,7 +38,7 @@ export default function Navbar() {
             {[
               'Traders',
               'Markets',
-              'Activity',
+              // 'Activity',
               'Portfolio',
               'Kalshi',
               'Research'
@@ -116,7 +116,7 @@ export default function Navbar() {
             {[
               'Traders',
               'Markets',
-              'Activity',
+              // 'Activity',
               'Portfolio',
               'Kalshi',
               'Research',

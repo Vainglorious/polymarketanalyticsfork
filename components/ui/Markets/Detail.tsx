@@ -762,7 +762,7 @@ export function Detail({
                   <TabsTrigger value="prices">Prices</TabsTrigger>
                   <TabsTrigger value="positions">Positions</TabsTrigger>
                   <TabsTrigger value="openInterest">Open Interest</TabsTrigger>
-                  <TabsTrigger value="trades">Trades</TabsTrigger>
+                  {/* <TabsTrigger value="trades">Trades</TabsTrigger> */}
                 </TabsList>
               </div>
 
