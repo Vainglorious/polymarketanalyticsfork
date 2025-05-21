@@ -13,12 +13,21 @@ interface ActivityTrade {
   market_subtitle: string;
   outcome: string;
   market_icon: string;
+  trader_tags: string;
 }
 
 export async function POST(request: Request) {
   try {
-    const { trader_id, event_id, min_value, max_value, side, market_status } =
-      await request.json();
+    const {
+      trader_id,
+      event_id,
+      min_value,
+      max_value,
+      side,
+      market_status,
+      start_date,
+      end_date
+    } = await request.json();
 
     // Build the WHERE clause based on the provided filters
     let whereClause = 'WHERE 1=1';
@@ -52,7 +61,13 @@ export async function POST(request: Request) {
 
     // Handle side filter (buy/sell)
     if (side) {
-      whereClause += ` AND t.side = '${side}'`;
+      const sides = side
+        .split(',')
+        .map((s: string) => `'${s.trim().toLowerCase()}'`)
+        .join(',');
+      if (sides) {
+        whereClause += ` AND t.side IN (${sides})`;
+      }
     }
 
     // Handle market status filter
@@ -78,6 +93,16 @@ export async function POST(request: Request) {
       }
     }
 
+    // Handle date range filter for trade_dttm
+    if (start_date) {
+      whereClause += ` AND cast(t.trade_dttm as UInt32) >= toUnixTimestamp(toDate('${start_date}'))`;
+    }
+
+    if (end_date) {
+      // Add 1 day to end_date to make it inclusive of the selected day
+      whereClause += ` AND cast(t.trade_dttm as UInt32) < toUnixTimestamp(date_add(day, 1, toDate('${end_date}')))`;
+    }
+
     const sqlQuery = `
       SELECT 
         fromUnixTimestamp(cast(t.trade_dttm as UInt32)) as trade_dttm,
@@ -91,13 +116,15 @@ export async function POST(request: Request) {
         e.title as market_title,
         m.groupitemtitle as market_subtitle,
         m.outcome,
-        m.icon as market_icon
+        m.icon as market_icon,
+        tt.tags as trader_tags
       FROM polymarket_trades t
       INNER JOIN polymarket_markets_active m ON t.token_id = m.token_id
       INNER JOIN polymarket_events e ON m.event_id = e.event_id
       LEFT JOIN polymarket_traders tr ON t.trader_id = tr.trader_id
+      left join polymarket_trader_tags tt on t.trader_id = tt.trader_id
       ${whereClause}
-      ORDER BY trade_dttm DESC
+      order by t.trade_dttm desc
       LIMIT 1000
     `;
 

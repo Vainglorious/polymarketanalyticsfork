@@ -19,7 +19,7 @@ export async function GET() {
       WHERE tag != 'All'
       and tag != ''
       GROUP BY tag
-      HAVING count(distinct event_id) > 1
+      HAVING count(distinct event_id) > 10
       ORDER BY event_count DESC
     `;
 

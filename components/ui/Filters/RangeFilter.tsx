@@ -71,7 +71,7 @@ const RangeFilter: React.FC<RangeFilterProps> = ({
   return (
     <div className={cn('space-y-4', className)}>
       <div className="mb-2">
-        <div className="text-sm font-medium text-gray-700 mb-1">{title}</div>
+        {/* <div className="text-sm font-medium text-gray-700 mb-1">{title}</div> */}
         <div className="flex justify-between text-xs text-gray-500">
           <div className="flex items-center gap-2">
             <input

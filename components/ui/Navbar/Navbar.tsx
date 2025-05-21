@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { MenuIcon, User, LogOut, LogIn } from 'lucide-react';
+import { MenuIcon, User, LogOut, LogIn, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
 import { Search } from '@/components/ui/Search/Search';
 import { usePrivy } from '@privy-io/react-auth';
@@ -38,22 +38,26 @@ export default function Navbar() {
             {[
               'Traders',
               'Markets',
-              'Research',
+              'Activity',
               'Portfolio',
-              'Polymarket vs Kalshi'
+              'Kalshi',
+              'Research'
             ].map((item) => (
               <Link
                 key={item}
                 href={`/${
-                  item === 'Polymarket vs Kalshi'
+                  item === 'Kalshi'
                     ? 'polymarket-vs-kalshi'
                     : item === 'Traders'
                       ? 'traders'
                       : item.toLowerCase().replace(' ', '-')
                 }`}
-                className="relative group text-sm text-muted-foreground hover:text-foreground transition-colors"
+                className="relative group text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
               >
                 {item}
+                {item === 'Activity' && (
+                  <Sparkles className="text-green-500 h-4 w-4" />
+                )}
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300" />
               </Link>
             ))}
@@ -112,24 +116,28 @@ export default function Navbar() {
             {[
               'Traders',
               'Markets',
-              'Research',
+              'Activity',
               'Portfolio',
-              'Polymarket vs Kalshi',
+              'Kalshi',
+              'Research',
               ...(authenticated ? ['Profile'] : [])
             ].map((item) => (
               <Link
                 key={item}
                 href={`/${
-                  item === 'Polymarket vs Kalshi'
+                  item === 'Kalshi'
                     ? 'polymarket-vs-kalshi'
                     : item === 'Traders'
                       ? 'traders'
                       : item.toLowerCase().replace(' ', '-')
                 }`}
-                className="block px-4 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-background/50 relative"
+                className="block px-4 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-background/50 relative flex items-center gap-2"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 <div className="relative inline-block">{item}</div>
+                {item === 'Activity' && (
+                  <Sparkles className="text-green-500 h-4 w-4 mr-1" />
+                )}
               </Link>
             ))}
             <div className="px-4 py-2">

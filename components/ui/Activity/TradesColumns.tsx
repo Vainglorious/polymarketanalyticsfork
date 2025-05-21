@@ -34,34 +34,23 @@ export const TradesColumns = ({
       return (
         <Button
           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent p-0 h-auto"
+          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent p-0 h-auto min-w-[180px]"
         >
-          Time
+          Trade Time
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
     },
     cell: ({ row }) => {
-      // Convert UTC time to local time zone
-      const utcTimestamp = new Date(row.original.trade_dttm);
-      const timestamp = new Date(utcTimestamp.getTime());
-
-      // Format as relative time (e.g., "2 hours ago")
-      const relativeTime = formatDistanceToNow(timestamp, { addSuffix: true });
-
-      // Format as absolute time with locale-specific formatting
-      const absoluteTime = timestamp.toLocaleString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
+      const tradeTimeUTC = row.original.trade_dttm;
+      const dateObject = new Date(tradeTimeUTC + 'Z'); // Add Z to ensure UTC parsing
+      const formattedTime = dateObject.toLocaleString(undefined, {
         timeZoneName: 'short'
       });
 
       return (
-        <div className="min-w-[130px]">
-          <div className="text-gray-700 font-medium">{absoluteTime}</div>
-          <div className="text-xs text-gray-500">{relativeTime}</div>
+        <div className="min-w-[170px]">
+          <div className="text-gray-700 font-medium">{formattedTime}</div>
         </div>
       );
     }
@@ -81,20 +70,25 @@ export const TradesColumns = ({
     },
     cell: ({ row }) => {
       const trader = row.original;
+      const traderName = trader.trader_name || 'Anonymous';
+      const displayName =
+        traderName.length > 18
+          ? `${traderName.slice(0, 4)}...${traderName.slice(-4)}`
+          : traderName;
       return (
-        <div className="min-w-[180px]">
+        <div className="min-w-[150px]">
           <Link
             href={`/traders/${trader.trader_id}`}
             className={tableStyles.cell.link}
           >
-            {trader.trader_name || 'Anonymous'}
+            {displayName}
           </Link>
           {showTraderTags && trader.trader_tags && (
             <div className="flex flex-wrap gap-1 mt-1">
               {trader.trader_tags.split(';').map((tag, index) => (
                 <span
                   key={index}
-                  className="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-0.5 rounded-full"
+                  className="bg-gray-100 text-gray-600 text-[9px] font-normal px-1 py-0.5 rounded-full border border-gray-300"
                 >
                   {tag.trim()}
                 </span>
@@ -124,12 +118,12 @@ export const TradesColumns = ({
         <div className="min-w-[80px]">
           <span
             className={`text-xs px-2 py-1 rounded-full font-medium ${
-              side === 'BUY'
+              side === 'buy'
                 ? 'bg-green-100 text-green-800'
                 : 'bg-red-100 text-red-800'
             }`}
           >
-            {side === 'BUY' ? 'BUY' : 'SELL'}
+            {side === 'buy' ? 'Buy' : 'Sell'}
           </span>
         </div>
       );
@@ -198,78 +192,6 @@ export const TradesColumns = ({
     }
   },
   {
-    accessorKey: 'price',
-    header: ({ column }) => {
-      return (
-        <div className="text-right">
-          <Button
-            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-            className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent p-0 h-auto"
-          >
-            Price
-            <ArrowUpDown className="ml-2 h-4 w-4" />
-          </Button>
-        </div>
-      );
-    },
-    cell: ({ row }) => {
-      const price = row.original.price;
-
-      // Display price as decimal (e.g., 0.75)
-      const priceDecimal = price.toFixed(3);
-
-      return (
-        <div className="text-right tabular-nums font-medium text-gray-700 min-w-[80px]">
-          {priceDecimal}
-        </div>
-      );
-    }
-  },
-  {
-    accessorKey: 'amount',
-    header: ({ column }) => {
-      return (
-        <div className="text-right">
-          <Button
-            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-            className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent p-0 h-auto"
-          >
-            Amount
-            <ArrowUpDown className="ml-2 h-4 w-4" />
-          </Button>
-        </div>
-      );
-    },
-    cell: ({ row, table }) => {
-      const amount = parseFloat(row.original.amount.toString());
-      const allRows = table.getRowModel().rows;
-      let maxAmount = Math.max(
-        ...allRows.map((r) =>
-          Math.abs(parseFloat(r.original.amount.toString()))
-        )
-      );
-      const percentage =
-        maxAmount > 0 ? (Math.abs(amount) / maxAmount) * 100 : 0;
-
-      return (
-        <div className="pr-2 min-w-[120px]">
-          <div className="text-right tabular-nums text-gray-700 font-medium mb-0.5">
-            {amount.toLocaleString(undefined, {
-              minimumFractionDigits: 0,
-              maximumFractionDigits: 0
-            })}
-          </div>
-          <div className="relative w-full h-2 bg-gray-200 rounded">
-            <div
-              className={`absolute top-0 left-0 h-full bg-[#1652f0] rounded`}
-              style={{ width: `${percentage}%` }}
-            />
-          </div>
-        </div>
-      );
-    }
-  },
-  {
     accessorKey: 'value',
     header: ({ column }) => {
       return (
@@ -293,10 +215,98 @@ export const TradesColumns = ({
       const percentage = maxValue > 0 ? (Math.abs(value) / maxValue) * 100 : 0;
 
       return (
-        <div className="pr-2 min-w-[120px]">
+        <div className="pr-2 min-w-[80px]">
           <div className="text-right tabular-nums text-gray-700 font-medium mb-0.5">
             $
             {value.toLocaleString(undefined, {
+              minimumFractionDigits: 0,
+              maximumFractionDigits: 0
+            })}
+          </div>
+          <div className="relative w-full h-2 bg-gray-200 rounded">
+            <div
+              className={`absolute top-0 left-0 h-full bg-green-500 rounded`}
+              style={{ width: `${percentage}%` }}
+            />
+          </div>
+        </div>
+      );
+    }
+  },
+  {
+    accessorKey: 'price',
+    header: ({ column }) => {
+      return (
+        <div className="text-right">
+          <Button
+            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+            className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent p-0 h-auto"
+          >
+            Price
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+          </Button>
+        </div>
+      );
+    },
+    cell: ({ row, table }) => {
+      const price = row.original.price;
+      const allRows = table.getRowModel().rows;
+      let maxPrice = Math.max(...allRows.map((r) => r.original.price));
+      const percentage = maxPrice > 0 ? (price / maxPrice) * 100 : 0;
+
+      // Display price as currency (e.g., $0.75)
+      const priceCurrency = price.toLocaleString('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      return (
+        <div className="pr-2 min-w-[80px]">
+          <div className="text-right tabular-nums text-gray-700 font-medium mb-0.5">
+            {priceCurrency}
+          </div>
+          <div className="relative w-full h-2 bg-gray-200 rounded">
+            <div
+              className={`absolute top-0 left-0 h-full bg-green-500 rounded`}
+              style={{ width: `${percentage}%` }}
+            />
+          </div>
+        </div>
+      );
+    }
+  },
+  {
+    accessorKey: 'amount',
+    header: ({ column }) => {
+      return (
+        <div className="text-right">
+          <Button
+            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+            className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent p-0 h-auto"
+          >
+            Shares
+            <ArrowUpDown className="ml-2 h-4 w-4" />
+          </Button>
+        </div>
+      );
+    },
+    cell: ({ row, table }) => {
+      const amount = parseFloat(row.original.amount.toString());
+      const allRows = table.getRowModel().rows;
+      let maxAmount = Math.max(
+        ...allRows.map((r) =>
+          Math.abs(parseFloat(r.original.amount.toString()))
+        )
+      );
+      const percentage =
+        maxAmount > 0 ? (Math.abs(amount) / maxAmount) * 100 : 0;
+
+      return (
+        <div className="pr-2 min-w-[80px]">
+          <div className="text-right tabular-nums text-gray-700 font-medium mb-0.5">
+            {amount.toLocaleString(undefined, {
               minimumFractionDigits: 0,
               maximumFractionDigits: 0
             })}

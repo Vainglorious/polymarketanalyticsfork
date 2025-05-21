@@ -33,6 +33,18 @@ import { cn } from '@/lib/utils';
 import { OpenInterestLineChart } from '@/components/ui/Charts/OpenInterestLineChart';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
+import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent
+} from '@/components/ui/accordion';
+import { Filter, FilterX, X, Search } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
+import DateRangeFilter from '@/components/ui/Filters/DateRangeFilter';
+import RangeFilter from '@/components/ui/Filters/RangeFilter';
+import { format } from 'date-fns';
+import { TradesColumns, Trade } from '@/components/ui/Activity/TradesColumns';
 
 const useTotalGainsLossesBarChartData = (filteredItems: Item[]) => {
   return useCallback(() => {
@@ -133,7 +145,13 @@ const TabsContent = React.forwardRef<
 TabsContent.displayName = TabsPrimitive.Content.displayName;
 
 // Define valid tabs for type safety and validation
-const VALID_MARKET_TABS = ['overview', 'prices', 'positions', 'openInterest'];
+const VALID_MARKET_TABS = [
+  'overview',
+  'prices',
+  'positions',
+  'openInterest',
+  'trades'
+];
 
 export function Detail({
   eventId,
@@ -217,7 +235,8 @@ export function Detail({
     isUpdatingFavorite,
     marketQuery,
     marketOpenInterestQuery,
-    marketSummaryQuery
+    marketSummaryQuery,
+    activityTradesQuery
   } = usePolymarketData();
 
   const { data: openInterest, isLoading: openInterestLoading } =
@@ -743,6 +762,7 @@ export function Detail({
                   <TabsTrigger value="prices">Prices</TabsTrigger>
                   <TabsTrigger value="positions">Positions</TabsTrigger>
                   <TabsTrigger value="openInterest">Open Interest</TabsTrigger>
+                  <TabsTrigger value="trades">Trades</TabsTrigger>
                 </TabsList>
               </div>
 
@@ -1051,36 +1071,48 @@ export function Detail({
               </TabsContent>
 
               <TabsContent value="openInterest">
-                {!openInterestLoading &&
-                  openInterest &&
-                  openInterest.data &&
-                  openInterest.data.length > 0 && (
-                    <h2 className="text-2xl font-display mb-6 text-gray-800 border-b pb-2 border-gray-200">
-                      Open Interest History
-                    </h2>
-                  )}
-                {openInterestLoading ? (
-                  <div className="flex justify-center items-center h-64 flex-col">
-                    <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
-                    <span className="text-gray-500 mt-4">
-                      Give me 5 seconds...
-                    </span>
-                  </div>
-                ) : openInterest &&
-                  openInterest.data &&
-                  openInterest.data.length > 0 ? (
-                  <div className="mb-6">
-                    <OpenInterestLineChart
-                      title="Open Interest Over Time"
-                      subtitle="Daily total open interest for this market"
-                      data={openInterest.data}
+                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
+                  <h2 className="text-2xl font-display mb-2 text-gray-800 border-b pb-2 border-gray-200 col-span-1 sm:col-span-2">
+                    Open Interest History
+                  </h2>
+                  {openInterestLoading ? (
+                    <div className="flex justify-center items-center h-64 flex-col">
+                      <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                      <span className="text-gray-500 mt-4">
+                        Give me 5 seconds...
+                      </span>
+                    </div>
+                  ) : openInterest &&
+                    openInterest.data &&
+                    openInterest.data.length > 0 ? (
+                    <div className="mb-6 col-span-1 sm:col-span-2">
+                      <OpenInterestLineChart
+                        title="Open Interest Over Time"
+                        subtitle="Daily total open interest for this market"
+                        data={openInterest.data}
+                      />
+                    </div>
+                  ) : !openInterestLoading ? (
+                    <div className="text-center text-gray-500 py-8 col-span-1 sm:col-span-2">
+                      No open interest data available for this market.
+                    </div>
+                  ) : null}
+                </div>
+              </TabsContent>
+
+              <TabsContent value="trades">
+                <div>
+                  <h2 className="text-2xl font-display mt-2 mb-4 text-gray-800 border-b pb-2 border-gray-200">
+                    Trade History
+                  </h2>
+
+                  {activeTab === 'trades' && (
+                    <MarketTradesDashboard
+                      eventId={eventId}
+                      isActive={activeTab === 'trades'}
                     />
-                  </div>
-                ) : !openInterestLoading ? (
-                  <div className="text-center text-gray-500 py-8">
-                    No open interest data available for this market.
-                  </div>
-                ) : null}
+                  )}
+                </div>
               </TabsContent>
             </Tabs>
           </div>
@@ -1113,3 +1145,572 @@ export function Detail({
 }
 
 export default Detail;
+
+function MarketTradesDashboard({
+  eventId,
+  isActive
+}: {
+  eventId: string;
+  isActive: boolean;
+}) {
+  const [tradesSorting, setTradesSorting] = useState<SortingState>([
+    { id: 'trade_dttm', desc: true }
+  ]);
+  const [pageSize, setPageSize] = useState<number>(20);
+  const { activityTradesQuery } = usePolymarketData();
+  const [showTraderTags, setShowTraderTags] = useState<boolean>(false);
+
+  // Filter states - temporary states for UI interaction
+  const [valueRange, setValueRange] = useState<[number, number]>([0, 1000000]);
+  const [tempValueRange, setTempValueRange] = useState<[number, number]>([
+    0, 1000000
+  ]);
+  const [sideFilter, setSideFilter] = useState<string[]>([]);
+  const [tempSideFilter, setTempSideFilter] = useState<string[]>([]);
+  const [tradeDateRange, setTradeDateRange] = useState<
+    [Date | null, Date | null]
+  >([null, null]);
+  const [tempTradeDateRange, setTempTradeDateRange] = useState<
+    [Date | null, Date | null]
+  >([null, null]);
+  const [areFiltersOpen, setAreFiltersOpen] = useState<boolean>(false);
+  const [isFilterDirty, setIsFilterDirty] = useState<boolean>(false);
+
+  // Trader search states
+  const [traderQuery, setTraderQuery] = useState<string>('');
+  const [traderOptions, setTraderOptions] = useState<
+    Array<{ trader_id: string; trader_name: string }>
+  >([]);
+  const [selectedTraders, setSelectedTraders] = useState<
+    Array<{ trader_id: string; trader_name: string }>
+  >([]);
+  const [tempSelectedTraders, setTempSelectedTraders] = useState<
+    Array<{ trader_id: string; trader_name: string }>
+  >([]);
+  const [loadingTraders, setLoadingTraders] = useState<boolean>(false);
+  const [showTraderDropdown, setShowTraderDropdown] = useState<boolean>(false);
+  const [traderSearchTimeout, setTraderSearchTimeout] =
+    useState<NodeJS.Timeout | null>(null);
+
+  // Trader search handler
+  const handleTraderSearch = (query: string) => {
+    setTraderQuery(query);
+    if (traderSearchTimeout) clearTimeout(traderSearchTimeout);
+    if (!query || query.length < 2) {
+      setTraderOptions([]);
+      setLoadingTraders(false);
+      return;
+    }
+    setLoadingTraders(true);
+    const timeout = setTimeout(async () => {
+      try {
+        const response = await fetch('/api/traders-search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query })
+        });
+        if (!response.ok) throw new Error('Failed to fetch traders');
+        const data = await response.json();
+        setTraderOptions(data.data || []);
+      } catch (error) {
+        console.error('Error searching traders:', error);
+      } finally {
+        setLoadingTraders(false);
+      }
+    }, 300);
+    setTraderSearchTimeout(timeout);
+  };
+
+  // Trader selection helpers
+  const isTraderSelected = (traderId: string) =>
+    tempSelectedTraders.some((t) => t.trader_id === traderId);
+
+  const toggleTraderSelection = (trader: {
+    trader_id: string;
+    trader_name: string;
+  }) => {
+    setTempSelectedTraders((prev) => {
+      const isSelected = prev.some((t) => t.trader_id === trader.trader_id);
+      return isSelected
+        ? prev.filter((t) => t.trader_id !== trader.trader_id)
+        : [...prev, trader];
+    });
+  };
+
+  const removeTrader = (traderId: string) => {
+    setTempSelectedTraders((prev) =>
+      prev.filter((t) => t.trader_id !== traderId)
+    );
+  };
+
+  // Prepare query params
+  const queryParams = useMemo(
+    () => ({
+      event_id: eventId,
+      min_value: valueRange[0] > 0 ? valueRange[0] : undefined,
+      max_value: valueRange[1] < 1000000 ? valueRange[1] : undefined,
+      side:
+        sideFilter.length > 0
+          ? sideFilter.map((s) => s.toLowerCase()).join(',')
+          : undefined,
+      start_date: tradeDateRange[0]
+        ? format(tradeDateRange[0], 'yyyy-MM-dd')
+        : undefined,
+      end_date: tradeDateRange[1]
+        ? format(tradeDateRange[1], 'yyyy-MM-dd')
+        : undefined,
+      trader_id:
+        selectedTraders.length > 0
+          ? selectedTraders.map((t) => t.trader_id).join(',')
+          : undefined,
+      sortBy: tradesSorting.length > 0 ? tradesSorting[0].id : undefined,
+      sortDesc: tradesSorting.length > 0 ? tradesSorting[0].desc : undefined
+    }),
+    [
+      eventId,
+      valueRange,
+      sideFilter,
+      tradeDateRange,
+      selectedTraders,
+      tradesSorting
+    ]
+  );
+
+  // Initialize temp filters on mount
+  useEffect(() => {
+    setTempSideFilter(sideFilter);
+    setTempTradeDateRange(tradeDateRange);
+    setTempSelectedTraders(selectedTraders);
+  }, [sideFilter, tradeDateRange, selectedTraders]);
+
+  // Fetch trades using the activity-trades API only when tab is active
+  const { data: tradesData, isLoading: isLoadingTrades } = activityTradesQuery(
+    queryParams,
+    isActive // Only enable the query when tab is active
+  );
+
+  const trades = useMemo(() => tradesData?.data || [], [tradesData]);
+
+  // Use the TradesColumns
+  const columns = useMemo(
+    () => TradesColumns({ showTraderTags }),
+    [showTraderTags]
+  );
+
+  // Handle clicks outside the trader dropdown
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (showTraderDropdown) {
+        const target = event.target as HTMLElement;
+        if (!target.closest('.trader-dropdown')) {
+          setShowTraderDropdown(false);
+        }
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showTraderDropdown]);
+
+  // Check if filters are dirty
+  useEffect(() => {
+    const valueRangeDirty =
+      tempValueRange[0] !== valueRange[0] ||
+      tempValueRange[1] !== valueRange[1];
+
+    const sideFilterDirty =
+      tempSideFilter.length !== sideFilter.length ||
+      tempSideFilter.some((side) => !sideFilter.includes(side)) ||
+      sideFilter.some((side) => !tempSideFilter.includes(side));
+
+    const tradersFilterDirty =
+      tempSelectedTraders.length !== selectedTraders.length ||
+      tempSelectedTraders.some(
+        (t) => !selectedTraders.some((st) => st.trader_id === t.trader_id)
+      ) ||
+      selectedTraders.some(
+        (t) => !tempSelectedTraders.some((st) => st.trader_id === t.trader_id)
+      );
+
+    const tradeDateRangeDirty =
+      tempTradeDateRange[0]?.getTime() !== tradeDateRange[0]?.getTime() ||
+      tempTradeDateRange[1]?.getTime() !== tradeDateRange[1]?.getTime();
+
+    setIsFilterDirty(
+      valueRangeDirty ||
+        sideFilterDirty ||
+        tradersFilterDirty ||
+        tradeDateRangeDirty
+    );
+  }, [
+    tempValueRange,
+    valueRange,
+    tempSideFilter,
+    sideFilter,
+    tempSelectedTraders,
+    selectedTraders,
+    tempTradeDateRange,
+    tradeDateRange
+  ]);
+
+  // Helper functions for filters
+  const applyFilters = () => {
+    setValueRange(tempValueRange);
+    setSideFilter(tempSideFilter);
+    setTradeDateRange(tempTradeDateRange);
+    setSelectedTraders(tempSelectedTraders);
+    setAreFiltersOpen(false);
+  };
+
+  const clearFilters = () => {
+    setTempValueRange([0, 1000000]);
+    setTempSideFilter([]);
+    setTempTradeDateRange([null, null]);
+    setTempSelectedTraders([]);
+    setTraderQuery('');
+    setIsFilterDirty(true);
+  };
+
+  const handleSideFilterChange = (sideValue: string) => {
+    setTempSideFilter((prev) => {
+      const isSelected = prev.includes(sideValue);
+      return isSelected
+        ? prev.filter((s) => s !== sideValue)
+        : [...prev, sideValue];
+    });
+  };
+
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: 0
+    }).format(value);
+  };
+
+  const hasFilters = useMemo(
+    () =>
+      valueRange[0] > 0 ||
+      valueRange[1] < 1000000 ||
+      sideFilter.length > 0 ||
+      selectedTraders.length > 0 ||
+      tradeDateRange[0] !== null ||
+      tradeDateRange[1] !== null,
+    [valueRange, sideFilter, selectedTraders, tradeDateRange]
+  );
+
+  if (isLoadingTrades) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="pb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div className="flex items-center gap-4">
+          {/* Filters accordion */}
+          <div className="relative">
+            <Accordion
+              type="single"
+              collapsible
+              value={areFiltersOpen ? 'filters' : undefined}
+              onValueChange={(value) => setAreFiltersOpen(value === 'filters')}
+            >
+              <AccordionItem value="filters" className="border-none">
+                <AccordionTrigger
+                  className={cn(
+                    'hover:no-underline px-4 py-2 text-sm font-medium border border-gray-200 rounded-lg',
+                    'flex justify-center items-center gap-2 bg-white hover:bg-gray-50',
+                    'focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50',
+                    hasFilters && 'text-[#1652f0]'
+                  )}
+                >
+                  <Filter className="h-4 w-4 !rotate-0" />
+                  <span>Filters</span>
+                </AccordionTrigger>
+                <AccordionContent className="w-[320px] sm:w-[600px] absolute z-50 mt-1 left-0">
+                  <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-xl space-y-4">
+                    {/* Filter selections display */}
+                    {(tempSideFilter.length > 0 ||
+                      tempSelectedTraders.length > 0 ||
+                      tempTradeDateRange[0] ||
+                      tempTradeDateRange[1]) && (
+                      <div className="pb-3 border-b border-gray-200">
+                        <h3 className="font-medium text-sm mb-2 text-gray-700">
+                          Selected Filters:
+                        </h3>
+                        <div className="flex flex-wrap gap-2">
+                          {tempSideFilter.map((side) => (
+                            <div
+                              key={side}
+                              className="flex items-center gap-1 bg-orange-100 text-orange-800 px-2 py-1 rounded-full text-xs"
+                            >
+                              <span>
+                                {side === 'BUY' ? '📈 Buy' : '📉 Sell'}
+                              </span>
+                              <button
+                                onClick={() => handleSideFilterChange(side)}
+                                className="text-orange-800 hover:text-orange-900"
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
+                            </div>
+                          ))}
+                          {/* Display selected traders */}
+                          {tempSelectedTraders.map((trader) => (
+                            <div
+                              key={trader.trader_id}
+                              className="flex items-center gap-1 bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs"
+                            >
+                              <span>👤 {trader.trader_name}</span>
+                              <button
+                                onClick={() => removeTrader(trader.trader_id)}
+                                className="text-blue-800 hover:text-blue-900"
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
+                            </div>
+                          ))}
+                          {/* Display selected date range */}
+                          {(tempTradeDateRange[0] || tempTradeDateRange[1]) && (
+                            <div className="flex items-center gap-1 bg-purple-100 text-purple-800 px-2 py-1 rounded-full text-xs">
+                              <span>
+                                📅{' '}
+                                {tempTradeDateRange[0] && tempTradeDateRange[1]
+                                  ? `${format(tempTradeDateRange[0], 'MMM d, yy')} - ${format(tempTradeDateRange[1], 'MMM d, yy')}`
+                                  : tempTradeDateRange[0]
+                                    ? `After ${format(tempTradeDateRange[0], 'MMM d, yy')}`
+                                    : `Before ${format(tempTradeDateRange[1]!, 'MMM d, yy')}`}
+                              </span>
+                              <button
+                                onClick={() =>
+                                  setTempTradeDateRange([null, null])
+                                }
+                                className="text-purple-800 hover:text-purple-900"
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Filters content */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                      {/* Trader search */}
+                      <div className="trader-dropdown">
+                        <h3 className="font-medium text-sm mb-1 text-gray-700">
+                          Traders
+                        </h3>
+                        <div className="relative">
+                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <Search className="h-4 w-4 text-gray-500" />
+                          </div>
+                          <input
+                            type="text"
+                            placeholder="Search traders..."
+                            value={traderQuery}
+                            onChange={(e) => handleTraderSearch(e.target.value)}
+                            onFocus={() => setShowTraderDropdown(true)}
+                            className="w-full pl-10 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50"
+                          />
+                          {showTraderDropdown &&
+                            (traderOptions.length > 0 || loadingTraders) && (
+                              <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                                {loadingTraders ? (
+                                  <div className="p-3 flex items-center justify-center">
+                                    <Loader2 className="h-5 w-5 animate-spin text-[#1652f0]" />
+                                  </div>
+                                ) : (
+                                  traderOptions.map((trader) => (
+                                    <div
+                                      key={trader.trader_id}
+                                      className={cn(
+                                        'p-2 hover:bg-gray-50 cursor-pointer text-sm',
+                                        isTraderSelected(trader.trader_id) &&
+                                          'bg-blue-50'
+                                      )}
+                                      onClick={() =>
+                                        toggleTraderSelection(trader)
+                                      }
+                                    >
+                                      <div className="flex items-center">
+                                        <div
+                                          className={cn(
+                                            'w-4 h-4 mr-2 flex-shrink-0 border rounded',
+                                            isTraderSelected(trader.trader_id)
+                                              ? 'bg-[#1652f0] border-[#1652f0] flex items-center justify-center'
+                                              : 'border-gray-300'
+                                          )}
+                                        >
+                                          {isTraderSelected(
+                                            trader.trader_id
+                                          ) && (
+                                            <svg
+                                              className="w-3 h-3 text-white"
+                                              fill="none"
+                                              viewBox="0 0 24 24"
+                                              stroke="currentColor"
+                                            >
+                                              <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth={2}
+                                                d="M5 13l4 4L19 7"
+                                              />
+                                            </svg>
+                                          )}
+                                        </div>
+                                        <div className="font-medium truncate">
+                                          {trader.trader_name}
+                                        </div>
+                                      </div>
+                                    </div>
+                                  ))
+                                )}
+                              </div>
+                            )}
+                        </div>
+                      </div>
+
+                      {/* Side filter for Trades */}
+                      <div>
+                        <h3 className="font-medium text-sm mb-2 text-gray-700">
+                          Trade Side
+                        </h3>
+                        <div className="flex items-center gap-4">
+                          <div className="flex items-center space-x-2">
+                            <Checkbox
+                              id="side-buy"
+                              checked={tempSideFilter.includes('BUY')}
+                              onCheckedChange={() =>
+                                handleSideFilterChange('BUY')
+                              }
+                              className="data-[state=checked]:bg-[#1652f0]"
+                            />
+                            <label
+                              htmlFor="side-buy"
+                              className="text-sm text-gray-700 cursor-pointer"
+                            >
+                              Buy
+                            </label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <Checkbox
+                              id="side-sell"
+                              checked={tempSideFilter.includes('SELL')}
+                              onCheckedChange={() =>
+                                handleSideFilterChange('SELL')
+                              }
+                              className="data-[state=checked]:bg-[#1652f0]"
+                            />
+                            <label
+                              htmlFor="side-sell"
+                              className="text-sm text-gray-700 cursor-pointer"
+                            >
+                              Sell
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Date Range Filter */}
+                      <div>
+                        <h3 className="font-medium text-sm mb-1 text-gray-700">
+                          Trade Dates
+                        </h3>
+                        <DateRangeFilter
+                          startDate={tempTradeDateRange[0]}
+                          endDate={tempTradeDateRange[1]}
+                          onSelect={(start, end) =>
+                            setTempTradeDateRange([start, end])
+                          }
+                        />
+                      </div>
+
+                      {/* Value Range Filter - moved inside the grid */}
+                      <div>
+                        <h3 className="font-medium text-sm mb-1 text-gray-700">
+                          Trade Value
+                        </h3>
+                        <RangeFilter
+                          min={0}
+                          max={1000000}
+                          currentRange={tempValueRange}
+                          onRangeChange={setTempValueRange}
+                          formatValue={formatCurrency}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Filter buttons */}
+                    <div className="flex justify-between pt-3 gap-2">
+                      <button
+                        onClick={clearFilters}
+                        className="px-3 py-2 text-sm text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg flex-1 flex items-center justify-center gap-1"
+                      >
+                        <FilterX className="h-4 w-4" /> Clear Filters
+                      </button>
+                      <button
+                        onClick={applyFilters}
+                        disabled={!isFilterDirty}
+                        className={cn(
+                          'px-3 py-2 text-sm text-white bg-[#1652f0] rounded-lg flex-1 flex items-center justify-center gap-1',
+                          isFilterDirty
+                            ? 'hover:bg-[#1652f0]/90'
+                            : 'opacity-50 cursor-not-allowed'
+                        )}
+                      >
+                        <Filter className="h-4 w-4" /> Apply Filters
+                      </button>
+                    </div>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          </div>
+
+          {/* Add the Show Trader Tags toggle */}
+          <div className="flex items-center space-x-2">
+            <Switch
+              id="trader-tags-toggle-market-trades"
+              checked={showTraderTags}
+              onCheckedChange={setShowTraderTags}
+              aria-label="Toggle trader tags"
+              className="data-[state=checked]:bg-[#1652f0]"
+            />
+            <Label
+              htmlFor="trader-tags-toggle-market-trades"
+              className="text-sm text-gray-700"
+            >
+              Show Tags
+            </Label>
+          </div>
+        </div>
+      </div>
+
+      {trades.length > 0 ? (
+        <>
+          <DataTable
+            columns={columns}
+            data={trades}
+            sorting={tradesSorting}
+            onSortingChange={setTradesSorting}
+            pageSize={pageSize}
+            onPageSizeChange={setPageSize}
+          />
+          <p className="text-xs text-gray-500 mt-3 italic">
+            Showing up to 1000 most recent trades.
+          </p>
+        </>
+      ) : (
+        <div className="text-gray-600 text-center py-12 bg-gray-50 rounded-lg border border-gray-200">
+          <p>No trade data available for this market.</p>
+        </div>
+      )}
+    </div>
+  );
+}

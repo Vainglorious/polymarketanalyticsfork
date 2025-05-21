@@ -1,59 +1,104 @@
-import { Metadata } from 'next';
-import { getURL } from '@/utils/helpers';
-import { Suspense } from 'react';
-import Activity from '@/components/ui/Activity/Dashboard';
+'use client';
 
-export const metadata: Metadata = {
-  title: 'Activity | Polymarket Analytics',
-  description:
-    'Track Polymarket positions and trades. View recent activity, trading history, and position changes across markets.',
-  alternates: {
-    canonical: getURL('activity')
-  },
-  openGraph: {
-    title: 'Activity | Polymarket Analytics',
-    description:
-      'Track Polymarket positions and trades. View recent activity, trading history, and position changes across markets.',
-    url: getURL('activity'),
-    type: 'website',
-    images: [
-      {
-        url: getURL('opengraph-image.jpeg'),
-        width: 1200,
-        height: 600,
-        alt: 'Polymarket Analytics Dashboard'
-      }
-    ]
-  },
-  other: {
-    'script:ld+json': JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'WebPage',
-      name: 'Polymarket Activity',
-      description:
-        'Track Polymarket positions and trades. View recent activity, trading history, and position changes across markets.',
-      url: getURL('activity'),
-      isPartOf: {
-        '@type': 'WebSite',
-        name: 'Polymarket Analytics',
-        url: 'https://polymarketanalytics.com'
-      },
-      publisher: {
-        '@type': 'Organization',
-        name: 'Polymarket Analytics',
-        url: 'https://polymarketanalytics.com',
-        logo: {
-          '@type': 'ImageObject',
-          url: 'https://polymarketanalytics.com/apple-touch-icon.png',
-          width: 180,
-          height: 180
-        }
-      }
-    })
-  }
-};
+import React from 'react';
+// import { Metadata } from 'next'; // No longer needed here
+import { getURL } from '@/utils/helpers'; // Keep if used by other parts of the page, otherwise remove
+import { Suspense, useState, useEffect } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
+import PositionsDashboard from '@/components/ui/Activity/PositionsDashboard';
+import TradesDashboard from '@/components/ui/Activity/TradesDashboard';
+import * as TabsPrimitive from '@radix-ui/react-tabs';
+import { cn } from '@/lib/utils';
+
+// Metadata has been moved to layout.tsx
+// export const metadata: Metadata = { ... };
+
+// ... rest of the file from Tabs components onwards ...
+// Radix UI Tab Components (copied from original Dashboard.tsx for now, can be global later)
+const Tabs = TabsPrimitive.Root;
+
+const TabsList = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.List>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
+>(({ className, ...props }, ref) => (
+  <TabsPrimitive.List
+    ref={ref}
+    className={cn(
+      'inline-flex h-9 md:h-11 items-center justify-center p-0.5 bg-white border border-gray-200 shadow-sm w-auto overflow-x-auto md:overflow-x-visible rounded-xl',
+      className
+    )}
+    {...props}
+  />
+));
+TabsList.displayName = TabsPrimitive.List.displayName;
+
+const TabsTrigger = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.Trigger>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
+>(({ className, ...props }, ref) => (
+  <TabsPrimitive.Trigger
+    ref={ref}
+    className={cn(
+      'inline-flex items-center justify-center whitespace-nowrap px-3 md:px-6 py-1 md:py-2 text-sm font-medium text-gray-600 transition-all duration-200',
+      'hover:text-[#1652f0] hover:bg-gray-50',
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1652f0] focus-visible:ring-offset-0',
+      'disabled:pointer-events-none disabled:opacity-50',
+      'data-[state=active]:text-[#1652f0] data-[state=active]:font-semibold',
+      'data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:right-0 data-[state=active]:after:h-[3px] data-[state=active]:after:bg-[#1652f0] data-[state=active]:after:rounded-b-sm',
+      'data-[state=active]:bg-gradient-to-b data-[state=active]:from-[#1652f0]/10 data-[state=active]:to-[#1652f0]/5',
+      'relative flex-shrink-0 rounded-t-md',
+      className
+    )}
+    {...props}
+  />
+));
+TabsTrigger.displayName = TabsPrimitive.Trigger.displayName;
+
+const TabsContent = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
+>(({ className, ...props }, ref) => (
+  <TabsPrimitive.Content
+    ref={ref}
+    className={cn(
+      'mt-6 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1652f0] focus-visible:ring-offset-2',
+      'animate-in fade-in-50 slide-in-from-bottom-1 duration-200',
+      className
+    )}
+    {...props}
+  />
+));
+TabsContent.displayName = TabsPrimitive.Content.displayName;
+
+const VALID_ACTIVITY_TABS = ['positions', 'trades'];
 
 export default function ActivityPage() {
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const getTabFromHash = () => {
+    if (typeof window !== 'undefined') {
+      const hash = window.location.hash.substring(1);
+      if (VALID_ACTIVITY_TABS.includes(hash)) {
+        return hash;
+      }
+    }
+    return 'trades'; // Default tab changed to 'trades'
+  };
+
+  const [activeTab, setActiveTab] = useState<string>('trades');
+
+  useEffect(() => {
+    setActiveTab(getTabFromHash());
+  }, []); // Run only once after mount
+
+  const handleTabChange = (value: string) => {
+    if (VALID_ACTIVITY_TABS.includes(value)) {
+      setActiveTab(value);
+      router.push(`${pathname}#${value}`, { scroll: false });
+    }
+  };
+
   return (
     <main className="min-h-screen w-full overflow-x-hidden bg-gray-100">
       <div className="bg-[#1652f0]">
@@ -62,15 +107,34 @@ export default function ActivityPage() {
             Activity
           </h1>
           <p className="text-white/80 text-base mt-1">
-            Track positions and trades across Polymarket
+            Browse all 100m+ trades and ~20m positions across Polymarket
           </p>
         </section>
       </div>
       <div className="bg-gray-100">
-        <div className="max-w-7xl mx-auto pt-2 pb-8 px-4 sm:px-6 lg:px-8">
-          <Suspense fallback={<div></div>}>
-            <Activity />
-          </Suspense>
+        <div className="max-w-7xl mx-auto pt-4 pb-8 px-4 sm:px-6">
+          <Tabs
+            value={activeTab}
+            className="w-full"
+            onValueChange={handleTabChange}
+          >
+            <div className="flex justify-start mb-6">
+              <TabsList className="relative bg-white border border-gray-200">
+                <TabsTrigger value="trades">Trades</TabsTrigger>
+                <TabsTrigger value="positions">Positions</TabsTrigger>
+              </TabsList>
+            </div>
+            <TabsContent value="trades">
+              <Suspense fallback={<div>Loading Trades...</div>}>
+                <TradesDashboard activeTab={activeTab} />
+              </Suspense>
+            </TabsContent>
+            <TabsContent value="positions">
+              <Suspense fallback={<div>Loading Positions...</div>}>
+                <PositionsDashboard activeTab={activeTab} />
+              </Suspense>
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
     </main>

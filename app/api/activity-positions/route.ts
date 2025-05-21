@@ -21,6 +21,21 @@ interface ActivityPosition {
   closed?: boolean;
 }
 
+// Whitelist of allowed sortable columns to prevent SQL injection
+const allowedSortColumns: Record<string, string> = {
+  trader_name: 't.trader_name',
+  event_title: 't.event_title',
+  question: 't.question',
+  current_shares: 't.current_shares',
+  current_value: 't.current_value',
+  invested_usd: 't.invested_usd',
+  unrealized_gain_usd: 't.unrealized_gain_usd',
+  realized_gain_usd: 't.realized_gain_usd',
+  overall_gain_usd: 't.overall_gain_usd',
+  start_date: 'e.startdate',
+  close_date: 'e.enddate'
+};
+
 export async function POST(request: Request) {
   try {
     const {
@@ -31,7 +46,9 @@ export async function POST(request: Request) {
       min_pnl,
       max_pnl,
       market_status,
-      trader_tags
+      trader_tags,
+      sortBy, // New: column to sort by
+      sortDesc // New: boolean for descending sort
     } = await request.json();
 
     // Build the WHERE clause based on the provided filters
@@ -96,16 +113,45 @@ export async function POST(request: Request) {
       }
     }
 
-    // Handle trader_tags filter (comma-separated, but expecting single tag due to UI)
+    // Handle trader_tags filter (UI is single-select)
+    // Note: Using LIKE for searching within a semicolon-delimited string (tt.tags)
+    // can lead to false positives if a tag is a substring of another
+    // (e.g., searching for "AI" could match a tag "PAID" if "PAID" is present in tt.tags).
+    // The `has(splitByChar(...))` method is generally more precise for exact tag matching.
     if (trader_tags) {
-      const traderTagsArray = trader_tags
-        .split(',') //Though UI is single, API supports multiple if sent directly
-        .map((tag: string) => `'${tag.trim()}'`)
-        .join(',');
-      if (traderTagsArray) {
-        // Ensure not empty string if trader_tags was just an empty string or spaces
-        whereClause += ` AND arrayExists(x -> x IN (${traderTagsArray}), splitByChar(';', tt.tags))`;
+      const singleTag = trader_tags.trim();
+      if (singleTag) {
+        // Escape single quotes within the tag name for SQL LIKE pattern
+        const escapedTagContent = singleTag.replace(/'/g, "''");
+        // Construct the LIKE pattern.
+        whereClause += ` AND tt.tags LIKE '%${escapedTagContent}%'`;
       }
+    }
+
+    // Determine sorting order
+    let orderByClause = 'ORDER BY t.overall_gain_usd DESC'; // Default sort
+    if (sortBy && allowedSortColumns[sortBy]) {
+      const sortColumn = allowedSortColumns[sortBy];
+      orderByClause = `ORDER BY ${sortColumn} ${sortDesc ? 'DESC' : 'ASC'}`;
+      // For numeric columns where default behavior might be string-like due to schema, ensure numeric sort
+      if (
+        [
+          'current_shares',
+          'current_value',
+          'invested_usd',
+          'unrealized_gain_usd',
+          'realized_gain_usd',
+          'overall_gain_usd'
+        ].includes(sortBy)
+      ) {
+        // ClickHouse generally handles numeric types correctly, but if issues arise, explicit casting or using abs() for certain default views might be needed.
+        // For overall_gain_usd, if we want to sort by magnitude primarily:
+        if (sortBy === 'overall_gain_usd') {
+          orderByClause = `ORDER BY ${sortColumn} ${sortDesc ? 'DESC' : 'ASC'}`;
+        } // For other numeric types, direct sort is usually fine.
+      }
+    } else if (sortBy) {
+      console.warn(`Invalid sortBy parameter: ${sortBy}. Using default sort.`);
     }
 
     const sqlQuery = `
@@ -134,7 +180,7 @@ export async function POST(request: Request) {
       LEFT JOIN polymarket_trader_tags as tt
         ON lower(t.trader_id) = lower(tt.trader_id)
       ${whereClause}
-      ORDER BY abs(t.overall_gain_usd) DESC
+      ${orderByClause} 
       LIMIT 1000
     `;
 

@@ -77,8 +77,13 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
                 type="date"
                 value={startDate ? format(startDate, 'yyyy-MM-dd') : ''}
                 onChange={(e) => {
-                  const date = e.target.value ? new Date(e.target.value) : null;
-                  onSelect(date, endDate);
+                  const value = e.target.value;
+                  if (value) {
+                    const [year, month, day] = value.split('-').map(Number);
+                    onSelect(new Date(year, month - 1, day), endDate);
+                  } else {
+                    onSelect(null, endDate);
+                  }
                 }}
                 className="w-full p-2 border border-gray-200 rounded-md text-sm"
               />
@@ -91,8 +96,13 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
                 type="date"
                 value={endDate ? format(endDate, 'yyyy-MM-dd') : ''}
                 onChange={(e) => {
-                  const date = e.target.value ? new Date(e.target.value) : null;
-                  onSelect(startDate, date);
+                  const value = e.target.value;
+                  if (value) {
+                    const [year, month, day] = value.split('-').map(Number);
+                    onSelect(startDate, new Date(year, month - 1, day));
+                  } else {
+                    onSelect(startDate, null);
+                  }
                 }}
                 min={startDate ? format(startDate, 'yyyy-MM-dd') : undefined}
                 className="w-full p-2 border border-gray-200 rounded-md text-sm"

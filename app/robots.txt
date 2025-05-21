@@ -8,6 +8,7 @@ User-agent: *
 Allow: /
 Allow: /markets/
 Allow: /traders/
+Allow: /activity/
 Allow: /tags/
 Allow: /creators/
 Allow: /tools/

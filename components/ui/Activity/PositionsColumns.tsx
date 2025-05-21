@@ -47,20 +47,25 @@ export const PositionsColumns = ({
     },
     cell: ({ row }) => {
       const trader = row.original;
+      const traderName = trader.trader_name || 'Anonymous';
+      const displayName =
+        traderName.length > 18
+          ? `${traderName.slice(0, 4)}...${traderName.slice(-4)}`
+          : traderName;
       return (
-        <div className="min-w-[180px]">
+        <div className="min-w-[150px]">
           <Link
             href={`/traders/${trader.trader_id}`}
             className={tableStyles.cell.link}
           >
-            {trader.trader_name}
+            {displayName}
           </Link>
           {showTraderTags && trader.trader_tags && (
             <div className="flex flex-wrap gap-1 mt-1">
               {trader.trader_tags.split(';').map((tag, index) => (
                 <span
                   key={index}
-                  className="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-0.5 rounded-full"
+                  className="bg-gray-100 text-gray-600 text-[9px] font-normal px-1 py-0.5 rounded-full border border-gray-300"
                 >
                   {tag.trim()}
                 </span>
@@ -87,7 +92,7 @@ export const PositionsColumns = ({
     cell: ({ row }) => {
       const position = row.original;
       return (
-        <div className="flex items-center min-w-[200px]">
+        <div className="flex items-center min-w-[240px]">
           {position.market_icon && (
             <img
               src={position.market_icon}
@@ -133,56 +138,56 @@ export const PositionsColumns = ({
     },
     cell: ({ row }) => {
       return (
-        <div className="min-w-[200px] truncate font-medium text-gray-700">
+        <div className="min-w-[160px] truncate font-medium text-gray-700">
           {row.original.question}
         </div>
       );
     }
   },
-  {
-    accessorKey: 'current_shares',
-    header: ({ column }) => {
-      return (
-        <div className="text-right">
-          <Button
-            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-            className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent p-0 h-auto"
-          >
-            Shares
-            <ArrowUpDown className="ml-2 h-4 w-4" />
-          </Button>
-        </div>
-      );
-    },
-    cell: ({ row, table }) => {
-      const shares = parseFloat(row.original.current_shares.toString());
-      const allRows = table.getRowModel().rows;
-      let maxShares = Math.max(
-        ...allRows.map((r) =>
-          Math.abs(parseFloat(r.original.current_shares.toString()))
-        )
-      );
-      const percentage =
-        maxShares > 0 ? (Math.abs(shares) / maxShares) * 100 : 0;
+  // {
+  //   accessorKey: 'current_shares',
+  //   header: ({ column }) => {
+  //     return (
+  //       <div className="text-right">
+  //         <Button
+  //           onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+  //           className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent p-0 h-auto"
+  //         >
+  //           Shares
+  //           <ArrowUpDown className="ml-2 h-4 w-4" />
+  //         </Button>
+  //       </div>
+  //     );
+  //   },
+  //   cell: ({ row, table }) => {
+  //     const shares = parseFloat(row.original.current_shares.toString());
+  //     const allRows = table.getRowModel().rows;
+  //     let maxShares = Math.max(
+  //       ...allRows.map((r) =>
+  //         Math.abs(parseFloat(r.original.current_shares.toString()))
+  //       )
+  //     );
+  //     const percentage =
+  //       maxShares > 0 ? (Math.abs(shares) / maxShares) * 100 : 0;
 
-      return (
-        <div className="pr-2 min-w-[120px]">
-          <div className="text-right tabular-nums text-gray-700 font-medium mb-0.5">
-            {shares.toLocaleString(undefined, {
-              minimumFractionDigits: 0,
-              maximumFractionDigits: 0
-            })}
-          </div>
-          <div className="relative w-full h-2 bg-gray-200 rounded">
-            <div
-              className={`absolute top-0 left-0 h-full bg-[#1652f0] rounded`}
-              style={{ width: `${percentage}%` }}
-            />
-          </div>
-        </div>
-      );
-    }
-  },
+  //     return (
+  //       <div className="pr-2 min-w-[100px]">
+  //         <div className="text-right tabular-nums text-gray-700 font-medium mb-0.5">
+  //           {shares.toLocaleString(undefined, {
+  //             minimumFractionDigits: 0,
+  //             maximumFractionDigits: 0
+  //           })}
+  //         </div>
+  //         <div className="relative w-full h-2 bg-gray-200 rounded">
+  //           <div
+  //             className={`absolute top-0 left-0 h-full bg-[#1652f0] rounded`}
+  //             style={{ width: `${percentage}%` }}
+  //           />
+  //         </div>
+  //       </div>
+  //     );
+  //   }
+  // },
   {
     accessorKey: 'current_value',
     header: ({ column }) => {
@@ -209,7 +214,7 @@ export const PositionsColumns = ({
       const percentage = maxValue > 0 ? (Math.abs(value) / maxValue) * 100 : 0;
 
       return (
-        <div className="pr-2 min-w-[120px]">
+        <div className="pr-2 min-w-[100px]">
           <div className="text-right tabular-nums text-gray-700 font-medium mb-0.5">
             $
             {value.toLocaleString(undefined, {
@@ -256,7 +261,7 @@ export const PositionsColumns = ({
         maxInvested > 0 ? (Math.abs(invested) / maxInvested) * 100 : 0;
 
       return (
-        <div className="pr-2 min-w-[120px]">
+        <div className="pr-2 min-w-[100px]">
           <div className="text-right tabular-nums text-gray-700 font-medium mb-0.5">
             ${invested.toLocaleString()}
           </div>
@@ -304,7 +309,7 @@ export const PositionsColumns = ({
         maxRealizedPnl > 0 ? (Math.abs(realizedPnl) / maxRealizedPnl) * 100 : 0;
 
       return (
-        <div className="pr-2 min-w-[120px]">
+        <div className="pr-2 min-w-[100px]">
           <div
             className={`text-right tabular-nums font-medium mb-0.5 ${
               isPositive
@@ -368,7 +373,7 @@ export const PositionsColumns = ({
           : 0;
 
       return (
-        <div className="pr-2 min-w-[120px]">
+        <div className="pr-2 min-w-[100px]">
           <div
             className={`text-right tabular-nums font-medium mb-0.5 ${
               isPositive
@@ -429,7 +434,7 @@ export const PositionsColumns = ({
       const percentage = maxPnl > 0 ? (Math.abs(pnl) / maxPnl) * 100 : 0;
 
       return (
-        <div className="pr-2 min-w-[120px]">
+        <div className="pr-2 min-w-[100px]">
           <div
             className={`text-right tabular-nums font-medium mb-0.5 ${
               isPositive

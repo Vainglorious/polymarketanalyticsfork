@@ -2079,6 +2079,100 @@ export function usePolymarketData() {
       refetchOnReconnect: false
     });
 
+  // --- NEW fetch function for Activity Positions ---
+  interface ActivityPositionsApiParams {
+    trader_id?: string;
+    event_id?: string;
+    min_value?: number;
+    max_value?: number;
+    min_pnl?: number;
+    max_pnl?: number;
+    market_status?: string;
+    trader_tags?: string;
+    sortBy?: string;
+    sortDesc?: boolean;
+    // limit?: number; // API supports limit, default 1000
+    // offset?: number;
+  }
+
+  const fetchActivityPositions = async (params: ActivityPositionsApiParams) => {
+    const response = await fetch('/api/activity-positions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params)
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(
+        `Failed to fetch activity positions: ${response.statusText} ${errorData.message ? `- ${errorData.message}` : ''}`
+      );
+    }
+    return response.json();
+  };
+
+  // --- NEW query hook for Activity Positions ---
+  const activityPositionsQuery = (
+    params: ActivityPositionsApiParams,
+    enabled: boolean = true
+  ) =>
+    useQuery({
+      queryKey: ['activityPositions', params],
+      queryFn: () => fetchActivityPositions(params),
+      enabled: enabled && ready, // Ensure Privy is ready
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      retry: 1,
+      refetchOnWindowFocus: false,
+      refetchOnMount: true, // Fetch on mount when enabled
+      refetchOnReconnect: false
+    });
+
+  // --- NEW fetch function for Activity Trades ---
+  interface ActivityTradesApiParams {
+    trader_id?: string;
+    event_id?: string;
+    min_value?: number; // for trade_value_usd
+    max_value?: number; // for trade_value_usd
+    side?: string;
+    trader_tags?: string;
+    start_date?: string; // "yyyy-MM-dd"
+    end_date?: string; // "yyyy-MM-dd"
+    sortBy?: string;
+    sortDesc?: boolean;
+    // limit?: number; // API supports limit, default 1000
+    // offset?: number;
+  }
+
+  const fetchActivityTrades = async (params: ActivityTradesApiParams) => {
+    const response = await fetch('/api/activity-trades', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params)
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(
+        `Failed to fetch activity trades: ${response.statusText} ${errorData.message ? `- ${errorData.message}` : ''}`
+      );
+    }
+    return response.json();
+  };
+
+  // --- NEW query hook for Activity Trades ---
+  const activityTradesQuery = (
+    params: ActivityTradesApiParams,
+    enabled: boolean = true
+  ) =>
+    useQuery({
+      queryKey: ['activityTrades', params],
+      queryFn: () => fetchActivityTrades(params),
+      enabled: enabled && ready, // Ensure Privy is ready
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      retry: 1,
+      refetchOnWindowFocus: false,
+      refetchOnMount: true, // Fetch on mount when enabled
+      refetchOnReconnect: false
+    });
+
   return {
     marketQuery,
     priceQuery,
@@ -2114,6 +2208,9 @@ export function usePolymarketData() {
     featuredMarketPricesQuery,
     homeEventsQuery,
     traderPerformanceHighlightsQuery,
-    priceChangesQuery
+    priceChangesQuery,
+    activityPositionsQuery,
+    activityTradesQuery,
+    privyReady: ready // Expose Privy's ready state
   };
 }

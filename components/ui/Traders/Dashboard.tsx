@@ -26,8 +26,12 @@ export function Dashboard() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const { traderPnlQuery, availableTraderTagsQuery, uniqueTraderTagsQuery } =
-    usePolymarketData();
+  const {
+    traderPnlQuery,
+    availableTraderTagsQuery,
+    uniqueTraderTagsQuery,
+    privyReady
+  } = usePolymarketData();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [inputValue, setInputValue] = useState('');
@@ -626,6 +630,10 @@ export function Dashboard() {
     return active;
   }, [searchParams]);
 
+  // Combined loading state
+  const combinedIsLoading =
+    !privyReady || isLoadingGlobalRange || isLoadingTraderPnl;
+
   return (
     <section className="w-full py-4">
       <h2 className="text-2xl font-display mb-4 text-gray-800 border-b pb-2 border-gray-200 col-span-1 sm:col-span-2">
@@ -686,9 +694,6 @@ export function Dashboard() {
                     <div className="flex items-center gap-2">
                       <Filter className="h-4 w-4" />
                       <span>Filters</span>
-                      {isLoadingGlobalRange && (
-                        <Loader2 className="h-4 w-4 animate-spin text-gray-400" />
-                      )}
                     </div>
                   </AccordionTrigger>
                   <AccordionContent
@@ -847,7 +852,7 @@ export function Dashboard() {
             data={traderPnlData || []}
             sorting={traderPnlSorting}
             onSortingChange={handleSortingChange}
-            isLoading={isLoadingTraderPnl}
+            isLoading={combinedIsLoading}
             pageSize={pageSize}
             onPageSizeChange={handlePageSizeChange}
           />
