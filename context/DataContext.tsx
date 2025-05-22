@@ -1122,7 +1122,8 @@ export function usePolymarketData() {
     currentValueRange?: [number, number],
     totalPositionsRange?: [number, number],
     tag?: string,
-    selectedTraderTags?: string[]
+    selectedTraderTags?: string[],
+    includeFavoritesOnly?: boolean
   ) => {
     try {
       const token = await getAccessToken();
@@ -1171,7 +1172,8 @@ export function usePolymarketData() {
             ? selectedTraderTags
             : undefined,
         favoriteTraderIds:
-          favoriteTraderIds.length > 0 ? favoriteTraderIds : undefined // Pass if available
+          favoriteTraderIds.length > 0 ? favoriteTraderIds : undefined, // Pass if available
+        includeFavoritesOnly: includeFavoritesOnly || undefined
       };
 
       const tradersResponse = await fetchWithRetry(
@@ -1241,7 +1243,8 @@ export function usePolymarketData() {
     currentValueRange?: [number, number],
     totalPositionsRange?: [number, number],
     tag?: string,
-    selectedTraderTags?: string[]
+    selectedTraderTags?: string[],
+    includeFavoritesOnly?: boolean
   ) =>
     useQuery({
       queryKey: [
@@ -1256,7 +1259,8 @@ export function usePolymarketData() {
         currentValueRange,
         totalPositionsRange,
         tag,
-        selectedTraderTags
+        selectedTraderTags,
+        includeFavoritesOnly
       ],
       queryFn: () =>
         fetchTraderData(
@@ -1270,7 +1274,8 @@ export function usePolymarketData() {
           currentValueRange,
           totalPositionsRange,
           tag,
-          selectedTraderTags
+          selectedTraderTags,
+          includeFavoritesOnly
         ),
       staleTime: 1000 * 60 * 15, // 15 minutes
       retry: 1,

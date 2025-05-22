@@ -33,7 +33,17 @@ export default function ProfileDashboard() {
     marketQuery(true);
   const { data: traderData = [], isLoading: isTradersLoading } = traderPnlQuery(
     '',
-    traderSorting[0]
+    traderSorting[0],
+    undefined, // pnlRange
+    undefined, // activePositionsRange
+    undefined, // totalWinsRange
+    undefined, // totalLossesRange
+    undefined, // winRateRange
+    undefined, // currentValueRange
+    undefined, // totalPositionsRange
+    undefined, // tag
+    undefined, // selectedTraderTags
+    true // includeFavoritesOnly - new parameter
   );
 
   const { data: availableTags = [], isLoading: isTagsLoading } =

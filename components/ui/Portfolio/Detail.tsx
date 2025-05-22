@@ -16,7 +16,7 @@ import {
   Plus
 } from 'lucide-react';
 import { DataTable } from '@/components/ui/Charts/DataTable';
-import { DetailColumns } from '@/components/ui/Traders/DetailColumns'; // Reuse columns
+import { DetailColumns } from '@/components/ui/Portfolio/DetailColumns'; // Reuse columns
 import { Item } from '@/utils/types'; // Reuse type
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';

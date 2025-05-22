@@ -1,22 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { clickhouseClient } from '@/lib/clickhouse';
 
-// Define allowed sort columns to prevent SQL injection
-const allowedSortColumns = [
-  'rank',
-  'trader_name',
-  'tag',
-  'total_positions',
-  'active_positions',
-  'event_ct',
-  'win_count',
-  'win_rate',
-  'win_amount',
-  'loss_amount',
-  'total_current_value',
-  'overall_gain'
-];
-
 // Helper to map frontend sort columns to backend DB columns
 // Adjust these to your actual DB column names
 const columnMapping: Record<string, string> = {
@@ -59,10 +43,11 @@ export async function POST(request: NextRequest) {
       maxCurrentValue,
       minTotalPositions,
       maxTotalPositions,
-      selectedTraderTags
-      // favoriteTraderIds, // favoriteTraderIds are available if needed for highlighting (not used in SQL filtering here)
-      // limit = 100, // Default limit for data fetching
-      // offset = 0,  // Default offset for data fetching
+      selectedTraderTags,
+      favoriteTraderIds, // Array of favorite trader IDs
+      includeFavoritesOnly, // Boolean flag to fetch only favorites
+      limit = 1000, // Default limit for data fetching
+      offset = 0 // Default offset for data fetching
     } = body;
 
     const query_params: Record<string, any> = {};
@@ -191,6 +176,17 @@ export async function POST(request: NextRequest) {
       whereClauses.push('tag = {tag_val:String}');
       query_params['tag_val'] = tag;
 
+      // If includeFavoritesOnly is true and we have favoriteTraderIds, filter by those IDs
+      if (
+        includeFavoritesOnly &&
+        favoriteTraderIds &&
+        Array.isArray(favoriteTraderIds) &&
+        favoriteTraderIds.length > 0
+      ) {
+        whereClauses.push(`l.trader IN ({favorites:Array(String)})`);
+        query_params['favorites'] = favoriteTraderIds;
+      }
+
       if (searchQuery) {
         whereClauses.push(
           '(ilike(trader_name, {search_val:String}) OR ilike(trader, {search_val:String}))'
@@ -294,13 +290,22 @@ export async function POST(request: NextRequest) {
       // No longer need to conditionally filter columns, as we always use polymarket_trader_leaderboard_tag
       // and expect it to have all necessary columns for any tag including "Overall".
 
+      // If we're filtering by favorites only, don't apply a limit (or use a very high one)
+      // Otherwise, use the limit from the request or default
+      const limitClause =
+        includeFavoritesOnly &&
+        favoriteTraderIds &&
+        favoriteTraderIds.length > 0
+          ? '' // No limit when fetching favorites
+          : `LIMIT ${limit}`;
+
       sqlQuery = `
         SELECT ${columnsToSelect.join(', ')}
         FROM ${baseTable} l
         LEFT JOIN polymarket_trader_tags tt ON l.trader = tt.trader_id
         ${whereString}
         ${orderByString}
-        LIMIT 1000 -- Example fixed limit, consider making this dynamic via request body
+        ${limitClause}
       `;
 
       const resultForData = await clickhouseClient.query({
