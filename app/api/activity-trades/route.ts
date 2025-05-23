@@ -118,13 +118,23 @@ export async function POST(request: Request) {
         m.outcome,
         m.icon as market_icon,
         tt.tags as trader_tags
-      FROM polymarket_trades t
+      FROM 
+      (
+      select 
+          trade_dttm,
+          token_id,
+          trader_id,
+          side,
+          amount,
+          price
+      from polymarket_trades
+      order by trade_dttm desc
+      ) t
       INNER JOIN polymarket_markets_active m ON t.token_id = m.token_id
       INNER JOIN polymarket_events e ON m.event_id = e.event_id
       LEFT JOIN polymarket_traders tr ON t.trader_id = tr.trader_id
       left join polymarket_trader_tags tt on t.trader_id = tt.trader_id
       ${whereClause}
-      order by t.trade_dttm desc
       LIMIT 1000
     `;
 
