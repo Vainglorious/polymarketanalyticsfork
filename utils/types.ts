@@ -6,7 +6,6 @@ export interface PriceData {
   sub_market: string;
   outcome: string;
   latest_price: number;
-  pct_change_1h: number;
   pct_change_24h: number;
   enddate: string;
   icon: string;

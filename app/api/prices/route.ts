@@ -8,7 +8,6 @@ interface PriceData {
   sub_market: string;
   outcome: string;
   latest_price: number;
-  pct_change_1h: number;
   pct_change_24h: number;
   enddate: string;
   icon: string;
@@ -23,21 +22,22 @@ export async function POST(request: Request) {
 
     const sqlQuery = `
       SELECT 
-        event_id,
-        token_id,
-        slug,
-        market,
-        sub_market,
-        outcome,
-        latest_price,
-        pct_change_1h,
-        pct_change_24h,
-        enddate,
-        icon,
-        event_icon,
-        status
-      FROM polymarket_price_changes
-      ${event_id ? `WHERE event_id = '${event_id}'` : ''}
+        m.token_id token_id,
+        e.event_id event_id,
+        m.icon icon,
+        e.icon event_icon,
+        e.slug,
+        e.title market,
+        m.groupitemtitle sub_market,
+        m.outcome,
+        m.outcome_price AS latest_price,
+        (m.one_day_price_change / (m.outcome_price - m.one_day_price_change)) AS pct_change_24h,
+        toDate(e.enddate) enddate,
+        not(m.closed) AS status
+      FROM polymarket_markets_active m
+      INNER JOIN polymarket_events e 
+          ON m.event_id = e.event_id
+      ${event_id ? `WHERE e.event_id = '${event_id}'` : ''}
       ORDER BY pct_change_24h desc
     `;
 

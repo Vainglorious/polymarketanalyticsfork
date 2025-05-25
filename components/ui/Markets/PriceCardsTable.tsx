@@ -30,9 +30,7 @@ export function PriceCardsTable({
   showAllMarkets = false,
   toggleShowAllMarkets
 }: PriceCardsTableProps) {
-  const [sorting, setSorting] = useState<SortingState>([
-    { id: 'change1', desc: true }
-  ]);
+  const [sorting, setSorting] = useState<SortingState>([]);
   const [showDialog, setShowDialog] = useState(false);
   const { authenticated, login, user, getAccessToken } = usePrivy();
   const { updateFavorite } = usePolymarketData();
@@ -271,8 +269,41 @@ export function PriceCardsTable({
       }
     );
 
-    // Return all rows without slicing
-    return rows;
+    // Sort rows by status (Active first) then by price (highest first)
+    const sortedRows = rows.sort((a, b) => {
+      // Get status from the first price object
+      const statusA = a.priceObj1?.status;
+      const statusB = b.priceObj1?.status;
+
+      // Handle different status formats and determine if active
+      const isActiveA =
+        typeof statusA === 'boolean'
+          ? statusA
+          : typeof statusA === 'string'
+            ? statusA === 'true' || statusA === 'Active'
+            : false;
+      const isActiveB =
+        typeof statusB === 'boolean'
+          ? statusB
+          : typeof statusB === 'string'
+            ? statusB === 'true' || statusB === 'Active'
+            : false;
+
+      // Sort by status first (Active markets first)
+      if (isActiveA && !isActiveB) return -1;
+      if (!isActiveA && isActiveB) return 1;
+
+      // If same status, sort by price (highest first)
+      // Sort by the first outcome's price (typically "Yes") since that's more meaningful
+      const priceA = Number(a.price1) || 0;
+      const priceB = Number(b.price1) || 0;
+
+      // Sort by highest price first (descending order)
+      return priceB - priceA;
+    });
+
+    // Return sorted rows
+    return sortedRows;
   }, [localPrices]);
 
   // Define columns for the DataTable

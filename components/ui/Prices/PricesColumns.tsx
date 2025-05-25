@@ -239,31 +239,6 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
     }
   },
   {
-    accessorKey: 'pct_change_1h',
-    header: ({ column }) => {
-      return (
-        <Button
-          onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-          className="font-medium text-xs text-gray-500 hover:text-gray-700 bg-transparent hover:bg-transparent"
-        >
-          1h Change
-          <ArrowUpDown className="ml-2 h-4 w-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const change = row.original.pct_change_1h;
-      const color =
-        change > 0 ? 'text-green-600' : change < 0 ? 'text-red-600' : '';
-      return (
-        <div className={`text-xs ${color} tabular-nums`}>
-          {change > 0 ? '+' : ''}
-          {formatPercentage(change)}%
-        </div>
-      );
-    }
-  },
-  {
     accessorKey: 'pct_change_24h',
     header: ({ column }) => {
       return (

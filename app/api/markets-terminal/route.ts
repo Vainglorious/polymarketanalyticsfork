@@ -177,7 +177,7 @@ const buildSelectedTagsClause = (selectedTags?: string[]): string => {
       const escapedTagMiddle = escapeStr(`%;${tag.trim()};%`); // Check middle
       const escapedTagEnd = escapeStr(`%;${tag.trim()}`); // Check end
       const escapedTagExact = escapeStr(tag.trim()); // Check exact match if only one tag
-      return ` AND (tags LIKE ${escapedTagStart} OR tags LIKE ${escapedTagMiddle} OR tags LIKE ${escapedTagEnd} OR tags = ${escapedTagExact})`;
+      return ` AND (e.tags LIKE ${escapedTagStart} OR e.tags LIKE ${escapedTagMiddle} OR e.tags LIKE ${escapedTagEnd} OR e.tags = ${escapedTagExact})`;
     })
     .join('');
   // Note: A more robust solution might involve hasAll or array functions if tags are stored differently
@@ -206,14 +206,14 @@ export async function POST(request: Request) {
 
     // --- Build WHERE clauses based on filters ---
     if (selectedStatus === 'active') {
-      whereClauses += ' AND status = true';
+      whereClauses += ' AND not(m.closed) = true';
     } else if (selectedStatus === 'inactive') {
-      whereClauses += ' AND status = false';
+      whereClauses += ' AND not(m.closed) = false';
     }
 
-    whereClauses += buildInClause('market', selectedEvents);
-    whereClauses += buildInClause('sub_market', selectedMarkets);
-    whereClauses += buildInClause('outcome', selectedOutcomes);
+    whereClauses += buildInClause('e.title', selectedEvents);
+    whereClauses += buildInClause('m.groupitemtitle', selectedMarkets);
+    whereClauses += buildInClause('m.outcome', selectedOutcomes);
 
     // Price range (convert 0-100 to 0-1)
     if (priceRange) {
@@ -221,19 +221,22 @@ export async function POST(request: Request) {
         priceRange[0] !== null ? priceRange[0] / 100 : null,
         priceRange[1] !== null ? priceRange[1] / 100 : null
       ];
-      whereClauses += buildRangeClause('latest_price', apiPriceRange);
+      whereClauses += buildRangeClause('m.outcome_price', apiPriceRange);
     }
 
     // Change range
-    whereClauses += buildRangeClause('pct_change_24h', changeRange);
+    whereClauses += buildRangeClause(
+      '(m.one_day_price_change / (m.outcome_price - m.one_day_price_change))',
+      changeRange
+    );
 
     // Date ranges
-    whereClauses += buildDateRangeClause('startdate', startDateRange);
-    whereClauses += buildDateRangeClause('enddate', endDateRange);
+    whereClauses += buildDateRangeClause('toDate(e.startdate)', startDateRange);
+    whereClauses += buildDateRangeClause('toDate(e.enddate)', endDateRange);
 
     // Search tags (apply across market, sub_market, outcome, tags)
     whereClauses += buildSearchClause(
-      ['market', 'sub_market', 'outcome', 'tags'],
+      ['e.title', 'm.groupitemtitle', 'm.outcome', 'e.tags'],
       searchTags
     );
 
@@ -245,20 +248,24 @@ export async function POST(request: Request) {
     const sortDirection = sorting[0]?.desc ? 'DESC' : 'ASC';
     // Basic validation/mapping of sort columns to prevent SQL injection
     const validSortColumns: { [key: string]: string } = {
-      event: 'market',
-      subMarket: 'sub_market',
-      status: 'status',
-      startdate: 'startdate',
-      enddate: 'enddate',
-      tags: 'tags',
-      outcome1: 'outcome', // Assuming outcome1 maps to outcome
-      price1: 'latest_price', // Assuming price1 maps to latest_price
-      change1: 'pct_change_24h', // Assuming change1 maps to pct_change_24h
-      outcome2: 'outcome', // Need clarification if sorting applies differently
-      price2: 'latest_price',
-      change2: 'pct_change_24h'
+      event: 'e.title',
+      subMarket: 'm.groupitemtitle',
+      status: 'not(m.closed)',
+      startdate: 'toDate(e.startdate)',
+      enddate: 'toDate(e.enddate)',
+      tags: 'e.tags',
+      outcome1: 'm.outcome', // Assuming outcome1 maps to outcome
+      price1: 'm.outcome_price', // Assuming price1 maps to latest_price
+      change1:
+        '(m.one_day_price_change / (m.outcome_price - m.one_day_price_change))', // Assuming change1 maps to pct_change_24h
+      outcome2: 'm.outcome', // Need clarification if sorting applies differently
+      price2: 'm.outcome_price',
+      change2:
+        '(m.one_day_price_change / (m.outcome_price - m.one_day_price_change))'
     };
-    const dbSortColumn = validSortColumns[sortColumn] || 'pct_change_24h';
+    const dbSortColumn =
+      validSortColumns[sortColumn] ||
+      '(m.one_day_price_change / (m.outcome_price - m.one_day_price_change))';
     const orderByClause = `ORDER BY ${dbSortColumn} ${sortDirection}`;
 
     // --- Build LIMIT and OFFSET --- //
@@ -266,26 +273,32 @@ export async function POST(request: Request) {
     const offsetClause = `OFFSET ${offset}`;
 
     // --- Construct Final Queries --- //
+    const baseQuery = `
+      FROM polymarket_markets_active m
+      INNER JOIN polymarket_events e 
+          ON m.event_id = e.event_id
+    `;
+
     const selectFields = `
-      token_id,
-      event_id,
-      icon,
-      event_icon,
-      slug,
-      market,
-      sub_market,
-      outcome,
-      status,
-      latest_price,
-      pct_change_24h,
-      enddate,
-      startdate,
-      tags
+      m.token_id token_id,
+      e.event_id event_id,
+      m.icon icon,
+      e.icon event_icon,
+      e.slug,
+      e.title market,
+      m.groupitemtitle sub_market,
+      m.outcome,
+      not(m.closed) AS status,
+      m.outcome_price AS latest_price,
+      (m.one_day_price_change / (m.outcome_price - m.one_day_price_change)) AS pct_change_24h,
+      toDate(e.enddate) enddate,
+      toDate(e.startdate) startdate,
+      e.tags
     `;
 
     const dataQuery = `
       SELECT ${selectFields}
-      FROM polymarket_price_changes
+      ${baseQuery}
       ${whereClauses}
       ${orderByClause}
       ${limitClause}
@@ -294,7 +307,7 @@ export async function POST(request: Request) {
 
     const countQuery = `
       SELECT count() as total_count
-      FROM polymarket_price_changes
+      ${baseQuery}
       ${whereClauses}
     `;
 
