@@ -31,7 +31,7 @@ export async function POST(request: Request) {
         m.groupitemtitle sub_market,
         m.outcome,
         m.outcome_price AS latest_price,
-        (m.one_day_price_change / (m.outcome_price - m.one_day_price_change)) AS pct_change_24h,
+        (m.one_day_price_change / (m.outcome_price - m.one_day_price_change)) * 100 AS pct_change_24h,
         toDate(e.enddate) enddate,
         not(m.closed) AS status
       FROM polymarket_markets_active m

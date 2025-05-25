@@ -38,7 +38,7 @@ export async function GET(request: Request) {
           m.outcome,
           m.outcome_price,
           m.one_day_price_change,
-          (m.one_day_price_change / (m.outcome_price - m.one_day_price_change)) AS one_day_price_pct_change,
+          (m.one_day_price_change / (m.outcome_price - m.one_day_price_change)) * 100 AS one_day_price_pct_change,
           e.tags,
           m.icon
       FROM polymarket_markets_active m

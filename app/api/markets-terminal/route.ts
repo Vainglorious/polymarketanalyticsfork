@@ -226,7 +226,7 @@ export async function POST(request: Request) {
 
     // Change range
     whereClauses += buildRangeClause(
-      '(m.one_day_price_change / (m.outcome_price - m.one_day_price_change))',
+      '(m.one_day_price_change / (m.outcome_price - m.one_day_price_change)) * 100',
       changeRange
     );
 
@@ -257,15 +257,15 @@ export async function POST(request: Request) {
       outcome1: 'm.outcome', // Assuming outcome1 maps to outcome
       price1: 'm.outcome_price', // Assuming price1 maps to latest_price
       change1:
-        '(m.one_day_price_change / (m.outcome_price - m.one_day_price_change))', // Assuming change1 maps to pct_change_24h
+        '(m.one_day_price_change / (m.outcome_price - m.one_day_price_change)) * 100', // Assuming change1 maps to pct_change_24h
       outcome2: 'm.outcome', // Need clarification if sorting applies differently
       price2: 'm.outcome_price',
       change2:
-        '(m.one_day_price_change / (m.outcome_price - m.one_day_price_change))'
+        '(m.one_day_price_change / (m.outcome_price - m.one_day_price_change)) * 100'
     };
     const dbSortColumn =
       validSortColumns[sortColumn] ||
-      '(m.one_day_price_change / (m.outcome_price - m.one_day_price_change))';
+      '(m.one_day_price_change / (m.outcome_price - m.one_day_price_change)) * 100';
     const orderByClause = `ORDER BY ${dbSortColumn} ${sortDirection}`;
 
     // --- Build LIMIT and OFFSET --- //
@@ -290,7 +290,7 @@ export async function POST(request: Request) {
       m.outcome,
       not(m.closed) AS status,
       m.outcome_price AS latest_price,
-      (m.one_day_price_change / (m.outcome_price - m.one_day_price_change)) AS pct_change_24h,
+      (m.one_day_price_change / (m.outcome_price - m.one_day_price_change)) * 100 AS pct_change_24h,
       toDate(e.enddate) enddate,
       toDate(e.startdate) startdate,
       e.tags
