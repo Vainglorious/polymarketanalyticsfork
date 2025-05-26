@@ -73,11 +73,11 @@ export async function POST(request: NextRequest) {
       `;
       const globalWinAmountCondition = 'win_amount < 25000000';
 
-      // Always use polymarket_trader_leaderboard_tag and filter by the provided tag
+      // Always use polymarket_trader_leaderboards and filter by the provided tag
       // The 'tag' variable comes from the request body (body.tag)
       sqlQuery = `
         ${baseSelectMinMax}
-        FROM polymarket_trader_leaderboard_tag
+        FROM polymarket_trader_leaderboards
         WHERE tag = {tag_val:String} AND ${globalWinAmountCondition} 
       `;
       query_params['tag_val'] = tag; // 'tag' can be "Overall" or any specific tag
@@ -129,7 +129,7 @@ export async function POST(request: NextRequest) {
 
       sqlQuery = `
         SELECT ${columnsToSelectForTraderTags.join(', ')}
-        FROM polymarket_trader_leaderboard_tag // Always use this table for this use case
+        FROM polymarket_trader_leaderboards
         WHERE ${whereClauses.join(' AND ')}
         ${orderByString}
         LIMIT 10000 // Increased limit for traders with many tags, or make configurable
@@ -148,10 +148,10 @@ export async function POST(request: NextRequest) {
       });
     } else {
       // Path for general trader leaderboard (can be for "Overall" or a specific tag)
-      const baseTable = 'polymarket_trader_leaderboard_tag'; // Always use this table
+      const baseTable = 'polymarket_trader_leaderboards'; // Always use this table
       let whereClauses: string[] = [];
 
-      // Columns for general leaderboard view, now always from polymarket_trader_leaderboard_tag
+      // Columns for general leaderboard view, now always from polymarket_trader_leaderboards
       // Includes 'tag', 'event_ct', 'win_count' as they are expected in this table
       let columnsToSelect = [
         'l.trader',
@@ -287,7 +287,7 @@ export async function POST(request: NextRequest) {
       // Adjust sort column to use alias if necessary, e.g., l.overall_gain
       const orderByString = `ORDER BY l.${mappedSortColumn} ${sortOrder}`;
 
-      // No longer need to conditionally filter columns, as we always use polymarket_trader_leaderboard_tag
+      // No longer need to conditionally filter columns, as we always use polymarket_trader_leaderboards
       // and expect it to have all necessary columns for any tag including "Overall".
 
       // If we're filtering by favorites only, don't apply a limit (or use a very high one)

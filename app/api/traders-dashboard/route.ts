@@ -84,8 +84,9 @@ async function fetchTraderDataById(trader_id: string): Promise<TraderData[]> {
   try {
     const query = `
       SELECT *
-      FROM polymarket_trader_leaderboard
+      FROM polymarket_trader_leaderboards
       WHERE trader = {trader_id_param:String}
+      and tag = 'Overall'
       LIMIT 1
     `;
 

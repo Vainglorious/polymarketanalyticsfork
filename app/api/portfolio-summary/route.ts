@@ -29,8 +29,9 @@ export async function POST(request: Request) {
         sum(overall_gain) as total_overall_gain,
         sum(win_amount) as total_win_amount,
         sum(loss_amount) as total_loss_amount
-      FROM polymarket_trader_leaderboard 
+      FROM polymarket_trader_leaderboards 
       WHERE lower(trader) IN (${formattedTraderIds})
+      and tag = 'Overall'
     `;
 
     const result = await clickhouseClient.query({
