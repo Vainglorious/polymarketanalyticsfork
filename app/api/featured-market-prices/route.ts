@@ -53,7 +53,7 @@ export async function GET(request: NextRequest) {
         name AS outcomeName,
         source,
         market
-      FROM pm_prices
+      FROM polymarket_kalshi_market_prices_hourly
       WHERE market IN (${marketTitlesInClause})
       ORDER BY market ASC, source ASC, outcomeName ASC, dttm ASC
     `;

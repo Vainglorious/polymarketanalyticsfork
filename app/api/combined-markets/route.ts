@@ -163,7 +163,7 @@ export async function POST(request: Request) {
         source,
         market_volume,
         market_open_interest
-      FROM pm_terminal_markets
+      FROM polymarket_kalshi_markets
       ${whereClause}
       ORDER BY event_start_date DESC
     `;

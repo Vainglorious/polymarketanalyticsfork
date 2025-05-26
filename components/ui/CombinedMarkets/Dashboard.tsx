@@ -640,7 +640,6 @@ export function Dashboard() {
   const barColors: { [key: string]: string } = {
     Polymarket: '#3b82f6',
     Kalshi: '#10b981'
-    // Add more if other sources appear in featured markets, though pm_prices example implies polymarket/kalshi
   };
   const lineChartColors = [
     '#8884d8',
