@@ -1091,7 +1091,7 @@ export function usePolymarketData() {
     useQuery({
       queryKey: ['overallStats'],
       queryFn: fetchOverallStats,
-      staleTime: 1000 * 60 * 15, // 15 minutes (was 60)
+      staleTime: 1000 * 60 * 15, // 15 minutes
       retry: 1,
       enabled: enabled, // Remove dependency on 'ready'
       refetchOnWindowFocus: false,
@@ -1864,7 +1864,7 @@ export function usePolymarketData() {
     useQuery({
       queryKey: ['groupedMarketData', searchQuery], // Added searchQuery to queryKey
       queryFn: () => fetchGroupedMarketData(searchQuery), // Pass searchQuery
-      staleTime: 1000 * 60 * 5, // 5 minutes
+      staleTime: 1000 * 60 * 15, // 15 minutes
       retry: 1,
       enabled: enabled,
       refetchOnWindowFocus: false,
@@ -1912,7 +1912,7 @@ export function usePolymarketData() {
     useQuery<FeaturedMarketPricesResponse, Error>({
       queryKey: ['featuredMarketPrices', marketTitles],
       queryFn: () => fetchFeaturedMarketPrices(marketTitles),
-      staleTime: 1000 * 60 * 5, // 5 minutes
+      staleTime: 1000 * 60 * 15, // 15 minutes
       retry: 1,
       enabled: enabled,
       refetchOnWindowFocus: false,
@@ -1953,7 +1953,7 @@ export function usePolymarketData() {
     useQuery<HomeEvent[], Error>({
       queryKey: ['homeEvents', type],
       queryFn: () => fetchHomeEvents(type),
-      staleTime: 1000 * 60 * 5, // 5 minutes (matches API revalidate)
+      staleTime: 1000 * 60 * 15, // 15 minutes (matches API revalidate)
       retry: 1,
       enabled: enabled,
       refetchOnWindowFocus: false,
@@ -2004,7 +2004,7 @@ export function usePolymarketData() {
     useQuery<PerformanceHighlight[], Error>({
       queryKey: ['traderPerformanceHighlights', type, period], // Added period to queryKey
       queryFn: () => fetchTraderPerformanceHighlights(type, period),
-      staleTime: 1000 * 60 * 5, // 5 minutes (matches API revalidate)
+      staleTime: 1000 * 60 * 15, // 15 minutes (matches API revalidate)
       retry: 1,
       enabled: enabled,
       refetchOnWindowFocus: false,
@@ -2050,7 +2050,7 @@ export function usePolymarketData() {
     useQuery<PriceChange[], Error>({
       queryKey: ['priceChanges', type, tag],
       queryFn: () => fetchPriceChanges(type, tag),
-      staleTime: 1000 * 60 * 5, // 5 minutes (matches API revalidate)
+      staleTime: 1000 * 60 * 15, // 15 minutes (matches API revalidate)
       retry: 1,
       enabled: enabled,
       refetchOnWindowFocus: false,
@@ -2124,7 +2124,7 @@ export function usePolymarketData() {
       queryKey: ['activityPositions', params],
       queryFn: () => fetchActivityPositions(params),
       enabled: enabled && ready, // Ensure Privy is ready
-      staleTime: 1000 * 60 * 5, // 5 minutes
+      staleTime: 1000 * 60 * 15, // 15 minutes
       retry: 1,
       refetchOnWindowFocus: false,
       refetchOnMount: true, // Fetch on mount when enabled
@@ -2171,7 +2171,7 @@ export function usePolymarketData() {
       queryKey: ['activityTrades', params],
       queryFn: () => fetchActivityTrades(params),
       enabled: enabled && ready, // Ensure Privy is ready
-      staleTime: 1000 * 60 * 5, // 5 minutes
+      staleTime: 1000 * 60 * 15, // 15 minutes
       retry: 1,
       refetchOnWindowFocus: false,
       refetchOnMount: true, // Fetch on mount when enabled

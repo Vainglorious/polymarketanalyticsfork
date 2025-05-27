@@ -13,7 +13,7 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-gray-200">
+    <header className="sticky top-0 z-50 bg-white border-b border-gray-200 -mx-4">
       <div className="container flex h-16 items-center justify-between">
         <div className="flex items-center gap-8">
           <Link
@@ -23,16 +23,13 @@ export default function Navbar() {
             <div className="relative">
               <div className="absolute inset-0 transition-all" />
               <Image
-                src="/polymarketanalytics.png"
+                src="/polymarketanalytics.svg"
                 alt="Logo"
-                width={40}
-                height={40}
+                width={120}
+                height={120}
                 className="relative"
               />
             </div>
-            <span className="font-semibold tracking-tight text-[#155cdeff]">
-              Polymarket Analytics
-            </span>
           </Link>
           <nav className="hidden md:flex items-center gap-6">
             {[

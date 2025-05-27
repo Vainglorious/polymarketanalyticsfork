@@ -108,7 +108,7 @@ export default async function PortfolioPage() {
   return (
     <div>
       {/* Header Section - Simplified with Blue Background */}
-      <div className="bg-blue-600 text-white border-b border-blue-700 pt-6 pb-4">
+      <div className="bg-[#1652f0] text-white border-b border-blue-700 pt-6 pb-4">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center mb-3">
             <div>

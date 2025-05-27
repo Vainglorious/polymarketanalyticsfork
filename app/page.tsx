@@ -80,11 +80,11 @@ export const metadata: Metadata = {
 export default function IndexPage() {
   return (
     <main className="w-full overflow-x-hidden">
-      <div className="bg-blue-600">
+      <div className="bg-[#1652f0]">
         <Home />
 
         {/* Search and Navigation Section */}
-        <div className="bg-blue-600 pt-0 pb-4 sm:pb-8">
+        <div className="bg-[#1652f0] pt-0 pb-4 sm:pb-8">
           <div className="max-w-xl mx-auto px-4 flex flex-col items-center relative z-10">
             <div className="w-full max-w-md">
               <div className="bg-white/15 backdrop-blur-md rounded-xl shadow-lg border border-white/20">
@@ -194,7 +194,7 @@ export default function IndexPage() {
         </div>
 
         {/* Latest Activities Section */}
-        <div className="bg-blue-600 pt-4 sm:pt-8 pb-12">
+        <div className="bg-[#1652f0] pt-4 sm:pt-8 pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <div className="rounded-lg max-h-[500px]">
@@ -218,7 +218,7 @@ export default function IndexPage() {
             </h2>
             <p className="text-lg text-center text-gray-700 mb-12 max-w-4xl mx-auto leading-relaxed">
               Polymarket Analytics provides prediction market insights with
-              comprehensive data updated every 5 minutes. Our platform offers
+              comprehensive data updated every 15 minutes. Our platform offers
               unique features you won't find anywhere else.
             </p>
 

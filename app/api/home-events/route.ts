@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { clickhouseClient } from '@/lib/clickhouse';
 
-export const revalidate = 300; // Cache for 5 minutes
+export const revalidate = 900; // Cache for 15 minutes
 
 interface Event {
   event_id: string;

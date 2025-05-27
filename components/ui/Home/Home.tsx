@@ -35,7 +35,7 @@ export function Home() {
   };
 
   return (
-    <div className="bg-blue-600">
+    <div className="bg-[#1652f0]">
       <section className="w-full pt-6 pb-4 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
         <div className="max-w-7xl mx-auto relative">
           <div className="text-center mb-6">
@@ -139,7 +139,7 @@ export function Home() {
                   <div className="flex items-center gap-1 bg-blue/15 backdrop-blur-md px-3 py-1 rounded-full hover:bg-white/20 transition-colors shadow-lg border border-white/20">
                     <Users className="h-3 w-3 text-white" />
                     <span className="text-[10px] text-white uppercase">
-                      Updated Every 5 Minutes
+                      Updated Every 15 Minutes
                     </span>
                   </div>
                 </TextEffect>

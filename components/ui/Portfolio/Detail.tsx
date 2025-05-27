@@ -1686,7 +1686,7 @@ const PortfolioDetail = () => {
                 ? 'bg-slate-600 hover:bg-slate-700' // Ethereum colors - changed to slate/grey
                 : /^[1-9A-HJ-NP-Za-km-z]{44}$/.test(searchTerm.trim())
                   ? 'bg-[#9945FF] hover:bg-[#8034E8]' // Solana colors
-                  : 'bg-blue-600 hover:bg-blue-700' // Default colors
+                  : 'bg-[#1652f0] hover:bg-blue-700' // Default colors
             )}
           >
             {isAddingWallet ? (
@@ -2023,7 +2023,7 @@ const PortfolioDetail = () => {
                     }
                     size="sm"
                     variant="default"
-                    className="bg-blue-600 hover:bg-blue-700 text-white border-transparent shadow-sm"
+                    className="bg-[#1652f0] hover:bg-blue-700 text-white border-transparent shadow-sm"
                   >
                     <Save className="h-4 w-4 mr-2" />
                     Save Portfolio
