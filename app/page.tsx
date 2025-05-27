@@ -95,11 +95,11 @@ export default function IndexPage() {
         </div>
 
         {/* Citations Section */}
-        <div className="bg-gradient-to-r from-blue-100 via-blue-50 to-blue-200 shadow-2xl border border-blue-200/60 pt-2 pb-0 sm:pb-2 mx-0">
+        <div className="py-2 bg-[#F1F1F1] shadow-2xl border border-blue-200/60 mx-0">
           <div className="max-w-7xl mx-auto">
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 md:gap-16 md:flex-nowrap md:flex-row">
+            <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 md:gap-x-16 md:flex-nowrap md:flex-row">
               <div className="flex items-center gap-2 md:gap-4 whitespace-nowrap w-full md:w-auto justify-center md:justify-start py-1">
-                <span className="md:text-sm text-xs text-muted-foreground">
+                <span className="md:text-sm text-[10px] text-muted-foreground">
                   Cited by:
                 </span>
                 <div className="flex items-center gap-4 md:gap-6">
@@ -111,7 +111,7 @@ export default function IndexPage() {
                   >
                     <img
                       src="/WSJ_Logo.svg"
-                      className="md:h-5 h-4 w-auto"
+                      className="md:h-5 h-3 w-auto grayscale hover:grayscale-0 transition-all duration-300"
                       alt="Wall Street Journal"
                     />
                     <span className="sr-only">
@@ -128,7 +128,7 @@ export default function IndexPage() {
                     <div className="absolute inset-0 bg-primary/10 blur-lg opacity-0 group-hover:opacity-100 transition-opacity" />
                     <img
                       src="/coindesk.png"
-                      className="md:h-5 h-4 w-auto relative text-foreground/80 group-hover:text-foreground transition-colors"
+                      className="md:h-5 h-3 w-auto relative text-foreground/80 group-hover:text-foreground transition-colors grayscale hover:grayscale-0 transition-all duration-300"
                       alt="CoinDesk"
                     />
                     <span className="sr-only">
@@ -142,8 +142,8 @@ export default function IndexPage() {
               <div className="h-4 w-px bg-border/5 hidden md:block" />
 
               {/* Powered by Section - Restored */}
-              <div className="flex items-center gap-1 md:gap-4 whitespace-nowrap py-1">
-                <span className="md:text-sm text-xs text-muted-foreground">
+              <div className="flex items-center gap-2 md:gap-4 whitespace-nowrap py-1">
+                <span className="md:text-sm text-[10px] text-muted-foreground">
                   Powered by:
                 </span>
                 <a
@@ -154,7 +154,7 @@ export default function IndexPage() {
                 >
                   <img
                     src="https://goldsky.com/images/favicon.svg"
-                    className="md:h-5 h-4 w-auto"
+                    className="md:h-5 h-3 w-auto grayscale group-hover:grayscale-0 transition-all duration-300"
                     alt="Goldsky"
                   />
                   <p className="font-mono md:text-xl text-sm font-bold uppercase text-black">
@@ -171,8 +171,8 @@ export default function IndexPage() {
               <div className="h-4 w-px bg-border/5 hidden md:block" />
 
               {/* Supported by Section - Restored */}
-              <div className="flex items-center gap-1 md:gap-4 whitespace-nowrap py-1">
-                <span className="md:text-sm text-xs text-muted-foreground">
+              <div className="flex items-center gap-2 md:gap-4 whitespace-nowrap py-1">
+                <span className="md:text-sm text-[10px] text-muted-foreground">
                   Supported by:
                 </span>
                 <a
@@ -184,7 +184,7 @@ export default function IndexPage() {
                   <div className="absolute inset-0 bg-primary/10 blur-lg opacity-0 group-hover:opacity-100 transition-opacity" />
                   <img
                     src="polymarket-logo-5.png"
-                    className="md:h-8 h-6 w-auto"
+                    className="md:h-8 h-5 w-auto grayscale hover:grayscale-0 transition-all duration-300"
                     alt="polymarket"
                   />
                 </a>
