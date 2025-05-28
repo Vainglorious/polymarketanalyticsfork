@@ -1091,7 +1091,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                   <TabsTrigger value="positions">Positions</TabsTrigger>
                   <TabsTrigger value="historical">Historical PnL</TabsTrigger>
                   <TabsTrigger value="categories">Categories</TabsTrigger>
-                  {/* <TabsTrigger value="trades">Trades</TabsTrigger> */}
+                  <TabsTrigger value="trades">Trades</TabsTrigger>
                   <TabsTrigger value="crypto">Crypto</TabsTrigger>
                 </TabsList>
               </div>
