@@ -23,7 +23,7 @@ export default function Footer() {
 
   return (
     <footer className="bg-[#1652f0] text-white/70 py-8 px-6">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div className="max-w-7xl mx-auto px-0 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-8">
         {/* Column 1: Site Name, Description, Social */}
         <div className="mb-6 md:mb-0">
           <h2 className="text-white text-lg font-semibold mb-2">
@@ -111,7 +111,7 @@ export default function Footer() {
       </div>
 
       {/* Bottom Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-8 pt-8 border-t border-white/10 text-center text-sm flex flex-col md:flex-row justify-between items-center">
+      <div className="max-w-7xl mx-auto px-0 sm:px-6 mt-8 pt-8 border-t border-white/10 text-center text-sm flex flex-col md:flex-row justify-between items-center">
         <span>
           &copy; {new Date().getFullYear()} Polymarket Analytics. All rights
           reserved.
