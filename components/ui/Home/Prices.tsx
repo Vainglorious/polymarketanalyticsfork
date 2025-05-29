@@ -8,49 +8,38 @@ import { TrendingUp, TrendingDown } from 'lucide-react';
 export function Prices() {
   const [activeTab, setActiveTab] = useState<'gainers' | 'losers'>('gainers');
 
-  const cardHeight = 'h-[480px]'; // Increased height to accommodate tab headers
-
   return (
-    <div
-      className={`bg-gradient-to-b from-blue-700/80 via-blue-800/90 to-blue-900/95 backdrop-blur-md text-white rounded-xl shadow-xl border border-blue-300/20 flex flex-col h-full overflow-hidden ${cardHeight}`}
-    >
-      <div className="pt-3 pb-2 px-4">
-        <h2 className="text-2xl sm:text-3xl font-display text-white drop-shadow-lg text-center tracking-tight">
-          Prices
-        </h2>
-        <div className="mx-auto mt-2 mb-1 h-1 w-16 rounded-full bg-gradient-to-r from-emerald-400 via-blue-300 to-blue-400 opacity-80"></div>
+    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <div className="px-4 py-3 border-b border-gray-200">
+        <h3 className="text-lg font-semibold text-gray-900">Prices</h3>
       </div>
-      <div className="flex border-b border-blue-800/50">
+      <div className="flex border-b border-gray-200">
         <button
           onClick={() => setActiveTab('gainers')}
-          className={`flex-1 px-3 py-3 text-sm font-semibold flex items-center justify-center transition-colors
+          className={`flex-1 px-4 py-3 text-sm font-medium flex items-center justify-center gap-2 transition-colors
             ${
               activeTab === 'gainers'
-                ? 'bg-blue-800 text-white border-b-2 border-emerald-400'
-                : 'text-white/70 hover:bg-blue-800/50 hover:text-white'
+                ? 'bg-gray-50 text-gray-900 border-b-2 border-blue-500'
+                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
             }`}
         >
-          <div className="bg-emerald-500/20 p-1 rounded-full mr-2">
-            <TrendingUp className="text-emerald-400 h-4 w-4" />
-          </div>
+          <TrendingUp className="h-4 w-4 text-green-600" />
           Top % Gainers
         </button>
         <button
           onClick={() => setActiveTab('losers')}
-          className={`flex-1 px-3 py-3 text-sm font-semibold flex items-center justify-center transition-colors
+          className={`flex-1 px-4 py-3 text-sm font-medium flex items-center justify-center gap-2 transition-colors
             ${
               activeTab === 'losers'
-                ? 'bg-blue-800 text-white border-b-2 border-red-400'
-                : 'text-white/70 hover:bg-blue-800/50 hover:text-white'
+                ? 'bg-gray-50 text-gray-900 border-b-2 border-blue-500'
+                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
             }`}
         >
-          <div className="bg-red-500/20 p-1 rounded-full mr-2">
-            <TrendingDown className="text-red-400 h-4 w-4" />
-          </div>
+          <TrendingDown className="h-4 w-4 text-red-600" />
           Top % Losers
         </button>
       </div>
-      <div className="flex-grow overflow-hidden">
+      <div className="h-[400px] overflow-hidden">
         {activeTab === 'gainers' && <PriceGainers />}
         {activeTab === 'losers' && <PriceLosers />}
       </div>

@@ -54,7 +54,7 @@ export function PriceLosers() {
             ${
               selectedTag === tag
                 ? 'bg-red-500 text-white'
-                : 'bg-white/10 text-white/70 hover:bg-white/20'
+                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
         >
           {tag}
@@ -72,13 +72,13 @@ export function PriceLosers() {
             {[...Array(5)].map((_, i) => (
               <div
                 key={i}
-                className="bg-white/10 p-3 rounded-lg border border-white/10"
+                className="bg-gray-100 p-3 rounded-lg border border-gray-200"
               >
                 <div className="flex justify-between mb-2">
-                  <div className="h-4 bg-white/20 rounded w-36"></div>
+                  <div className="h-4 bg-gray-200 rounded w-36"></div>
                   <div className="h-5 bg-red-500/20 rounded w-16"></div>
                 </div>
-                <div className="h-3 bg-white/20 rounded w-full mt-2"></div>
+                <div className="h-3 bg-gray-200 rounded w-full mt-2"></div>
               </div>
             ))}
           </div>
@@ -92,7 +92,7 @@ export function PriceLosers() {
       <div className="flex flex-col h-full overflow-hidden">
         {renderFilterButtons()}
         <div className="p-3 flex-grow flex items-center justify-center">
-          <p className="text-red-300 text-sm bg-red-500/10 px-4 py-2 rounded-lg border border-red-500/20">
+          <p className="text-red-600 text-sm bg-red-50 px-4 py-2 rounded-lg border border-red-200">
             Error: {error ? (error as Error).message : 'Failed to load data'}
           </p>
         </div>
@@ -105,7 +105,7 @@ export function PriceLosers() {
       <div className="flex flex-col h-full overflow-hidden">
         {renderFilterButtons()}
         <div className="p-3 flex-grow flex items-center justify-center">
-          <p className="text-white/80 text-sm bg-white/10 px-4 py-2 rounded-lg">
+          <p className="text-gray-700 text-sm bg-gray-100 px-4 py-2 rounded-lg">
             {selectedTag === 'All'
               ? 'No price losers found.'
               : `No price losers found for "${selectedTag}".`}
@@ -118,7 +118,7 @@ export function PriceLosers() {
   return (
     <div className="flex flex-col h-full overflow-hidden">
       {renderFilterButtons()}
-      <div className="p-3 flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent pb-3">
+      <div className="p-3 flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent pb-3">
         <motion.div
           className="space-y-2"
           variants={container}
@@ -130,7 +130,7 @@ export function PriceLosers() {
               <motion.div
                 key={`${item.event_id}-${item.market_id}-${item.outcome}`}
                 variants={itemAnimation}
-                className="bg-white/10 p-3 rounded-lg border border-white/10 hover:bg-white/15 transition-colors hover:shadow-sm group"
+                className="bg-gray-100 p-3 rounded-lg border border-gray-200 hover:bg-gray-150 transition-colors hover:shadow-sm group"
                 whileHover={{ scale: 1.02 }}
                 layout
               >
@@ -143,34 +143,34 @@ export function PriceLosers() {
                       <img
                         src={item.icon}
                         alt=""
-                        className="w-4 h-4 rounded-full mr-1.5 flex-shrink-0 object-cover border border-white/20 mt-0.5"
+                        className="w-4 h-4 rounded-full mr-1.5 flex-shrink-0 object-cover border border-gray-300 mt-0.5"
                       />
                     ) : (
-                      <div className="w-4 h-4 rounded-full mr-1.5 flex-shrink-0 bg-white/20 flex items-center justify-center mt-0.5">
-                        <span className="text-[8px] text-white/70">icon</span>
+                      <div className="w-4 h-4 rounded-full mr-1.5 flex-shrink-0 bg-gray-200 flex items-center justify-center mt-0.5">
+                        <span className="text-[8px] text-gray-600">icon</span>
                       </div>
                     )}
                     <span
-                      className="text-sm font-medium text-white/90 line-clamp-2 group-hover/title:text-white transition-colors"
+                      className="text-sm font-medium text-gray-800 line-clamp-2 group-hover/title:text-white transition-colors"
                       title={item.question}
                     >
                       {item.question}
                     </span>
                   </div>
-                  <span className="text-sm font-semibold text-red-400 bg-red-500/10 px-2 py-0.5 rounded flex items-center flex-shrink-0 ml-2">
+                  <span className="text-sm font-semibold text-red-400 bg-red-50 px-2 py-0.5 rounded flex items-center flex-shrink-0 ml-2">
                     <ArrowDownCircle className="h-3 w-3 mr-1" />
                     {formatPriceChange(item.one_day_price_pct_change)}
                   </span>
                 </Link>
                 <div className="flex items-center mt-1.5">
                   <span
-                    className="text-sm text-white/90 truncate leading-snug transition-colors bg-white/10 px-2 py-0.5 rounded mr-2 inline-block max-w-[70%]"
+                    className="text-sm text-gray-800 truncate leading-snug transition-colors bg-gray-100 px-2 py-0.5 rounded mr-2 inline-block max-w-[70%]"
                     title={item.outcome}
                   >
                     {item.outcome}
                   </span>
                   <div className="ml-auto flex items-center">
-                    <span className="text-xs text-white/70 mr-1">
+                    <span className="text-xs text-gray-600 mr-1">
                       Current Price:
                     </span>
                     <span className="text-xs font-semibold text-white">

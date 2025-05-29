@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { UserCircle, ExternalLink } from 'lucide-react';
+import { UserCircle, ExternalLink, Calendar } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePolymarketData } from '@/context/DataContext';
 import { useState } from 'react';
@@ -17,10 +17,7 @@ const formatDateToLocal = (dateString?: string | null) => {
     if (isNaN(date.getTime())) return '';
     return date.toLocaleDateString(undefined, {
       month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true
+      day: 'numeric'
     });
   } catch (e) {
     return '';
@@ -61,16 +58,16 @@ export function BiggestWinners() {
   };
 
   const renderFilterButtons = () => (
-    <div className="px-3 pt-3 pb-2 flex items-center space-x-2">
+    <div className="px-3 py-2 pb-1 flex items-center space-x-2">
       {['1D', '1W', '1M'].map((period) => (
         <button
           key={period}
           onClick={() => setSelectedPeriod(period)}
-          className={`px-3 py-1 text-xs font-medium rounded-md transition-colors
+          className={`px-2.5 py-0.5 text-xs font-medium rounded-md transition-colors
             ${
               selectedPeriod === period
-                ? 'bg-emerald-500 text-white'
-                : 'bg-white/10 text-white/70 hover:bg-white/20'
+                ? 'bg-green-500 text-white'
+                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
         >
           {period}
@@ -88,16 +85,16 @@ export function BiggestWinners() {
             {[...Array(3)].map((_, i) => (
               <div
                 key={i}
-                className="bg-white/10 p-3 rounded-lg border border-white/10"
+                className="bg-gray-100 p-2.5 rounded-lg border border-gray-200"
               >
                 <div className="flex justify-between mb-2">
                   <div className="flex items-center">
-                    <div className="h-5 w-5 rounded-full bg-white/20 mr-2"></div>
-                    <div className="h-4 bg-white/20 rounded w-20"></div>
+                    <div className="h-5 w-5 rounded-full bg-gray-200 mr-2"></div>
+                    <div className="h-4 bg-gray-200 rounded w-20"></div>
                   </div>
                   <div className="h-6 bg-emerald-500/30 rounded w-16"></div>
                 </div>
-                <div className="h-3 bg-white/20 rounded w-full mt-2"></div>
+                <div className="h-3 bg-gray-200 rounded w-full mt-2"></div>
               </div>
             ))}
           </div>
@@ -111,7 +108,7 @@ export function BiggestWinners() {
       <div className="flex flex-col h-full overflow-hidden">
         {renderFilterButtons()}
         <div className="p-3 flex-grow flex items-center justify-center">
-          <p className="text-red-300 text-sm bg-red-500/10 px-4 py-2 rounded-lg border border-red-500/20">
+          <p className="text-red-600 text-sm bg-red-50 px-4 py-2 rounded-lg border border-red-200">
             Error: {error ? (error as Error).message : 'Failed to load data'}
           </p>
         </div>
@@ -124,7 +121,7 @@ export function BiggestWinners() {
       <div className="flex flex-col h-full overflow-hidden">
         {renderFilterButtons()}
         <div className="p-3 flex-grow flex items-center justify-center">
-          <p className="text-white/80 text-sm bg-white/10 px-4 py-2 rounded-lg">
+          <p className="text-gray-700 text-sm bg-gray-100 px-4 py-2 rounded-lg">
             No big wins found for {selectedPeriod}.
           </p>
         </div>
@@ -135,9 +132,9 @@ export function BiggestWinners() {
   return (
     <div className="flex flex-col h-full overflow-hidden">
       {renderFilterButtons()}
-      <div className="p-3 flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent pb-3">
+      <div className="p-2 flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent pb-2">
         <motion.div
-          className="space-y-2"
+          className="space-y-1.5"
           variants={container}
           initial="hidden"
           animate="show"
@@ -147,57 +144,62 @@ export function BiggestWinners() {
               <motion.div
                 key={item.trader_id + '-' + item.event_id}
                 variants={itemAnimation}
-                className="bg-white/10 p-3 rounded-lg border border-white/10 hover:bg-white/15 transition-colors hover:shadow-sm group"
+                className="bg-gray-100 p-2 rounded-lg border border-gray-200 hover:bg-gray-150 transition-colors hover:shadow-sm group"
                 whileHover={{ scale: 1.02 }}
                 layout
               >
-                <div className="flex items-center justify-between mb-1.5">
+                <div className="flex items-center justify-between mb-1">
                   <Link
                     href={`/traders/${item.trader_id}`}
                     className="flex items-center overflow-hidden group/trader"
                   >
-                    <div className="bg-emerald-500/10 p-1 rounded-full mr-1.5 group-hover/trader:bg-emerald-500/20 transition-colors">
-                      <UserCircle className="h-3.5 w-3.5 text-emerald-400 group-hover/trader:text-emerald-300 transition-colors" />
+                    <div className="bg-emerald-100 p-0.5 rounded-full mr-1.5 group-hover/trader:bg-emerald-500/20 transition-colors">
+                      <UserCircle className="h-3 w-3 text-emerald-400 group-hover/trader:text-emerald-700 transition-colors" />
                     </div>
                     <span
-                      className="text-sm font-medium text-white/90 group-hover/trader:text-white truncate transition-colors"
+                      className="text-xs font-medium text-gray-800 truncate transition-colors"
                       title={item.trader_name || 'Unnamed Trader'}
                     >
                       {truncateString(item.trader_name, 12)}
                     </span>
                   </Link>
-                  <span className="text-sm font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">
+                  <span className="text-xs font-semibold text-emerald-400 bg-emerald-100 px-1.5 py-0.5 rounded">
                     {formatCurrency(item.overall_gain)}
                   </span>
                 </div>
-                <Link
-                  href={`/markets/${item.event_id}`}
-                  className="flex items-center group/market mt-1.5"
-                >
-                  {item.icon ? (
-                    <img
-                      src={item.icon}
-                      alt=""
-                      className="w-4 h-4 rounded-full mr-1.5 flex-shrink-0 object-cover border border-white/20"
-                    />
-                  ) : (
-                    <div className="w-4 h-4 rounded-full mr-1.5 flex-shrink-0 bg-white/20 flex items-center justify-center">
-                      <span className="text-[8px] text-white/70">icon</span>
+                <div className="flex items-center justify-between">
+                  <Link
+                    href={`/markets/${item.event_id}`}
+                    className="flex items-center group/market flex-1 mr-2 overflow-hidden"
+                  >
+                    {item.icon ? (
+                      <img
+                        src={item.icon}
+                        alt=""
+                        className="w-3.5 h-3.5 rounded-full mr-1.5 flex-shrink-0 object-cover border border-gray-300"
+                      />
+                    ) : (
+                      <div className="w-3.5 h-3.5 rounded-full mr-1.5 flex-shrink-0 bg-gray-200 flex items-center justify-center">
+                        <span className="text-[7px] text-gray-600">icon</span>
+                      </div>
+                    )}
+                    <span
+                      className="text-xs text-gray-700 truncate leading-snug transition-colors"
+                      title={item.event_title}
+                    >
+                      {item.event_title}
+                    </span>
+                    <ExternalLink className="h-2.5 w-2.5 ml-1 text-gray-600 flex-shrink-0 opacity-0 group-hover/market:opacity-100 transition-opacity" />
+                  </Link>
+                  {item.closeddate && (
+                    <div className="flex items-center bg-gray-100 px-1.5 py-0.5 rounded text-xs">
+                      <Calendar className="h-2.5 w-2.5 mr-1 text-gray-600" />
+                      <span className="text-gray-700">
+                        {formatDateToLocal(item.closeddate)}
+                      </span>
                     </div>
                   )}
-                  <span
-                    className="text-sm text-white/80 group-hover/market:text-white truncate leading-snug transition-colors"
-                    title={item.event_title}
-                  >
-                    {item.event_title}
-                  </span>
-                  <ExternalLink className="h-3 w-3 ml-1 text-white/70 group-hover/market:text-white flex-shrink-0 opacity-0 group-hover/market:opacity-100 transition-opacity" />
-                </Link>
-                {item.closeddate && (
-                  <div className="text-xs text-white/60 mt-0.5 pl-[22px]">
-                    {formatDateToLocal(item.closeddate)}
-                  </div>
-                )}
+                </div>
               </motion.div>
             ))}
           </AnimatePresence>

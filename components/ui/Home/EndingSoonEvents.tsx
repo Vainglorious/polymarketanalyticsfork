@@ -88,16 +88,16 @@ export function EndingSoonEvents() {
   };
 
   const renderFilterButtons = () => (
-    <div className="px-3 pt-3 pb-2 flex items-center space-x-2">
+    <div className="px-3 pt-2 pb-1 flex items-center space-x-2">
       {['All', 'Politics', 'Crypto', 'Sports'].map((tag) => (
         <button
           key={tag}
           onClick={() => setSelectedTag(tag)}
-          className={`px-3 py-1 text-xs font-medium rounded-md transition-colors
+          className={`px-2.5 py-0.5 text-xs font-medium rounded-md transition-colors
             ${
               selectedTag === tag
-                ? 'bg-amber-500 text-white'
-                : 'bg-white/10 text-white/70 hover:bg-white/20'
+                ? 'bg-red-500 text-white'
+                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
         >
           {tag}
@@ -115,16 +115,16 @@ export function EndingSoonEvents() {
             {[...Array(3)].map((_, i) => (
               <div
                 key={i}
-                className="bg-white/10 p-3 rounded-lg border border-white/10"
+                className="bg-gray-100 p-2.5 rounded-lg border border-gray-200"
               >
                 <div className="flex justify-between mb-2">
                   <div className="flex items-center">
-                    <div className="h-5 w-5 rounded-full bg-white/20 mr-2"></div>
-                    <div className="h-4 bg-white/20 rounded w-28"></div>
+                    <div className="h-5 w-5 rounded-full bg-gray-200 mr-2"></div>
+                    <div className="h-4 bg-gray-200 rounded w-28"></div>
                   </div>
-                  <div className="h-5 bg-amber-500/20 rounded w-16"></div>
+                  <div className="h-5 bg-red-500/20 rounded w-16"></div>
                 </div>
-                <div className="h-3 bg-white/20 rounded w-full mt-2"></div>
+                <div className="h-3 bg-gray-200 rounded w-full mt-2"></div>
               </div>
             ))}
           </div>
@@ -138,7 +138,7 @@ export function EndingSoonEvents() {
       <div className="flex flex-col h-full overflow-hidden">
         {renderFilterButtons()}
         <div className="p-3 flex-grow flex items-center justify-center">
-          <p className="text-red-300 text-sm bg-red-500/10 px-4 py-2 rounded-lg border border-red-500/20">
+          <p className="text-red-600 text-sm bg-red-50 px-4 py-2 rounded-lg border border-red-200">
             Error:{' '}
             {error instanceof Error ? error.message : 'Failed to load data'}
           </p>
@@ -152,7 +152,7 @@ export function EndingSoonEvents() {
       <div className="flex flex-col h-full overflow-hidden">
         {renderFilterButtons()}
         <div className="p-3 flex-grow flex items-center justify-center">
-          <p className="text-white/80 text-sm bg-white/10 px-4 py-2 rounded-lg">
+          <p className="text-gray-700 text-sm bg-gray-100 px-4 py-2 rounded-lg">
             {selectedTag === 'All'
               ? 'No events ending soon.'
               : `No events for "${selectedTag}" ending soon.`}
@@ -165,9 +165,9 @@ export function EndingSoonEvents() {
   return (
     <div className="flex flex-col h-full overflow-hidden">
       {renderFilterButtons()}
-      <div className="p-3 flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent pb-3">
+      <div className="p-2 flex-grow overflow-y-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent pb-2">
         <motion.div
-          className="space-y-2"
+          className="space-y-1.5"
           variants={container}
           initial="hidden"
           animate="show"
@@ -183,42 +183,42 @@ export function EndingSoonEvents() {
               >
                 <Link
                   href={`/markets/${event.event_id}`}
-                  className="block bg-white/10 p-3 rounded-lg border border-white/10 hover:bg-white/15 transition-colors hover:shadow-sm"
+                  className="block bg-gray-100 p-2 rounded-lg border border-gray-200 hover:bg-gray-150 transition-colors hover:shadow-sm"
                 >
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex items-center justify-between mb-1">
                     <div className="flex items-center overflow-hidden">
                       {event.icon ? (
                         <img
                           src={event.icon}
                           alt=""
-                          className="w-4 h-4 rounded-full mr-1.5 flex-shrink-0 object-cover border border-white/20"
+                          className="w-3.5 h-3.5 rounded-full mr-1.5 flex-shrink-0 object-cover border border-gray-300"
                         />
                       ) : (
-                        <div className="w-4 h-4 rounded-full mr-1.5 flex-shrink-0 bg-white/20 flex items-center justify-center">
-                          <span className="text-[8px] text-white/70">icon</span>
+                        <div className="w-3.5 h-3.5 rounded-full mr-1.5 flex-shrink-0 bg-gray-200 flex items-center justify-center">
+                          <span className="text-[7px] text-gray-600">icon</span>
                         </div>
                       )}
                       <h3
-                        className="font-medium text-sm text-white/90 line-clamp-2 group-hover:text-white transition-colors"
+                        className="font-medium text-xs text-gray-800 line-clamp-1 group-hover:text-gray-900 transition-colors"
                         title={event.title}
                       >
                         {event.title}
                       </h3>
                     </div>
                     <div className="text-right flex-shrink-0 ml-2">
-                      <p className="text-md font-medium text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded text-sm">
+                      <p className="text-xs font-medium text-red-700 bg-red-100 px-1.5 py-0.5 rounded">
                         {formatVolume(event.volume)}
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center text-xs mt-1.5">
-                    <div className="flex items-center bg-white/10 px-2 py-0.5 rounded">
-                      <Clock className="h-3 w-3 mr-1 text-white/70" />
-                      <span className="text-white/80">
+                  <div className="flex items-center text-xs mt-1">
+                    <div className="flex items-center bg-gray-100 px-1.5 py-0.5 rounded">
+                      <Clock className="h-2.5 w-2.5 mr-1 text-gray-600" />
+                      <span className="text-gray-700">
                         {getTimeRemaining(event.enddate)}
                       </span>
                     </div>
-                    <div className="text-white/60 ml-2 text-xs">
+                    <div className="text-gray-500 ml-1.5 text-xs">
                       {formatDate(event.enddate)}
                     </div>
                   </div>
@@ -228,7 +228,7 @@ export function EndingSoonEvents() {
           </AnimatePresence>
         </motion.div>
         {filteredEvents.length === 0 && selectedTag !== 'All' && (
-          <div className="text-center text-white/60 py-10">
+          <div className="text-center text-gray-500 py-10">
             No events found for "{selectedTag}".
           </div>
         )}
