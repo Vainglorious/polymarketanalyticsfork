@@ -213,12 +213,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9
     },
     {
-      url: getURL('terminal'),
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.9
-    },
-    {
       url: getURL('research'),
       lastModified: new Date(),
       changeFrequency: 'weekly',
@@ -229,12 +223,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.3
-    },
-    {
-      url: getURL('tools'),
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8
     }
   ] as MetadataRoute.Sitemap;
 

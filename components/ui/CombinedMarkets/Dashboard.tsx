@@ -88,7 +88,7 @@ const CustomYAxisTick = (props: any) => {
   let logoSrc = '';
   let logoWidth = logoSize;
   if (payload.value === 'Polymarket') {
-    logoSrc = '/polymarket-logo-5.png';
+    logoSrc = '/polymarket-logo.png';
     logoWidth = logoSize * 4; // Wider Polymarket logo
   } else if (payload.value === 'Kalshi') {
     logoSrc = '/kalshi.svg';
@@ -299,7 +299,7 @@ const CustomizedLegend = (props: any) => {
         marginTop: '5px'
       }}
     >
-      {renderEntries(polymarketEntries, 'Polymarket', '/polymarket-logo-5.png')}
+      {renderEntries(polymarketEntries, 'Polymarket', '/polymarket-logo.png')}
       {renderEntries(kalshiEntries, 'Kalshi', '/kalshi.svg')}
     </div>
   );

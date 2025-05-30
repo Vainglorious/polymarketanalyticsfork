@@ -10,7 +10,7 @@ import { usePolymarketData } from '@/context/DataContext';
 import { usePrivy } from '@privy-io/react-auth';
 import { usePathname, useRouter } from 'next/navigation';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
-import { cn } from '@/lib/utils';
+import { cn } from '@/utils';
 import {
   Dialog,
   DialogContent,

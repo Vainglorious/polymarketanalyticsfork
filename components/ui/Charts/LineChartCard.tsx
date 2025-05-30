@@ -19,7 +19,6 @@ import {
 import { Button } from '@/components/ui/Button/Button';
 import { Copy, Loader2, Check } from 'lucide-react';
 import html2canvas from 'html2canvas';
-import { ChartContainer } from '@/components/ui/Chart';
 
 interface LineChartCardProps {
   title: string;

@@ -13,7 +13,7 @@ import {
 import React from 'react';
 import { usePolymarketData } from '@/context/DataContext';
 
-// Define the structure for the new data from /api/traders-available-tags
+// Define the structure for the new data from /api/market-tags
 // Includes optional isFavorite added client-side in Dashboard.tsx
 interface AvailableTagWithCount {
   tag: string;

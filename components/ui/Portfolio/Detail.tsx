@@ -27,7 +27,7 @@ import {
   DuneBalanceItem as BaseDuneBalanceItem
 } from '@/components/ui/Traders/CryptoBalancesColumns'; // Import crypto table components
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'; // Import Tabs components
-import { cn } from '@/lib/utils'; // Import cn utility
+import { cn } from '@/utils'; // Import cn utility
 import PieChartCard from '@/components/ui/Charts/PieChartCard'; // Import PieChartCard
 import { ChartConfig } from '@/components/ui/Chart'; // Import ChartConfig
 import DateRangeFilter from '@/components/ui/Filters/DateRangeFilter';

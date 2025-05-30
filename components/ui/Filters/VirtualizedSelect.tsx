@@ -1,7 +1,7 @@
 import React from 'react';
 import { Command } from 'cmdk';
 import { Check, ChevronsUpDown, X } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/utils';
 import { FixedSizeList as List } from 'react-window';
 
 interface VirtualizedSelectProps {

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Loader2, Filter, Search, FilterX, X } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/utils';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { SortingState } from '@tanstack/react-table';
 import { TradesColumns, Trade } from './TradesColumns'; // Adjusted import
@@ -160,27 +160,25 @@ export default function TradesDashboard({ activeTab }: TradesDashboardProps) {
   >([null, null]);
 
   // Use hooks from DataContext
-  const { activityTradesQuery, uniqueTraderTagsQuery, privyReady } =
+  const { activityTradesQuery, traderTagsQuery, privyReady } =
     usePolymarketData();
 
-  // Fetch unique trader tags using the hook
   const {
-    data: uniqueTagsData,
-    isLoading: isLoadingUniqueTags,
-    isError: isErrorUniqueTags
-  } = uniqueTraderTagsQuery();
+    data: tagsData,
+    isLoading: isLoadingTags,
+    isError: isTagsError,
+    error: tagsError
+  } = traderTagsQuery();
 
   useEffect(() => {
-    if (uniqueTagsData && uniqueTagsData.data) {
-      setAllTraderTags(
-        uniqueTagsData.data.map((item: { tag: string }) => item.tag)
-      );
-    } else if (isErrorUniqueTags) {
-      console.error('Error fetching unique trader tags');
+    if (tagsData && tagsData.data) {
+      setAllTraderTags(tagsData.data.map((item: { tag: string }) => item.tag));
+    } else if (isTagsError) {
+      console.error('Error fetching trader tags');
       setAllTraderTags([]);
     }
-    setLoadingAllTraderTags(isLoadingUniqueTags);
-  }, [uniqueTagsData, isLoadingUniqueTags, isErrorUniqueTags]);
+    setLoadingAllTraderTags(isLoadingTags);
+  }, [tagsData, isLoadingTags, isTagsError]);
 
   // Handler for trader search (can be shared or duplicated)
   const handleTraderSearch = (query: string) => {
@@ -976,17 +974,46 @@ export default function TradesDashboard({ activeTab }: TradesDashboardProps) {
         </>
       ) : (
         <div className="text-gray-600 text-center py-12 bg-gray-50 rounded-lg border border-gray-200">
-          <p>
-            {tradesError
-              ? 'Error loading trades. Please try again.'
-              : 'No trade data available.'}
-          </p>
+          {tradesError ? (
+            <>
+              <h3 className="text-lg font-semibold text-gray-800">
+                Error Loading Trades
+              </h3>
+              <p className="mt-2">
+                There was an issue retrieving the latest Polymarket trade data.
+                This could be a temporary problem.
+              </p>
+              <p className="mt-1">
+                This section is designed to display a comprehensive list of
+                recent trades across all Polymarket markets.
+              </p>
+              <button
+                onClick={() => window.location.reload()} // Or a more specific refetch if available
+                className="mt-4 px-4 py-2 text-sm font-medium text-white bg-[#1652f0] rounded-lg hover:bg-[#1652f0]/90"
+              >
+                Try Again
+              </button>
+            </>
+          ) : (
+            <>
+              <h3 className="text-lg font-semibold text-gray-800">
+                No Trade Data Available
+              </h3>
+              <p className="mt-2">
+                Currently, there are no trades matching your filter criteria, or
+                no recent trades have occurred.
+              </p>
+              <p className="mt-1">
+                This section displays all recent trades on Polymarket. You can
+                use the filters to narrow down your search.
+              </p>
+            </>
+          )}
           {hasFilters && !tradesError && (
-            <div className="mt-2">
+            <div className="mt-4">
               <button
                 onClick={() => {
                   clearFilters();
-                  // fetchTrades will be called by useEffect dependency change
                 }}
                 className="text-[#1652f0] hover:underline"
               >

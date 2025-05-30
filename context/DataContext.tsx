@@ -45,38 +45,6 @@ interface PerformanceHighlight {
   // rank: number; // Removed
 }
 
-interface TerminalApiFilters {
-  selectedEvents?: string[];
-  selectedMarkets?: string[];
-  selectedOutcomes?: string[];
-  selectedStatus?: 'all' | 'active' | 'inactive';
-  searchTags?: string[];
-  selectedTags?: string[];
-  priceRange?: [number, number];
-  changeRange?: [number, number];
-  startDateRange?: [string | null, string | null]; // Use strings for API
-  endDateRange?: [string | null, string | null]; // Use strings for API
-}
-
-interface TerminalApiParams extends TerminalApiFilters {
-  limit?: number;
-  offset?: number;
-  sorting?: SortingState;
-}
-
-// Interface for Price Changes API
-interface PriceChange {
-  event_id: string;
-  market_id: string;
-  question: string;
-  outcome: string;
-  outcome_price: number;
-  one_day_price_change: number;
-  one_day_price_pct_change: number;
-  tags: string | null;
-  icon: string | null;
-}
-
 export function usePolymarketData() {
   const { user, getAccessToken, ready } = usePrivy();
   const queryClient = useQueryClient();
@@ -160,9 +128,7 @@ export function usePolymarketData() {
           id = marketId;
           idField = 'marketId';
         } else if (priceId) {
-          endpoint = '/api/favorites/prices';
-          id = priceId;
-          idField = 'priceId';
+          throw new Error('Price favoriting has been removed.');
         } else if (traderId) {
           endpoint = '/api/favorites/traders';
           id = traderId;
@@ -203,17 +169,6 @@ export function usePolymarketData() {
           queriesToCancel.push(['tradersByTag']);
         }
         if (variables.marketId) queriesToCancel.push(['marketData', user?.id]);
-        if (variables.priceId) {
-          queriesToCancel.push(['priceData', user?.id]);
-          // Also cancel any currentPrices queries
-          const queryCache = queryClient.getQueryCache();
-          const currentPricesQueries = queryCache.findAll({
-            queryKey: ['currentPrices']
-          });
-          currentPricesQueries.forEach((query) => {
-            queriesToCancel.push(query.queryKey);
-          });
-        }
         if (variables.tagName) queriesToCancel.push(['tagData', user?.id]);
         if (variables.creatorId) queriesToCancel.push(['creatorDashboardData']);
 
@@ -303,49 +258,6 @@ export function usePolymarketData() {
           );
         }
 
-        // For price data
-        if (variables.priceId) {
-          previousData['priceData'] = queryClient.getQueryData([
-            'priceData',
-            user?.id
-          ]);
-
-          queryClient.setQueryData(['priceData', user?.id], (old: any[]) =>
-            old?.map((price) =>
-              price.token_id === variables.priceId
-                ? { ...price, isFavorite: variables.isFavorite }
-                : price
-            )
-          );
-
-          // Also update any currentPrices queries
-          const queryCache = queryClient.getQueryCache();
-          const currentPricesQueries = queryCache.findAll({
-            queryKey: ['currentPrices']
-          });
-
-          // Store current prices data for rollback
-          currentPricesQueries.forEach((query) => {
-            const key = JSON.stringify(query.queryKey);
-            previousData[key] = queryClient.getQueryData(query.queryKey);
-          });
-
-          // Update all currentPrices queries
-          currentPricesQueries.forEach((query) => {
-            queryClient.setQueryData(query.queryKey, (old: any) => {
-              if (!old || !old.data) return old;
-              return {
-                ...old,
-                data: old.data.map((price: any) =>
-                  price.token_id === variables.priceId
-                    ? { ...price, isFavorite: variables.isFavorite }
-                    : price
-                )
-              };
-            });
-          });
-        }
-
         // For tag data
         if (variables.tagName) {
           previousData['tagData'] = queryClient.getQueryData([
@@ -420,7 +332,7 @@ export function usePolymarketData() {
             if (key === 'marketData') {
               queryClient.setQueryData(['marketData', user?.id], value);
             } else if (key === 'priceData') {
-              queryClient.setQueryData(['priceData', user?.id], value);
+              // queryClient.setQueryData(['priceData', user?.id], value); // Removed priceData case
             } else if (key === 'tagData') {
               queryClient.setQueryData(['tagData', user?.id], value);
             } else if (key === 'creatorData') {
@@ -449,18 +361,17 @@ export function usePolymarketData() {
         if (variables.marketId) {
           queryClient.invalidateQueries({ queryKey: ['marketData', user?.id] });
         } else if (variables.priceId) {
-          // Invalidate both priceData and any currentPrices queries
-          queryClient.invalidateQueries({ queryKey: ['priceData', user?.id] });
-
-          // Find and invalidate any currentPrices queries
-          const queryCache = queryClient.getQueryCache();
-          const currentPricesQueries = queryCache.findAll({
-            queryKey: ['currentPrices']
-          });
-
-          currentPricesQueries.forEach((query) => {
-            queryClient.invalidateQueries({ queryKey: query.queryKey });
-          });
+          // queryClient.invalidateQueries({ queryKey: ['priceData', user?.id] }); // Removed priceId case
+          //
+          // // Find and invalidate any currentPrices queries
+          // const queryCache = queryClient.getQueryCache();
+          // const currentPricesQueries = queryCache.findAll({
+          //   queryKey: ['currentPrices']
+          // });
+          //
+          // currentPricesQueries.forEach((query) => {
+          //   queryClient.invalidateQueries({ queryKey: query.queryKey });
+          // });
         } else if (variables.traderId) {
           // Invalidate traderPnl query
           queryClient.invalidateQueries({ queryKey: ['traderPnl'] });
@@ -483,7 +394,7 @@ export function usePolymarketData() {
         const type = variables.marketId
           ? 'Market'
           : variables.priceId
-            ? 'Price'
+            ? 'Price' // This will now likely not be hit, or error out earlier
             : variables.traderId
               ? 'Trader'
               : variables.tagName
@@ -571,74 +482,6 @@ export function usePolymarketData() {
     }
   };
 
-  const fetchPriceData = async () => {
-    try {
-      const token = await getAccessToken();
-      const [pricesRes, favoritesRes] = await Promise.all([
-        fetch('/api/prices', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' }
-        }),
-        user?.id
-          ? fetch(`/api/favorites/prices?userId=${user.id}`, {
-              method: 'GET',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`
-              }
-            }).catch((err) => {
-              console.error('Failed to fetch favorite prices:', err);
-              return null;
-            })
-          : null
-      ]);
-
-      if (!pricesRes.ok) throw new Error('Failed to fetch price data');
-
-      const priceData = await pricesRes.json();
-      let favorites: any[] = [];
-
-      if (favoritesRes && favoritesRes.ok) {
-        favorites = await favoritesRes.json().catch((err) => {
-          console.error('Failed to parse favorites response:', err);
-          return [];
-        });
-      }
-
-      // Process all prices and add isFavorite flag
-      return (
-        priceData.data?.map((price: PriceData) => {
-          // Check if this price is favorited using token_id
-          const isFav = favorites.some(
-            (fav: { priceId: string }) =>
-              fav.priceId?.toString() === price.token_id
-          );
-
-          return {
-            ...price,
-            event_id: String(price.event_id),
-            isFavorite: isFav
-          };
-        }) || []
-      );
-    } catch (error) {
-      console.error('Error fetching price data:', error);
-      return [];
-    }
-  };
-
-  const priceQuery = (enabled: boolean = false) =>
-    useQuery({
-      queryKey: ['priceData', user?.id],
-      queryFn: fetchPriceData,
-      staleTime: 1000 * 60 * 15, // 15 minutes
-      retry: 1,
-      enabled: enabled && ready, // Only enable if passed as true AND privy is ready
-      refetchOnWindowFocus: false,
-      refetchOnMount: false,
-      refetchOnReconnect: false
-    });
-
   const marketQuery = (enabled: boolean = false, searchQuery?: string) =>
     useQuery({
       queryKey: ['marketData', user?.id, searchQuery],
@@ -686,53 +529,23 @@ export function usePolymarketData() {
 
   const fetchCurrentPrices = async (eventId: string) => {
     try {
-      const token = await getAccessToken();
-      const [pricesRes, favoritesRes] = await Promise.all([
-        fetch('/api/prices', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ event_id: eventId })
-        }),
-        user?.id
-          ? fetch(`/api/favorites/prices?userId=${user.id}`, {
-              method: 'GET',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`
-              }
-            }).catch((err) => {
-              console.error('Failed to fetch favorite prices:', err);
-              return null;
-            })
-          : null
-      ]);
+      const pricesRes = await fetch('/api/prices', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event_id: eventId })
+      });
 
       if (!pricesRes.ok) throw new Error('Failed to fetch current prices');
 
       const priceData = await pricesRes.json();
-      let favorites: any[] = [];
-
-      if (favoritesRes && favoritesRes.ok) {
-        favorites = await favoritesRes.json().catch((err) => {
-          console.error('Failed to parse favorites response:', err);
-          return [];
-        });
-      }
 
       // Process all prices and add isFavorite flag
       return {
         data:
           priceData.data?.map((price: PriceData) => {
-            // Check if this price is favorited using token_id
-            const isFav = favorites.some(
-              (fav: { priceId: string }) =>
-                fav.priceId?.toString() === price.token_id
-            );
-
             return {
               ...price,
-              event_id: String(price.event_id),
-              isFavorite: isFav
+              event_id: String(price.event_id)
             };
           }) || []
       };
@@ -812,46 +625,6 @@ export function usePolymarketData() {
       refetchOnMount: false,
       refetchOnReconnect: false
     });
-
-  const fetchCreatorMarketStats = async (creator: string) => {
-    const token = await getAccessToken();
-
-    // Fetch creator market stats with retry
-    const creatorRes = await fetchWithRetry(
-      '/api/markets-dashboard',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ creator })
-      },
-      'Failed to fetch creator market stats'
-    );
-
-    // Fetch favorites (not using retry here as this is less likely to be rate-limited)
-    const favoritesRes = user?.id
-      ? await fetch(`/api/favorites/creators?userId=${user.id}`, {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`
-          }
-        }).catch(() => null)
-      : null;
-
-    const creatorData = await creatorRes.json();
-    const favorites =
-      favoritesRes && favoritesRes.ok ? await favoritesRes.json() : [];
-
-    return (
-      creatorData.data?.map((market: MarketStats) => ({
-        ...market,
-        isFavorite: favorites.some(
-          (fav: { creatorId: string }) =>
-            fav.creatorId?.toString() === String(market.creator_name)
-        )
-      })) || []
-    );
-  };
 
   const fetchCreatorPositions = async (creator: string) => {
     const response = await fetch('/api/markets-positions', {
@@ -1056,18 +829,6 @@ export function usePolymarketData() {
       queryKey: ['currentPrices', eventId],
       queryFn: () => fetchCurrentPrices(eventId),
       enabled: !!eventId && enabled,
-      staleTime: 1000 * 60 * 15, // 15 minutes
-      retry: 1,
-      refetchOnWindowFocus: false,
-      refetchOnMount: false,
-      refetchOnReconnect: false
-    });
-
-  const creatorMarketStatsQuery = (creator: string) =>
-    useQuery({
-      queryKey: ['creatorMarketStats', creator],
-      queryFn: () => fetchCreatorMarketStats(creator),
-      enabled: !!creator,
       staleTime: 1000 * 60 * 15, // 15 minutes
       retry: 1,
       refetchOnWindowFocus: false,
@@ -1457,219 +1218,7 @@ export function usePolymarketData() {
       refetchOnReconnect: false
     });
 
-  const fetchTagData = async () => {
-    try {
-      const token = await getAccessToken();
-      const [marketsRes, favoritesRes] = await Promise.all([
-        fetch('/api/markets-dashboard', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({})
-        }),
-        user?.id
-          ? fetch(`/api/favorites/tags?userId=${user.id}`, {
-              method: 'GET',
-              headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`
-              }
-            })
-          : Promise.resolve(null)
-      ]);
-
-      if (!marketsRes.ok) {
-        throw new Error(
-          `Failed to fetch market data: ${marketsRes.statusText}`
-        );
-      }
-
-      const marketData = await marketsRes.json();
-      const favorites =
-        favoritesRes && favoritesRes.ok ? await favoritesRes.json() : [];
-
-      // Convert favorites to a Set for O(1) lookups
-      const favoriteSet = new Set(
-        favorites.map((fav: { tagName: string }) => fav.tagName)
-      );
-
-      // Group markets by tag and calculate stats
-      const statsByTag =
-        marketData.data?.reduce(
-          (acc: Record<string, any>, market: MarketStats) => {
-            market.tags?.forEach((tag) => {
-              if (!tag || tag === 'All') return;
-
-              if (!acc[tag]) {
-                acc[tag] = {
-                  tag,
-                  market_count: 0,
-                  total_volume: 0,
-                  isFavorite: favoriteSet.has(tag)
-                };
-              }
-
-              acc[tag].market_count++;
-              acc[tag].total_volume = Math.round(
-                acc[tag].total_volume + market.volume
-              );
-            });
-            return acc;
-          },
-          {}
-        ) || {};
-
-      return Object.values(statsByTag);
-    } catch (error) {
-      console.error('Error in fetchTagData:', error);
-      return [];
-    }
-  };
-
-  const tagDataQuery = (enabled: boolean = false) =>
-    useQuery({
-      queryKey: ['tagData', user?.id],
-      queryFn: fetchTagData,
-      staleTime: 1000 * 60 * 15, // 15 minutes
-      retry: 1,
-      enabled: enabled && ready, // Use the passed enabled flag combined with ready
-      refetchOnWindowFocus: false,
-      refetchOnMount: false,
-      refetchOnReconnect: false
-    });
-
-  // Updated fetchMarketsTerminal function
-  const fetchMarketsTerminal = async (params: TerminalApiParams) => {
-    try {
-      const token = await getAccessToken(); // Needed for potential future auth checks
-
-      // Fetch favorites first to merge later (optional, could be done client-side too)
-      const favoritesResPromise = user?.id
-        ? fetch(`/api/favorites/prices?userId=${user.id}`, {
-            method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${token}`
-            }
-          }).catch((err) => {
-            console.error('Failed to fetch favorite prices:', err);
-            return null; // Return null on fetch error
-          })
-        : Promise.resolve(null); // Resolve null if no user
-
-      const terminalResPromise = fetchWithRetry(
-        '/api/markets-terminal',
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(params) // Send all filters/params in the body
-        },
-        'Failed to fetch terminal data'
-      );
-
-      // Wait for both requests
-      const [terminalRes, favoritesRes] = await Promise.all([
-        terminalResPromise,
-        favoritesResPromise
-      ]);
-
-      // Handle potential null favorite response
-      const favoritesJson = favoritesRes
-        ? await favoritesRes.json().catch(() => []) // Parse if response exists
-        : []; // Empty array if no response/user
-
-      // Now parse terminal response and check status
-      const terminalJson = await terminalRes.json();
-      if (!terminalRes.ok) {
-        throw new Error(terminalJson.error || 'Failed to fetch terminal data');
-      }
-
-      const favoriteSet = new Set(
-        favoritesJson.map((fav: { priceId: string }) => fav.priceId)
-      );
-
-      // Process prices and add isFavorite flag
-      const processedData =
-        terminalJson.data?.map((item: any) => ({
-          ...item,
-          // Keep dates as strings from API
-          isFavorite: favoriteSet.has(item.token_id)
-        })) || [];
-
-      return {
-        data: processedData,
-        totalCount: terminalJson.totalCount || 0
-      };
-    } catch (error) {
-      console.error('Error fetching terminal data:', error);
-      return { data: [], totalCount: 0 }; // Return default structure on error
-    }
-  };
-
-  // Updated marketsTerminalQuery hook
-  const marketsTerminalQuery = (params: TerminalApiParams) =>
-    useQuery({
-      // Include all params in the query key to trigger refetch on change
-      queryKey: ['marketsTerminal', params, user?.id],
-      queryFn: () => fetchMarketsTerminal(params),
-      enabled: true, // Enable automatic fetching on mount
-      staleTime: 1000 * 60 * 5, // Reduce stale time to 5 mins
-      refetchOnWindowFocus: false,
-      refetchOnMount: false,
-      refetchOnReconnect: false,
-      retry: 1,
-      placeholderData: (previousData) => previousData // Keep previous data while loading new data
-    });
-
-  // Add new fetchCombinedMarkets function
-  const fetchCombinedMarkets = async (
-    searchQuery?: string,
-    selectedStatuses?: string[],
-    selectedSources?: string[]
-  ) => {
-    try {
-      const response = await fetch('/api/combined-markets', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          searchQuery,
-          selectedStatuses,
-          selectedSources
-        })
-      });
-
-      if (!response.ok)
-        throw new Error('Failed to fetch combined markets data');
-      const result = await response.json();
-      return result.data || [];
-    } catch (error) {
-      console.error('Error fetching combined markets data:', error);
-      return [];
-    }
-  };
-
-  // Add new combinedMarketsQuery
-  const combinedMarketsQuery = (
-    searchQuery?: string,
-    selectedStatuses?: string[],
-    selectedSources?: string[]
-  ) =>
-    useQuery({
-      queryKey: [
-        'combinedMarkets',
-        searchQuery,
-        selectedStatuses,
-        selectedSources
-      ],
-      queryFn: () =>
-        fetchCombinedMarkets(searchQuery, selectedStatuses, selectedSources),
-      staleTime: 1000 * 60 * 15, // 15 minutes
-      refetchOnWindowFocus: false,
-      refetchOnMount: false,
-      refetchOnReconnect: false,
-      retry: 1
-    });
-
-  // Add new fetch and query for Market Summary
+  // Add new fetch function for Market Summary
   const fetchMarketSummary = async (eventId: string) => {
     const response = await fetchWithRetry(
       '/api/market-summary',
@@ -1725,7 +1274,7 @@ export function usePolymarketData() {
   // Add new function to fetch available trader tags
   const fetchAvailableTraderTags = async () => {
     const response = await fetchWithRetry(
-      '/api/traders-available-tags',
+      '/api/market-tags',
       {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' }
@@ -1736,38 +1285,12 @@ export function usePolymarketData() {
   };
 
   // Add new query hook for available trader tags
-  const availableTraderTagsQuery = (enabled: boolean = true) =>
+  const marketTagsQuery = (enabled: boolean = true) =>
     useQuery({
       queryKey: ['availableTraderTags'],
       queryFn: fetchAvailableTraderTags,
       enabled: enabled,
       staleTime: 1000 * 60 * 15, // 15 minutes
-      retry: 1,
-      refetchOnWindowFocus: false,
-      refetchOnMount: false,
-      refetchOnReconnect: false
-    });
-
-  // Add new fetch function for terminal filter options
-  const fetchTerminalFilterOptions = async () => {
-    const response = await fetchWithRetry(
-      '/api/terminal-filter-options',
-      {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' }
-      },
-      'Failed to fetch terminal filter options'
-    );
-    return response.json();
-  };
-
-  // Add new query hook for terminal filter options
-  const terminalFilterOptionsQuery = (enabled: boolean = true) =>
-    useQuery({
-      queryKey: ['terminalFilterOptions'],
-      queryFn: fetchTerminalFilterOptions,
-      enabled: enabled,
-      staleTime: 1000 * 60 * 60, // 1 hour (options don't change often)
       retry: 1,
       refetchOnWindowFocus: false,
       refetchOnMount: false,
@@ -1781,7 +1304,7 @@ export function usePolymarketData() {
 
       // Fetch available tags and favorites in parallel
       const [tagsRes, favoritesRes] = await Promise.all([
-        fetch('/api/traders-available-tags', {
+        fetch('/api/market-tags', {
           method: 'GET',
           headers: { 'Content-Type': 'application/json' }
         }),
@@ -2012,56 +1535,10 @@ export function usePolymarketData() {
       refetchOnReconnect: false
     });
 
-  // --- NEW fetch function for Price Changes (Gainers/Losers) ---
-  const fetchPriceChanges = async (
-    type: 'gainers' | 'losers',
-    tag?: string | null
-  ): Promise<PriceChange[]> => {
-    try {
-      let url = `/api/price-changes?type=${type}`;
-      if (tag && tag !== 'All') {
-        url += `&tag=${encodeURIComponent(tag)}`;
-      }
-
-      const response = await fetch(url);
-      if (!response.ok) {
-        const errorData = await response
-          .json()
-          .catch(() => ({ error: `Failed to fetch price ${type}` }));
-        throw new Error(errorData.error || `Failed to fetch price ${type}`);
-      }
-      const data: PriceChange[] = await response.json();
-      return data;
-    } catch (error) {
-      console.error(`Error fetching price ${type}:`, error);
-      if (error instanceof Error) {
-        throw error;
-      }
-      throw new Error(`An unknown error occurred while fetching price ${type}`);
-    }
-  };
-
-  // --- NEW query hook for Price Changes ---
-  const priceChangesQuery = (
-    type: 'gainers' | 'losers',
-    tag?: string | null,
-    enabled: boolean = true
-  ) =>
-    useQuery<PriceChange[], Error>({
-      queryKey: ['priceChanges', type, tag],
-      queryFn: () => fetchPriceChanges(type, tag),
-      staleTime: 1000 * 60 * 15, // 15 minutes (matches API revalidate)
-      retry: 1,
-      enabled: enabled,
-      refetchOnWindowFocus: false,
-      refetchOnMount: true,
-      refetchOnReconnect: false
-    });
-
   // Add new function to fetch unique trader tags
   const fetchUniqueTraderTags = async () => {
     const response = await fetchWithRetry(
-      '/api/traders-unique-tags',
+      '/api/trader-tags',
       {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' }
@@ -2072,7 +1549,7 @@ export function usePolymarketData() {
   };
 
   // Add new query hook for unique trader tags
-  const uniqueTraderTagsQuery = (enabled: boolean = true) =>
+  const traderTagsQuery = (enabled: boolean = true) =>
     useQuery({
       queryKey: ['uniqueTraderTags'],
       queryFn: fetchUniqueTraderTags,
@@ -2178,12 +1655,103 @@ export function usePolymarketData() {
       refetchOnReconnect: false
     });
 
+  // --- NEW fetch function for Activity Transfers ---
+  interface ActivityTransfersApiParams {
+    trader_id?: string;
+    tx_type?: string;
+    min_amount?: number;
+    max_amount?: number;
+    start_date?: string; // "yyyy-MM-dd"
+    end_date?: string; // "yyyy-MM-dd"
+    trader_tags?: string;
+    sortBy?: string;
+    sortDesc?: boolean;
+  }
+
+  const fetchActivityTransfers = async (params: ActivityTransfersApiParams) => {
+    const response = await fetch('/api/activity-transfers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params)
+    });
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(
+        `Failed to fetch activity transfers: ${response.statusText} ${errorData.message ? `- ${errorData.message}` : ''}`
+      );
+    }
+    return response.json();
+  };
+
+  // --- NEW query hook for Activity Transfers ---
+  const activityTransfersQuery = (
+    params: ActivityTransfersApiParams,
+    enabled: boolean = true
+  ) =>
+    useQuery({
+      queryKey: ['activityTransfers', params],
+      queryFn: () => fetchActivityTransfers(params),
+      enabled: enabled && ready, // Ensure Privy is ready
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      retry: 1,
+      refetchOnWindowFocus: false,
+      refetchOnMount: true, // Fetch on mount when enabled
+      refetchOnReconnect: false
+    });
+
+  // Add new fetchCombinedMarkets function
+  const fetchCombinedMarkets = async (
+    searchQuery?: string,
+    selectedStatuses?: string[],
+    selectedSources?: string[]
+  ) => {
+    try {
+      const response = await fetch('/api/combined-markets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          searchQuery,
+          selectedStatuses,
+          selectedSources
+        })
+      });
+
+      if (!response.ok)
+        throw new Error('Failed to fetch combined markets data');
+      const result = await response.json();
+      return result.data || [];
+    } catch (error) {
+      console.error('Error fetching combined markets data:', error);
+      return [];
+    }
+  };
+
+  // Add new combinedMarketsQuery
+  const combinedMarketsQuery = (
+    searchQuery?: string,
+    selectedStatuses?: string[],
+    selectedSources?: string[]
+  ) =>
+    useQuery({
+      queryKey: [
+        'combinedMarkets',
+        searchQuery,
+        selectedStatuses,
+        selectedSources
+      ],
+      queryFn: () =>
+        fetchCombinedMarkets(searchQuery, selectedStatuses, selectedSources),
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false,
+      retry: 1
+    });
+
   return {
     marketQuery,
-    priceQuery,
     traderPnlQuery,
     creatorDataQuery,
-    tagDataQuery,
     updateFavorite,
     isUpdatingFavorite,
     overallStatsQuery,
@@ -2200,22 +1768,19 @@ export function usePolymarketData() {
     traderPositionsHistoryQuery,
     traderTagPerformanceQuery,
     tradersByTagQuery,
-    availableTraderTagsQuery,
-    uniqueTraderTagsQuery,
-    terminalFilterOptionsQuery,
-    marketsTerminalQuery,
+    marketTagsQuery,
+    traderTagsQuery,
     marketSummaryQuery,
     marketOpenInterestQuery,
     combinedMarketsQuery,
     availableTagsQuery,
-    fetchGroupedMarketData,
     groupedMarketQuery,
     featuredMarketPricesQuery,
     homeEventsQuery,
     traderPerformanceHighlightsQuery,
-    priceChangesQuery,
     activityPositionsQuery,
     activityTradesQuery,
-    privyReady: ready // Expose Privy's ready state
+    activityTransfersQuery,
+    privyReady: ready
   };
 }

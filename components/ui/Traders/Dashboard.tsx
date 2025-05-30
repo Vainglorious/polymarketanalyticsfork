@@ -17,7 +17,7 @@ import {
   AccordionTrigger,
   AccordionContent
 } from '@/components/ui/accordion';
-import { cn } from '@/lib/utils';
+import { cn } from '@/utils';
 import CategorySelector from '../Filters/CategorySelector';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
@@ -28,8 +28,11 @@ export function Dashboard() {
   const pathname = usePathname();
   const {
     traderPnlQuery,
-    availableTraderTagsQuery,
-    uniqueTraderTagsQuery,
+    updateFavorite,
+    isUpdatingFavorite,
+    marketTagsQuery,
+    traderTagsQuery,
+    tradersByTagQuery,
     privyReady
   } = usePolymarketData();
 
@@ -538,11 +541,10 @@ export function Dashboard() {
     }).format(value);
   };
 
-  const { data: availableTagsData, isLoading: isLoadingTags } =
-    availableTraderTagsQuery(true);
+  const { data: availableTraderTagsResponse, isLoading: tagsLoading } =
+    marketTagsQuery(true);
 
-  const { data: uniqueTraderTagsData, isLoading: isLoadingTraderTags } =
-    uniqueTraderTagsQuery(true);
+  const { data: uniqueTagsResponse } = traderTagsQuery(true);
 
   const [overallTabCategories, setOverallTabCategories] = useState<
     Array<{ tag: string; event_count: number }>
@@ -551,29 +553,32 @@ export function Dashboard() {
   const [allTraderTags, setAllTraderTags] = useState<string[]>([]);
 
   useEffect(() => {
-    if (availableTagsData?.data && availableTagsData.data.length > 0) {
-      const tags = availableTagsData.data.map(
+    if (
+      availableTraderTagsResponse?.data &&
+      availableTraderTagsResponse.data.length > 0
+    ) {
+      const tags = availableTraderTagsResponse.data.map(
         (item: { tag: string; event_count: number }) => ({
           tag: item.tag,
           event_count: item.event_count
         })
       );
       setOverallTabCategories([{ tag: 'Overall', event_count: -1 }, ...tags]);
-    } else if (availableTagsData?.data?.length === 0) {
+    } else if (availableTraderTagsResponse?.data?.length === 0) {
       setOverallTabCategories([{ tag: 'Overall', event_count: -1 }]);
     }
-  }, [availableTagsData]);
+  }, [availableTraderTagsResponse]);
 
   useEffect(() => {
-    if (uniqueTraderTagsData?.data && uniqueTraderTagsData.data.length > 0) {
-      const traderTags = uniqueTraderTagsData.data.map(
+    if (uniqueTagsResponse?.data && uniqueTagsResponse.data.length > 0) {
+      const traderTags = uniqueTagsResponse.data.map(
         (item: { tag: string }) => item.tag
       );
       setAllTraderTags(traderTags);
     } else {
       setAllTraderTags([]);
     }
-  }, [uniqueTraderTagsData]);
+  }, [uniqueTagsResponse]);
 
   const handleOverallCategoryChange = (newCategory: string) => {
     setSelectedOverallCategory(newCategory);
@@ -661,7 +666,7 @@ export function Dashboard() {
               >
                 Category
               </label>
-              {isLoadingTags ? (
+              {tagsLoading ? (
                 <div className="flex items-center space-x-2">
                   <Loader2 className="h-4 w-4 animate-spin text-[#1652f0]" />
                   <span className="text-sm text-gray-500">
@@ -708,7 +713,7 @@ export function Dashboard() {
                           <label className="block text-xs font-medium text-gray-700 mb-1">
                             Trader Tags
                           </label>
-                          {isLoadingTraderTags ? (
+                          {false ? (
                             <div className="flex items-center space-x-2 p-2 border border-gray-200 rounded-lg">
                               <Loader2 className="h-4 w-4 animate-spin text-gray-400" />
                               <span className="text-xs text-gray-500">

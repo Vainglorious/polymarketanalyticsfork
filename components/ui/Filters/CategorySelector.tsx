@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, ChevronsUpDown, Check } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
+import { cn } from '@/utils';
 
 interface CategorySelectorProps {
   categories: Array<{ tag: string; event_count: number }> | string[];

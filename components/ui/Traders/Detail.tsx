@@ -14,7 +14,9 @@ import {
   Filter,
   FilterX,
   X,
-  Search
+  Search,
+  ArrowDownCircle,
+  ArrowUpCircle
 } from 'lucide-react';
 
 import { Checkbox } from '@/components/ui/checkbox';
@@ -28,7 +30,7 @@ import {
 import RangeFilter from '@/components/ui/Filters/RangeFilter';
 import { SortingState } from '@tanstack/react-table';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
-import { cn } from '@/lib/utils';
+import { cn } from '@/utils';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { DetailColumns } from './DetailColumns';
 import EventTitleFilter from '@/components/ui/Filters/EventTitleFilter';
@@ -39,7 +41,7 @@ import PieChartCard from '@/components/ui/Charts/PieChartCard';
 import { ChartConfig } from '@/components/ui/Chart';
 import { BarChartCard } from '@/components/ui/Charts/BarChartCard';
 import { LineChartCard } from '@/components/ui/Charts/LineChartCard';
-import { Item, PnLDataPoint, TraderData } from '@/utils/types';
+import { Item, PnLDataPoint } from '@/utils/types';
 import { HistoryColumns } from './HistoryColumns';
 import type { HistoryItem } from './HistoryColumns';
 import { usePrivy } from '@privy-io/react-auth';
@@ -57,7 +59,11 @@ import {
   CryptoBalancesColumns,
   DuneBalanceItem
 } from './CryptoBalancesColumns';
-import { TradesColumns, Trade } from '@/components/ui/Activity/TradesColumns';
+import { TradesColumns } from '@/components/ui/Activity/TradesColumns';
+import {
+  TransfersColumns,
+  Transfer
+} from '@/components/ui/Activity/TransfersColumns';
 import MetricCard from '@/components/ui/MetricCard';
 
 // Define the structure for the full Dune response
@@ -231,7 +237,8 @@ const VALID_TRADER_TABS = [
   'historical',
   'categories',
   'trades',
-  'crypto'
+  'crypto',
+  'transfers'
 ];
 
 const Detail = ({ traderId, traderName }: Props) => {
@@ -1093,6 +1100,9 @@ const Detail = ({ traderId, traderName }: Props) => {
                   <TabsTrigger value="categories">Categories</TabsTrigger>
                   <TabsTrigger value="trades">Trades</TabsTrigger>
                   <TabsTrigger value="crypto">Crypto</TabsTrigger>
+                  {/* <TabsTrigger value="transfers">
+                    Deposits/Withdrawals
+                  </TabsTrigger> */}
                 </TabsList>
               </div>
 
@@ -1506,6 +1516,21 @@ const Detail = ({ traderId, traderName }: Props) => {
                     <TradesDashboardWrapper
                       traderId={traderId}
                       isActive={activeTab === 'trades'}
+                    />
+                  )}
+                </div>
+              </TabsContent>
+
+              <TabsContent value="transfers">
+                <div>
+                  <h2 className="text-2xl font-display mt-2 mb-4 text-gray-800 border-b pb-2 border-gray-200 col-span-2">
+                    Deposits & Withdrawals
+                  </h2>
+
+                  {activeTab === 'transfers' && (
+                    <TransfersDashboardWrapper
+                      traderId={traderId}
+                      isActive={activeTab === 'transfers'}
                     />
                   )}
                 </div>
@@ -2249,6 +2274,418 @@ function TradesDashboardWrapper({
       ) : (
         <div className="text-gray-600 text-center py-12 bg-gray-50 rounded-lg border border-gray-200">
           <p>No trade data available for this trader.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// TransfersDashboardWrapper component for the Transfers tab
+interface TransfersDashboardWrapperProps {
+  traderId: string;
+  isActive: boolean;
+}
+
+function TransfersDashboardWrapper({
+  traderId,
+  isActive
+}: TransfersDashboardWrapperProps) {
+  const [transfersSorting, setTransfersSorting] = useState<SortingState>([
+    { id: 'block_timestamp', desc: true }
+  ]);
+  const [pageSize, setPageSize] = useState<number>(20);
+  const { activityTransfersQuery } = usePolymarketData();
+
+  // Filter states
+  const [txTypes, setTxTypes] = useState<string[]>([]);
+  const [amountRange, setAmountRange] = useState<[number, number]>([
+    0, 10000000
+  ]);
+  const [dateRange, setDateRange] = useState<[string, string]>(['', '']);
+  const [areFiltersOpen, setAreFiltersOpen] = useState<boolean>(false);
+  const [isFilterDirty, setIsFilterDirty] = useState<boolean>(false);
+
+  // Temporary filter states
+  const [tempTxTypes, setTempTxTypes] = useState<string[]>([]);
+  const [tempAmountRange, setTempAmountRange] = useState<[number, number]>([
+    0, 10000000
+  ]);
+  const [tempDateRange, setTempDateRange] = useState<[string, string]>([
+    '',
+    ''
+  ]);
+
+  // Prepare query params
+  const queryParams = useMemo(
+    () => ({
+      trader_id: traderId,
+      tx_type: txTypes.length > 0 ? txTypes.join(',') : undefined,
+      min_amount: amountRange[0] > 0 ? amountRange[0] : undefined,
+      max_amount: amountRange[1] < 10000000 ? amountRange[1] : undefined,
+      start_date: dateRange[0] || undefined,
+      end_date: dateRange[1] || undefined,
+      sortBy: transfersSorting.length > 0 ? transfersSorting[0].id : undefined,
+      sortDesc:
+        transfersSorting.length > 0 ? transfersSorting[0].desc : undefined
+    }),
+    [traderId, txTypes, amountRange, dateRange, transfersSorting]
+  );
+
+  // Fetch transfers using the activity-transfers API only when tab is active
+  const { data: transfersData, isLoading: isLoadingTransfers } =
+    activityTransfersQuery(queryParams, isActive);
+
+  const transfers = useMemo(() => transfersData?.data || [], [transfersData]);
+
+  // Get transfer columns but exclude trader column since we're already on the trader's page
+  const columns = useMemo(() => {
+    // Get the standard columns
+    const allColumns = TransfersColumns();
+
+    // Create a new array of columns excluding the trader column (index 1)
+    // This avoids showing redundant trader info on the trader's own page
+    return allColumns.slice(0, 1).concat(allColumns.slice(2)); // Skip index 1 which is the trader column
+  }, []);
+
+  // Calculate metrics for the transfers
+  const transferMetrics = useMemo(() => {
+    const totalDeposits = transfers
+      .filter((t: Transfer) => t.tx_type === 'deposit')
+      .reduce((sum: number, t: Transfer) => sum + Number(t.amount_usd || 0), 0);
+
+    const totalWithdrawals = transfers
+      .filter((t: Transfer) => t.tx_type === 'withdrawal')
+      .reduce(
+        (sum: number, t: Transfer) => sum + Math.abs(Number(t.amount_usd || 0)),
+        0
+      );
+
+    const netAmount = totalDeposits - totalWithdrawals;
+
+    return {
+      totalDeposits,
+      totalWithdrawals,
+      netAmount
+    };
+  }, [transfers]);
+
+  // Check if filters are dirty
+  useEffect(() => {
+    const txTypesDirty =
+      tempTxTypes.length !== txTypes.length ||
+      tempTxTypes.some((type) => !txTypes.includes(type));
+    const amountRangeDirty =
+      tempAmountRange[0] !== amountRange[0] ||
+      tempAmountRange[1] !== amountRange[1];
+    const dateRangeDirty =
+      tempDateRange[0] !== dateRange[0] || tempDateRange[1] !== dateRange[1];
+
+    setIsFilterDirty(txTypesDirty || amountRangeDirty || dateRangeDirty);
+  }, [
+    tempTxTypes,
+    txTypes,
+    tempAmountRange,
+    amountRange,
+    tempDateRange,
+    dateRange
+  ]);
+
+  const applyFilters = () => {
+    setTxTypes(tempTxTypes);
+    setAmountRange(tempAmountRange);
+    setDateRange(tempDateRange);
+    setAreFiltersOpen(false);
+  };
+
+  const clearFilters = () => {
+    setTempTxTypes([]);
+    setTempAmountRange([0, 10000000]);
+    setTempDateRange(['', '']);
+    setIsFilterDirty(true);
+  };
+
+  const handleTxTypeChange = (type: string) => {
+    setTempTxTypes((prev) => {
+      const isSelected = prev.includes(type);
+      return isSelected ? prev.filter((t) => t !== type) : [...prev, type];
+    });
+  };
+
+  const formatCurrency = (value: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: 0
+    }).format(value);
+  };
+
+  const hasFilters = useMemo(
+    () =>
+      txTypes.length > 0 ||
+      amountRange[0] > 0 ||
+      amountRange[1] < 10000000 ||
+      dateRange[0] !== '' ||
+      dateRange[1] !== '',
+    [txTypes, amountRange, dateRange]
+  );
+
+  if (isLoadingTransfers) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="pb-6">
+      {/* Metric Cards for Transfers Tab */}
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-3 mb-6">
+        <MetricCard
+          title="Total Deposits"
+          value={transferMetrics.totalDeposits}
+          format="currency"
+          icon={ArrowDownCircle}
+          isLoading={isLoadingTransfers}
+          valueClassName="text-green-600"
+          iconClassName="text-green-600"
+          iconBgClassName="bg-green-100"
+        />
+        <MetricCard
+          title="Total Withdrawals"
+          value={transferMetrics.totalWithdrawals}
+          format="currency"
+          icon={ArrowUpCircle}
+          isLoading={isLoadingTransfers}
+          valueClassName="text-red-600"
+          iconClassName="text-red-600"
+          iconBgClassName="bg-red-100"
+        />
+        <MetricCard
+          title="Net Amount"
+          value={transferMetrics.netAmount}
+          format="currency"
+          icon={DollarSign}
+          isLoading={isLoadingTransfers}
+          valueClassName={
+            transferMetrics.netAmount > 0
+              ? 'text-green-600'
+              : transferMetrics.netAmount < 0
+                ? 'text-red-600'
+                : ''
+          }
+          iconClassName={
+            transferMetrics.netAmount > 0
+              ? 'text-green-600'
+              : transferMetrics.netAmount < 0
+                ? 'text-red-600'
+                : 'text-gray-600'
+          }
+          iconBgClassName={
+            transferMetrics.netAmount > 0
+              ? 'bg-green-100'
+              : transferMetrics.netAmount < 0
+                ? 'bg-red-100'
+                : 'bg-gray-100'
+          }
+        />
+      </div>
+
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div className="flex items-center gap-4">
+          {/* Filters accordion */}
+          <div className="relative">
+            <Accordion
+              type="single"
+              collapsible
+              value={areFiltersOpen ? 'filters' : undefined}
+              onValueChange={(value) => setAreFiltersOpen(value === 'filters')}
+            >
+              <AccordionItem value="filters" className="border-none">
+                <AccordionTrigger
+                  className={cn(
+                    'hover:no-underline px-4 py-2 text-sm font-medium border border-gray-200 rounded-lg',
+                    'flex justify-center items-center gap-2 bg-white hover:bg-gray-50',
+                    'focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50',
+                    hasFilters && 'text-[#1652f0]'
+                  )}
+                >
+                  <Filter className="h-4 w-4 !rotate-0" />
+                  <span>Filters</span>
+                </AccordionTrigger>
+                <AccordionContent className="w-[320px] sm:w-[600px] absolute z-50 mt-1 left-0">
+                  <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-xl space-y-4">
+                    {/* Selected filters display */}
+                    {tempTxTypes.length > 0 && (
+                      <div className="pb-3 border-b border-gray-200">
+                        <h3 className="font-medium text-sm mb-2 text-gray-700">
+                          Selected Filters
+                        </h3>
+                        <div className="flex flex-wrap gap-2">
+                          {tempTxTypes.map((type) => (
+                            <div
+                              key={type}
+                              className="flex items-center gap-1 bg-purple-100 text-purple-800 px-2 py-1 rounded-full text-xs"
+                            >
+                              <span>
+                                💸{' '}
+                                {type.charAt(0).toUpperCase() + type.slice(1)}
+                              </span>
+                              <button
+                                onClick={() => handleTxTypeChange(type)}
+                                className="text-purple-800 hover:text-purple-900"
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <h3 className="font-medium text-sm mb-1 text-gray-700">
+                          Transaction Type
+                        </h3>
+                        <div className="flex items-center gap-4">
+                          <div className="flex items-center space-x-2">
+                            <Checkbox
+                              id="type-deposit"
+                              checked={tempTxTypes.includes('deposit')}
+                              onCheckedChange={() =>
+                                handleTxTypeChange('deposit')
+                              }
+                              className="data-[state=checked]:bg-[#1652f0]"
+                            />
+                            <label
+                              htmlFor="type-deposit"
+                              className="text-sm text-gray-700 cursor-pointer"
+                            >
+                              Deposits
+                            </label>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <Checkbox
+                              id="type-withdrawal"
+                              checked={tempTxTypes.includes('withdrawal')}
+                              onCheckedChange={() =>
+                                handleTxTypeChange('withdrawal')
+                              }
+                              className="data-[state=checked]:bg-[#1652f0]"
+                            />
+                            <label
+                              htmlFor="type-withdrawal"
+                              className="text-sm text-gray-700 cursor-pointer"
+                            >
+                              Withdrawals
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          Start Date
+                        </label>
+                        <input
+                          type="date"
+                          value={tempDateRange[0]}
+                          onChange={(e) =>
+                            setTempDateRange([e.target.value, tempDateRange[1]])
+                          }
+                          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                          End Date
+                        </label>
+                        <input
+                          type="date"
+                          value={tempDateRange[1]}
+                          onChange={(e) =>
+                            setTempDateRange([tempDateRange[0], e.target.value])
+                          }
+                          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="pt-2">
+                      <RangeFilter
+                        min={0}
+                        max={10000000}
+                        currentRange={tempAmountRange}
+                        onRangeChange={setTempAmountRange}
+                        title="Amount (USD)"
+                        formatValue={formatCurrency}
+                      />
+                    </div>
+
+                    <div className="flex justify-between pt-3 gap-2">
+                      <button
+                        onClick={clearFilters}
+                        className="px-3 py-2 text-sm text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg flex-1 flex items-center justify-center gap-1"
+                      >
+                        <FilterX className="h-4 w-4" />
+                        Clear Filters
+                      </button>
+                      <button
+                        onClick={applyFilters}
+                        disabled={!isFilterDirty}
+                        className={cn(
+                          'px-3 py-2 text-sm text-white bg-[#1652f0] rounded-lg flex-1 flex items-center justify-center gap-1',
+                          isFilterDirty
+                            ? 'hover:bg-[#1652f0]/90'
+                            : 'opacity-50 cursor-not-allowed'
+                        )}
+                      >
+                        <Filter className="h-4 w-4" />
+                        Apply Filters
+                      </button>
+                    </div>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          </div>
+        </div>
+      </div>
+
+      {transfers.length > 0 ? (
+        <>
+          <DataTable
+            columns={columns}
+            data={transfers}
+            sorting={transfersSorting}
+            onSortingChange={setTransfersSorting}
+            pageSize={pageSize}
+            onPageSizeChange={setPageSize}
+          />
+          <p className="text-xs text-gray-500 mt-3 italic">
+            Note: Showing a limit of 1,000 transfers.
+          </p>
+        </>
+      ) : (
+        <div className="text-gray-600 text-center py-12 bg-gray-50 rounded-lg border border-gray-200">
+          <p>No transfer data available for this trader.</p>
+          {hasFilters && (
+            <div className="mt-2">
+              <button
+                onClick={() => {
+                  setTxTypes([]);
+                  setAmountRange([0, 10000000]);
+                  setDateRange(['', '']);
+                }}
+                className="text-[#1652f0] hover:underline"
+              >
+                Clear all filters
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

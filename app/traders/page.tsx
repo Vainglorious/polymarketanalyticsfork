@@ -3,7 +3,6 @@ import { Metadata } from 'next';
 import { getURL } from '@/utils/helpers';
 import { Suspense } from 'react';
 import { Loader2 } from 'lucide-react';
-import Link from 'next/link';
 
 export const metadata: Metadata = {
   title:

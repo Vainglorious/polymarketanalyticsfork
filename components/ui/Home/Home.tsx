@@ -1,6 +1,6 @@
 'use client';
 
-import { TrendingUp, BarChart3, Users, Layers } from 'lucide-react';
+import { BarChart3, Users, Layers } from 'lucide-react';
 import CountUpAnimation from '@/components/ui/CountUpAnimation';
 import { usePolymarketData } from '@/context/DataContext';
 import { motion } from 'framer-motion';

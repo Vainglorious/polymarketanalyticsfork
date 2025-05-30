@@ -1,20 +1,14 @@
 'use client';
 
 import React from 'react';
-// import { Metadata } from 'next'; // No longer needed here
-import { getURL } from '@/utils/helpers'; // Keep if used by other parts of the page, otherwise remove
 import { Suspense, useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import PositionsDashboard from '@/components/ui/Activity/PositionsDashboard';
 import TradesDashboard from '@/components/ui/Activity/TradesDashboard';
+import TransfersDashboard from '@/components/ui/Activity/TransfersDashboard';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
-import { cn } from '@/lib/utils';
+import { cn } from '@/utils';
 
-// Metadata has been moved to layout.tsx
-// export const metadata: Metadata = { ... };
-
-// ... rest of the file from Tabs components onwards ...
-// Radix UI Tab Components (copied from original Dashboard.tsx for now, can be global later)
 const Tabs = TabsPrimitive.Root;
 
 const TabsList = React.forwardRef<
@@ -70,7 +64,7 @@ const TabsContent = React.forwardRef<
 ));
 TabsContent.displayName = TabsPrimitive.Content.displayName;
 
-const VALID_ACTIVITY_TABS = ['positions', 'trades'];
+const VALID_ACTIVITY_TABS = ['positions', 'trades', 'transfers'];
 
 export default function ActivityPage() {
   const router = useRouter();
@@ -122,6 +116,9 @@ export default function ActivityPage() {
               <TabsList className="relative bg-white border border-gray-200">
                 <TabsTrigger value="trades">Trades</TabsTrigger>
                 <TabsTrigger value="positions">Positions</TabsTrigger>
+                {/* <TabsTrigger value="transfers">
+                  Deposits/Withdrawals
+                </TabsTrigger> */}
               </TabsList>
             </div>
             <TabsContent value="trades">
@@ -132,6 +129,11 @@ export default function ActivityPage() {
             <TabsContent value="positions">
               <Suspense fallback={<div>Loading Positions...</div>}>
                 <PositionsDashboard activeTab={activeTab} />
+              </Suspense>
+            </TabsContent>
+            <TabsContent value="transfers">
+              <Suspense fallback={<div>Loading Transfers...</div>}>
+                <TransfersDashboard activeTab={activeTab} />
               </Suspense>
             </TabsContent>
           </Tabs>

@@ -29,7 +29,7 @@ import {
 } from '@/components/ui/dialog';
 import { usePrivy } from '@privy-io/react-auth';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
-import { cn } from '@/lib/utils';
+import { cn } from '@/utils';
 import { OpenInterestLineChart } from '@/components/ui/Charts/OpenInterestLineChart';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';

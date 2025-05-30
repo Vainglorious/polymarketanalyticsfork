@@ -1,4 +1,4 @@
-import { ColumnDef, Row, Table } from '@tanstack/react-table';
+import { ColumnDef } from '@tanstack/react-table';
 import { Button } from '@/components/ui/button';
 import { ArrowUpDown } from 'lucide-react';
 import Link from 'next/link';

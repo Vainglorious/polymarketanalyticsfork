@@ -6,7 +6,6 @@ import { DataTable } from '@/components/ui/Charts/DataTable';
 import { Loader2 } from 'lucide-react';
 import { DashboardColumns } from '@/components/ui/Markets/DashboardColumns';
 import { usePolymarketData } from '@/context/DataContext';
-import { MarketStats } from '@/utils/types';
 
 interface TagMarketsProps {
   tag: string;

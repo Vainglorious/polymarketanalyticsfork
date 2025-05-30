@@ -1,18 +1,8 @@
 import { Home } from '@/components/ui/Home/Home';
 import { Metadata } from 'next';
 import { getURL } from '@/utils/helpers';
-import { Search } from '@/components/ui/Search/Search';
-import Link from 'next/link';
-import {
-  Users,
-  SearchIcon,
-  Activity,
-  Briefcase,
-  ArrowUpRight
-} from 'lucide-react';
 import { Markets } from '@/components/ui/Home/Markets';
 import { Traders } from '@/components/ui/Home/Traders';
-import { Prices } from '@/components/ui/Home/Prices';
 import { AnimatedFeatures } from '@/components/ui/Home/AnimatedFeatures';
 
 const websiteSchema = {
@@ -194,7 +184,7 @@ export default function IndexPage() {
               >
                 <div className="absolute inset-0 bg-primary/10 blur-lg opacity-0 group-hover:opacity-100 transition-opacity" />
                 <img
-                  src="polymarket-logo-5.png"
+                  src="polymarket-logo.png"
                   className="md:h-8 h-5 w-auto grayscale hover:grayscale-0 transition-all duration-300"
                   alt="polymarket"
                 />

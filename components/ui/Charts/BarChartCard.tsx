@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Bar, BarChart, XAxis, YAxis, Label } from 'recharts';
+import { Bar, BarChart, XAxis, YAxis } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer } from '@/components/ui/Chart';
 import { Button } from '@/components/ui/Button/Button';

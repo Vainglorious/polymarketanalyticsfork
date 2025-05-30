@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Loader2, Filter, Search, FilterX, X } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/utils';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { SortingState } from '@tanstack/react-table';
 import { PositionsColumns, Position } from './PositionsColumns';
@@ -180,27 +180,25 @@ export default function PositionsDashboard({
     useState<boolean>(false);
 
   // Use the new hook from DataContext
-  const { activityPositionsQuery, uniqueTraderTagsQuery, privyReady } =
+  const { activityPositionsQuery, traderTagsQuery, privyReady } =
     usePolymarketData();
 
-  // Fetch unique trader tags using the hook
   const {
-    data: uniqueTagsData,
-    isLoading: isLoadingUniqueTags,
-    isError: isErrorUniqueTags
-  } = uniqueTraderTagsQuery();
+    data: tagsData,
+    isLoading: isLoadingTags,
+    isError: isTagsError,
+    error: tagsError
+  } = traderTagsQuery();
 
   useEffect(() => {
-    if (uniqueTagsData && uniqueTagsData.data) {
-      setAllTraderTags(
-        uniqueTagsData.data.map((item: { tag: string }) => item.tag)
-      );
-    } else if (isErrorUniqueTags) {
-      console.error('Error fetching unique trader tags');
+    if (tagsData && tagsData.data) {
+      setAllTraderTags(tagsData.data.map((item: { tag: string }) => item.tag));
+    } else if (isTagsError) {
+      console.error('Error fetching trader tags');
       setAllTraderTags([]);
     }
-    setLoadingAllTraderTags(isLoadingUniqueTags);
-  }, [uniqueTagsData, isLoadingUniqueTags, isErrorUniqueTags]);
+    setLoadingAllTraderTags(isLoadingTags);
+  }, [tagsData, isLoadingTags, isTagsError]);
 
   // Prepare params for activityPositionsQuery
   const positionParams = useMemo(() => {

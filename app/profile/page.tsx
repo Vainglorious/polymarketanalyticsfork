@@ -22,21 +22,19 @@ export default function ProfilePage() {
 
   return (
     <main className="min-h-screen w-full overflow-x-hidden">
-      <div className="w-full pt-8 pb-4 px-4 sm:px-6 lg:px-8 bg-[#1652f0]">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-4">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-2 sm:mb-3 text-white">
-              Profile
-            </h1>
-            <p className="text-lg text-white/80 mb-2">
-              Manage your favorites, track insights, and customize your market
-              experience
-            </p>
-          </div>
-        </div>
+      <div className="bg-[#1652f0]">
+        <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+          <h1 className="text-3xl font-bold text-white font-display">
+            Profile
+          </h1>
+          <p className="text-white/80 text-base mt-1">
+            Manage your favorites, track insights, and customize your market
+            experience
+          </p>
+        </section>
       </div>
       <div className="bg-gray-100">
-        <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto pb-8">
           <ProfileDashboard />
         </div>
       </div>

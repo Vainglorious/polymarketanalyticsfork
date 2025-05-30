@@ -3,7 +3,6 @@ import { Button } from '@/components/ui/button';
 import { ArrowUpDown } from 'lucide-react';
 import Link from 'next/link';
 import { tableStyles } from '@/lib/table-styles';
-import { formatDistanceToNow } from 'date-fns';
 
 export interface Trade {
   trade_dttm: string;

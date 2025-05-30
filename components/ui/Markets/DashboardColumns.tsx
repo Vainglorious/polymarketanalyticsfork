@@ -1,13 +1,7 @@
 import { ColumnDef } from '@tanstack/react-table';
 import { MarketStats } from '@/utils/types';
 import { Button } from '@/components/ui/Button/Button';
-import {
-  ArrowUpDown,
-  StarIcon,
-  Loader2,
-  ChevronDown,
-  ChevronRight
-} from 'lucide-react';
+import { ArrowUpDown, StarIcon, Loader2 } from 'lucide-react';
 import React from 'react';
 import { usePrivy } from '@privy-io/react-auth';
 import { usePolymarketData } from '@/context/DataContext';

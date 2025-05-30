@@ -3,11 +3,9 @@ import { PriceData } from '@/utils/types';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { SortingState } from '@tanstack/react-table';
 import { ColumnDef } from '@tanstack/react-table';
-import { ArrowUpDown, StarIcon, Loader2 } from 'lucide-react';
+import { ArrowUpDown } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
-import { tableStyles } from '@/lib/table-styles';
 import { usePrivy } from '@privy-io/react-auth';
-import { usePolymarketData } from '@/context/DataContext';
 import {
   Dialog,
   DialogContent,
@@ -15,7 +13,6 @@ import {
   DialogTitle,
   DialogDescription
 } from '@/components/ui/dialog';
-import { toast } from '@/components/ui/Toasts/use-toast';
 
 interface PriceCardsTableProps {
   currentPrices: PriceData[] | { data: PriceData[] };
@@ -33,7 +30,6 @@ export function PriceCardsTable({
   const [sorting, setSorting] = useState<SortingState>([]);
   const [showDialog, setShowDialog] = useState(false);
   const { authenticated, login, user, getAccessToken } = usePrivy();
-  const { updateFavorite } = usePolymarketData();
 
   // Normalize the currentPrices data structure
   const normalizedPrices = React.useMemo(() => {
@@ -52,149 +48,10 @@ export function PriceCardsTable({
   // Use the normalized prices for local state
   const [localPrices, setLocalPrices] = useState<PriceData[]>([]);
 
-  // Track which prices are being favorited to show loading state
-  const [favoritingPriceIds, setFavoritingPriceIds] = useState<Set<string>>(
-    new Set()
-  );
-
-  // State to track if we're loading favorites
-  const [loadingFavorites, setLoadingFavorites] = useState(false);
-
-  // Directly fetch favorites from the API
-  const fetchFavorites = async () => {
-    if (!user?.id) return [];
-
-    try {
-      setLoadingFavorites(true);
-      const token = await getAccessToken();
-      const response = await fetch(`/api/favorites/prices?userId=${user.id}`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch favorites');
-      }
-
-      const favorites = await response.json();
-      return favorites;
-    } catch (error) {
-      console.error('Error fetching favorites:', error);
-      return [];
-    } finally {
-      setLoadingFavorites(false);
-    }
-  };
-
   // Fetch favorites and update local prices
   useEffect(() => {
-    const updatePricesWithFavorites = async () => {
-      // Check if we already have favorites data
-      const hasFavorites = normalizedPrices.some(
-        (price) => price.isFavorite === true
-      );
-
-      if (hasFavorites) {
-        setLocalPrices(normalizedPrices);
-        return;
-      }
-
-      // If we don't have favorites data and user is authenticated, fetch them
-      if (authenticated && user?.id) {
-        const favorites = await fetchFavorites();
-
-        // Update local prices with favorites data
-        const updatedPrices = normalizedPrices.map((price) => {
-          const isFavorite = favorites.some(
-            (fav: { priceId: string }) =>
-              fav.priceId?.toString() === price.token_id
-          );
-
-          return {
-            ...price,
-            isFavorite
-          };
-        });
-
-        setLocalPrices(updatedPrices);
-      } else {
-        // If user is not authenticated, just use normalized prices
-        setLocalPrices(normalizedPrices);
-      }
-    };
-
-    updatePricesWithFavorites();
+    setLocalPrices(normalizedPrices);
   }, [normalizedPrices, authenticated, user]);
-
-  // Function to handle favoriting an outcome
-  const handleFavoriteClick = React.useCallback(
-    async (price: PriceData) => {
-      if (!authenticated) {
-        setShowDialog(true);
-        return;
-      }
-
-      if (!price.token_id) {
-        console.error('Missing token_id for price:', price);
-        toast({
-          title: 'Error',
-          description: 'Cannot favorite this outcome - missing token ID',
-          variant: 'destructive',
-          duration: 3000
-        });
-        return;
-      }
-
-      // Add to favoriting set to show loading state
-      setFavoritingPriceIds((prev) => {
-        const newSet = new Set(prev);
-        newSet.add(price.token_id);
-        return newSet;
-      });
-
-      try {
-        // Determine the current favorite status
-        const currentFavoriteStatus = price.isFavorite ?? false;
-
-        // Use token_id for favoriting
-        await updateFavorite({
-          priceId: price.token_id,
-          isFavorite: !currentFavoriteStatus
-        });
-
-        // Manually update the isFavorite state in the local prices
-        setLocalPrices((prevPrices) =>
-          prevPrices.map((p) =>
-            p.token_id === price.token_id
-              ? { ...p, isFavorite: !currentFavoriteStatus }
-              : p
-          )
-        );
-
-        // Also update the original price object
-        price.isFavorite = !currentFavoriteStatus;
-      } catch (error) {
-        console.error('Error updating favorite:', error);
-        toast({
-          title: 'Error',
-          description: 'Failed to update favorite',
-          variant: 'destructive',
-          duration: 3000
-        });
-      } finally {
-        // Remove from favoriting set
-        setFavoritingPriceIds((prev) => {
-          const newSet = new Set(prev);
-          newSet.delete(price.token_id);
-          return newSet;
-        });
-      }
-    },
-    [authenticated, updateFavorite]
-  );
 
   // Process the data to group by sub_market and prepare for display
   const processedData = React.useMemo(() => {
@@ -209,9 +66,7 @@ export function PriceCardsTable({
         groupedByEventAndSubMarket[key] = [];
       }
       groupedByEventAndSubMarket[key].push({
-        ...price,
-        // Ensure isFavorite is a boolean
-        isFavorite: Boolean(price.isFavorite)
+        ...price
       });
     });
 
@@ -392,7 +247,6 @@ export function PriceCardsTable({
       cell: ({ row }) => {
         const priceObj = row.original.priceObj1;
 
-        // Skip rendering the favorite button if no price object
         if (!priceObj) {
           return (
             <div className="flex items-center gap-2">
@@ -403,26 +257,9 @@ export function PriceCardsTable({
           );
         }
 
-        // Use the isFavorite directly from the price object
-        const isFavorite = Boolean(priceObj.isFavorite);
-        const isLoading = favoritingPriceIds.has(priceObj.token_id || '');
-
         return (
           <div className="flex items-center gap-2">
             <div className="text-xs text-gray-700">{row.original.outcome1}</div>
-            <button
-              onClick={() => handleFavoriteClick(priceObj)}
-              disabled={isLoading || loadingFavorites}
-              className="p-1 hover:bg-gray-100 rounded-full disabled:opacity-50"
-            >
-              {isLoading || loadingFavorites ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : isFavorite ? (
-                <StarIcon className="h-4 w-4 text-yellow-400 fill-yellow-400" />
-              ) : (
-                <StarIcon className="h-4 w-4 text-gray-300" />
-              )}
-            </button>
           </div>
         );
       }
@@ -496,7 +333,6 @@ export function PriceCardsTable({
       cell: ({ row }) => {
         const priceObj = row.original.priceObj2;
 
-        // Skip rendering the favorite button if no price object
         if (!priceObj) {
           return (
             <div className="flex items-center gap-2">
@@ -507,26 +343,9 @@ export function PriceCardsTable({
           );
         }
 
-        // Use the isFavorite directly from the price object
-        const isFavorite = Boolean(priceObj.isFavorite);
-        const isLoading = favoritingPriceIds.has(priceObj.token_id || '');
-
         return (
           <div className="flex items-center gap-2">
             <div className="text-xs text-gray-700">{row.original.outcome2}</div>
-            <button
-              onClick={() => handleFavoriteClick(priceObj)}
-              disabled={isLoading || loadingFavorites}
-              className="p-1 hover:bg-gray-100 rounded-full disabled:opacity-50"
-            >
-              {isLoading || loadingFavorites ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : isFavorite ? (
-                <StarIcon className="h-4 w-4 text-yellow-400 fill-yellow-400" />
-              ) : (
-                <StarIcon className="h-4 w-4 text-gray-300" />
-              )}
-            </button>
           </div>
         );
       }
@@ -586,7 +405,7 @@ export function PriceCardsTable({
     });
 
     return cols;
-  }, [favoritingPriceIds, handleFavoriteClick, loadingFavorites]);
+  }, []);
 
   // Set a fixed pageSize of 10
   const pageSize = 10;
@@ -603,7 +422,7 @@ export function PriceCardsTable({
           sorting={sorting}
           onSortingChange={setSorting}
           pageSize={pageSize}
-          isLoading={isLoading || loadingFavorites}
+          isLoading={isLoading}
         />
         {toggleShowAllMarkets && processedData.length > 10 && (
           <div className="mt-4 text-center">

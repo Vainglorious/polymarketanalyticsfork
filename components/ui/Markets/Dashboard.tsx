@@ -1,18 +1,10 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
-import { GroupedMarketStats } from '@/app/api/markets-grouped/route';
+import React from 'react';
 import { usePolymarketData } from '@/context/DataContext';
-import { Loader2 } from 'lucide-react';
 import { MarketsTable } from './MarketsTable';
-import { usePrivy } from '@privy-io/react-auth';
-import { useRouter, useSearchParams } from 'next/navigation';
 
 export function Dashboard() {
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const { authenticated, login } = usePrivy();
-
   const { groupedMarketQuery } = usePolymarketData();
   const { data: rawMarketData = [], isLoading } = groupedMarketQuery(true);
 

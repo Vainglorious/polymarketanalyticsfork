@@ -8,15 +8,14 @@ export default function Footer() {
     { href: '/traders', label: 'Traders' },
     { href: '/markets', label: 'Markets' },
     { href: '/creators', label: 'Creators' },
-    { href: '/tags', label: 'Tags' }
+    { href: '/tags', label: 'Tags' },
+    { href: '/activity', label: 'Activity' }
   ];
 
   const resourceLinks = [
     { href: '/portfolio', label: 'Portfolio Tracker' },
     { href: '/polymarket-vs-kalshi', label: 'Polymarket vs Kalshi' },
-    { href: '/research', label: 'Research' },
-    { href: '/terminal', label: 'Prices' }
-    // { href: '/tools', label: 'Tools' }
+    { href: '/research', label: 'Research' }
   ];
 
   const companyLinks = [{ href: '/privacy', label: 'Privacy Policy' }];

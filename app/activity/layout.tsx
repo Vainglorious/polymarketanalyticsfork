@@ -4,14 +4,14 @@ import { getURL } from '@/utils/helpers';
 export const metadata: Metadata = {
   title: 'Activity | Polymarket Analytics',
   description:
-    'Track Polymarket positions and trades. View recent activity, trading history, and position changes across markets.',
+    'Track Polymarket positions, trades, deposits, and withdrawals. View recent activity, trading history, and position changes across markets.',
   alternates: {
     canonical: getURL('activity')
   },
   openGraph: {
     title: 'Activity | Polymarket Analytics',
     description:
-      'Track Polymarket positions and trades. View recent activity, trading history, and position changes across markets.',
+      'Track Polymarket positions, trades, deposits, and withdrawals. View recent activity, trading history, and position changes across markets.',
     url: getURL('activity'),
     type: 'website',
     images: [
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
       '@type': 'WebPage',
       name: 'Polymarket Activity',
       description:
-        'Track Polymarket positions and trades. View recent activity, trading history, and position changes across markets.',
+        'Track Polymarket positions, trades, deposits, and withdrawals. View recent activity, trading history, and position changes across markets.',
       url: getURL('activity'),
       isPartOf: {
         '@type': 'WebSite',
