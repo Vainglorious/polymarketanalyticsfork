@@ -184,6 +184,7 @@ export function EndingSoonEvents() {
                 <Link
                   href={`/markets/${event.event_id}`}
                   className="block bg-gray-100 p-2 rounded-lg border border-gray-200 hover:bg-gray-150 transition-colors hover:shadow-sm"
+                  prefetch={false}
                 >
                   <div className="flex items-center justify-between mb-1">
                     <div className="flex items-center overflow-hidden">

@@ -13,15 +13,38 @@ const nextConfig = {
     // your project has ESLint errors.
     ignoreDuringBuilds: true
   },
-  async rewrites() {
+  async headers() {
     return [
       {
-        source: '/trader/:id',
-        destination: '/trader/:id'
+        // Specific long-term caching for favicon files
+        source: '/favicon.ico',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable'
+          }
+        ]
       },
       {
-        source: '/markets/:id',
-        destination: '/markets/:id'
+        // Cache other favicon variants
+        source: '/(favicon-.*\\.png|apple-touch-icon\\.png)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable'
+          }
+        ]
+      },
+      {
+        // Cache polymarket analytics assets
+        source:
+          '/(polymarketanalytics\\.svg|polymarket-icon\\.png|twitter\\.svg)',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable'
+          }
+        ]
       }
     ];
   },

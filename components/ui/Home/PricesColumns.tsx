@@ -53,6 +53,7 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
             <Link
               href={`/markets/${price.event_id}`}
               className={`${tableStyles.cell.link} text-sm`}
+              prefetch={false}
             >
               {price.market_title}
             </Link>

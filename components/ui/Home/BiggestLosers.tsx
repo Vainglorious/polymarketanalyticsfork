@@ -152,6 +152,7 @@ export function BiggestLosers() {
                   <Link
                     href={`/traders/${item.trader_id}`}
                     className="flex items-center overflow-hidden group/trader"
+                    prefetch={false}
                   >
                     <div className="bg-red-50 p-0.5 rounded-full mr-1.5 group-hover/trader:bg-red-500/20 transition-colors">
                       <UserCircle className="h-3 w-3 text-red-400 group-hover/trader:text-red-600 transition-colors" />
@@ -171,6 +172,7 @@ export function BiggestLosers() {
                   <Link
                     href={`/markets/${item.event_id}`}
                     className="flex items-center group/market flex-1 mr-2 overflow-hidden"
+                    prefetch={false}
                   >
                     {item.icon ? (
                       <img

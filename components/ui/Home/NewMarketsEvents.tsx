@@ -16,23 +16,6 @@ const formatVolume = (volume: number) => {
   return `$${volume.toFixed(0)}`;
 };
 
-const formatDate = (dateString?: string) => {
-  if (!dateString) return '';
-  try {
-    // Ensure the date string is parsed as UTC
-    const date = new Date(dateString.replace(' ', 'T') + 'Z');
-    if (isNaN(date.getTime())) return 'Invalid Date';
-    return date.toLocaleDateString(undefined, {
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit'
-    });
-  } catch (e) {
-    return 'Invalid Date';
-  }
-};
-
 // Calculate how recently the market was created
 const getTimeAgo = (startDate?: string) => {
   if (!startDate) return '';
@@ -182,6 +165,7 @@ export function NewMarketsEvents() {
                 <Link
                   href={`/markets/${event.event_id}`}
                   className="block bg-gray-50 p-2 rounded-lg border border-gray-200 hover:bg-gray-100 transition-colors hover:shadow-sm"
+                  prefetch={false}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center overflow-hidden flex-1 mr-2">
