@@ -20,7 +20,8 @@ export async function POST(request: Request) {
       start_date,
       end_date,
       sortBy,
-      sortDesc
+      sortDesc,
+      limit
     } = await request.json();
 
     // Build the WHERE clause based on the provided filters
@@ -87,6 +88,9 @@ export async function POST(request: Request) {
       }
     }
 
+    // Use the provided limit or default to 1000
+    const queryLimit = limit || 1000;
+
     const sqlQuery = `
       SELECT 
         t.transaction_hash,
@@ -101,7 +105,7 @@ export async function POST(request: Request) {
       LEFT JOIN polymarket_trader_tags tt ON t.trader_id = tt.trader_id
       ${whereClause}
       ${orderByClause}
-      LIMIT 5000
+      LIMIT ${queryLimit}
     `;
 
     const result = await clickhouseClient.query({

@@ -147,7 +147,8 @@ export default function TransfersDashboard({
       start_date: startDate || undefined,
       end_date: endDate || undefined,
       sortBy,
-      sortDesc
+      sortDesc,
+      limit: 1000 // Limit to 1000 for activity dashboard
     };
   }, [
     appliedTraderIds,

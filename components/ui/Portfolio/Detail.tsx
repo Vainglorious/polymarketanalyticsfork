@@ -1965,16 +1965,16 @@ const PortfolioDetail = () => {
                             {' '}
                             {/* Subtle hover */}
                             <DropdownMenuItem
-                              className="flex justify-between items-center cursor-pointer px-3 py-2"
+                              className="group flex justify-between items-center cursor-pointer px-3 py-2 focus:bg-primary focus:text-white"
                               onClick={() => handleLoadView(view)}
                             >
-                              <span className="flex-grow text-gray-700">
+                              <span className="flex-grow text-gray-700 group-focus:text-white">
                                 {view.name}
                               </span>
                               <Button
                                 variant="ghost"
                                 size="icon" // Use 'icon' size for consistency
-                                className="h-7 w-7 p-0 rounded-full hover:bg-red-100" // Subtle hover
+                                className="h-7 w-7 p-0 rounded-full hover:bg-red-100 group-focus:hover:bg-white/20" // Subtle hover
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   handleDeleteView(view.id);
@@ -1982,9 +1982,9 @@ const PortfolioDetail = () => {
                                 disabled={deletingViewId === view.id}
                               >
                                 {deletingViewId === view.id ? (
-                                  <Loader2 className="h-4 w-4 animate-spin text-gray-500" /> // Neutral spinner
+                                  <Loader2 className="h-4 w-4 animate-spin text-gray-500 group-focus:text-white" /> // Neutral spinner
                                 ) : (
-                                  <TrashIcon className="h-4 w-4 text-red-500" />
+                                  <TrashIcon className="h-4 w-4 text-red-500 group-focus:text-white" />
                                 )}
                               </Button>
                             </DropdownMenuItem>
@@ -2063,16 +2063,16 @@ const PortfolioDetail = () => {
                               {' '}
                               {/* Subtle hover */}
                               <DropdownMenuItem
-                                className="flex justify-between items-center cursor-pointer px-3 py-2"
+                                className="group flex justify-between items-center cursor-pointer px-3 py-2 focus:bg-primary focus:text-white"
                                 onClick={() => handleLoadView(view)}
                               >
-                                <span className="flex-grow text-gray-700">
+                                <span className="flex-grow text-gray-700 group-focus:text-white">
                                   {view.name}
                                 </span>
                                 <Button
                                   variant="ghost"
                                   size="icon" // Use 'icon' size for consistency
-                                  className="h-7 w-7 p-0 rounded-full hover:bg-red-100" // Subtle hover
+                                  className="h-7 w-7 p-0 rounded-full hover:bg-red-100 group-focus:hover:bg-white/20" // Subtle hover
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     handleDeleteView(view.id);
@@ -2080,9 +2080,9 @@ const PortfolioDetail = () => {
                                   disabled={deletingViewId === view.id}
                                 >
                                   {deletingViewId === view.id ? (
-                                    <Loader2 className="h-4 w-4 animate-spin text-gray-500" /> // Neutral spinner
+                                    <Loader2 className="h-4 w-4 animate-spin text-gray-500 group-focus:text-white" /> // Neutral spinner
                                   ) : (
-                                    <TrashIcon className="h-4 w-4 text-red-500" />
+                                    <TrashIcon className="h-4 w-4 text-red-500 group-focus:text-white" />
                                   )}
                                 </Button>
                               </DropdownMenuItem>

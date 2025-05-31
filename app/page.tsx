@@ -4,6 +4,7 @@ import { getURL } from '@/utils/helpers';
 import { Markets } from '@/components/ui/Home/Markets';
 import { Traders } from '@/components/ui/Home/Traders';
 import { AnimatedFeatures } from '@/components/ui/Home/AnimatedFeatures';
+import { Prices } from '@/components/ui/Home/Prices';
 
 const websiteSchema = {
   '@context': 'https://schema.org',
@@ -191,6 +192,13 @@ export default function IndexPage() {
               </a>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Prices Section */}
+      <div className="bg-gray-50 py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Prices />
         </div>
       </div>
 

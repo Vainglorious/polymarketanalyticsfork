@@ -1561,6 +1561,31 @@ export function usePolymarketData() {
       refetchOnReconnect: false
     });
 
+  // Add new function to fetch home prices
+  const fetchHomePrices = async () => {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_SITE_URL}/api/home-prices`,
+      {
+        next: { revalidate: 3600 }
+      }
+    );
+    if (!response.ok) throw new Error('Failed to fetch home prices');
+    return response.json();
+  };
+
+  // Add new query hook for home prices
+  const homePricesQuery = (enabled: boolean = false) =>
+    useQuery({
+      queryKey: ['homePrices'],
+      queryFn: fetchHomePrices,
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      retry: 1,
+      enabled: enabled,
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false
+    });
+
   // --- NEW fetch function for Activity Positions ---
   interface ActivityPositionsApiParams {
     trader_id?: string;
@@ -1781,6 +1806,7 @@ export function usePolymarketData() {
     activityPositionsQuery,
     activityTradesQuery,
     activityTransfersQuery,
+    homePricesQuery,
     privyReady: ready
   };
 }

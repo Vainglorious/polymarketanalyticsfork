@@ -1101,7 +1101,10 @@ const Detail = ({ traderId, traderName }: Props) => {
                   <TabsTrigger value="trades">Trades</TabsTrigger>
                   <TabsTrigger value="crypto">Crypto</TabsTrigger>
                   {/* <TabsTrigger value="transfers">
-                    Deposits/Withdrawals
+                    Deposits/Withdrawals{' '}
+                    <span className="text-xs bg-blue-100 text-blue-600 px-1.5 py-0.5 rounded-full ml-1">
+                      Beta
+                    </span>
                   </TabsTrigger> */}
                 </TabsList>
               </div>
@@ -1524,7 +1527,10 @@ const Detail = ({ traderId, traderName }: Props) => {
               <TabsContent value="transfers">
                 <div>
                   <h2 className="text-2xl font-display mt-2 mb-4 text-gray-800 border-b pb-2 border-gray-200 col-span-2">
-                    Deposits & Withdrawals
+                    Deposits & Withdrawals{' '}
+                    <span className="text-sm bg-blue-100 text-blue-600 px-2 py-0.5 rounded-full ml-2">
+                      Beta
+                    </span>
                   </h2>
 
                   {activeTab === 'transfers' && (
@@ -2327,6 +2333,7 @@ function TransfersDashboardWrapper({
       sortBy: transfersSorting.length > 0 ? transfersSorting[0].id : undefined,
       sortDesc:
         transfersSorting.length > 0 ? transfersSorting[0].desc : undefined
+      // No limit parameter - will use API default of 5000
     }),
     [traderId, txTypes, amountRange, dateRange, transfersSorting]
   );
@@ -2453,7 +2460,7 @@ function TransfersDashboardWrapper({
         />
         <MetricCard
           title="Total Withdrawals"
-          value={transferMetrics.totalWithdrawals}
+          value={-transferMetrics.totalWithdrawals}
           format="currency"
           icon={ArrowUpCircle}
           isLoading={isLoadingTransfers}
@@ -2665,9 +2672,6 @@ function TransfersDashboardWrapper({
             pageSize={pageSize}
             onPageSizeChange={setPageSize}
           />
-          <p className="text-xs text-gray-500 mt-3 italic">
-            Note: Showing a limit of 1,000 transfers.
-          </p>
         </>
       ) : (
         <div className="text-gray-600 text-center py-12 bg-gray-50 rounded-lg border border-gray-200">
