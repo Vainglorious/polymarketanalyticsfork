@@ -16,6 +16,7 @@ export const metadata: Metadata = {
       'Explore and analyze Polymarket prediction markets. View market statistics, trading volumes, and historical data.',
     url: getURL('markets'),
     type: 'website',
+    siteName: 'Polymarket Analytics',
     images: [
       {
         url: getURL('opengraph-image.jpeg'),

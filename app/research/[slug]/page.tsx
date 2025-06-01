@@ -42,6 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       type: 'article',
       url: getURL(`research/${params.slug}`),
+      siteName: 'Polymarket Analytics',
       title: post.title,
       description: post.subtitle || `${post.title} - Polymarket Research`,
       publishedTime: post.date,

@@ -14,6 +14,7 @@ export const metadata: Metadata = {
       'Privacy notice and data collection policies for Polymarket Analytics.',
     url: getURL('privacy'),
     type: 'website',
+    siteName: 'Polymarket Analytics',
     images: [
       {
         url: getURL('opengraph-image.jpeg'),

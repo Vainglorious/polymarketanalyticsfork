@@ -18,6 +18,7 @@ export const metadata: Metadata = {
       "Compare over 60,000 prediction markets across Polymarket and Kalshi side by side. Filter, search, and analyze prices from the world's top prediction market platforms in one dashboard.",
     url: getURL('polymarket-vs-kalshi'),
     type: 'website',
+    siteName: 'Polymarket Analytics',
     images: [
       {
         url: getURL('opengraph-image.jpeg'),

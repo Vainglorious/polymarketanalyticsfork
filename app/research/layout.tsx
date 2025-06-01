@@ -28,6 +28,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     url: getURL('research'),
+    siteName: 'Polymarket Analytics',
     title: 'Polymarket Research & Insights | Polymarket Analytics',
     description:
       'Expert analysis, insights and news about Polymarket trading and markets from experienced traders and researchers.',

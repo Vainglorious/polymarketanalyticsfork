@@ -45,6 +45,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     url: getURL(),
+    siteName: 'Polymarket Analytics',
     title:
       'Polymarket Analytics – Prediction Market Data, Analytics, and Dashboards',
     description:

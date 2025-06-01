@@ -15,6 +15,7 @@ export const metadata: Metadata = {
       'Discover and analyze Polymarket creators. Track creator statistics, market performance, and historical data.',
     url: getURL('creators'),
     type: 'website',
+    siteName: 'Polymarket Analytics',
     images: [
       {
         url: getURL('opengraph-image.jpeg'),

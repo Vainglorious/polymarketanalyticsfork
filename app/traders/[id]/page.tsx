@@ -83,6 +83,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       url: canonicalUrl,
       type: 'website',
+      siteName: 'Polymarket Analytics',
       images: [
         {
           url: getURL('opengraph-image.jpeg'),

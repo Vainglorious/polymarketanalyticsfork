@@ -19,6 +19,7 @@ export const metadata: Metadata = {
       'Explore the complete Polymarket traders leaderboard with real-time stats on profit and loss (PnL), current holdings value, active positions, wins, and losses. Discover top winners ("sharp money") and biggest losers ("dumb money") to inform your prediction market strategy.',
     url: getURL('traders'),
     type: 'website',
+    siteName: 'Polymarket Analytics',
     images: [
       {
         url: getURL('opengraph-image.jpeg'),

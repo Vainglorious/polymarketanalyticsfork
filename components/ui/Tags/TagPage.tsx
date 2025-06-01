@@ -225,6 +225,11 @@ export default function TagPageClient({ params }: Props) {
     }));
   };
 
+  const criticalErrorForActiveTab =
+    (activeTab === 'markets' && isMarketDataError) ||
+    (activeTab === 'positions' && shouldFetchPositions && isPositionsError) ||
+    (activeTab === 'traders' && loadedTabs.has('traders') && isTradersError);
+
   return (
     <main>
       <div className="flex-grow bg-[#1652f0]">
@@ -250,7 +255,8 @@ export default function TagPageClient({ params }: Props) {
                     )}
                   </button>
                 </div>
-                {isMarketDataError || isPositionsError ? (
+                {isMarketDataError ||
+                (shouldFetchPositions && isPositionsError) ? (
                   <div className="text-red-500">
                     Error loading tag statistics. Please try again later.
                   </div>
@@ -284,47 +290,55 @@ export default function TagPageClient({ params }: Props) {
                 </TabsList>
               </div>
 
-              <TabsContent value="markets">
-                <TagMarkets
-                  tag={decodedTag}
-                  isLoadingStats={isLoadingStats}
-                  isError={isMarketDataError}
-                  marketsSorting={sortingStates.markets}
-                  setMarketsSorting={handleMarketsSortingChange}
-                />
-              </TabsContent>
-
-              <TabsContent value="positions">
-                {!loadedTabs.has('positions') ? null : (
-                  <TagPositions
-                    positions={positions}
-                    isLoadingPositions={isLoadingPositions}
-                    isError={isPositionsError}
-                    positionsSorting={sortingStates.positions}
-                    setPositionsSorting={handlePositionsSortingChange}
-                  />
-                )}
-              </TabsContent>
-
-              <TabsContent value="traders">
-                {!loadedTabs.has('traders') ? null : (
-                  <div>
-                    <h2 className="text-2xl font-display mb-6 text-gray-800 border-b pb-2 border-gray-200">
-                      Top Traders
-                    </h2>
-                    <DataTable
-                      columns={CategoryLeaderboardColumns}
-                      data={tradersByCategoryData?.data || []}
-                      sorting={sortingStates.traders}
-                      onSortingChange={handleTradersSortingChange}
-                      pageSize={pageSize}
-                      onPageSizeChange={setPageSize}
-                      isLoading={isLoadingTradersByCategory}
-                      noResultsMessage="No traders found for this tag."
+              {criticalErrorForActiveTab ? (
+                <div className="text-red-500 text-center py-10">
+                  Error loading data for this section. Please try again later.
+                </div>
+              ) : (
+                <>
+                  <TabsContent value="markets">
+                    <TagMarkets
+                      tag={decodedTag}
+                      isLoadingStats={isLoadingStats}
+                      isError={isMarketDataError}
+                      marketsSorting={sortingStates.markets}
+                      setMarketsSorting={handleMarketsSortingChange}
                     />
-                  </div>
-                )}
-              </TabsContent>
+                  </TabsContent>
+
+                  <TabsContent value="positions">
+                    {!loadedTabs.has('positions') ? null : (
+                      <TagPositions
+                        positions={positions}
+                        isLoadingPositions={isLoadingPositions}
+                        isError={isPositionsError}
+                        positionsSorting={sortingStates.positions}
+                        setPositionsSorting={handlePositionsSortingChange}
+                      />
+                    )}
+                  </TabsContent>
+
+                  <TabsContent value="traders">
+                    {!loadedTabs.has('traders') ? null : (
+                      <div>
+                        <h2 className="text-2xl font-display mb-6 text-gray-800 border-b pb-2 border-gray-200">
+                          Top Traders
+                        </h2>
+                        <DataTable
+                          columns={CategoryLeaderboardColumns}
+                          data={tradersByCategoryData?.data || []}
+                          sorting={sortingStates.traders}
+                          onSortingChange={handleTradersSortingChange}
+                          pageSize={pageSize}
+                          onPageSizeChange={setPageSize}
+                          isLoading={isLoadingTradersByCategory}
+                          noResultsMessage="No traders found for this tag."
+                        />
+                      </div>
+                    )}
+                  </TabsContent>
+                </>
+              )}
             </Tabs>
           </div>
         </div>

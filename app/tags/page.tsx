@@ -15,6 +15,7 @@ export const metadata: Metadata = {
       'Browse and analyze Polymarket market tags. Explore market categories, tag statistics, and related data.',
     url: getURL('tags'),
     type: 'website',
+    siteName: 'Polymarket Analytics',
     images: [
       {
         url: getURL('opengraph-image.jpeg'),

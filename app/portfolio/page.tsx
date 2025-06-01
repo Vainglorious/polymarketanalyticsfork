@@ -37,6 +37,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     url: getURL('portfolio'),
+    siteName: 'Polymarket Analytics',
     title: 'Polymarket & Crypto Portfolio Tracker | Polymarket Analytics',
     description:
       'Build custom portfolios by combining multiple Polymarket traders and crypto wallets into a single view. Track positions, PnL, and crypto holdings across Ethereum, Polygon, Base, and Solana blockchains.',

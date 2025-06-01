@@ -14,6 +14,7 @@ export const metadata: Metadata = {
       'Track Polymarket positions, trades, deposits, and withdrawals. View recent activity, trading history, and position changes across markets.',
     url: getURL('activity'),
     type: 'website',
+    siteName: 'Polymarket Analytics',
     images: [
       {
         url: getURL('opengraph-image.jpeg'),
