@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, cache } from 'react';
 import Detail from '@/components/ui/Markets/Detail';
 import { Metadata } from 'next';
 import { getURL } from '@/utils/helpers';
@@ -7,7 +7,7 @@ type Props = {
   params: { id: string };
 };
 
-async function getEventDetails(eventId: string) {
+const getEventDetails = cache(async (eventId: string) => {
   const res = await fetch(
     `${process.env.NEXT_PUBLIC_SITE_URL}/api/markets-name`,
     {
@@ -29,7 +29,7 @@ async function getEventDetails(eventId: string) {
     title: eventData.title || null,
     description: eventData.description || null
   };
-}
+});
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { title: eventTitle, description: eventDescription } =
