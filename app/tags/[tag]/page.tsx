@@ -103,7 +103,7 @@ export default function TagPage({ params }: Props) {
         </p>
       </div>
       <Suspense
-        fallback={<div className="text-center py-10">Loading tag data...</div>}
+      // fallback={<div className="text-center py-10">Loading tag data...</div>}
       >
         <TagPageClient params={params} />
       </Suspense>
