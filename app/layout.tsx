@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     locale: 'en_US',
     images: [
       {
-        url: getURL('opengraph-image.jpeg'),
+        url: getURL('opengraph-image.jpeg?v=2'),
         width: 1200,
         height: 600,
         alt: 'Polymarket Analytics Dashboard'
@@ -70,7 +70,7 @@ export const metadata: Metadata = {
     title: 'Polymarket Analytics | Prediction Market Data and Insights',
     description:
       'Explore in-depth Polymarket data, interactive dashboards, and advanced analytics for prediction markets.',
-    images: [getURL('opengraph-image.jpeg')]
+    images: [getURL('opengraph-image.jpeg?v=2')]
   },
   alternates: {
     canonical: getURL()

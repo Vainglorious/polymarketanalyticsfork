@@ -43,7 +43,7 @@ export const metadata: Metadata = {
       'Build custom portfolios by combining multiple Polymarket traders and crypto wallets into a single view. Track positions, PnL, and crypto holdings across Ethereum, Polygon, Base, and Solana blockchains.',
     images: [
       {
-        url: getURL('opengraph-image.jpeg'),
+        url: getURL('opengraph-image.jpeg?v=2'),
         width: 1200,
         height: 600,
         alt: 'Polymarket Analytics Dashboard'
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
     title: 'Polymarket & Crypto Portfolio Tracker | Polymarket Analytics',
     description:
       'Build custom portfolios by combining multiple Polymarket traders and crypto wallets into a single view. Track positions, PnL, and crypto holdings across Ethereum, Polygon, Base, and Solana blockchains.',
-    images: [getURL('opengraph-image.jpeg')]
+    images: [getURL('opengraph-image.jpeg?v=2')]
   },
   alternates: {
     canonical: getURL('portfolio')

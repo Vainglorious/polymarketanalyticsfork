@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     siteName: 'Polymarket Analytics',
     images: [
       {
-        url: getURL('opengraph-image.jpeg'),
+        url: getURL('opengraph-image.jpeg?v=2'),
         width: 1200,
         height: 600,
         alt: 'Polymarket vs Kalshi Comparison Tool'
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     title: 'Polymarket vs Kalshi – Compare Prediction Markets & Prices',
     description:
       "Compare over 60,000 prediction markets across Polymarket and Kalshi side by side. Filter, search, and analyze prices from the world's top prediction market platforms in one dashboard.",
-    images: [getURL('opengraph-image.jpeg')]
+    images: [getURL('opengraph-image.jpeg?v=2')]
   },
   other: {
     'script:ld+json': JSON.stringify({

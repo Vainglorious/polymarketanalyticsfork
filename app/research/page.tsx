@@ -63,7 +63,7 @@ export const metadata: Metadata = {
       'Polymarket research, analysis, news, and insights from traders, researchers, and builders in the community.',
     images: [
       {
-        url: getURL('opengraph-image.jpeg'),
+        url: getURL('opengraph-image.jpeg?v=2'),
         width: 1200,
         height: 600,
         alt: 'Polymarket Analytics Research'
@@ -77,7 +77,7 @@ export const metadata: Metadata = {
     title: 'Polymarket Research & Insights | Polymarket Analytics',
     description:
       'Polymarket research, analysis, news, and insights from traders, researchers, and builders in the community.',
-    images: [getURL('opengraph-image.jpeg')]
+    images: [getURL('opengraph-image.jpeg?v=2')]
   },
   alternates: {
     canonical: getURL('research')

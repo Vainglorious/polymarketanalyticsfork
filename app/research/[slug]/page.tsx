@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       tags: [post.tag, 'Polymarket', 'Polymarket Research'],
       images: [
         {
-          url: getURL('opengraph-image.jpeg'),
+          url: getURL('opengraph-image.jpeg?v=2'),
           width: 1200,
           height: 600,
           alt: post.title
@@ -63,7 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       creator: '@Primo_Data',
       title: post.title,
       description: post.subtitle || `${post.title} - Polymarket Research`,
-      images: [getURL('opengraph-image.jpeg')]
+      images: [getURL('opengraph-image.jpeg?v=2')]
     },
     alternates: {
       canonical: getURL(`research/${params.slug}`)

@@ -52,7 +52,7 @@ export const metadata: Metadata = {
       'Real-time prediction market data, analytics, and dashboards for Polymarket. Track top traders and access powerful research tools for informed decision-making.',
     images: [
       {
-        url: getURL('opengraph-image.jpeg'),
+        url: getURL('opengraph-image.jpeg?v=2'),
         width: 1200,
         height: 600,
         alt: 'Polymarket Analytics'
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
       'Polymarket Analytics – Prediction Market Data, Analytics, and Dashboards',
     description:
       'Real-time prediction market data, analytics, and dashboards for Polymarket. Track top traders and access powerful research tools for informed decision-making.',
-    images: [getURL('opengraph-image.jpeg')]
+    images: [getURL('opengraph-image.jpeg?v=2')]
   },
   alternates: {
     canonical: getURL()

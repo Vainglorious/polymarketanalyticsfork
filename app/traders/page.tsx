@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     siteName: 'Polymarket Analytics',
     images: [
       {
-        url: getURL('opengraph-image.jpeg'),
+        url: getURL('opengraph-image.jpeg?v=2'),
         width: 1200,
         height: 600,
         alt: 'Polymarket Analytics Traders Leaderboard'
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
       'Polymarket Traders Leaderboard – Top Trader PnL, Positions, Wins & Losses',
     description:
       'Explore the complete Polymarket traders leaderboard with real-time stats on profit and loss (PnL), current holdings value, active positions, wins, and losses. Discover top winners ("sharp money") and biggest losers ("dumb money") to inform your prediction market strategy.',
-    images: [getURL('opengraph-image.jpeg')]
+    images: [getURL('opengraph-image.jpeg?v=2')]
   },
   other: {
     'script:ld+json': JSON.stringify({

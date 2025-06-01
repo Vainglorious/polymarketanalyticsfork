@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     siteName: 'Polymarket Analytics',
     images: [
       {
-        url: getURL('opengraph-image.jpeg'),
+        url: getURL('opengraph-image.jpeg?v=2'),
         width: 1200,
         height: 600,
         alt: 'Polymarket Analytics Privacy Notice'
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     title: 'Privacy Notice | Polymarket Analytics',
     description:
       'Privacy notice and data collection policies for Polymarket Analytics.',
-    images: [getURL('opengraph-image.jpeg')]
+    images: [getURL('opengraph-image.jpeg?v=2')]
   }
 };
 

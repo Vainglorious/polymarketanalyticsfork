@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     siteName: 'Polymarket Analytics',
     images: [
       {
-        url: getURL('opengraph-image.jpeg'),
+        url: getURL('opengraph-image.jpeg?v=2'),
         width: 1200,
         height: 600,
         alt: 'Polymarket Analytics Dashboard'
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     title: 'Creators | Polymarket Analytics',
     description:
       'Discover and analyze Polymarket creators. Track creator statistics, market performance, and historical data.',
-    images: [getURL('opengraph-image.jpeg')]
+    images: [getURL('opengraph-image.jpeg?v=2')]
   },
   other: {
     'script:ld+json': JSON.stringify({

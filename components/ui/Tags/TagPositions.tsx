@@ -29,15 +29,11 @@ export function TagPositions({
         <div className="flex flex-col justify-center items-center h-64">
           <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
         </div>
-      ) : isError ? (
-        <div className="text-red-500 text-center py-10">
-          Error loading positions data. Please try again later.
-        </div>
       ) : (
         <div>
           <DataTable
             columns={DetailColumns({ showTraderTags: false })}
-            data={positions}
+            data={isError ? [] : positions}
             sorting={positionsSorting}
             onSortingChange={setPositionsSorting}
             noResultsMessage="No positions found for this tag."
