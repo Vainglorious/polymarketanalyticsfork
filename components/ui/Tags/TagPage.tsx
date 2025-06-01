@@ -92,6 +92,9 @@ export default function TagPageClient({ params }: Props) {
     traders: [{ id: 'overall_gain', desc: true }] as SortingState
   });
 
+  const [enableAvailableTagsQuery, setEnableAvailableTagsQuery] =
+    useState(false);
+
   const router = useRouter();
   const pathname = usePathname();
 
@@ -149,11 +152,14 @@ export default function TagPageClient({ params }: Props) {
   const [showDialog, setShowDialog] = useState(false);
   const { authenticated, login } = usePrivy();
 
-  // Get available tags with favorite status
-  const { data: availableTags = [] } = availableTagsQuery(true);
+  // MODIFIED: Call availableTagsQuery with controlled enabled state
+  const { data: availableTags = [] } = availableTagsQuery(
+    enableAvailableTagsQuery
+  );
 
-  // Simple check for favorite status using availableTags
+  // MODIFIED: isFavorite will now initially be false, then update when availableTags loads
   const isFavorite = React.useMemo(() => {
+    if (!availableTags || availableTags.length === 0) return false;
     return availableTags.some(
       (tag: any) => tag.tag === decodedTag && tag.isFavorite
     );
@@ -180,6 +186,14 @@ export default function TagPageClient({ params }: Props) {
     isLoading: isLoadingStats,
     isError: isMarketDataError
   } = marketStatsQuery({ tag: decodedTag });
+
+  // ADDED: Effect to enable availableTagsQuery after marketStatsQuery attempts to load
+  useEffect(() => {
+    if (!isLoadingStats) {
+      // Once the main market stats are no longer loading
+      setEnableAvailableTagsQuery(true);
+    }
+  }, [isLoadingStats]);
 
   // Only query positions data if the positions, traders, or winners tabs have been viewed
   const shouldFetchPositions = loadedTabs.has('positions');
