@@ -202,7 +202,7 @@ export default function TagPageClient({ params }: Props) {
     data: positionsData = [],
     isLoading: isLoadingPositions,
     isError: isPositionsError
-  } = tagPositionsQuery(decodedTag, { enabled: shouldFetchPositions });
+  } = tagPositionsQuery(decodedTag, { enabled: true });
 
   // Fetch traders by tag data
   const {
@@ -212,7 +212,7 @@ export default function TagPageClient({ params }: Props) {
   } = tradersByTagQuery(
     decodedTag,
     sortingStates.traders.length > 0 ? sortingStates.traders[0] : undefined,
-    activeTab === 'traders' && loadedTabs.has('traders')
+    true
   );
 
   const positions = positionsData || [];
