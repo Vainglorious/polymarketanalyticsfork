@@ -12,6 +12,7 @@ export interface MarketStats {
   tags: string[];
   creator_name: string;
   total_open_interest: number;
+  isFavorite?: boolean;
 }
 
 export const dynamic = 'force-dynamic'; // Disable caching for this route
@@ -19,12 +20,22 @@ export const dynamic = 'force-dynamic'; // Disable caching for this route
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
-    const { tag, creator, eventId, searchQuery } = body;
+    const { tag, creator, eventId, searchQuery, eventIds } = body;
 
     const decodedTag = tag ? decodeURIComponent(tag) : null;
     const sanitizedSearchQuery = searchQuery
       ? String(searchQuery).replace(/'/g, "''")
       : null;
+
+    let eventIdFilter = '';
+    if (eventId) {
+      eventIdFilter = `AND e.event_id = '${eventId}'`;
+    } else if (eventIds && Array.isArray(eventIds) && eventIds.length > 0) {
+      const sanitizedEventIds = eventIds.map((id) =>
+        String(id).replace(/'/g, "''")
+      );
+      eventIdFilter = `AND e.event_id IN (${sanitizedEventIds.map((id) => `'${id}'`).join(',')})`;
+    }
 
     const sqlQuery = `
       WITH moi AS (
@@ -59,7 +70,7 @@ export async function POST(request: Request) {
       WHERE 1=1
       ${decodedTag ? `AND e.tags ILIKE '%${decodedTag}%'` : ''}
       ${creator ? `AND e.creator_name ILIKE '${creator}'` : ''}
-      ${eventId ? `AND e.event_id = '${eventId}'` : ''}
+      ${eventIdFilter}
       ${sanitizedSearchQuery ? `AND e.title ILIKE '%${sanitizedSearchQuery}%'` : ''}
     `;
 

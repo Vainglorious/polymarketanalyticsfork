@@ -195,18 +195,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9
     },
     {
-      url: getURL('tags'),
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.9
-    },
-    {
-      url: getURL('creators'),
-      lastModified: new Date(),
-      changeFrequency: 'daily',
-      priority: 0.9
-    },
-    {
       url: getURL('traders'),
       lastModified: new Date(),
       changeFrequency: 'daily',
@@ -217,6 +205,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: 'weekly',
       priority: 0.8
+    },
+    {
+      url: getURL('tags'),
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.7
+    },
+    {
+      url: getURL('creators'),
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.7
     },
     {
       url: getURL('privacy'),
@@ -230,7 +230,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const marketRoutes = markets.map((market) => ({
     url: getURL(`markets/${market.event_id}`),
     lastModified: new Date(market.timestamp),
-    changeFrequency: 'daily' as const,
+    changeFrequency: 'weekly' as const,
     priority: 0.9
   }));
 

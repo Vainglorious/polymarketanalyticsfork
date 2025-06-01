@@ -16,7 +16,6 @@ const getTraderName = cache(async (traderId: string) => {
       headers: {
         'Content-Type': 'application/json'
       },
-      // Revalidate data periodically, adjust as needed
       next: { revalidate: 3600 } // Revalidate every hour
     }
   );

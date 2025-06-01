@@ -22,15 +22,32 @@ interface AvailableTagWithCount {
 }
 
 export default function ProfileDashboard() {
-  const { marketQuery, traderPnlQuery, availableTagsQuery, creatorDataQuery } =
-    usePolymarketData();
+  const {
+    marketQuery,
+    traderPnlQuery,
+    availableTagsQuery,
+    creatorDataQuery,
+    userFavoriteMarketIdsQuery
+  } = usePolymarketData();
 
   const [traderSorting] = useState<SortingState>([
     { id: 'overall_gain', desc: true }
   ]);
 
-  const { data: marketData = [], isLoading: isMarketsLoading } =
-    marketQuery(true);
+  // 1. Fetch favorite market IDs first
+  const {
+    data: favoriteMarketIds = [],
+    isLoading: isLoadingFavoriteMarketIds
+  } = userFavoriteMarketIdsQuery(true);
+
+  // 2. Fetch details for only those favorite markets
+  // Enable only if we have successfully fetched favoriteMarketIds (even if empty array)
+  const { data: marketData = [], isLoading: isMarketsLoading } = marketQuery(
+    !isLoadingFavoriteMarketIds, // enabled: only run if favorite IDs have been fetched/attempted
+    undefined, // searchQuery: none
+    favoriteMarketIds // Pass the favorite IDs
+  );
+
   const { data: traderData = [], isLoading: isTradersLoading } = traderPnlQuery(
     '',
     traderSorting[0],
@@ -53,7 +70,11 @@ export default function ProfileDashboard() {
     creatorDataQuery(undefined, undefined, true);
 
   const isLoading =
-    isMarketsLoading || isTradersLoading || isTagsLoading || isCreatorsLoading;
+    isMarketsLoading ||
+    isTradersLoading ||
+    isTagsLoading ||
+    isCreatorsLoading ||
+    isLoadingFavoriteMarketIds;
 
   if (isLoading) {
     return (
@@ -67,7 +88,7 @@ export default function ProfileDashboard() {
   }
 
   const hasFavorites =
-    (marketData as MarketStats[]).some((m) => m.isFavorite) ||
+    marketData.length > 0 || // Simplified check for markets
     (traderData as TraderPnlItem[]).some((t) => t.isFavorite) ||
     (availableTags as AvailableTagWithCount[]).some((t) => t.isFavorite) ||
     (creatorData as CreatorData[]).some((c: CreatorData) => c.isFavorite);
@@ -201,8 +222,7 @@ export default function ProfileDashboard() {
               <div className="flex items-center">
                 Favorites
                 <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-gray-200 text-gray-500">
-                  {(marketData as MarketStats[]).filter((m) => m.isFavorite)
-                    .length +
+                  {marketData.length + // Use marketData.length directly
                     (traderData as TraderPnlItem[]).filter((t) => t.isFavorite)
                       .length +
                     (availableTags as AvailableTagWithCount[]).filter(
@@ -232,9 +252,7 @@ export default function ProfileDashboard() {
                     Markets
                     <span className="ml-2 px-2 py-0.5 text-xs rounded-full inline-flex items-center justify-center bg-gray-200 text-gray-500">
                       {
-                        (marketData as MarketStats[]).filter(
-                          (m) => m.isFavorite
-                        ).length
+                        marketData.length // Use marketData.length directly
                       }
                     </span>
                   </div>

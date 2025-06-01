@@ -5,6 +5,8 @@ import { usePrivy } from '@privy-io/react-auth';
 import { MarketStats, PriceData, FavoriteParams } from '@/utils/types';
 import { toast } from '@/components/ui/Toasts/use-toast';
 import { SortingState } from '@tanstack/react-table';
+import React from 'react';
+import * as TabsPrimitive from '@radix-ui/react-tabs';
 
 // Interface for individual price points from the new API for Featured Markets
 interface FeaturedPricePoint {
@@ -44,6 +46,28 @@ interface PerformanceHighlight {
   closeddate: string | null; // Added closeddate
   // rank: number; // Removed
 }
+
+// Type for favorite market IDs response
+interface FavoriteMarket {
+  marketId: string;
+  // Potentially other fields if the API returns more
+}
+
+const TabsContent = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
+>(({ className, ...props }, ref) => (
+  <TabsPrimitive.Content ref={ref} className={className} {...props} />
+));
+
+// Define valid tabs for type safety and validation
+const VALID_MARKET_TABS = [
+  'overview',
+  'prices',
+  'positions',
+  'openInterest',
+  'trades'
+];
 
 export function usePolymarketData() {
   const { user, getAccessToken, ready } = usePrivy();
@@ -360,6 +384,9 @@ export function usePolymarketData() {
         // Invalidate the specific data query based on the type of favorite
         if (variables.marketId) {
           queryClient.invalidateQueries({ queryKey: ['marketData', user?.id] });
+          queryClient.invalidateQueries({
+            queryKey: ['userFavoriteMarketIds', user?.id]
+          });
         } else if (variables.priceId) {
           // queryClient.invalidateQueries({ queryKey: ['priceData', user?.id] }); // Removed priceId case
           //
@@ -411,13 +438,20 @@ export function usePolymarketData() {
       }
     });
 
-  const fetchMarketData = async (searchQuery?: string) => {
+  const fetchMarketData = async (
+    searchQuery?: string,
+    favoriteMarketIds?: string[]
+  ) => {
     try {
-      // Fetch public market data first
+      const apiRequestBody: any = { searchQuery };
+      if (favoriteMarketIds && favoriteMarketIds.length > 0) {
+        apiRequestBody.eventIds = favoriteMarketIds;
+      }
+
       const marketsRes = await fetch('/api/markets-dashboard', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ searchQuery })
+        body: JSON.stringify(apiRequestBody)
       });
 
       if (!marketsRes.ok) {
@@ -427,12 +461,15 @@ export function usePolymarketData() {
       }
 
       const marketData = await marketsRes.json();
-      let favorites: any[] = [];
+      let favoritesToCompare: { marketId: string }[] = [];
 
-      // Fetch favorites only if user is logged in and ready
-      if (user?.id && ready) {
+      if (
+        !(favoriteMarketIds && favoriteMarketIds.length > 0) &&
+        user?.id &&
+        ready
+      ) {
         try {
-          const token = await getAccessToken(); // Get token only when needed
+          const token = await getAccessToken();
           const favoritesRes = await fetch(
             `/api/favorites/markets?userId=${user.id}`,
             {
@@ -443,12 +480,8 @@ export function usePolymarketData() {
               }
             }
           );
-
           if (favoritesRes && favoritesRes.ok) {
-            favorites = await favoritesRes.json().catch((err) => {
-              console.error('Failed to parse favorites response:', err);
-              return [];
-            });
+            favoritesToCompare = await favoritesRes.json().catch(() => []);
           } else if (favoritesRes) {
             console.error(
               'Failed to fetch favorites:',
@@ -458,7 +491,6 @@ export function usePolymarketData() {
           }
         } catch (err) {
           console.error('Error fetching or parsing favorites:', err);
-          // Continue without favorites if the fetch fails
         }
       }
 
@@ -470,10 +502,12 @@ export function usePolymarketData() {
       return (
         marketData.data?.map((market: MarketStats) => ({
           ...market,
-          isFavorite: favorites.some(
-            (fav: { marketId: string }) =>
-              fav.marketId?.toString() === String(market.event_id)
-          )
+          isFavorite:
+            favoriteMarketIds && favoriteMarketIds.length > 0
+              ? true
+              : favoritesToCompare.some(
+                  (fav) => fav.marketId?.toString() === String(market.event_id)
+                )
         })) || []
       );
     } catch (error) {
@@ -482,15 +516,59 @@ export function usePolymarketData() {
     }
   };
 
-  const marketQuery = (enabled: boolean = false, searchQuery?: string) =>
+  const marketQuery = (
+    enabled: boolean = false,
+    searchQuery?: string,
+    favoriteMarketIds?: string[]
+  ) =>
     useQuery({
-      queryKey: ['marketData', user?.id, searchQuery],
-      queryFn: () => fetchMarketData(searchQuery),
-      staleTime: 1000 * 60 * 15, // 15 minutes
+      queryKey: ['marketData', user?.id, searchQuery, favoriteMarketIds],
+      queryFn: () => fetchMarketData(searchQuery, favoriteMarketIds),
+      staleTime: 1000 * 60 * 15,
       retry: 1,
-      enabled: enabled, // Remove dependency on 'ready'
+      enabled: enabled,
       refetchOnWindowFocus: false,
       refetchOnMount: false,
+      refetchOnReconnect: false
+    });
+
+  const fetchUserFavoriteMarketIds = async (): Promise<string[]> => {
+    if (!user?.id || !ready) {
+      return [];
+    }
+    try {
+      const token = await getAccessToken();
+      const response = await fetch(`/api/favorites/markets?userId=${user.id}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        }
+      });
+      if (!response.ok) {
+        console.error(
+          'Failed to fetch user favorite market IDs:',
+          response.status,
+          response.statusText
+        );
+        return [];
+      }
+      const favorites: FavoriteMarket[] = await response.json();
+      return favorites.map((fav) => fav.marketId);
+    } catch (error) {
+      console.error('Error fetching user favorite market IDs:', error);
+      return [];
+    }
+  };
+
+  const userFavoriteMarketIdsQuery = (enabled: boolean = true) =>
+    useQuery({
+      queryKey: ['userFavoriteMarketIds', user?.id],
+      queryFn: fetchUserFavoriteMarketIds,
+      staleTime: 1000 * 60 * 5, // 5 minutes, can be adjusted
+      enabled: enabled && !!user?.id && ready,
+      refetchOnWindowFocus: false,
+      refetchOnMount: true,
       refetchOnReconnect: false
     });
 
@@ -1807,6 +1885,7 @@ export function usePolymarketData() {
     activityTradesQuery,
     activityTransfersQuery,
     homePricesQuery,
+    userFavoriteMarketIdsQuery,
     privyReady: ready
   };
 }

@@ -15,7 +15,8 @@ const getEventDetails = cache(async (eventId: string) => {
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ eventId })
+      body: JSON.stringify({ eventId }),
+      next: { revalidate: 60 * 60 * 24 * 3 } // 72 hours
     }
   );
 

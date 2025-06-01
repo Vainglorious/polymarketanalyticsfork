@@ -11,7 +11,7 @@ export function Markets() {
   return (
     <div className="bg-white rounded-lg border border-gray-200 overflow-hidden h-[400px]">
       <div className="px-4 py-3 border-b border-gray-200">
-        <h3 className="text-lg font-semibold text-gray-900">Markets</h3>
+        <h3 className="text-lg font-semibold text-gray-900">Market Activity</h3>
       </div>
       <div className="flex border-b border-gray-200">
         <button

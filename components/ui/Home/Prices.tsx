@@ -322,7 +322,7 @@ export function Prices() {
 
               {/* Date Range Filters */}
               <div className="flex items-center gap-1 border rounded-lg overflow-hidden">
-                <span className="text-xs text-gray-400 px-2">End Date</span>
+                <span className="text-xs text-gray-400 px-2">Ends in</span>
                 {[
                   { label: '1d', value: '1day' },
                   { label: '7d', value: '7days' },

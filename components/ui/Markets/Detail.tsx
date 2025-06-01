@@ -225,6 +225,8 @@ export function Detail({
     { id: 'overall_gain_usd', desc: true }
   ]);
 
+  const { authenticated, login } = usePrivy();
+
   const {
     singleMarketDetailsQuery,
     marketPositionsQuery,
@@ -233,7 +235,7 @@ export function Detail({
     currentPricesQuery,
     updateFavorite,
     isUpdatingFavorite,
-    marketQuery,
+    userFavoriteMarketIdsQuery,
     marketOpenInterestQuery,
     marketSummaryQuery,
     activityTradesQuery
@@ -246,7 +248,9 @@ export function Detail({
   const { data: marketSummary, isLoading: marketSummaryLoading } =
     marketSummaryQuery(eventId);
 
-  const { data: marketData = [], isLoading } = marketQuery(true);
+  // Fetch user's favorite market IDs
+  const { data: favoriteMarketIds = [], isLoading: favoritesLoading } =
+    userFavoriteMarketIdsQuery(authenticated && !!eventId);
 
   // Add loading states
   const loadingStates = {
@@ -274,12 +278,9 @@ export function Detail({
 
   // Find if this market is favorited
   const isFavorite = React.useMemo(() => {
-    return marketData.some(
-      (market: MarketStats) => market.event_id === eventId && market.isFavorite
-    );
-  }, [marketData, eventId]);
+    return favoriteMarketIds.includes(eventId);
+  }, [favoriteMarketIds, eventId]);
 
-  const { authenticated, login } = usePrivy();
   const [showDialog, setShowDialog] = React.useState(false);
 
   // Update event states

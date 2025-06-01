@@ -24,7 +24,7 @@ export function Home() {
       >
         <div className="flex items-center justify-between mb-2 sm:mb-3">
           <span className="text-gray-600 text-xs sm:text-sm font-medium">
-            Total Traders
+            Traders
           </span>
           <Users className="h-3 w-3 sm:h-5 sm:w-5 text-blue-500" />
         </div>
@@ -53,7 +53,7 @@ export function Home() {
       >
         <div className="flex items-center justify-between mb-2 sm:mb-3">
           <span className="text-gray-600 text-xs sm:text-sm font-medium">
-            Total Markets
+            Markets
           </span>
           <BarChart3 className="h-3 w-3 sm:h-5 sm:w-5 text-blue-500" />
         </div>
@@ -82,7 +82,7 @@ export function Home() {
       >
         <div className="flex items-center justify-between mb-2 sm:mb-3">
           <span className="text-gray-600 text-xs sm:text-sm font-medium">
-            Total Positions
+            Positions
           </span>
           <Layers className="h-3 w-3 sm:h-5 sm:w-5 text-blue-500" />
         </div>
