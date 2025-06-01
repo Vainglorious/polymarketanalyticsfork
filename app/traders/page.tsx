@@ -28,6 +28,16 @@ export const metadata: Metadata = {
       }
     ]
   },
+  twitter: {
+    card: 'summary_large_image',
+    site: '@poly_data',
+    creator: '@Primo_Data',
+    title:
+      'Polymarket Traders Leaderboard – Top Trader PnL, Positions, Wins & Losses',
+    description:
+      'Explore the complete Polymarket traders leaderboard with real-time stats on profit and loss (PnL), current holdings value, active positions, wins, and losses. Discover top winners ("sharp money") and biggest losers ("dumb money") to inform your prediction market strategy.',
+    images: [getURL('opengraph-image.jpeg')]
+  },
   other: {
     'script:ld+json': JSON.stringify({
       '@context': 'https://schema.org',

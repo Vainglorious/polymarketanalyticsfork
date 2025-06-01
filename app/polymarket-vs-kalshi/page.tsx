@@ -27,6 +27,15 @@ export const metadata: Metadata = {
       }
     ]
   },
+  twitter: {
+    card: 'summary_large_image',
+    site: '@poly_data',
+    creator: '@Primo_Data',
+    title: 'Polymarket vs Kalshi – Compare Prediction Markets & Prices',
+    description:
+      "Compare over 60,000 prediction markets across Polymarket and Kalshi side by side. Filter, search, and analyze prices from the world's top prediction market platforms in one dashboard.",
+    images: [getURL('opengraph-image.jpeg')]
+  },
   other: {
     'script:ld+json': JSON.stringify({
       '@context': 'https://schema.org',

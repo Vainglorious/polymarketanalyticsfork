@@ -25,6 +25,15 @@ export const metadata: Metadata = {
       }
     ]
   },
+  twitter: {
+    card: 'summary_large_image',
+    site: '@poly_data',
+    creator: '@Primo_Data',
+    title: 'Markets | Polymarket Analytics',
+    description:
+      'Explore and analyze Polymarket prediction markets. View market statistics, trading volumes, and historical data.',
+    images: [getURL('opengraph-image.jpeg')]
+  },
   other: {
     'script:ld+json': JSON.stringify({
       '@context': 'https://schema.org',

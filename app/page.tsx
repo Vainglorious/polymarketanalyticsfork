@@ -58,6 +58,16 @@ export const metadata: Metadata = {
       }
     ]
   },
+  twitter: {
+    card: 'summary_large_image',
+    site: '@poly_data',
+    creator: '@Primo_Data',
+    title:
+      'Polymarket Analytics – Prediction Market Data, Analytics, and Dashboards',
+    description:
+      'Real-time prediction market data, analytics, and dashboards for Polymarket. Track top traders and access powerful research tools for informed decision-making.',
+    images: [getURL('opengraph-image.jpeg')]
+  },
   alternates: {
     canonical: getURL()
   },

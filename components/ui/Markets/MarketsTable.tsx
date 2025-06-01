@@ -15,10 +15,12 @@ import {
   SelectValue
 } from '@/components/ui/select';
 import CategorySelector from '../Filters/CategorySelector'; // Adjusted path
+import { cn } from '@/utils';
 
 interface MarketsTableProps {
   rawMarketData: GroupedMarketStats[];
   isLoading: boolean;
+  isError?: boolean;
   initialSearchQuery?: string;
   initialSelectedStatuses?: string[];
   initialSelectedCategory?: string;
@@ -33,6 +35,7 @@ interface MarketsTableProps {
 export function MarketsTable({
   rawMarketData,
   isLoading,
+  isError,
   initialSearchQuery,
   initialSelectedStatuses,
   initialSelectedCategory,
@@ -613,8 +616,7 @@ export function MarketsTable({
   };
 
   return (
-    <div className={className}>
-      {/* Search, Filters - Conditionally render this block */}
+    <div className={cn('w-full', className)}>
       {showFilters && (
         <div className="mb-4 grid grid-cols-1 lg:grid-cols-6 gap-4">
           <div className="lg:col-span-3">
@@ -650,314 +652,133 @@ export function MarketsTable({
         </div>
       )}
 
-      {/* Table Section */}
-      <div className="mt-2 bg-white shadow-sm rounded-lg overflow-hidden border border-gray-200 shadow-md relative">
-        {isLoading && rawMarketData.length > 0 && (
-          <div className="absolute inset-0 bg-white/50 z-10 flex items-center justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
-          </div>
-        )}
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-100">
-              <tr>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider w-8">
-                  <button
-                    onClick={toggleAllEvents}
-                    className="p-0.5 rounded-full hover:bg-gray-100 bg-gray-100 flex items-center justify-center w-5 h-5"
-                    title={allExpanded ? 'Collapse All' : 'Expand All'}
-                  >
-                    {allExpanded ? (
-                      <Minus className="h-3 w-3 text-gray-500" />
-                    ) : (
-                      <Plus className="h-3 w-3 text-gray-500" />
-                    )}
-                  </button>
-                </th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider min-w-[450px]">
-                  {renderSortHeader('event_title', 'Title')}
-                </th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider">
-                  {renderSortHeader('event_status', 'Status')}
-                </th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider">
-                  {renderSortHeader('event_open_interest', 'Open Interest')}
-                </th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider">
-                  {renderSortHeader('event_volume', 'Volume')}
-                </th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider">
-                  {renderSortHeader('event_start_date', 'Start Date')}
-                </th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider">
-                  {renderSortHeader('event_end_date', 'End Date')}
-                </th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider min-w-[170px]">
-                  Tags
-                </th>
-                <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider w-[350px]">
-                  Description
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
-              {paginatedEvents.map((event) => {
-                const isExpanded = expandedEvents[event.event_id] || false;
-                const markets = filteredData.markets[event.event_id] || [];
+      {isLoading && !isError && (
+        <div className="flex justify-center items-center h-64">
+          <Loader2 className="h-16 w-16 animate-spin text-[#1652f0]" />
+        </div>
+      )}
 
-                return (
-                  <React.Fragment key={event.event_id}>
-                    <tr className="bg-white hover:bg-gray-50">
-                      <td className="px-2 py-2 whitespace-nowrap">
-                        <button
-                          onClick={() => toggleEventExpansion(event.event_id)}
-                          className="p-0.5 rounded-full hover:bg-gray-100 bg-gray-100 flex items-center justify-center w-5 h-5"
-                        >
-                          {isExpanded ? (
-                            <Minus className="h-3 w-3 text-gray-500" />
-                          ) : (
-                            <Plus className="h-3 w-3 text-gray-500" />
-                          )}
-                        </button>
-                      </td>
-                      <td className="px-2 py-2 whitespace-nowrap">
-                        <div className="flex items-center">
-                          {event.event_icon && (
-                            <img
-                              src={event.event_icon}
-                              alt={event.event_title}
-                              className="w-6 h-6 mr-1 rounded-full flex-shrink-0"
-                            />
-                          )}
-                          <a
-                            href={`/markets/${event.event_id}`}
-                            className="text-xs font-medium text-blue-600 hover:text-blue-800 hover:underline"
-                          >
-                            {event.event_title}
-                          </a>
-                        </div>
-                      </td>
-                      <td className="px-2 py-2 whitespace-nowrap">
-                        <span
-                          className={`px-1.5 py-0.5 rounded-full text-xs ${
-                            event.event_status === 'Active'
-                              ? 'bg-blue-50 text-blue-700'
-                              : 'bg-red-50 text-red-700'
-                          }`}
-                        >
-                          {event.event_status}
-                        </span>
-                      </td>
-                      <td className="px-2 py-2 whitespace-nowrap">
-                        <div className="flex flex-col gap-1 pr-2">
-                          <div className="relative w-full h-1.5">
-                            <div className="absolute inset-0 rounded-full bg-gray-100">
-                              {(() => {
-                                const maxOpenInterest = Math.max(
-                                  ...paginatedEvents.map(
-                                    (e) => e.event_open_interest
-                                  )
-                                );
-                                const percentage =
-                                  maxOpenInterest > 0
-                                    ? (event.event_open_interest /
-                                        maxOpenInterest) *
-                                      100
-                                    : 0;
-                                return (
-                                  <div
-                                    className="absolute inset-y-0 left-0 rounded-full bg-blue-500"
-                                    style={{ width: `${percentage}%` }}
-                                  />
-                                );
-                              })()}
-                            </div>
-                          </div>
-                          <div className="text-xs text-right font-medium tabular-nums">
-                            {new Intl.NumberFormat('en-US', {
-                              style: 'currency',
-                              currency: 'USD',
-                              maximumFractionDigits: 0
-                            }).format(event.event_open_interest)}
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-2 py-2 whitespace-nowrap">
-                        <div className="flex flex-col gap-1 pr-2">
-                          <div className="relative w-full h-1.5">
-                            <div className="absolute inset-0 rounded-full bg-gray-100">
-                              {(() => {
-                                const maxVolume = Math.max(
-                                  ...paginatedEvents.map((e) => e.event_volume)
-                                );
-                                const percentage =
-                                  maxVolume > 0
-                                    ? (event.event_volume / maxVolume) * 100
-                                    : 0;
-                                return (
-                                  <div
-                                    className="absolute inset-y-0 left-0 rounded-full bg-blue-500"
-                                    style={{ width: `${percentage}%` }}
-                                  />
-                                );
-                              })()}
-                            </div>
-                          </div>
-                          <div className="text-xs text-right font-medium tabular-nums">
-                            {new Intl.NumberFormat('en-US', {
-                              style: 'currency',
-                              currency: 'USD',
-                              maximumFractionDigits: 0
-                            }).format(event.event_volume)}
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-2 py-2 whitespace-nowrap text-xs text-gray-700">
-                        {event.event_start_date
-                          ? new Date(
-                              event.event_start_date
-                            ).toLocaleDateString()
-                          : '-'}
-                      </td>
-                      <td className="px-2 py-2 whitespace-nowrap text-xs text-gray-700">
-                        {event.event_end_date
-                          ? new Date(event.event_end_date).toLocaleDateString()
-                          : '-'}
-                      </td>
-                      <td className="px-2 py-2 whitespace-nowrap">
-                        <div className="flex flex-wrap gap-0.5 items-center">
-                          {event.event_tags && event.event_tags.length > 0 ? (
-                            <>
-                              <a
-                                href={`/tags/${encodeURIComponent(event.event_tags[0])}`}
-                                className="px-1.5 py-0.5 text-xs rounded-full bg-[#1652f0]/10 text-[#1652f0] hover:bg-[#1652f0]/20 transition-colors"
-                              >
-                                {event.event_tags[0]}
-                              </a>
-                              {event.event_tags.length > 1 && (
-                                <span className="px-1.5 py-0.5 text-xs rounded-full bg-[#1652f0]/5 text-[#1652f0]/90">
-                                  +{event.event_tags.length - 1}
-                                </span>
-                              )}
-                            </>
-                          ) : null}
-                        </div>
-                      </td>
-                      <td className="px-2 py-2 w-[350px]">
-                        {event.event_description ? (
-                          <div
-                            className="text-xs text-gray-700"
-                            style={{ maxWidth: '350px' }}
-                          >
-                            {!expandedDescriptions[event.event_id] ? (
-                              <>
-                                <span className="whitespace-nowrap overflow-hidden text-ellipsis">
-                                  {`${event.event_description.substring(0, 50)}${event.event_description.length > 50 ? '... ' : ''}`}
-                                </span>
-                                {event.event_description.length > 50 && (
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      toggleDescription(event.event_id);
-                                    }}
-                                    className="text-blue-600 hover:text-blue-800 inline-block ml-1"
-                                  >
-                                    More
-                                  </button>
-                                )}
-                              </>
-                            ) : (
-                              <>
-                                <span className="whitespace-normal break-words">
-                                  {event.event_description}
-                                </span>{' '}
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    toggleDescription(event.event_id);
-                                  }}
-                                  className="text-blue-600 hover:text-blue-800 inline-block ml-1"
-                                >
-                                  Less
-                                </button>
-                              </>
-                            )}
-                          </div>
+      {!isLoading && isError && (
+        <div className="text-center py-10 text-red-500">
+          Error loading markets. Please try again later.
+        </div>
+      )}
+
+      {!isLoading && !isError && (
+        <>
+          <div className="mt-2 bg-white shadow-sm rounded-lg overflow-hidden border border-gray-200 shadow-md relative">
+            <div className="overflow-x-auto">
+              <table className="min-w-full divide-y divide-gray-200">
+                <thead className="bg-gray-100">
+                  <tr>
+                    <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider w-8">
+                      <button
+                        onClick={toggleAllEvents}
+                        className="p-0.5 rounded-full hover:bg-gray-100 bg-gray-100 flex items-center justify-center w-5 h-5"
+                        title={allExpanded ? 'Collapse All' : 'Expand All'}
+                      >
+                        {allExpanded ? (
+                          <Minus className="h-3 w-3 text-gray-500" />
                         ) : (
-                          <div className="text-xs text-gray-500">-</div>
+                          <Plus className="h-3 w-3 text-gray-500" />
                         )}
-                      </td>
-                    </tr>
+                      </button>
+                    </th>
+                    <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider min-w-[450px]">
+                      {renderSortHeader('event_title', 'Title')}
+                    </th>
+                    <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider">
+                      {renderSortHeader('event_status', 'Status')}
+                    </th>
+                    <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider">
+                      {renderSortHeader('event_open_interest', 'Open Interest')}
+                    </th>
+                    <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider">
+                      {renderSortHeader('event_volume', 'Volume')}
+                    </th>
+                    <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider">
+                      {renderSortHeader('event_start_date', 'Start Date')}
+                    </th>
+                    <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider">
+                      {renderSortHeader('event_end_date', 'End Date')}
+                    </th>
+                    <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider min-w-[170px]">
+                      Tags
+                    </th>
+                    <th className="px-2 py-2 text-left text-xs font-medium text-gray-700 tracking-wider w-[350px]">
+                      Description
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="bg-white divide-y divide-gray-200">
+                  {paginatedEvents.map((event) => {
+                    const isExpanded = expandedEvents[event.event_id] || false;
+                    const markets = filteredData.markets[event.event_id] || [];
 
-                    {isExpanded &&
-                      markets.map((market) => (
-                        <tr key={market.market_id} className="bg-gray-50/50">
-                          <td className="px-2 py-1.5 whitespace-nowrap"></td>
-                          <td className="px-2 py-1.5 whitespace-nowrap">
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center pl-4">
-                                {market.market_icon && (
-                                  <img
-                                    src={market.market_icon}
-                                    alt={market.market_title}
-                                    className="w-4 h-4 mr-1 rounded-full flex-shrink-0"
-                                  />
-                                )}
-                                <span className="text-xs text-gray-700">
-                                  {market.market_title}
-                                </span>
-                              </div>
-                              <div className="w-36">
-                                <div className="flex items-center justify-between text-xs text-gray-700 mb-1">
-                                  <span>{market.outcome_2_title}</span>
-                                  <span className="font-medium text-green-700 bg-green-100 px-2 py-0.5 rounded-full">
-                                    {market.outcome_1_price
-                                      ? `$${market.outcome_1_price.toFixed(2)}`
-                                      : '-'}
-                                  </span>
-                                  <span>{market.outcome_1_title}</span>
-                                </div>
-                                <div className="h-4 relative bg-gray-100 rounded-md overflow-hidden">
-                                  <div
-                                    className="bg-green-500 h-full"
-                                    style={{
-                                      width: `${market.outcome_1_price ? market.outcome_1_price * 100 : 50}%`
-                                    }}
-                                  ></div>
-                                </div>
-                              </div>
+                    return (
+                      <React.Fragment key={event.event_id}>
+                        <tr className="bg-white hover:bg-gray-50">
+                          <td className="px-2 py-2 whitespace-nowrap">
+                            <button
+                              onClick={() =>
+                                toggleEventExpansion(event.event_id)
+                              }
+                              className="p-0.5 rounded-full hover:bg-gray-100 bg-gray-100 flex items-center justify-center w-5 h-5"
+                            >
+                              {isExpanded ? (
+                                <Minus className="h-3 w-3 text-gray-500" />
+                              ) : (
+                                <Plus className="h-3 w-3 text-gray-500" />
+                              )}
+                            </button>
+                          </td>
+                          <td className="px-2 py-2 whitespace-nowrap">
+                            <div className="flex items-center">
+                              {event.event_icon && (
+                                <img
+                                  src={event.event_icon}
+                                  alt={event.event_title}
+                                  className="w-6 h-6 mr-1 rounded-full flex-shrink-0"
+                                />
+                              )}
+                              <a
+                                href={`/markets/${event.event_id}`}
+                                className="text-xs font-medium text-blue-600 hover:text-blue-800 hover:underline"
+                              >
+                                {event.event_title}
+                              </a>
                             </div>
                           </td>
-                          <td className="px-2 py-1.5 whitespace-nowrap">
+                          <td className="px-2 py-2 whitespace-nowrap">
                             <span
                               className={`px-1.5 py-0.5 rounded-full text-xs ${
-                                market.market_status === 'Active'
+                                event.event_status === 'Active'
                                   ? 'bg-blue-50 text-blue-700'
                                   : 'bg-red-50 text-red-700'
                               }`}
                             >
-                              {market.market_status}
+                              {event.event_status}
                             </span>
                           </td>
-                          <td className="px-2 py-1.5 whitespace-nowrap">
+                          <td className="px-2 py-2 whitespace-nowrap">
                             <div className="flex flex-col gap-1 pr-2">
                               <div className="relative w-full h-1.5">
                                 <div className="absolute inset-0 rounded-full bg-gray-100">
                                   {(() => {
                                     const maxOpenInterest = Math.max(
-                                      ...markets.map(
-                                        (m) => m.market_open_interest
+                                      ...paginatedEvents.map(
+                                        (e) => e.event_open_interest
                                       )
                                     );
                                     const percentage =
                                       maxOpenInterest > 0
-                                        ? (market.market_open_interest /
+                                        ? (event.event_open_interest /
                                             maxOpenInterest) *
                                           100
                                         : 0;
                                     return (
                                       <div
-                                        className="absolute inset-y-0 left-0 rounded-full bg-blue-400"
+                                        className="absolute inset-y-0 left-0 rounded-full bg-blue-500"
                                         style={{ width: `${percentage}%` }}
                                       />
                                     );
@@ -969,26 +790,27 @@ export function MarketsTable({
                                   style: 'currency',
                                   currency: 'USD',
                                   maximumFractionDigits: 0
-                                }).format(market.market_open_interest)}
+                                }).format(event.event_open_interest)}
                               </div>
                             </div>
                           </td>
-                          <td className="px-2 py-1.5 whitespace-nowrap">
+                          <td className="px-2 py-2 whitespace-nowrap">
                             <div className="flex flex-col gap-1 pr-2">
                               <div className="relative w-full h-1.5">
                                 <div className="absolute inset-0 rounded-full bg-gray-100">
                                   {(() => {
                                     const maxVolume = Math.max(
-                                      ...markets.map((m) => m.market_volume)
+                                      ...paginatedEvents.map(
+                                        (e) => e.event_volume
+                                      )
                                     );
                                     const percentage =
                                       maxVolume > 0
-                                        ? (market.market_volume / maxVolume) *
-                                          100
+                                        ? (event.event_volume / maxVolume) * 100
                                         : 0;
                                     return (
                                       <div
-                                        className="absolute inset-y-0 left-0 rounded-full bg-blue-400"
+                                        className="absolute inset-y-0 left-0 rounded-full bg-blue-500"
                                         style={{ width: `${percentage}%` }}
                                       />
                                     );
@@ -1000,78 +822,284 @@ export function MarketsTable({
                                   style: 'currency',
                                   currency: 'USD',
                                   maximumFractionDigits: 0
-                                }).format(market.market_volume)}
+                                }).format(event.event_volume)}
                               </div>
                             </div>
                           </td>
-                          <td className="px-2 py-1.5 whitespace-nowrap"></td>
-                          <td className="px-2 py-1.5 whitespace-nowrap"></td>
-                          <td className="px-2 py-1.5 whitespace-nowrap"></td>
-                          <td className="px-2 py-1.5 whitespace-nowrap w-[350px]"></td>
+                          <td className="px-2 py-2 whitespace-nowrap text-xs text-gray-700">
+                            {event.event_start_date
+                              ? new Date(
+                                  event.event_start_date
+                                ).toLocaleDateString()
+                              : '-'}
+                          </td>
+                          <td className="px-2 py-2 whitespace-nowrap text-xs text-gray-700">
+                            {event.event_end_date
+                              ? new Date(
+                                  event.event_end_date
+                                ).toLocaleDateString()
+                              : '-'}
+                          </td>
+                          <td className="px-2 py-2 whitespace-nowrap">
+                            <div className="flex flex-wrap gap-0.5 items-center">
+                              {event.event_tags &&
+                              event.event_tags.length > 0 ? (
+                                <>
+                                  <a
+                                    href={`/tags/${encodeURIComponent(event.event_tags[0])}`}
+                                    className="px-1.5 py-0.5 text-xs rounded-full bg-[#1652f0]/10 text-[#1652f0] hover:bg-[#1652f0]/20 transition-colors"
+                                  >
+                                    {event.event_tags[0]}
+                                  </a>
+                                  {event.event_tags.length > 1 && (
+                                    <span className="px-1.5 py-0.5 text-xs rounded-full bg-[#1652f0]/5 text-[#1652f0]/90">
+                                      +{event.event_tags.length - 1}
+                                    </span>
+                                  )}
+                                </>
+                              ) : null}
+                            </div>
+                          </td>
+                          <td className="px-2 py-2 w-[350px]">
+                            {event.event_description ? (
+                              <div
+                                className="text-xs text-gray-700"
+                                style={{ maxWidth: '350px' }}
+                              >
+                                {!expandedDescriptions[event.event_id] ? (
+                                  <>
+                                    <span className="whitespace-nowrap overflow-hidden text-ellipsis">
+                                      {`${event.event_description.substring(0, 50)}${event.event_description.length > 50 ? '... ' : ''}`}
+                                    </span>
+                                    {event.event_description.length > 50 && (
+                                      <button
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          toggleDescription(event.event_id);
+                                        }}
+                                        className="text-blue-600 hover:text-blue-800 inline-block ml-1"
+                                      >
+                                        More
+                                      </button>
+                                    )}
+                                  </>
+                                ) : (
+                                  <>
+                                    <span className="whitespace-normal break-words">
+                                      {event.event_description}
+                                    </span>{' '}
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        toggleDescription(event.event_id);
+                                      }}
+                                      className="text-blue-600 hover:text-blue-800 inline-block ml-1"
+                                    >
+                                      Less
+                                    </button>
+                                  </>
+                                )}
+                              </div>
+                            ) : (
+                              <div className="text-xs text-gray-500">-</div>
+                            )}
+                          </td>
                         </tr>
-                      ))}
-                  </React.Fragment>
-                );
-              })}
-              {paginatedEvents.length === 0 && !isLoading && (
-                <tr>
-                  <td colSpan={9} className="text-center py-10 text-gray-500">
-                    No markets found matching your criteria.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
 
-        {/* Pagination */}
-        {totalPages > 0 && (
-          <div className="flex items-center justify-between px-3 py-2 bg-gray-50 border-t border-gray-200 sm:px-4">
-            <div className="flex items-center whitespace-nowrap">
-              <span className="text-xs text-gray-700 mr-2">Show</span>
-              <Select
-                value={pageSize.toString()}
-                onValueChange={(value) => {
-                  setPageSize(Number(value));
-                  setPage(0);
-                }}
-              >
-                <SelectTrigger className="text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 h-7 px-2 py-0 min-w-[60px]">
-                  <SelectValue placeholder="Select size" />
-                </SelectTrigger>
-                <SelectContent>
-                  {[10, 50, 100].map((size) => (
-                    <SelectItem key={size} value={size.toString()}>
-                      {size}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <span className="text-xs text-gray-700 ml-2">per page</span>
-            </div>
-
-            <div className="flex items-center space-x-2">
-              <button
-                onClick={() => setPage((p) => Math.max(0, p - 1))}
-                disabled={page === 0}
-                className="px-3 py-1 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Previous
-              </button>
-              <span className="text-xs text-gray-700">
-                Page {page + 1} of {totalPages || 1}
-              </span>
-              <button
-                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-                disabled={page >= totalPages - 1 || totalPages === 0}
-                className="px-3 py-1 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                Next
-              </button>
+                        {isExpanded &&
+                          markets.map((market) => (
+                            <tr
+                              key={market.market_id}
+                              className="bg-gray-50/50"
+                            >
+                              <td className="px-2 py-1.5 whitespace-nowrap"></td>
+                              <td className="px-2 py-1.5 whitespace-nowrap">
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center pl-4">
+                                    {market.market_icon && (
+                                      <img
+                                        src={market.market_icon}
+                                        alt={market.market_title}
+                                        className="w-4 h-4 mr-1 rounded-full flex-shrink-0"
+                                      />
+                                    )}
+                                    <span className="text-xs text-gray-700">
+                                      {market.market_title}
+                                    </span>
+                                  </div>
+                                  <div className="w-36">
+                                    <div className="flex items-center justify-between text-xs text-gray-700 mb-1">
+                                      <span>{market.outcome_2_title}</span>
+                                      <span className="font-medium text-green-700 bg-green-100 px-2 py-0.5 rounded-full">
+                                        {market.outcome_1_price
+                                          ? `$${market.outcome_1_price.toFixed(2)}`
+                                          : '-'}
+                                      </span>
+                                      <span>{market.outcome_1_title}</span>
+                                    </div>
+                                    <div className="h-4 relative bg-gray-100 rounded-md overflow-hidden">
+                                      <div
+                                        className="bg-green-500 h-full"
+                                        style={{
+                                          width: `${market.outcome_1_price ? market.outcome_1_price * 100 : 50}%`
+                                        }}
+                                      ></div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="px-2 py-1.5 whitespace-nowrap">
+                                <span
+                                  className={`px-1.5 py-0.5 rounded-full text-xs ${
+                                    market.market_status === 'Active'
+                                      ? 'bg-blue-50 text-blue-700'
+                                      : 'bg-red-50 text-red-700'
+                                  }`}
+                                >
+                                  {market.market_status}
+                                </span>
+                              </td>
+                              <td className="px-2 py-1.5 whitespace-nowrap">
+                                <div className="flex flex-col gap-1 pr-2">
+                                  <div className="relative w-full h-1.5">
+                                    <div className="absolute inset-0 rounded-full bg-gray-100">
+                                      {(() => {
+                                        const maxOpenInterest = Math.max(
+                                          ...markets.map(
+                                            (m) => m.market_open_interest
+                                          )
+                                        );
+                                        const percentage =
+                                          maxOpenInterest > 0
+                                            ? (market.market_open_interest /
+                                                maxOpenInterest) *
+                                              100
+                                            : 0;
+                                        return (
+                                          <div
+                                            className="absolute inset-y-0 left-0 rounded-full bg-blue-400"
+                                            style={{ width: `${percentage}%` }}
+                                          />
+                                        );
+                                      })()}
+                                    </div>
+                                  </div>
+                                  <div className="text-xs text-right font-medium tabular-nums">
+                                    {new Intl.NumberFormat('en-US', {
+                                      style: 'currency',
+                                      currency: 'USD',
+                                      maximumFractionDigits: 0
+                                    }).format(market.market_open_interest)}
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="px-2 py-1.5 whitespace-nowrap">
+                                <div className="flex flex-col gap-1 pr-2">
+                                  <div className="relative w-full h-1.5">
+                                    <div className="absolute inset-0 rounded-full bg-gray-100">
+                                      {(() => {
+                                        const maxVolume = Math.max(
+                                          ...markets.map((m) => m.market_volume)
+                                        );
+                                        const percentage =
+                                          maxVolume > 0
+                                            ? (market.market_volume /
+                                                maxVolume) *
+                                              100
+                                            : 0;
+                                        return (
+                                          <div
+                                            className="absolute inset-y-0 left-0 rounded-full bg-blue-400"
+                                            style={{ width: `${percentage}%` }}
+                                          />
+                                        );
+                                      })()}
+                                    </div>
+                                  </div>
+                                  <div className="text-xs text-right font-medium tabular-nums">
+                                    {new Intl.NumberFormat('en-US', {
+                                      style: 'currency',
+                                      currency: 'USD',
+                                      maximumFractionDigits: 0
+                                    }).format(market.market_volume)}
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="px-2 py-1.5 whitespace-nowrap"></td>
+                              <td className="px-2 py-1.5 whitespace-nowrap"></td>
+                              <td className="px-2 py-1.5 whitespace-nowrap"></td>
+                              <td className="px-2 py-1.5 whitespace-nowrap w-[350px]"></td>
+                            </tr>
+                          ))}
+                      </React.Fragment>
+                    );
+                  })}
+                  {paginatedEvents.length === 0 && !isLoading && (
+                    <tr>
+                      <td
+                        colSpan={9}
+                        className="text-center py-10 text-gray-500"
+                      >
+                        No markets found matching your criteria.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
-        )}
-      </div>
+
+          {/* Pagination */}
+          {totalPages > 0 && (
+            <div className="flex items-center justify-between px-3 py-2 bg-gray-50 border-t border-gray-200 sm:px-4">
+              <div className="flex items-center whitespace-nowrap">
+                <span className="text-xs text-gray-700 mr-2">Show</span>
+                <Select
+                  value={pageSize.toString()}
+                  onValueChange={(value) => {
+                    setPageSize(Number(value));
+                    setPage(0);
+                  }}
+                >
+                  <SelectTrigger className="text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 h-7 px-2 py-0 min-w-[60px]">
+                    <SelectValue placeholder="Select size" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {[10, 50, 100].map((size) => (
+                      <SelectItem key={size} value={size.toString()}>
+                        {size}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <span className="text-xs text-gray-700 ml-2">per page</span>
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <button
+                  onClick={() => setPage((p) => Math.max(0, p - 1))}
+                  disabled={page === 0}
+                  className="px-3 py-1 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Previous
+                </button>
+                <span className="text-xs text-gray-700">
+                  Page {page + 1} of {totalPages || 1}
+                </span>
+                <button
+                  onClick={() =>
+                    setPage((p) => Math.min(totalPages - 1, p + 1))
+                  }
+                  disabled={page >= totalPages - 1 || totalPages === 0}
+                  className="px-3 py-1 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }

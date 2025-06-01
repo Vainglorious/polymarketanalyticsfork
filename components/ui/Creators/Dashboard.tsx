@@ -30,6 +30,7 @@ export function Dashboard() {
   );
   const creatorData = creatorQueryResult.data || [];
   const isLoadingCreators = creatorQueryResult.isLoading;
+  const isErrorCreators = creatorQueryResult.isError;
 
   // Get list of all creators
   const allCreators = React.useMemo(() => {
@@ -40,11 +41,58 @@ export function Dashboard() {
     ).sort();
   }, [creatorData]);
 
+  // Check for initial loading: either actively loading OR no data and no error (initial state)
+  const isInitialLoading =
+    isLoadingCreators || (creatorData.length === 0 && !isErrorCreators);
+
+  if (isInitialLoading) {
+    return (
+      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Filter Skeleton */}
+        <div className="mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <div className="h-10 bg-gray-200 rounded animate-pulse"></div>
+            </div>
+          </div>
+        </div>
+        {/* Table Skeleton */}
+        <div className="overflow-hidden border border-gray-200 rounded bg-white">
+          {/* Table Header Skeleton */}
+          <div className="border-b border-gray-200 bg-gray-50 py-3 px-4 grid grid-cols-3 gap-4">
+            <div className="h-5 bg-gray-200 rounded animate-pulse"></div>
+            <div className="h-5 bg-gray-200 rounded animate-pulse"></div>
+            <div className="h-5 bg-gray-200 rounded animate-pulse"></div>
+          </div>
+          {/* Table Body Skeleton */}
+          <div className="divide-y divide-gray-200 bg-white">
+            {Array(5)
+              .fill(0)
+              .map((_, i) => (
+                <div
+                  key={i}
+                  className="py-3 px-4 grid grid-cols-3 gap-4 items-center"
+                >
+                  <div className="h-4 w-32 bg-gray-200 rounded animate-pulse"></div>
+                  <div className="h-4 w-24 bg-gray-200 rounded animate-pulse"></div>
+                  <div className="h-4 w-16 bg-gray-200 rounded animate-pulse"></div>
+                </div>
+              ))}
+          </div>
+          <div className="p-4 bg-gray-50 border-t border-gray-200">
+            <div className="h-4 w-32 bg-gray-200 rounded animate-pulse mx-auto"></div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      {isLoadingCreators ? (
-        <div className="flex justify-center items-center h-64">
-          <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+      {isErrorCreators ? (
+        <div className="flex flex-col items-center justify-center h-64 text-center">
+          <p className="text-red-500 text-lg mb-2">Error loading creators.</p>
+          <p className="text-gray-600">Please try again later.</p>
         </div>
       ) : (
         <div>
@@ -64,6 +112,10 @@ export function Dashboard() {
             data={creatorData as CreatorData[]}
             sorting={sorting}
             onSortingChange={setSorting}
+            //isLoading={isLoadingCreators} // isLoading is now handled by the skeleton above
+            isError={isErrorCreators} // This can still be useful for DataTable's internal error display
+            noResultsMessage="No creators found."
+            errorMessage="Error loading creators. Please try again later." // This might be redundant if the top-level error is shown
           />
         </div>
       )}

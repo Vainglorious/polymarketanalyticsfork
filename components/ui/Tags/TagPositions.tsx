@@ -8,6 +8,7 @@ import { DetailColumns } from '@/components/ui/Markets/DetailColumns';
 interface TagPositionsProps {
   positions: Item[];
   isLoadingPositions: boolean;
+  isError: boolean;
   positionsSorting: SortingState;
   setPositionsSorting: OnChangeFn<SortingState>;
 }
@@ -15,6 +16,7 @@ interface TagPositionsProps {
 export function TagPositions({
   positions,
   isLoadingPositions,
+  isError,
   positionsSorting,
   setPositionsSorting
 }: TagPositionsProps) {
@@ -27,6 +29,10 @@ export function TagPositions({
         <div className="flex flex-col justify-center items-center h-64">
           <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
         </div>
+      ) : isError ? (
+        <div className="text-red-500 text-center py-10">
+          Error loading positions data. Please try again later.
+        </div>
       ) : (
         <div>
           <DataTable
@@ -34,6 +40,7 @@ export function TagPositions({
             data={positions}
             sorting={positionsSorting}
             onSortingChange={setPositionsSorting}
+            noResultsMessage="No positions found for this tag."
           />
           <p className="text-xs italic text-gray-500 mt-2">
             Note: Shows top 10,000 positions by absolute PnL value.

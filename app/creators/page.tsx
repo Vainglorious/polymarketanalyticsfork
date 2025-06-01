@@ -24,6 +24,15 @@ export const metadata: Metadata = {
       }
     ]
   },
+  twitter: {
+    card: 'summary_large_image',
+    site: '@poly_data',
+    creator: '@Primo_Data',
+    title: 'Creators | Polymarket Analytics',
+    description:
+      'Discover and analyze Polymarket creators. Track creator statistics, market performance, and historical data.',
+    images: [getURL('opengraph-image.jpeg')]
+  },
   other: {
     'script:ld+json': JSON.stringify({
       '@context': 'https://schema.org',

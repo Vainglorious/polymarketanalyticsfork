@@ -49,6 +49,15 @@ export const metadata: Metadata = {
       }
     ]
   },
+  twitter: {
+    card: 'summary_large_image',
+    site: '@poly_data',
+    creator: '@Primo_Data',
+    title: 'Polymarket & Crypto Portfolio Tracker | Polymarket Analytics',
+    description:
+      'Build custom portfolios by combining multiple Polymarket traders and crypto wallets into a single view. Track positions, PnL, and crypto holdings across Ethereum, Polygon, Base, and Solana blockchains.',
+    images: [getURL('opengraph-image.jpeg')]
+  },
   alternates: {
     canonical: getURL('portfolio')
   },

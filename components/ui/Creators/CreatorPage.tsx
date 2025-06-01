@@ -308,6 +308,7 @@ export default function CreatorPageClient({ params }: Props) {
                       <TagPositions
                         positions={positions}
                         isLoadingPositions={isLoadingPositions}
+                        isError={isPositionsError}
                         positionsSorting={sortingStates.positions}
                         setPositionsSorting={handlePositionsSortingChange}
                       />

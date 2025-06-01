@@ -7,6 +7,30 @@ export const metadata: Metadata = {
     'Privacy notice and data collection policies for Polymarket Analytics.',
   alternates: {
     canonical: getURL('privacy')
+  },
+  openGraph: {
+    title: 'Privacy Notice | Polymarket Analytics',
+    description:
+      'Privacy notice and data collection policies for Polymarket Analytics.',
+    url: getURL('privacy'),
+    type: 'website',
+    images: [
+      {
+        url: getURL('opengraph-image.jpeg'),
+        width: 1200,
+        height: 600,
+        alt: 'Polymarket Analytics Privacy Notice'
+      }
+    ]
+  },
+  twitter: {
+    card: 'summary_large_image',
+    site: '@poly_data',
+    creator: '@Primo_Data',
+    title: 'Privacy Notice | Polymarket Analytics',
+    description:
+      'Privacy notice and data collection policies for Polymarket Analytics.',
+    images: [getURL('opengraph-image.jpeg')]
   }
 };
 

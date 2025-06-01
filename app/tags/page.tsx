@@ -3,16 +3,16 @@ import { Metadata } from 'next';
 import { getURL } from '@/utils/helpers';
 
 export const metadata: Metadata = {
-  title: 'Tags | Polymarket Analytics',
+  title: 'Market Tags | Polymarket Analytics',
   description:
-    'Browse and analyze Polymarket tags. Explore market categories, tag statistics, and related data.',
+    'Browse and analyze Polymarket market tags. Explore market categories, tag statistics, and related data.',
   alternates: {
     canonical: getURL('tags')
   },
   openGraph: {
     title: 'Tags | Polymarket Analytics',
     description:
-      'Browse and analyze Polymarket tags. Explore market categories, tag statistics, and related data.',
+      'Browse and analyze Polymarket market tags. Explore market categories, tag statistics, and related data.',
     url: getURL('tags'),
     type: 'website',
     images: [
@@ -24,13 +24,22 @@ export const metadata: Metadata = {
       }
     ]
   },
+  twitter: {
+    card: 'summary_large_image',
+    site: '@poly_data',
+    creator: '@Primo_Data',
+    title: 'Explore Polymarket Tags | Polymarket Analytics',
+    description:
+      'Find and analyze all market tags on Polymarket. View tag-specific event counts and other key statistics.',
+    images: [getURL('opengraph-image.jpeg')]
+  },
   other: {
     'script:ld+json': JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
       name: 'Polymarket Tags',
       description:
-        'Browse and analyze Polymarket tags. Explore market categories, tag statistics, and related data.',
+        'Browse and analyze Polymarket market tags. Explore market categories, tag statistics, and related data.',
       url: getURL('tags'),
       isPartOf: {
         '@type': 'WebSite',

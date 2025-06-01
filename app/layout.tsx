@@ -65,7 +65,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@PolymarketAnalytics',
+    site: '@poly_data',
     creator: '@Primo_Data',
     title: 'Polymarket Analytics | Prediction Market Data and Insights',
     description:

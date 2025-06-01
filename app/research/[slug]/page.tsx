@@ -58,6 +58,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
+      site: '@poly_data',
+      creator: '@Primo_Data',
       title: post.title,
       description: post.subtitle || `${post.title} - Polymarket Research`,
       images: [getURL('opengraph-image.jpeg')]

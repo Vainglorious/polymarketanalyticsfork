@@ -10,6 +10,7 @@ import { usePolymarketData } from '@/context/DataContext';
 interface TagMarketsProps {
   tag: string;
   isLoadingStats: boolean;
+  isError: boolean;
   marketsSorting: SortingState;
   setMarketsSorting: OnChangeFn<SortingState>;
 }
@@ -17,6 +18,7 @@ interface TagMarketsProps {
 export function TagMarkets({
   tag,
   isLoadingStats,
+  isError,
   marketsSorting,
   setMarketsSorting
 }: TagMarketsProps) {
@@ -34,6 +36,10 @@ export function TagMarkets({
         <div className="flex flex-col justify-center items-center h-64">
           <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
         </div>
+      ) : isError ? (
+        <div className="text-red-500 text-center py-10">
+          Error loading market data. Please try again later.
+        </div>
       ) : (
         <div className="mb-8">
           <DataTable
@@ -41,6 +47,7 @@ export function TagMarkets({
             data={marketStatsData}
             sorting={marketsSorting}
             onSortingChange={setMarketsSorting}
+            noResultsMessage="No markets found for this tag."
           />
         </div>
       )}

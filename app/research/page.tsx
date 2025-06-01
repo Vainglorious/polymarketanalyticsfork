@@ -69,6 +69,15 @@ export const metadata: Metadata = {
       }
     ]
   },
+  twitter: {
+    card: 'summary_large_image',
+    site: '@poly_data',
+    creator: '@Primo_Data',
+    title: 'Polymarket Research & Insights | Polymarket Analytics',
+    description:
+      'Polymarket research, analysis, news, and insights from traders, researchers, and builders in the community.',
+    images: [getURL('opengraph-image.jpeg')]
+  },
   alternates: {
     canonical: getURL('research')
   }

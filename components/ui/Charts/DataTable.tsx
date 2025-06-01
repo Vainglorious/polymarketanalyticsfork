@@ -50,6 +50,9 @@ interface DataTableProps<TData, TValue> {
   expanded?: ExpandedState;
   onExpandedChange?: OnChangeFn<ExpandedState>;
   getSubRows?: (originalRow: TData) => TData[] | undefined;
+  noResultsMessage?: string;
+  isError?: boolean;
+  errorMessage?: string;
 }
 
 export const DataTable = React.memo(function DataTable<TData, TValue>({
@@ -66,7 +69,10 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
   onPaginationChange,
   expanded,
   onExpandedChange,
-  getSubRows
+  getSubRows,
+  noResultsMessage = 'No results.',
+  isError = false,
+  errorMessage = 'Error loading data.'
 }: DataTableProps<TData, TValue>) {
   // Validate columns prop
   if (!Array.isArray(columns)) {
@@ -152,7 +158,16 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
           ))}
         </TableHeader>
         <TableBody className="bg-white">
-          {isLoading ? (
+          {isError ? (
+            <TableRow>
+              <TableCell
+                colSpan={columns.length}
+                className="h-24 text-center text-red-500"
+              >
+                {errorMessage}
+              </TableCell>
+            </TableRow>
+          ) : isLoading ? (
             <>
               {Array.from({ length: pageSize }).map((_, i) => (
                 <motion.tr
@@ -196,7 +211,7 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
                 colSpan={columns.length}
                 className="h-24 text-center text-muted-foreground"
               >
-                No results.
+                {noResultsMessage}
               </TableCell>
             </TableRow>
           )}
