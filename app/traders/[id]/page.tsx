@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, cache } from 'react';
 import Detail from '@/components/ui/Traders/Detail';
 import { Metadata } from 'next';
 import { getURL } from '@/utils/helpers';
@@ -8,7 +8,7 @@ type Props = {
 };
 
 // Fetch trader name for metadata
-async function getTraderName(traderId: string) {
+const getTraderName = cache(async (traderId: string) => {
   const res = await fetch(
     `${process.env.NEXT_PUBLIC_SITE_URL}/api/polymarket-username?address=${traderId}`,
     {
@@ -36,7 +36,7 @@ async function getTraderName(traderId: string) {
     // Fallback to traderId on error
     return traderId;
   }
-}
+});
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const traderName = await getTraderName(params.id); // Fetch only name
