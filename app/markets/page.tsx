@@ -77,7 +77,11 @@ export default function MarketsPage() {
       </div>
       <div className="bg-gray-100">
         <div className="max-w-7xl mx-auto pb-8">
-          <Suspense fallback={<div></div>}>
+          <Suspense
+            fallback={
+              <div className="text-center py-10">Loading markets...</div>
+            }
+          >
             <MarketsDashboard />
           </Suspense>
         </div>

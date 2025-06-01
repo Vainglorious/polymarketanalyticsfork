@@ -101,7 +101,9 @@ export default function TagPage({ params }: Props) {
           Polymarket prediction markets.
         </p>
       </div>
-      <Suspense>
+      <Suspense
+        fallback={<div className="text-center py-10">Loading tag data...</div>}
+      >
         <TagPageClient params={params} />
       </Suspense>
     </div>
