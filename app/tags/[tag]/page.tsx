@@ -2,12 +2,41 @@ import { Metadata } from 'next';
 import { Suspense } from 'react';
 import { getURL } from '@/utils/helpers';
 import TagPageClient from '@/components/ui/Tags/TagPage';
+import { MarketStats } from '@/utils/types';
 
 type Props = {
   params: {
     tag: string;
   };
 };
+
+async function getTagMarketStats(tag: string): Promise<MarketStats[]> {
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_SITE_URL}/api/markets-dashboard`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ tag }),
+        next: { revalidate: 60 }
+      }
+    );
+
+    if (!res.ok) {
+      console.error(
+        `Error fetching market stats for tag ${tag}: ${res.status}`
+      );
+      return [];
+    }
+    const data = await res.json();
+    return data.data || [];
+  } catch (error) {
+    console.error(`Exception fetching market stats for tag ${tag}:`, error);
+    return [];
+  }
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const decodedTag = decodeURIComponent(params.tag);
@@ -85,8 +114,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default function TagPage({ params }: Props) {
+export default async function TagPage({ params }: Props) {
   const decodedTag = decodeURIComponent(params.tag);
+  const initialMarketStats = await getTagMarketStats(decodedTag);
 
   return (
     <div>
@@ -105,7 +135,10 @@ export default function TagPage({ params }: Props) {
       <Suspense
       // fallback={<div className="text-center py-10">Loading tag data...</div>}
       >
-        <TagPageClient params={params} />
+        <TagPageClient
+          params={params}
+          initialMarketStats={initialMarketStats}
+        />
       </Suspense>
     </div>
   );

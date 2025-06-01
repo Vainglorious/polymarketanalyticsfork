@@ -22,11 +22,13 @@ import {
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { CategoryLeaderboardColumns } from '@/components/ui/Traders/CategoryLeaderboardColumns';
+import { MarketStats } from '@/utils/types';
 
 type Props = {
   params: {
     tag: string;
   };
+  initialMarketStats: MarketStats[];
 };
 
 const Tabs = TabsPrimitive.Root;
@@ -85,7 +87,7 @@ TabsContent.displayName = TabsPrimitive.Content.displayName;
 // Define valid tabs for type safety and validation
 const VALID_TAG_TABS = ['markets', 'traders', 'positions'];
 
-export default function TagPageClient({ params }: Props) {
+export default function TagPageClient({ params, initialMarketStats }: Props) {
   const [sortingStates, setSortingStates] = useState({
     markets: [{ id: 'total_open_interest', desc: true }] as SortingState,
     positions: [{ id: 'overall_gain_usd', desc: true }] as SortingState,
@@ -145,7 +147,6 @@ export default function TagPageClient({ params }: Props) {
     updateFavorite,
     isUpdatingFavorite,
     availableTagsQuery,
-    marketStatsQuery,
     tradersByTagQuery
   } = usePolymarketData();
 
@@ -181,19 +182,11 @@ export default function TagPageClient({ params }: Props) {
     }
   };
 
-  const {
-    data: marketStatsData = [],
-    isLoading: isLoadingStats,
-    isError: isMarketDataError
-  } = marketStatsQuery({ tag: decodedTag });
-
-  // ADDED: Effect to enable availableTagsQuery after marketStatsQuery attempts to load
-  useEffect(() => {
-    if (!isLoadingStats) {
-      // Once the main market stats are no longer loading
-      setEnableAvailableTagsQuery(true);
-    }
-  }, [isLoadingStats]);
+  // Use initialMarketStats passed from server, manage loading/error state internally if needed for refetching, but initial load is server-side
+  const marketStatsData = initialMarketStats;
+  const isLoadingStats = false; // Initially false as data is pre-loaded
+  const isMarketDataError =
+    !initialMarketStats || initialMarketStats.length === 0; // Error if no data or empty
 
   // Only query positions data if the positions, traders, or winners tabs have been viewed
   const shouldFetchPositions = loadedTabs.has('positions');
@@ -301,6 +294,7 @@ export default function TagPageClient({ params }: Props) {
                 <TabsContent value="markets">
                   <TagMarkets
                     tag={decodedTag}
+                    marketStatsData={marketStatsData}
                     isLoadingStats={isLoadingStats}
                     isError={isMarketDataError}
                     marketsSorting={sortingStates.markets}

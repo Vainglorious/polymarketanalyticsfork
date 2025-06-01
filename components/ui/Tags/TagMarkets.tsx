@@ -5,7 +5,7 @@ import { SortingState, OnChangeFn } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { Loader2 } from 'lucide-react';
 import { DashboardColumns } from '@/components/ui/Markets/DashboardColumns';
-import { usePolymarketData } from '@/context/DataContext';
+import { MarketStats } from '@/utils/types';
 
 interface TagMarketsProps {
   tag: string;
@@ -13,6 +13,7 @@ interface TagMarketsProps {
   isError: boolean;
   marketsSorting: SortingState;
   setMarketsSorting: OnChangeFn<SortingState>;
+  marketStatsData: MarketStats[];
 }
 
 export function TagMarkets({
@@ -20,11 +21,9 @@ export function TagMarkets({
   isLoadingStats,
   isError,
   marketsSorting,
-  setMarketsSorting
+  setMarketsSorting,
+  marketStatsData
 }: TagMarketsProps) {
-  const { marketStatsQuery } = usePolymarketData();
-  const { data: marketStatsData = [] } = marketStatsQuery({ tag });
-
   const columns = DashboardColumns();
 
   return (
