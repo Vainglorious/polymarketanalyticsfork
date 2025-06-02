@@ -14,7 +14,8 @@ import {
   TopHolder,
   MarketDetailProps,
   MarketStats,
-  MarketSummaryData
+  MarketSummaryData,
+  PerformerData
 } from '@/utils/types';
 import { DetailColumns } from './DetailColumns';
 import { TokenPriceLineChart } from '@/components/ui/Charts/TokenPriceLineChart';
@@ -207,7 +208,8 @@ export function Detail({
   const [dataStates, setDataStates] = useState({
     items: [] as Item[],
     topHolders: [] as TopHolder[],
-    marketSummary: [] as MarketSummaryData[]
+    marketSummary: [] as MarketSummaryData[],
+    performers: { winners: [], losers: [] } as PerformerData
   });
 
   // Group UI control states
@@ -238,7 +240,8 @@ export function Detail({
     userFavoriteMarketIdsQuery,
     marketOpenInterestQuery,
     marketSummaryQuery,
-    activityTradesQuery
+    activityTradesQuery,
+    marketEventPerformersQuery
   } = usePolymarketData();
 
   const { data: openInterest, isLoading: openInterestLoading } =
@@ -248,6 +251,10 @@ export function Detail({
   const { data: marketSummary, isLoading: marketSummaryLoading } =
     marketSummaryQuery(eventId);
 
+  // Fetch market event performers data
+  const { data: performersData, isLoading: performersLoading } =
+    marketEventPerformersQuery(eventId, activeTab === 'overview');
+
   // Fetch user's favorite market IDs
   const { data: favoriteMarketIds = [], isLoading: favoritesLoading } =
     userFavoriteMarketIdsQuery(authenticated && !!eventId);
@@ -255,18 +262,24 @@ export function Detail({
   // Add loading states
   const loadingStates = {
     marketDetails: singleMarketDetailsQuery(eventId).isLoading,
-    positions: marketPositionsQuery(eventId, uiStates.selectedTrader).isLoading,
+    positions: marketPositionsQuery(
+      eventId,
+      uiStates.selectedTrader,
+      activeTab === 'positions'
+    ).isLoading,
     topHolders: marketHoldersQuery(eventId).isLoading,
     prices: marketPricesQuery(eventId, activeTab === 'prices').isLoading,
     currentPrices: currentPricesQuery(eventId, activeTab === 'prices')
       .isLoading,
-    marketSummary: marketSummaryLoading
+    marketSummary: marketSummaryLoading,
+    performers: performersLoading
   };
 
   const { data: singleMarketDetailsData } = singleMarketDetailsQuery(eventId);
   const { data: positions } = marketPositionsQuery(
     eventId,
-    uiStates.selectedTrader
+    uiStates.selectedTrader,
+    activeTab === 'positions'
   );
   const { data: topHolders } = marketHoldersQuery(eventId);
   const { data: priceData, isLoading: pricesLoading } = marketPricesQuery(
@@ -318,9 +331,10 @@ export function Detail({
       ...prev,
       items: positions?.data || [],
       topHolders: topHolders?.data || [],
-      marketSummary: marketSummary?.data || []
+      marketSummary: marketSummary?.data || [],
+      performers: performersData?.data || { winners: [], losers: [] }
     }));
-  }, [positions, topHolders, marketSummary]);
+  }, [positions, topHolders, marketSummary, performersData]);
 
   const handleTraderSelect = (trader: string | null) => {
     setUiStates((prev) => ({
@@ -863,7 +877,7 @@ export function Detail({
                     <h2 className="text-2xl font-display mb-6 text-gray-800 border-b pb-2 border-gray-200">
                       Winners & Losers
                     </h2>
-                    {loadingStates.positions ? (
+                    {loadingStates.performers ? (
                       <div className="flex justify-center items-center h-64">
                         <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
                       </div>
@@ -872,7 +886,7 @@ export function Detail({
                         <BarChartCard
                           title="Top 10 Winners"
                           subtitle="Largest total realized and unrealized profits by trader"
-                          data={totalGainsBarChartData}
+                          data={dataStates.performers.winners}
                           isLoss={false}
                           isMarketDashboard={true}
                           selectedEventTitle={eventStates.title}
@@ -881,7 +895,7 @@ export function Detail({
                         <BarChartCard
                           title="Top 10 Losers"
                           subtitle="Largest total realized and unrealized losses by trader"
-                          data={totalLossesBarChartData}
+                          data={dataStates.performers.losers}
                           isLoss={true}
                           isMarketDashboard={true}
                           selectedEventTitle={eventStates.title}
@@ -1015,46 +1029,82 @@ export function Detail({
               </TabsContent>
 
               <TabsContent value="positions">
-                {loadingStates.marketDetails ? (
-                  <div className="flex justify-center items-center h-64">
-                    <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
-                  </div>
-                ) : (
-                  <>
-                    {/* Trader Positions Table */}
+                <div>
+                  <h2 className="text-2xl font-display mb-6 text-gray-800 border-b pb-2 border-gray-200 mt-8">
+                    Positions
+                  </h2>
+                  {/* Add Trader and Question Filters */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6 items-center">
                     <div>
-                      <h2 className="text-2xl font-display mb-6 text-gray-800 border-b pb-2 border-gray-200 mt-8">
-                        Positions
-                      </h2>
-                      {/* Add Trader and Question Filters */}
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6 items-center">
-                        <div>
-                          <TraderFilter
-                            traders={traders}
-                            selectedTrader={uiStates.selectedTrader}
-                            onSelect={handleTraderSelect}
-                          />
-                        </div>
-                        <div>
-                          <QuestionFilter
-                            questions={questions}
-                            selectedQuestions={uiStates.selectedQuestions}
-                            onSelect={handleQuestionSelect}
-                          />
-                        </div>
-                        {/* Toggle Switch for Trader Tags */}
-                        <div className="flex items-center space-x-2 text-gray-700">
-                          <Switch
-                            id="trader-tags-toggle"
-                            checked={uiStates.showTraderTags}
-                            onCheckedChange={toggleShowTraderTags}
-                            className="data-[state=checked]:bg-[#1652f0]"
-                          />
-                          <Label htmlFor="trader-tags-toggle">
-                            Show Trader Tags
-                          </Label>
-                        </div>
+                      <TraderFilter
+                        traders={traders}
+                        selectedTrader={uiStates.selectedTrader}
+                        onSelect={handleTraderSelect}
+                      />
+                    </div>
+                    <div>
+                      <QuestionFilter
+                        questions={questions}
+                        selectedQuestions={uiStates.selectedQuestions}
+                        onSelect={handleQuestionSelect}
+                      />
+                    </div>
+                    {/* Toggle Switch for Trader Tags */}
+                    <div className="flex items-center space-x-2 text-gray-700">
+                      <Switch
+                        id="trader-tags-toggle"
+                        checked={uiStates.showTraderTags}
+                        onCheckedChange={toggleShowTraderTags}
+                        className="data-[state=checked]:bg-[#1652f0]"
+                      />
+                      <Label htmlFor="trader-tags-toggle">
+                        Show Trader Tags
+                      </Label>
+                    </div>
+                  </div>
+
+                  {loadingStates.positions ? (
+                    <div className="overflow-hidden">
+                      {/* Table Header Skeleton */}
+                      <div className="border-b border-gray-200 bg-gray-50 py-3 px-4 grid grid-cols-8 gap-4">
+                        {Array(8)
+                          .fill(0)
+                          .map((_, i) => (
+                            <div
+                              key={i}
+                              className={`h-5 bg-gray-200 rounded animate-pulse ${i === 0 ? 'col-span-2' : ''}`}
+                            ></div>
+                          ))}
                       </div>
+                      {/* Table Body Skeleton */}
+                      <div className="divide-y divide-gray-200 bg-white">
+                        {Array(5)
+                          .fill(0)
+                          .map((_, i) => (
+                            <div
+                              key={i}
+                              className="py-3 px-4 grid grid-cols-8 gap-4 items-center"
+                            >
+                              {/* Column 1: Trader (Avatar + Name) */}
+                              <div className="flex items-center space-x-2 col-span-2">
+                                <div className="w-8 h-8 bg-gray-200 rounded-full animate-pulse"></div>
+                                <div className="h-4 flex-1 bg-gray-200 rounded animate-pulse"></div>
+                              </div>
+                              {/* Other Columns (simple lines) */}
+                              {Array(6)
+                                .fill(0)
+                                .map((_, j) => (
+                                  <div
+                                    key={j}
+                                    className="h-4 bg-gray-200 rounded animate-pulse"
+                                  ></div>
+                                ))}
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <>
                       <DataTable
                         columns={DetailColumns({
                           showTraderTags: uiStates.showTraderTags
@@ -1066,9 +1116,9 @@ export function Detail({
                       <p className="text-xs italic text-gray-500 mt-2">
                         Note: Shows top 10,000 positions by absolute PnL value.
                       </p>
-                    </div>
-                  </>
-                )}
+                    </>
+                  )}
+                </div>
               </TabsContent>
 
               <TabsContent value="openInterest">

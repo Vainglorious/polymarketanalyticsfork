@@ -866,11 +866,15 @@ export function usePolymarketData() {
     }
   };
 
-  const marketPositionsQuery = (eventId: string, trader: string | null) =>
+  const marketPositionsQuery = (
+    eventId: string,
+    trader: string | null,
+    enabled: boolean = true
+  ) =>
     useQuery({
       queryKey: ['marketPositions', eventId, trader],
       queryFn: () => fetchMarketPositions(eventId, trader),
-      enabled: !!eventId,
+      enabled: !!eventId && enabled,
       staleTime: 1000 * 60 * 15, // 15 minutes
       retry: 1,
       refetchOnWindowFocus: false,
@@ -1851,6 +1855,34 @@ export function usePolymarketData() {
       retry: 1
     });
 
+  // Add new fetch function for market event performers
+  const fetchMarketEventPerformers = async (eventId: string) => {
+    const response = await fetch('/api/market-performers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ event_id: eventId })
+    });
+    if (!response.ok)
+      throw new Error('Failed to fetch market event performers');
+    return response.json();
+  };
+
+  // Add new query hook for market event performers
+  const marketEventPerformersQuery = (
+    eventId: string,
+    enabled: boolean = true
+  ) =>
+    useQuery({
+      queryKey: ['marketEventPerformers', eventId],
+      queryFn: () => fetchMarketEventPerformers(eventId),
+      enabled: !!eventId && enabled,
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false,
+      retry: 1
+    });
+
   return {
     marketQuery,
     traderPnlQuery,
@@ -1886,6 +1918,7 @@ export function usePolymarketData() {
     activityTransfersQuery,
     homePricesQuery,
     userFavoriteMarketIdsQuery,
+    marketEventPerformersQuery,
     privyReady: ready
   };
 }

@@ -223,3 +223,16 @@ export interface TraderData {
   // Add other potential fields from the API if known
   [key: string]: any; // Allow other properties
 }
+
+export interface Transfer {
+  [key: string]: any;
+}
+
+export interface PerformerData {
+  winners: Array<{ trader: string; value: number; trader_id: string }>;
+  losers: Array<{ trader: string; value: number; trader_id: string }>;
+}
+
+export interface ResearchPost {
+  // ... existing code ...
+}
