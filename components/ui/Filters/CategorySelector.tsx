@@ -144,7 +144,7 @@ export default function CategorySelector({
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="h-4 w-4 text-blue-600 hover:text-blue-800"
+                className="h-4 w-4 text-[#191919] hover:text-[#191919]/80"
               >
                 <path d="M18 6 6 18" />
                 <path d="m6 6 12 12" />
@@ -152,7 +152,7 @@ export default function CategorySelector({
             </span>
           )}
           <ChevronsUpDown
-            className="h-4 w-4 shrink-0 text-blue-600" // Match shadcn/ui icon style
+            className="h-4 w-4 shrink-0 text-[#191919]" // Changed from text-blue-600 to text-[#191919]
           />
         </div>
       </button>

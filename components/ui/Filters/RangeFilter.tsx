@@ -102,7 +102,7 @@ const RangeFilter: React.FC<RangeFilterProps> = ({
                 setMinInputValue(localRange[0].toString());
               }}
               onBlur={handleMinInputValidation}
-              className="w-24 px-2 py-1 border border-gray-200 rounded text-xs focus:border-[#1652f0]/50 focus:outline-none"
+              className="w-24 px-2 py-1 border border-gray-200 rounded text-xs focus:border-[#191919]/50 focus:outline-none"
             />
           </div>
           <div className="flex items-center gap-2">
@@ -134,7 +134,7 @@ const RangeFilter: React.FC<RangeFilterProps> = ({
                 setMaxInputValue(localRange[1].toString());
               }}
               onBlur={handleMaxInputValidation}
-              className="w-24 px-2 py-1 border border-gray-200 rounded text-xs focus:border-[#1652f0]/50 focus:outline-none"
+              className="w-24 px-2 py-1 border border-gray-200 rounded text-xs focus:border-[#191919]/50 focus:outline-none"
             />
           </div>
         </div>
@@ -150,14 +150,14 @@ const RangeFilter: React.FC<RangeFilterProps> = ({
         aria-label={title}
       >
         <Slider.Track className="bg-gray-200 relative grow rounded-full h-[3px]">
-          <Slider.Range className="absolute bg-[#1652f0] rounded-full h-full" />
+          <Slider.Range className="absolute bg-[#191919] rounded-full h-full" />
         </Slider.Track>
         <Slider.Thumb
-          className="block w-5 h-5 bg-white border-2 border-[#1652f0] rounded-full hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50 focus:border-[#1652f0]"
+          className="block w-5 h-5 bg-white border-2 border-[#191919] rounded-full hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#191919]/50 focus:border-[#191919]"
           aria-label="Min value"
         />
         <Slider.Thumb
-          className="block w-5 h-5 bg-white border-2 border-[#1652f0] rounded-full hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50 focus:border-[#1652f0]"
+          className="block w-5 h-5 bg-white border-2 border-[#191919] rounded-full hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#191919]/50 focus:border-[#191919]"
           aria-label="Max value"
         />
       </Slider.Root>

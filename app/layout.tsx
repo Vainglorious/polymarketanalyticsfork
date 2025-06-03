@@ -37,13 +37,13 @@ export const metadata: Metadata = {
     'Polymarket Analytics, Polymarket Data, Polymarket trading analytics, Political prediction market data, Political prediction market analytics',
   icons: {
     icon: [
-      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
-      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
-      { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
-      { url: '/favicon.ico', sizes: 'any' }
+      { url: '/favicon-v2-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon-v2-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-v2-48x48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/favicon-v2.ico', sizes: 'any' }
     ],
     apple: [
-      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }
+      { url: '/apple-touch-icon-v2.png', sizes: '180x180', type: 'image/png' }
     ]
   },
   openGraph: {
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
     locale: 'en_US',
     images: [
       {
-        url: getURL('opengraph-image.jpeg?v=2'),
+        url: getURL('opengraph-image.jpeg?v=3'),
         width: 1200,
         height: 600,
         alt: 'Polymarket Analytics Dashboard'
@@ -70,7 +70,7 @@ export const metadata: Metadata = {
     title: 'Polymarket Analytics | Prediction Market Data and Insights',
     description:
       'Explore in-depth Polymarket data, interactive dashboards, and advanced analytics for prediction markets.',
-    images: [getURL('opengraph-image.jpeg?v=2')]
+    images: [getURL('opengraph-image.jpeg?v=3')]
   },
   alternates: {
     canonical: getURL()

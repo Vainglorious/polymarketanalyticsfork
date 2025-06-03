@@ -68,7 +68,7 @@ export function VirtualizedSelect({
           <div
             className={cn(
               'flex h-4 w-4 items-center justify-center rounded-sm border border-gray-300',
-              isSelected && 'bg-[#1652f0] border-[#1652f0]'
+              isSelected && 'bg-[#191919] border-[#191919]'
             )}
           >
             {isSelected && <Check className="h-3 w-3 text-white" />}
@@ -84,17 +84,17 @@ export function VirtualizedSelect({
     <div className={cn('relative w-full', className)}>
       <button
         onClick={() => setOpen(!open)}
-        className="w-full p-2 border border-gray-200 text-xs text-black bg-white flex justify-between items-center hover:bg-gray-50 transition-colors rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none"
+        className="w-full p-2 border border-gray-200 text-xs text-black bg-white flex justify-between items-center hover:bg-gray-50 transition-colors rounded-lg focus:border-[#191919]/50 focus:ring-[#191919]/50 focus:outline-none"
       >
         <span className="truncate">{getDisplayText()}</span>
         <div className="flex items-center gap-2">
           {selectedValues.length > 0 && (
             <X
-              className="h-4 w-4 text-[#1652f0] hover:text-[#1652f0]/80 cursor-pointer"
+              className="h-4 w-4 text-[#191919] hover:text-[#191919]/80 cursor-pointer"
               onClick={handleClear}
             />
           )}
-          <ChevronsUpDown className="h-4 w-4 text-[#1652f0]" />
+          <ChevronsUpDown className="h-4 w-4 text-[#191919]" />
         </div>
       </button>
 

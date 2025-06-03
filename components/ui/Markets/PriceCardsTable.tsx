@@ -428,7 +428,7 @@ export function PriceCardsTable({
           <div className="mt-4 text-center">
             <Button
               onClick={toggleShowAllMarkets}
-              className="bg-[#1652f0] text-white hover:bg-[#1652f0]/90 text-xs px-3 py-1.5 rounded-full"
+              className="bg-[#191919] text-white hover:bg-[#191919]/90 text-xs px-3 py-1.5 rounded-full"
             >
               {showAllMarkets ? '- Show Less Markets' : '+ Show All Markets'}
             </Button>

@@ -51,7 +51,15 @@ const config = {
         card: {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))'
-        }
+        },
+        data: {
+          good: '#53B97C',
+          neutral: '#676767',
+          'not-great': '#F0AB49',
+          bad: '#E55A47'
+        },
+        'off-black': '#191919',
+        'light-gray': '#F1F1F1'
       },
       borderRadius: {
         lg: 'var(--radius)',

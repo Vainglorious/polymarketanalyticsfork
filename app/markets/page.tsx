@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     siteName: 'Polymarket Analytics',
     images: [
       {
-        url: getURL('opengraph-image.jpeg?v=2'),
+        url: getURL('opengraph-image.jpeg?v=3'),
         width: 1200,
         height: 600,
         alt: 'Polymarket Analytics Dashboard'
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     title: 'Markets | Polymarket Analytics',
     description:
       'Explore and analyze Polymarket prediction markets. View market statistics, trading volumes, and historical data.',
-    images: [getURL('opengraph-image.jpeg?v=2')]
+    images: [getURL('opengraph-image.jpeg?v=3')]
   },
   other: {
     'script:ld+json': JSON.stringify({
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
 export default function MarketsPage() {
   return (
     <main className="min-h-screen w-full overflow-x-hidden">
-      <div className="bg-[#1652f0]">
+      <div className="bg-[#191919]">
         <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
           <h1 className="text-3xl font-bold text-white font-display">
             Markets

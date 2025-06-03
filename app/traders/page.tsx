@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     siteName: 'Polymarket Analytics',
     images: [
       {
-        url: getURL('opengraph-image.jpeg?v=2'),
+        url: getURL('opengraph-image.jpeg?v=3'),
         width: 1200,
         height: 600,
         alt: 'Polymarket Analytics Traders Leaderboard'
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
       'Polymarket Traders Leaderboard – Top Trader PnL, Positions, Wins & Losses',
     description:
       'Explore the complete Polymarket traders leaderboard with real-time stats on profit and loss (PnL), current holdings value, active positions, wins, and losses. Discover top winners ("sharp money") and biggest losers ("dumb money") to inform your prediction market strategy.',
-    images: [getURL('opengraph-image.jpeg?v=2')]
+    images: [getURL('opengraph-image.jpeg?v=3')]
   },
   other: {
     'script:ld+json': JSON.stringify({
@@ -89,7 +89,7 @@ export default function TradersPage() {
   return (
     <main className="min-h-screen w-full overflow-x-hidden bg-gray-50">
       {/* Hero section */}
-      <div className="bg-[#1652f0]">
+      <div className="bg-[#191919]">
         <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
           <h1 className="text-3xl font-bold text-white font-display">
             Polymarket Traders
@@ -115,7 +115,7 @@ export default function TradersPage() {
         <Suspense
           fallback={
             <div className="h-72 w-full bg-gray-100 animate-pulse flex items-center justify-center">
-              <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+              <Loader2 className="h-8 w-8 animate-spin text-[#191919]" />
             </div>
           }
         >

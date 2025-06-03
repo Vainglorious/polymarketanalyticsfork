@@ -312,7 +312,7 @@ export const TradesColumns = ({
           </div>
           <div className="relative w-full h-2 bg-gray-200 rounded">
             <div
-              className={`absolute top-0 left-0 h-full bg-[#1652f0] rounded`}
+              className={`absolute top-0 left-0 h-full bg-[#191919] rounded`}
               style={{ width: `${percentage}%` }}
             />
           </div>

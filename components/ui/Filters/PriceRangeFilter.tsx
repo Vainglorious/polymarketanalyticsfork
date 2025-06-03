@@ -59,14 +59,14 @@ const PriceRangeFilter: React.FC<PriceRangeFilterProps> = ({
         aria-label="Price Range"
       >
         <Slider.Track className="bg-gray-200 relative grow rounded-full h-[3px]">
-          <Slider.Range className="absolute bg-[#1652f0] rounded-full h-full" />
+          <Slider.Range className="absolute bg-[#191919] rounded-full h-full" />
         </Slider.Track>
         <Slider.Thumb
-          className="block w-5 h-5 bg-white border-2 border-[#1652f0] rounded-full hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50 focus:border-[#1652f0]"
+          className="block w-5 h-5 bg-white border-2 border-[#191919] rounded-full hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#191919]/50 focus:border-[#191919]"
           aria-label="Min price"
         />
         <Slider.Thumb
-          className="block w-5 h-5 bg-white border-2 border-[#1652f0] rounded-full hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50 focus:border-[#1652f0]"
+          className="block w-5 h-5 bg-white border-2 border-[#191919] rounded-full hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#191919]/50 focus:border-[#191919]"
           aria-label="Max price"
         />
       </Slider.Root>

@@ -68,7 +68,7 @@ export function LineChartCard({
     try {
       // Create container with blue background
       const container = document.createElement('div');
-      container.style.backgroundColor = '#1652f0';
+      container.style.backgroundColor = '#191919';
       container.style.padding = '32px';
       container.style.width = '1200px'; // Fixed width for consistent output
 
@@ -121,7 +121,7 @@ export function LineChartCard({
 
       // Generate canvas
       const canvas = await html2canvas(container, {
-        backgroundColor: '#1652f0',
+        backgroundColor: '#191919',
         scale: 2,
         logging: false,
         width: 1200,
@@ -280,12 +280,12 @@ export function LineChartCard({
           onClick={copyChartToClipboard}
           disabled={isCopying || showCheck}
           title="Copy chart to clipboard"
-          className="border-gray-200 text-[#1652f0] hover:bg-gray-50"
+          className="border-gray-200 text-off-black hover:bg-gray-50"
         >
           {isCopying ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : showCheck ? (
-            <Check className="h-4 w-4 text-green-500" />
+            <Check className="h-4 w-4 text-data-good" />
           ) : (
             <Copy className="h-4 w-4" />
           )}
@@ -335,7 +335,7 @@ export function LineChartCard({
                   boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)'
                 }}
                 labelStyle={{ color: '#374151', marginBottom: '4px' }}
-                itemStyle={{ color: '#1652f0' }}
+                itemStyle={{ color: '#191919' }}
                 formatter={(value: number) => [
                   `$${value.toLocaleString(undefined, {
                     minimumFractionDigits: 0,
@@ -347,10 +347,10 @@ export function LineChartCard({
               <Line
                 type="monotone"
                 dataKey="daily_pnl_usd"
-                stroke="#1652f0"
+                stroke="#191919"
                 strokeWidth={2}
                 dot={false}
-                activeDot={{ r: 4, fill: '#1652f0' }}
+                activeDot={{ r: 4, fill: '#191919' }}
               />
               <ReferenceLine y={0} stroke="#e5e7eb" strokeWidth={1} />
               {yearBoundaries.map((index) => (

@@ -60,7 +60,7 @@ export function TagWinnersLosers({
       <h2 className="text-2xl font-bold mb-4 text-black">Winners & Losers</h2>
       {isLoading ? (
         <div className="flex flex-col justify-center items-center h-64">
-          <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+          <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
         </div>
       ) : (
         <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">

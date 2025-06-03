@@ -160,21 +160,21 @@ const pieChartConfigCrypto = {
   }
 } satisfies ChartConfig;
 
-// Define color palettes for charts
-const BLUE_COLORS = [
-  '#3b82f6', // blue-500
-  '#60a5fa', // blue-400
-  '#93c5fd', // blue-300
-  '#bfdbfe', // blue-200
-  '#dbeafe' // blue-100
+// Define color palettes for charts using new data colors
+const NEUTRAL_COLORS = [
+  '#676767', // Neutral (Gray)
+  '#8B8B8B', // Lighter Neutral
+  '#A5A5A5', // Even Lighter Neutral
+  '#BEBEBE', // Light Neutral
+  '#D8D8D8' // Very Light Neutral
 ];
 
-const GREEN_COLORS = [
-  '#22c55e', // green-500
-  '#4ade80', // green-400
-  '#86efac', // green-300
-  '#bbf7d0', // green-200
-  '#dcfce7' // green-100
+const DATA_COLORS = [
+  '#53B97C', // Good (Green)
+  '#F0AB49', // Not Great (Orange)
+  '#E55A47', // Bad (Red)
+  '#676767', // Neutral (Gray)
+  '#191919' // Off-black
 ];
 
 const Tabs = TabsPrimitive.Root;
@@ -201,12 +201,12 @@ const TabsTrigger = React.forwardRef<
     ref={ref}
     className={cn(
       'inline-flex items-center justify-center whitespace-nowrap px-3 md:px-6 py-1 md:py-2 text-sm font-medium text-gray-600 transition-all duration-200',
-      'hover:text-[#1652f0] hover:bg-gray-50',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1652f0] focus-visible:ring-offset-0',
+      'hover:text-[#191919] hover:bg-gray-50',
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191919] focus-visible:ring-offset-0',
       'disabled:pointer-events-none disabled:opacity-50',
-      'data-[state=active]:text-[#1652f0] data-[state=active]:font-semibold',
-      'data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:right-0 data-[state=active]:after:h-[3px] data-[state=active]:after:bg-[#1652f0] data-[state=active]:after:rounded-b-sm',
-      'data-[state=active]:bg-gradient-to-b data-[state=active]:from-[#1652f0]/10 data-[state=active]:to-[#1652f0]/5',
+      'data-[state=active]:text-[#191919] data-[state=active]:font-semibold',
+      'data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:right-0 data-[state=active]:after:h-[3px] data-[state=active]:after:bg-[#191919] data-[state=active]:after:rounded-b-sm',
+      'data-[state=active]:bg-gradient-to-b data-[state=active]:from-[#191919]/10 data-[state=active]:to-[#191919]/5',
       'relative flex-shrink-0 rounded-t-md',
       className
     )}
@@ -221,7 +221,7 @@ const TabsContent = React.forwardRef<
   <TabsPrimitive.Content
     ref={ref}
     className={cn(
-      'mt-6 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1652f0] focus-visible:ring-offset-2',
+      'mt-6 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191919] focus-visible:ring-offset-2',
       'animate-in fade-in-50 slide-in-from-bottom-1 duration-200',
       className
     )}
@@ -445,13 +445,13 @@ const Detail = ({ traderId, traderName }: Props) => {
   const currentValuePieChartData = usePieData(
     filteredItems,
     'current_value',
-    BLUE_COLORS
+    NEUTRAL_COLORS
   )();
 
   const currentSharesPieChartData = usePieData(
     filteredItems,
     'current_shares',
-    BLUE_COLORS
+    NEUTRAL_COLORS
   )();
 
   const filteredPnlHistory = useMemo(() => {
@@ -820,7 +820,7 @@ const Detail = ({ traderId, traderName }: Props) => {
 
   return (
     <main>
-      <div className="flex-grow bg-[#1652f0]">
+      <div className="flex-grow bg-[#191919]">
         <div className="max-w-7xl mx-auto pt-6 pb-8 sm:px-6 lg:px-8">
           <div className="px-4 sm:px-0">
             <div className="flex flex-col gap-4">
@@ -837,33 +837,24 @@ const Detail = ({ traderId, traderName }: Props) => {
                     <h1 className="text-4xl font-display text-white">
                       {selectedTraderName}
                     </h1>
-                    <div className="flex items-center gap-3">
-                      <a
-                        href={`https://polymarket.com/profile/${traderId}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-1 py-1 rounded-lg hover:bg-white/20 transition-colors w-fit border border-white/20"
-                      >
-                        <img
-                          src="/polymarket-icon.png"
-                          alt="Polymarket"
-                          className="h-5 w-5 drop-shadow-xl"
-                        />
-                      </a>
-                      <button
-                        onClick={handleFavoriteClick}
-                        disabled={isPendingFavorite}
-                        className="p-1 hover:bg-white/10 rounded-full transition-colors"
-                      >
-                        {isPendingFavorite ? (
-                          <Loader2 className="h-6 w-6 animate-spin text-white" />
-                        ) : isFavorite ? (
-                          <StarIcon className="h-6 w-6 text-yellow-500 fill-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]" />
-                        ) : (
-                          <StarIcon className="h-6 w-6 text-white" />
-                        )}
-                      </button>
-                      {/* Rank Card - now in same row as icons on both mobile and desktop */}
+                    {/* Desktop: Rank Card next to trader name */}
+                    {traderHeaderInfo?.rank !== undefined && (
+                      <div className="hidden sm:block bg-amber-500/30 backdrop-blur-sm rounded-xl px-3 py-1.5 shadow border border-amber-500/50">
+                        <div className="flex items-center gap-2">
+                          <TrophyIcon className="h-4 w-4 text-amber-400" />
+                          <div>
+                            <div className="text-white font-semibold text-sm">
+                              <span className="text-white/70 text-sm mr-2">
+                                Rank
+                              </span>
+                              #{traderHeaderInfo.rank.toLocaleString()}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    {/* Mobile: Rank Card and icons in same row */}
+                    <div className="flex sm:hidden items-center gap-3 mt-2">
                       {traderHeaderInfo?.rank !== undefined && (
                         <div className="bg-amber-500/30 backdrop-blur-sm rounded-xl px-3 py-1.5 shadow border border-amber-500/50">
                           <div className="flex items-center gap-2">
@@ -879,7 +870,60 @@ const Detail = ({ traderId, traderName }: Props) => {
                           </div>
                         </div>
                       )}
+                      <a
+                        href={`https://polymarket.com/profile/${traderId}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center hover:shadow-md hover:shadow-white w-fit"
+                      >
+                        <img
+                          src="/polymarket-icon.png"
+                          alt="Polymarket"
+                          className="h-6 w-6"
+                        />
+                      </a>
+                      <button
+                        onClick={handleFavoriteClick}
+                        disabled={isPendingFavorite}
+                        className="p-1 hover:bg-white/10 rounded-full transition-colors"
+                      >
+                        {isPendingFavorite ? (
+                          <Loader2 className="h-6 w-6 animate-spin text-white" />
+                        ) : isFavorite ? (
+                          <StarIcon className="h-4 w-4 text-yellow-500 fill-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]" />
+                        ) : (
+                          <StarIcon className="h-6 w-6 text-white" />
+                        )}
+                      </button>
                     </div>
+                  </div>
+                  {/* Desktop: Icons moved to the right */}
+                  <div className="hidden sm:flex items-center gap-3 mt-2 sm:mt-0">
+                    <a
+                      href={`https://polymarket.com/profile/${traderId}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center hover:shadow-md hover:shadow-white w-fit"
+                    >
+                      <img
+                        src="/polymarket-icon.png"
+                        alt="Polymarket"
+                        className="h-6 w-6"
+                      />
+                    </a>
+                    <button
+                      onClick={handleFavoriteClick}
+                      disabled={isPendingFavorite}
+                      className="p-1 hover:bg-white/10 rounded-full transition-colors"
+                    >
+                      {isPendingFavorite ? (
+                        <Loader2 className="h-6 w-6 animate-spin text-white" />
+                      ) : isFavorite ? (
+                        <StarIcon className="h-6 w-6 text-yellow-500 fill-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]" />
+                      ) : (
+                        <StarIcon className="h-6 w-6 text-white" />
+                      )}
+                    </button>
                   </div>
                 </div>
               )}
@@ -1070,7 +1114,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                     {traderHeaderInfo.tags.split(';').map((tag, index) => (
                       <span
                         key={index}
-                        className="bg-blue-100/80 text-blue-700 text-xs font-semibold px-2.5 py-1 rounded-full border border-blue-400 shadow-sm backdrop-blur-sm"
+                        className="bg-[#191919]/30 border border-white/20 px-3 py-1 rounded-full text-white/90 text-xs"
                       >
                         {tag.trim()}
                       </span>
@@ -1113,7 +1157,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
                   {loadingStates.markets ? (
                     <div className="flex justify-center items-center h-64 col-span-1 sm:col-span-2">
-                      <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                      <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
                     </div>
                   ) : (
                     <>
@@ -1141,7 +1185,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
                   {loadingStates.markets ? (
                     <div className="flex justify-center items-center h-64 col-span-1 sm:col-span-2">
-                      <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                      <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
                     </div>
                   ) : (
                     <>
@@ -1158,7 +1202,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                         data={totalGainsBarChartData}
                         isLoss={false}
                         selectedTraderName={selectedTraderName}
-                        barColor="#22c55e"
+                        barColor="#53B97C"
                       />
                       <BarChartCard
                         title="Top 10 Losses"
@@ -1170,7 +1214,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                         data={totalLossesBarChartData}
                         isLoss={true}
                         selectedTraderName={selectedTraderName}
-                        barColor="#ef4444"
+                        barColor="#E55A47"
                       />
                     </>
                   )}
@@ -1179,7 +1223,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                 <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
                   {loadingStates.markets ? (
                     <div className="flex justify-center items-center h-64 col-span-1 sm:col-span-2">
-                      <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                      <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
                     </div>
                   ) : (
                     <>
@@ -1194,7 +1238,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                         isLoss={false}
                         selectedTraderName={selectedTraderName}
                         isCategory={true}
-                        barColor="#22c55e"
+                        barColor="#53B97C"
                       />
                       <BarChartCard
                         title="Top Losing Categories"
@@ -1228,23 +1272,23 @@ const Detail = ({ traderId, traderName }: Props) => {
                       isLoading={loadingStates.markets}
                       valueClassName={
                         positionMetrics.totalPnL > 0
-                          ? 'text-green-600'
+                          ? 'text-data-good'
                           : positionMetrics.totalPnL < 0
-                            ? 'text-red-600'
+                            ? 'text-data-bad'
                             : ''
                       }
                       iconClassName={
                         positionMetrics.totalPnL > 0
-                          ? 'text-green-600'
+                          ? 'text-data-good'
                           : positionMetrics.totalPnL < 0
-                            ? 'text-red-600'
+                            ? 'text-data-bad'
                             : 'text-gray-600'
                       }
                       iconBgClassName={
                         positionMetrics.totalPnL > 0
-                          ? 'bg-green-100'
+                          ? 'bg-data-good/10'
                           : positionMetrics.totalPnL < 0
-                            ? 'bg-red-100'
+                            ? 'bg-data-bad/10'
                             : 'bg-gray-100'
                       }
                     />
@@ -1289,7 +1333,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                   <div>
                     {loadingStates.markets ? (
                       <div className="flex justify-center items-center h-64">
-                        <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                        <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
                       </div>
                     ) : (
                       <DataTable
@@ -1343,10 +1387,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                   <div className="col-span-2 mb-6">
                     {loadingStates.history ? (
                       <div className="flex justify-center items-center h-64 flex-col">
-                        <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
-                        <span className="text-gray-500 mt-4">
-                          Give me 5 seconds...
-                        </span>
+                        <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
                       </div>
                     ) : (
                       <LineChartCard
@@ -1366,7 +1407,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                   <div>
                     {loadingStates.history ? (
                       <div className="flex justify-center items-center h-64">
-                        <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                        <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
                       </div>
                     ) : (
                       <DataTable
@@ -1404,7 +1445,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                   <div>
                     {loadingStates.tagPerformance ? (
                       <div className="flex justify-center items-center h-64">
-                        <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                        <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
                       </div>
                     ) : (
                       <DataTable
@@ -1422,7 +1463,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                 <div>
                   {loadingStates.cryptoData ? (
                     <div className="flex justify-center items-center h-64">
-                      <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                      <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
                     </div>
                   ) : dataStates.cryptoInfo?.cryptoInfo ? (
                     <>
@@ -1989,7 +2030,7 @@ function TradesDashboardWrapper({
   if (isLoadingTrades) {
     return (
       <div className="flex justify-center items-center h-64">
-        <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+        <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
       </div>
     );
   }
@@ -2011,8 +2052,8 @@ function TradesDashboardWrapper({
                   className={cn(
                     'hover:no-underline px-4 py-2 text-sm font-medium border border-gray-200 rounded-lg',
                     'flex justify-center items-center gap-2 bg-white hover:bg-gray-50',
-                    'focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50',
-                    hasFilters && 'text-[#1652f0]'
+                    'focus:outline-none focus:ring-2 focus:ring-[#191919]/50',
+                    hasFilters && 'text-[#191919]'
                   )}
                 >
                   <Filter className="h-4 w-4 !rotate-0" />
@@ -2050,12 +2091,12 @@ function TradesDashboardWrapper({
                           {tempSelectedMarkets.map((market) => (
                             <div
                               key={market.event_id}
-                              className="flex items-center gap-1 bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs"
+                              className="flex items-center gap-1 bg-data-good/10 text-data-good px-2 py-1 rounded-full text-xs"
                             >
                               <span>📊 {market.event_title}</span>
                               <button
                                 onClick={() => removeMarket(market.event_id)}
-                                className="text-green-800 hover:text-green-900"
+                                className="text-data-good hover:text-data-good/80"
                               >
                                 <X className="h-3 w-3" />
                               </button>
@@ -2103,14 +2144,14 @@ function TradesDashboardWrapper({
                             value={marketQuery}
                             onChange={(e) => handleMarketSearch(e.target.value)}
                             onFocus={() => setShowMarketDropdown(true)}
-                            className="w-full pl-10 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50"
+                            className="w-full pl-10 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#191919]/50"
                           />
                           {showMarketDropdown &&
                             (marketOptions.length > 0 || loadingMarkets) && (
                               <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
                                 {loadingMarkets ? (
                                   <div className="p-3 flex items-center justify-center">
-                                    <Loader2 className="h-5 w-5 animate-spin text-[#1652f0]" />
+                                    <Loader2 className="h-5 w-5 animate-spin text-[#191919]" />
                                   </div>
                                 ) : (
                                   marketOptions.map((market) => (
@@ -2130,7 +2171,7 @@ function TradesDashboardWrapper({
                                           className={cn(
                                             'w-4 h-4 mr-2 flex-shrink-0 border rounded',
                                             isMarketSelected(market.event_id)
-                                              ? 'bg-[#1652f0] border-[#1652f0] flex items-center justify-center'
+                                              ? 'bg-[#191919] border-[#191919] flex items-center justify-center'
                                               : 'border-gray-300'
                                           )}
                                         >
@@ -2177,7 +2218,7 @@ function TradesDashboardWrapper({
                               onCheckedChange={() =>
                                 handleSideFilterChange('BUY')
                               }
-                              className="data-[state=checked]:bg-[#1652f0]"
+                              className="data-[state=checked]:bg-[#191919]"
                             />
                             <label
                               htmlFor="side-buy"
@@ -2193,7 +2234,7 @@ function TradesDashboardWrapper({
                               onCheckedChange={() =>
                                 handleSideFilterChange('SELL')
                               }
-                              className="data-[state=checked]:bg-[#1652f0]"
+                              className="data-[state=checked]:bg-[#191919]"
                             />
                             <label
                               htmlFor="side-sell"
@@ -2246,9 +2287,9 @@ function TradesDashboardWrapper({
                         onClick={applyFilters}
                         disabled={!isFilterDirty}
                         className={cn(
-                          'px-3 py-2 text-sm text-white bg-[#1652f0] rounded-lg flex-1 flex items-center justify-center gap-1',
+                          'px-3 py-2 text-sm text-white bg-[#191919] rounded-lg flex-1 flex items-center justify-center gap-1',
                           isFilterDirty
-                            ? 'hover:bg-[#1652f0]/90'
+                            ? 'hover:bg-[#191919]/90'
                             : 'opacity-50 cursor-not-allowed'
                         )}
                       >
@@ -2439,7 +2480,7 @@ function TransfersDashboardWrapper({
   if (isLoadingTransfers) {
     return (
       <div className="flex justify-center items-center h-64">
-        <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+        <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
       </div>
     );
   }
@@ -2454,9 +2495,9 @@ function TransfersDashboardWrapper({
           format="currency"
           icon={ArrowDownCircle}
           isLoading={isLoadingTransfers}
-          valueClassName="text-green-600"
-          iconClassName="text-green-600"
-          iconBgClassName="bg-green-100"
+          valueClassName="text-data-good"
+          iconClassName="text-data-good"
+          iconBgClassName="bg-data-good/10"
         />
         <MetricCard
           title="Total Withdrawals"
@@ -2464,9 +2505,9 @@ function TransfersDashboardWrapper({
           format="currency"
           icon={ArrowUpCircle}
           isLoading={isLoadingTransfers}
-          valueClassName="text-red-600"
-          iconClassName="text-red-600"
-          iconBgClassName="bg-red-100"
+          valueClassName="text-data-bad"
+          iconClassName="text-data-bad"
+          iconBgClassName="bg-data-bad/10"
         />
         <MetricCard
           title="Net Amount"
@@ -2476,23 +2517,23 @@ function TransfersDashboardWrapper({
           isLoading={isLoadingTransfers}
           valueClassName={
             transferMetrics.netAmount > 0
-              ? 'text-green-600'
+              ? 'text-data-good'
               : transferMetrics.netAmount < 0
-                ? 'text-red-600'
+                ? 'text-data-bad'
                 : ''
           }
           iconClassName={
             transferMetrics.netAmount > 0
-              ? 'text-green-600'
+              ? 'text-data-good'
               : transferMetrics.netAmount < 0
-                ? 'text-red-600'
+                ? 'text-data-bad'
                 : 'text-gray-600'
           }
           iconBgClassName={
             transferMetrics.netAmount > 0
-              ? 'bg-green-100'
+              ? 'bg-data-good/10'
               : transferMetrics.netAmount < 0
-                ? 'bg-red-100'
+                ? 'bg-data-bad/10'
                 : 'bg-gray-100'
           }
         />
@@ -2513,8 +2554,8 @@ function TransfersDashboardWrapper({
                   className={cn(
                     'hover:no-underline px-4 py-2 text-sm font-medium border border-gray-200 rounded-lg',
                     'flex justify-center items-center gap-2 bg-white hover:bg-gray-50',
-                    'focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50',
-                    hasFilters && 'text-[#1652f0]'
+                    'focus:outline-none focus:ring-2 focus:ring-[#191919]/50',
+                    hasFilters && 'text-[#191919]'
                   )}
                 >
                   <Filter className="h-4 w-4 !rotate-0" />
@@ -2563,7 +2604,7 @@ function TransfersDashboardWrapper({
                               onCheckedChange={() =>
                                 handleTxTypeChange('deposit')
                               }
-                              className="data-[state=checked]:bg-[#1652f0]"
+                              className="data-[state=checked]:bg-[#191919]"
                             />
                             <label
                               htmlFor="type-deposit"
@@ -2579,7 +2620,7 @@ function TransfersDashboardWrapper({
                               onCheckedChange={() =>
                                 handleTxTypeChange('withdrawal')
                               }
-                              className="data-[state=checked]:bg-[#1652f0]"
+                              className="data-[state=checked]:bg-[#191919]"
                             />
                             <label
                               htmlFor="type-withdrawal"
@@ -2603,7 +2644,7 @@ function TransfersDashboardWrapper({
                           onChange={(e) =>
                             setTempDateRange([e.target.value, tempDateRange[1]])
                           }
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50"
+                          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#191919]/50"
                         />
                       </div>
                       <div>
@@ -2616,7 +2657,7 @@ function TransfersDashboardWrapper({
                           onChange={(e) =>
                             setTempDateRange([tempDateRange[0], e.target.value])
                           }
-                          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50"
+                          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#191919]/50"
                         />
                       </div>
                     </div>
@@ -2644,9 +2685,9 @@ function TransfersDashboardWrapper({
                         onClick={applyFilters}
                         disabled={!isFilterDirty}
                         className={cn(
-                          'px-3 py-2 text-sm text-white bg-[#1652f0] rounded-lg flex-1 flex items-center justify-center gap-1',
+                          'px-3 py-2 text-sm text-white bg-[#191919] rounded-lg flex-1 flex items-center justify-center gap-1',
                           isFilterDirty
-                            ? 'hover:bg-[#1652f0]/90'
+                            ? 'hover:bg-[#191919]/90'
                             : 'opacity-50 cursor-not-allowed'
                         )}
                       >
@@ -2684,7 +2725,7 @@ function TransfersDashboardWrapper({
                   setAmountRange([0, 10000000]);
                   setDateRange(['', '']);
                 }}
-                className="text-[#1652f0] hover:underline"
+                className="text-[#191919] hover:underline"
               >
                 Clear all filters
               </button>

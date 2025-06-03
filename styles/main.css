@@ -5,13 +5,24 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #1652f0;
+  --foreground: #191919;
+
+  /* New Data Colors */
+  --data-good: #53b97c;
+  --data-neutral: #676767;
+  --data-not-great: #f0ab49;
+  --data-bad: #e55a47;
+
+  /* Background Colors */
+  --off-black: #191919;
+  --white: #ffffff;
+  --light-gray: #f1f1f1;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #ffffff;
-    --foreground: #1652f0;
+    --foreground: #191919;
   }
 }
 
@@ -34,58 +45,82 @@ body {
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --foreground: 0 0% 9.8%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 0 0% 9.8%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 221.2 83.2% 53.3%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
+    --popover-foreground: 0 0% 9.8%;
+    --primary: 0 0% 9.8%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 94.5%;
+    --secondary-foreground: 0 0% 9.8%;
+    --muted: 0 0% 94.5%;
+    --muted-foreground: 0 0% 40.4%;
+    --accent: 0 0% 9.8%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 70% 57%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 89.8%;
+    --input: 0 0% 89.8%;
+    --ring: 0 0% 9.8%;
     --radius: 0.5rem;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 91.2% 59.8%;
-    --accent-foreground: 210 40% 98%;
+    --background: 0 0% 9.8%;
+    --foreground: 0 0% 100%;
+    --card: 0 0% 9.8%;
+    --card-foreground: 0 0% 100%;
+    --popover: 0 0% 9.8%;
+    --popover-foreground: 0 0% 100%;
+    --primary: 0 0% 100%;
+    --primary-foreground: 0 0% 9.8%;
+    --secondary: 0 0% 14.9%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 0 0% 14.9%;
+    --muted-foreground: 0 0% 63.9%;
+    --accent: 0 0% 100%;
+    --accent-foreground: 0 0% 9.8%;
     --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 14.9%;
+    --input: 0 0% 14.9%;
+    --ring: 0 0% 83.1%;
   }
 }
-/* 
-@layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
-} */
+
+/* Data Color Utilities */
+.bg-data-good {
+  background-color: var(--data-good);
+}
+.text-data-good {
+  color: var(--data-good);
+}
+.bg-data-neutral {
+  background-color: var(--data-neutral);
+}
+.text-data-neutral {
+  color: var(--data-neutral);
+}
+.bg-data-not-great {
+  background-color: var(--data-not-great);
+}
+.text-data-not-great {
+  color: var(--data-not-great);
+}
+.bg-data-bad {
+  background-color: var(--data-bad);
+}
+.text-data-bad {
+  color: var(--data-bad);
+}
+
+.bg-off-black {
+  background-color: var(--off-black);
+}
+.text-off-black {
+  color: var(--off-black);
+}
 
 /* Privy Styles */
 body {

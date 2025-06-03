@@ -52,7 +52,7 @@ export const metadata: Metadata = {
       'Real-time prediction market data, analytics, and dashboards for Polymarket. Track top traders and access powerful research tools for informed decision-making.',
     images: [
       {
-        url: getURL('opengraph-image.jpeg?v=2'),
+        url: getURL('opengraph-image.jpeg?v=3'),
         width: 1200,
         height: 600,
         alt: 'Polymarket Analytics'
@@ -67,7 +67,7 @@ export const metadata: Metadata = {
       'Polymarket Analytics – Prediction Market Data, Analytics, and Dashboards',
     description:
       'Real-time prediction market data, analytics, and dashboards for Polymarket. Track top traders and access powerful research tools for informed decision-making.',
-    images: [getURL('opengraph-image.jpeg?v=2')]
+    images: [getURL('opengraph-image.jpeg?v=3')]
   },
   alternates: {
     canonical: getURL()
@@ -81,13 +81,13 @@ export default function IndexPage() {
   return (
     <main className="w-full bg-gray-50 min-h-screen">
       {/* Hero Section with Stats and Components */}
-      <div className="bg-gradient-to-b from-blue-50 to-white">
+      <div className="bg-off-black">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="mb-6">
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">
+            <h1 className="text-2xl sm:text-3xl font-bold text-white mb-2">
               Polymarket Data & Analytics
             </h1>
-            <p className="text-gray-600">
+            <p className="text-white">
               The global prediction market analytics platform to view every
               trader, market, position, and trade.
             </p>

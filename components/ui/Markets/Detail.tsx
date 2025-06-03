@@ -115,12 +115,12 @@ const TabsTrigger = React.forwardRef<
     ref={ref}
     className={cn(
       'inline-flex items-center justify-center whitespace-nowrap px-3 md:px-6 py-1 md:py-2 text-sm font-medium text-gray-600 transition-all duration-200',
-      'hover:text-[#1652f0] hover:bg-gray-50',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1652f0] focus-visible:ring-offset-0',
+      'hover:text-[#191919] hover:bg-gray-50',
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191919] focus-visible:ring-offset-0',
       'disabled:pointer-events-none disabled:opacity-50',
-      'data-[state=active]:text-[#1652f0] data-[state=active]:font-semibold',
-      'data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:right-0 data-[state=active]:after:h-[3px] data-[state=active]:after:bg-[#1652f0] data-[state=active]:after:rounded-b-sm',
-      'data-[state=active]:bg-gradient-to-b data-[state=active]:from-[#1652f0]/10 data-[state=active]:to-[#1652f0]/5',
+      'data-[state=active]:text-[#191919] data-[state=active]:font-semibold',
+      'data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:right-0 data-[state=active]:after:h-[3px] data-[state=active]:after:bg-[#191919] data-[state=active]:after:rounded-b-sm',
+      'data-[state=active]:bg-gradient-to-b data-[state=active]:from-[#191919]/10 data-[state=active]:to-[#191919]/5',
       'relative flex-shrink-0 rounded-t-md',
       className
     )}
@@ -136,7 +136,7 @@ const TabsContent = React.forwardRef<
   <TabsPrimitive.Content
     ref={ref}
     className={cn(
-      'mt-6 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1652f0] focus-visible:ring-offset-2',
+      'mt-6 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191919] focus-visible:ring-offset-2',
       'animate-in fade-in-50 slide-in-from-bottom-1 duration-200',
       className
     )}
@@ -497,7 +497,7 @@ export function Detail({
 
   return (
     <main>
-      <div className="flex-grow bg-[#1652f0]">
+      <div className="flex-grow bg-[#191919]">
         <div className="max-w-7xl mx-auto pt-8 sm:px-6 lg:px-8">
           <div className="px-4 pb-6 sm:px-0">
             <div className="grid grid-cols-1 gap-4">
@@ -531,9 +531,9 @@ export function Detail({
                     </div>
                     {/* Tags Skeleton */}
                     <div className="flex flex-wrap gap-2 mb-4">
-                      <div className="h-6 w-20 bg-[#1652f0]/30 rounded-full animate-pulse"></div>
-                      <div className="h-6 w-24 bg-[#1652f0]/30 rounded-full animate-pulse"></div>
-                      <div className="h-6 w-16 bg-[#1652f0]/30 rounded-full animate-pulse"></div>
+                      <div className="h-6 w-20 bg-[#191919]/30 rounded-full animate-pulse"></div>
+                      <div className="h-6 w-24 bg-[#191919]/30 rounded-full animate-pulse"></div>
+                      <div className="h-6 w-16 bg-[#191919]/30 rounded-full animate-pulse"></div>
                     </div>
                     {/* Description Skeleton */}
                     <div className="my-4">
@@ -561,12 +561,12 @@ export function Detail({
                               href={`https://polymarket.com/event/${eventStates.slug}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="flex items-center gap-2 bg-white/10 backdrop-blur-sm px-1 py-1 rounded-lg hover:bg-white/20 transition-colors w-fit border border-white/20"
+                              className="flex items-center hover:shadow-md hover:shadow-white w-fit"
                             >
                               <img
                                 src="/polymarket-icon.png"
                                 alt="Polymarket"
-                                className="h-5 w-5 drop-shadow-xl"
+                                className="h-6 w-6"
                               />
                             </a>
                             <button
@@ -595,12 +595,12 @@ export function Detail({
                               href={`https://polymarket.com/event/${eventStates.slug}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="flex items-center gap-2 bg-white/10 backdrop-blur-sm p-0.5 sm:px-2 rounded-lg hover:bg-white/20 transition-colors w-fit border border-white/20"
+                              className="flex items-center hover:shadow-md hover:shadow-white w-fit"
                             >
                               <img
                                 src="/polymarket-icon.png"
                                 alt="Polymarket"
-                                className="h-4 w-4 sm:h-5 sm:w-5 drop-shadow-xl"
+                                className="h-5 w-5 sm:h-6 sm:w-6"
                               />
                             </a>
                             <button
@@ -706,7 +706,7 @@ export function Detail({
                               <a
                                 key={index}
                                 href={`/tags/${encodeURIComponent(tag)}`}
-                                className="bg-[#1652f0]/30 border border-white/20 px-3 py-1 rounded-full text-white/90 text-xs hover:bg-[#1652f0]/40 transition-colors"
+                                className="bg-[#191919]/30 border border-white/20 px-3 py-1 rounded-full text-white/90 text-xs hover:bg-[#191919]/40 transition-colors"
                               >
                                 {tag}
                               </a>
@@ -714,7 +714,7 @@ export function Detail({
                           {eventStates.tags.length > 5 && (
                             <button
                               onClick={toggleShowAllTags}
-                              className="bg-[#1652f0]/30 border border-white/20 px-3 py-1 rounded-full text-white/90 text-xs hover:bg-[#1652f0]/40"
+                              className="bg-[#191919]/30 border border-white/20 px-3 py-1 rounded-full text-white/90 text-xs hover:bg-[#191919]/40"
                             >
                               {eventStates.showAllTags
                                 ? '- Show Less'
@@ -784,7 +784,7 @@ export function Detail({
               <TabsContent value="overview">
                 {loadingStates.marketDetails || loadingStates.marketSummary ? (
                   <div className="flex justify-center items-center h-64">
-                    <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                    <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
                   </div>
                 ) : (
                   <>
@@ -804,7 +804,7 @@ export function Detail({
                         isMarketDashboard={true}
                         labelKey="trader"
                         isPercentage={true}
-                        barColor="#1652f0"
+                        barColor="#676767"
                         chartHeight={calculateChartHeight(
                           Math.min(
                             summaryPriceData.length,
@@ -825,7 +825,7 @@ export function Detail({
                         isLoss={false}
                         isMarketDashboard={true}
                         labelKey="trader"
-                        barColor="#1652f0"
+                        barColor="#676767"
                         chartHeight={calculateChartHeight(
                           Math.min(
                             summaryVolumeData.length,
@@ -846,7 +846,7 @@ export function Detail({
                         isLoss={false}
                         isMarketDashboard={true}
                         labelKey="trader"
-                        barColor="#1652f0"
+                        barColor="#676767"
                         chartHeight={calculateChartHeight(
                           Math.min(
                             summaryOpenInterestData.length,
@@ -864,7 +864,7 @@ export function Detail({
                       <div className="text-center mb-8">
                         <Button
                           onClick={toggleShowAllSummaryCharts}
-                          className="bg-[#1652f0] text-white hover:bg-[#1652f0]/90 text-xs px-3 py-1.5 rounded-full"
+                          className="bg-[#191919] text-white hover:bg-[#191919]/90 text-xs px-3 py-1.5 rounded-full"
                         >
                           {uiStates.showAllSummaryCharts
                             ? '- Show Less Markets'
@@ -879,7 +879,7 @@ export function Detail({
                     </h2>
                     {loadingStates.performers ? (
                       <div className="flex justify-center items-center h-64">
-                        <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                        <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
                       </div>
                     ) : (
                       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
@@ -890,7 +890,7 @@ export function Detail({
                           isLoss={false}
                           isMarketDashboard={true}
                           selectedEventTitle={eventStates.title}
-                          barColor="#22c55e"
+                          barColor="#53B97C"
                         />
                         <BarChartCard
                           title="Top 10 Losers"
@@ -910,7 +910,7 @@ export function Detail({
                       </h2>
                       {loadingStates.topHolders ? (
                         <div className="flex justify-center items-center h-64">
-                          <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                          <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
                         </div>
                       ) : dataStates.topHolders &&
                         dataStates.topHolders.length > 0 ? (
@@ -946,7 +946,7 @@ export function Detail({
                                     isLoss={false}
                                     isMarketDashboard={true}
                                     isPercentage={true}
-                                    barColor="#1652f0"
+                                    barColor="#676767"
                                     selectedEventTitle={eventStates.title}
                                   />
                                 </div>
@@ -963,7 +963,7 @@ export function Detail({
                             <div className="mt-4 text-center">
                               <Button
                                 onClick={toggleShowAllCharts}
-                                className="bg-[#1652f0] text-white hover:bg-[#1652f0]/90 text-xs px-3 py-1.5 rounded-full mb-6"
+                                className="bg-[#191919] text-white hover:bg-[#191919]/90 text-xs px-3 py-1.5 rounded-full mb-6"
                               >
                                 {uiStates.showAllCharts
                                   ? '- Show Less Positions'
@@ -985,7 +985,7 @@ export function Detail({
               <TabsContent value="prices">
                 {pricesTabLoading ? (
                   <div className="flex justify-center items-center h-64">
-                    <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                    <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
                   </div>
                 ) : (
                   <>
@@ -1055,7 +1055,7 @@ export function Detail({
                         id="trader-tags-toggle"
                         checked={uiStates.showTraderTags}
                         onCheckedChange={toggleShowTraderTags}
-                        className="data-[state=checked]:bg-[#1652f0]"
+                        className="data-[state=checked]:bg-[#191919]"
                       />
                       <Label htmlFor="trader-tags-toggle">
                         Show Trader Tags
@@ -1127,11 +1127,8 @@ export function Detail({
                     Open Interest History
                   </h2>
                   {openInterestLoading ? (
-                    <div className="flex justify-center items-center h-64 flex-col">
-                      <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
-                      <span className="text-gray-500 mt-4">
-                        Give me 5 seconds...
-                      </span>
+                    <div className="flex justify-center items-center h-64 col-span-1 sm:col-span-2">
+                      <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
                     </div>
                   ) : openInterest &&
                     openInterest.data &&
@@ -1452,7 +1449,7 @@ function MarketTradesDashboard({
   if (isLoadingTrades) {
     return (
       <div className="flex justify-center items-center h-64">
-        <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+        <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
       </div>
     );
   }
@@ -1474,8 +1471,8 @@ function MarketTradesDashboard({
                   className={cn(
                     'hover:no-underline px-4 py-2 text-sm font-medium border border-gray-200 rounded-lg',
                     'flex justify-center items-center gap-2 bg-white hover:bg-gray-50',
-                    'focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50',
-                    hasFilters && 'text-[#1652f0]'
+                    'focus:outline-none focus:ring-2 focus:ring-[#191919]/50',
+                    hasFilters && 'text-[#191919]'
                   )}
                 >
                   <Filter className="h-4 w-4 !rotate-0" />
@@ -1566,14 +1563,14 @@ function MarketTradesDashboard({
                             value={traderQuery}
                             onChange={(e) => handleTraderSearch(e.target.value)}
                             onFocus={() => setShowTraderDropdown(true)}
-                            className="w-full pl-10 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50"
+                            className="w-full pl-10 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#191919]/50"
                           />
                           {showTraderDropdown &&
                             (traderOptions.length > 0 || loadingTraders) && (
                               <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
                                 {loadingTraders ? (
                                   <div className="p-3 flex items-center justify-center">
-                                    <Loader2 className="h-5 w-5 animate-spin text-[#1652f0]" />
+                                    <Loader2 className="h-5 w-5 animate-spin text-[#191919]" />
                                   </div>
                                 ) : (
                                   traderOptions.map((trader) => (
@@ -1593,7 +1590,7 @@ function MarketTradesDashboard({
                                           className={cn(
                                             'w-4 h-4 mr-2 flex-shrink-0 border rounded',
                                             isTraderSelected(trader.trader_id)
-                                              ? 'bg-[#1652f0] border-[#1652f0] flex items-center justify-center'
+                                              ? 'bg-[#191919] border-[#191919] flex items-center justify-center'
                                               : 'border-gray-300'
                                           )}
                                         >
@@ -1640,7 +1637,7 @@ function MarketTradesDashboard({
                               onCheckedChange={() =>
                                 handleSideFilterChange('BUY')
                               }
-                              className="data-[state=checked]:bg-[#1652f0]"
+                              className="data-[state=checked]:bg-[#191919]"
                             />
                             <label
                               htmlFor="side-buy"
@@ -1656,7 +1653,7 @@ function MarketTradesDashboard({
                               onCheckedChange={() =>
                                 handleSideFilterChange('SELL')
                               }
-                              className="data-[state=checked]:bg-[#1652f0]"
+                              className="data-[state=checked]:bg-[#191919]"
                             />
                             <label
                               htmlFor="side-sell"
@@ -1709,9 +1706,9 @@ function MarketTradesDashboard({
                         onClick={applyFilters}
                         disabled={!isFilterDirty}
                         className={cn(
-                          'px-3 py-2 text-sm text-white bg-[#1652f0] rounded-lg flex-1 flex items-center justify-center gap-1',
+                          'px-3 py-2 text-sm text-white bg-[#191919] rounded-lg flex-1 flex items-center justify-center gap-1',
                           isFilterDirty
-                            ? 'hover:bg-[#1652f0]/90'
+                            ? 'hover:bg-[#191919]/90'
                             : 'opacity-50 cursor-not-allowed'
                         )}
                       >
@@ -1731,7 +1728,7 @@ function MarketTradesDashboard({
               checked={showTraderTags}
               onCheckedChange={setShowTraderTags}
               aria-label="Toggle trader tags"
-              className="data-[state=checked]:bg-[#1652f0]"
+              className="data-[state=checked]:bg-[#191919]"
             />
             <Label
               htmlFor="trader-tags-toggle-market-trades"

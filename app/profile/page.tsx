@@ -11,7 +11,7 @@ export default function ProfilePage() {
   if (!ready) {
     return (
       <div className="flex justify-center items-center h-screen">
-        <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+        <Loader2 className="h-32 w-32 animate-spin text-off-black" />
       </div>
     );
   }
@@ -22,7 +22,7 @@ export default function ProfilePage() {
 
   return (
     <main className="min-h-screen w-full overflow-x-hidden">
-      <div className="bg-[#1652f0]">
+      <div className="bg-off-black">
         <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
           <h1 className="text-3xl font-bold text-white font-display">
             Profile

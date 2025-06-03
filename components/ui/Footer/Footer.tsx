@@ -21,7 +21,7 @@ export default function Footer() {
   const companyLinks = [{ href: '/privacy', label: 'Privacy Policy' }];
 
   return (
-    <footer className="bg-[#1652f0] text-white/70 py-8 px-6">
+    <footer className="bg-off-black text-white/70 py-8 px-6">
       <div className="max-w-7xl mx-auto px-0 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-8">
         {/* Column 1: Site Name, Description, Social */}
         <div className="mb-6 md:mb-0">
@@ -53,7 +53,7 @@ export default function Footer() {
           {/* Data Links */}
           <div>
             <h3 className="text-white text-sm font-semibold uppercase tracking-wider mb-4">
-              Data
+              Polymarket Data
             </h3>
             <ul className="space-y-1">
               {dataLinks.map((link) => (

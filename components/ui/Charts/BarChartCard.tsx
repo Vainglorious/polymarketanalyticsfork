@@ -59,14 +59,14 @@ export function BarChartCard({
 
   const determineBarColor = () => {
     if (barColor) return barColor;
-    if (title.includes('Top Losers')) return '#ef4444'; // Red
+    if (title.includes('Top Losers')) return '#E55A47'; // Bad (Red)
     if (
       title.includes('Top Wins') ||
       title.includes('Top 10 Winners') ||
       title.includes('Winning Categories')
     )
-      return '#22c55e'; // Green
-    return isLoss ? '#ef4444' : '#3b82f6'; // Default red for loss, blue otherwise
+      return '#53B97C'; // Good (Green)
+    return isLoss ? '#E55A47' : '#676767'; // Default red for loss, neutral otherwise
   };
 
   const copyChartToClipboard = async () => {
@@ -75,7 +75,7 @@ export function BarChartCard({
     setIsCopying(true);
     try {
       const container = document.createElement('div');
-      container.style.backgroundColor = '#1652f0';
+      container.style.backgroundColor = '#191919';
       container.style.padding = '20px';
       container.style.width = 'fit-content';
 
@@ -149,7 +149,7 @@ export function BarChartCard({
       document.body.appendChild(container);
 
       const canvas = await html2canvas(container, {
-        backgroundColor: '#1652f0',
+        backgroundColor: '#191919',
         scale: 2,
         logging: false,
         onclone: (clonedDoc, element) => {
@@ -223,12 +223,12 @@ export function BarChartCard({
             }}
             disabled={isCopying || showCheck}
             title="Copy chart to clipboard"
-            className="border-gray-200 text-[#1652f0] hover:bg-gray-50"
+            className="border-gray-200 text-off-black hover:bg-gray-50"
           >
             {isCopying ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : showCheck ? (
-              <Check className="h-4 w-4 text-green-500" />
+              <Check className="h-4 w-4 text-data-good" />
             ) : (
               <Copy className="h-4 w-4" />
             )}
@@ -296,10 +296,10 @@ export function BarChartCard({
                 const textProps = {
                   dy: 4,
                   textAnchor: 'end' as const,
-                  fill: shouldLink ? '#1652f0' : '#374151',
+                  fill: shouldLink ? '#191919' : '#374151',
                   fontSize: 12,
                   className: shouldLink
-                    ? 'hover:fill-[#1652f0]/80 underline'
+                    ? 'hover:fill-[#191919]/80 underline'
                     : ''
                 };
 

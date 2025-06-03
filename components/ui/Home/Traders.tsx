@@ -19,7 +19,7 @@ export function Traders() {
           className={`flex-1 px-3 py-2.5 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors
             ${
               activeTab === 'winners'
-                ? 'bg-gray-50 text-gray-900 border-b-2 border-blue-500'
+                ? 'bg-gray-50 text-gray-900 border-b-2 border-off-black'
                 : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
             }`}
         >
@@ -33,7 +33,7 @@ export function Traders() {
           className={`flex-1 px-3 py-2.5 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors
             ${
               activeTab === 'losers'
-                ? 'bg-gray-50 text-gray-900 border-b-2 border-blue-500'
+                ? 'bg-gray-50 text-gray-900 border-b-2 border-off-black'
                 : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
             }`}
         >

@@ -22,8 +22,8 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
     isGain === undefined
       ? 'text-gray-900'
       : isGain
-        ? 'text-green-700 bg-green-50 px-4 py-2 rounded-full inline-block'
-        : 'text-red-700 bg-red-50 px-4 py-2 rounded-full inline-block';
+        ? 'text-data-good bg-data-good/10 px-4 py-2 rounded-full inline-block'
+        : 'text-data-bad bg-data-bad/10 px-4 py-2 rounded-full inline-block';
 
   return (
     <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
@@ -31,7 +31,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
         <CardTitle className="text-sm font-medium text-gray-900">
           {title}
         </CardTitle>
-        <Icon className="h-4 w-4 text-[#1652f0]" />
+        <Icon className="h-4 w-4 text-off-black" />
       </CardHeader>
       <CardContent>
         <div className="min-h-[48px] flex items-center">

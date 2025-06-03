@@ -71,11 +71,11 @@ const EventTitleFilter: React.FC<EventTitleFilterProps> = ({
         <div className="flex items-center gap-2">
           {selectedEventTitles.length > 0 && (
             <X
-              className="h-4 w-4 text-[#1652f0] hover:text-[#1652f0]/80 cursor-pointer"
+              className="h-4 w-4 text-[#191919] hover:text-[#191919]/80 cursor-pointer"
               onClick={handleClear}
             />
           )}
-          <ChevronsUpDown className="h-4 w-4 text-[#1652f0]" />
+          <ChevronsUpDown className="h-4 w-4 text-[#191919]" />
         </div>
       </button>
       {showDropdown && (
@@ -88,7 +88,7 @@ const EventTitleFilter: React.FC<EventTitleFilterProps> = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search events..."
-            className="w-full p-2 border-b border-gray-200 text-sm text-gray-900 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#1652f0]"
+            className="w-full p-2 border-b border-gray-200 text-sm text-gray-900 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#191919]"
           />
           {filteredEventTitles.map((title, index) => (
             <div
@@ -98,7 +98,7 @@ const EventTitleFilter: React.FC<EventTitleFilterProps> = ({
             >
               <span>{title}</span>
               {isSelected(title) && (
-                <Check className="h-4 w-4 text-[#1652f0]" />
+                <Check className="h-4 w-4 text-[#191919]" />
               )}
             </div>
           ))}

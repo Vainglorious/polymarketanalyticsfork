@@ -252,7 +252,7 @@ export function Prices() {
                 placeholder="Search markets, events, outcomes, or tags..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-10 h-9 text-sm border-gray-200 focus:border-[#1652f0] focus-visible:outline-none focus-visible:ring-0"
+                className="pl-10 pr-10 h-9 text-sm border-gray-200 focus:border-[#191919] focus-visible:outline-none focus-visible:ring-0"
               />
               {searchQuery && (
                 <button
@@ -282,14 +282,14 @@ export function Prices() {
                   aria-label="Price Range"
                 >
                   <Slider.Track className="bg-gray-200 relative grow rounded-full h-[3px]">
-                    <Slider.Range className="absolute bg-[#1652f0] rounded-full h-full" />
+                    <Slider.Range className="absolute bg-[#191919] rounded-full h-full" />
                   </Slider.Track>
                   <Slider.Thumb
-                    className="block w-4 h-4 bg-white border-2 border-[#1652f0] rounded-full hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50 focus:border-[#1652f0]"
+                    className="block w-4 h-4 bg-white border-2 border-[#191919] rounded-full hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#191919]/50 focus:border-[#191919]"
                     aria-label="Min price"
                   />
                   <Slider.Thumb
-                    className="block w-4 h-4 bg-white border-2 border-[#1652f0] rounded-full hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50 focus:border-[#1652f0]"
+                    className="block w-4 h-4 bg-white border-2 border-[#191919] rounded-full hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#191919]/50 focus:border-[#191919]"
                     aria-label="Max price"
                   />
                 </Slider.Root>
@@ -311,7 +311,7 @@ export function Prices() {
                     onClick={() => toggleTag(tag)}
                     className={`px-3 py-2 text-xs font-medium transition-colors ${
                       selectedTags.includes(tag)
-                        ? 'bg-gray-50 text-gray-900 border-b-2 border-[#1652f0]'
+                        ? 'bg-gray-50 text-gray-900 border-b-2 border-[#191919]'
                         : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                   >
@@ -337,7 +337,7 @@ export function Prices() {
                     }
                     className={`px-3 py-2 text-xs font-medium transition-colors ${
                       selectedDateRange === option.value
-                        ? 'bg-gray-50 text-gray-900 border-b-2 border-[#1652f0]'
+                        ? 'bg-gray-50 text-gray-900 border-b-2 border-[#191919]'
                         : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                   >
@@ -372,7 +372,7 @@ export function Prices() {
       <div className="p-4 bg-gray-50 border-t border-gray-200">
         <Link
           href="/markets"
-          className="text-sm text-blue-600 hover:text-blue-700 font-medium flex items-center justify-center"
+          className="text-sm text-off-black hover:text-off-black font-medium flex items-center justify-center"
         >
           View all markets →
         </Link>

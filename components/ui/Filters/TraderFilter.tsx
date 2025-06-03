@@ -42,7 +42,7 @@ const TraderFilter: React.FC<TraderFilterProps> = ({
         className="w-full p-2 border border-gray-200 text-sm text-gray-900 bg-white flex justify-between items-center hover:bg-gray-50 transition-colors"
       >
         <span className="truncate">{selectedTrader || 'All Traders'}</span>
-        <ChevronsUpDown className="h-4 w-4 text-[#1652f0]" />
+        <ChevronsUpDown className="h-4 w-4 text-[#191919]" />
       </button>
       {showDropdown && (
         <div
@@ -54,7 +54,7 @@ const TraderFilter: React.FC<TraderFilterProps> = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search traders..."
-            className="w-full p-2 border-b border-gray-200 text-sm text-gray-900 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#1652f0]"
+            className="w-full p-2 border-b border-gray-200 text-sm text-gray-900 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#191919]"
           />
           {filteredTraders.length > 0 ? (
             filteredTraders.map((trader, index) => (

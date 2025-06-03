@@ -367,7 +367,7 @@ export const CryptoBalancesColumns: ColumnDef<DuneBalanceItem>[] = [
       const maxValue = Math.max(...allValues);
       const percentage = maxValue > 0 ? (numericValue / maxValue) * 100 : 0;
 
-      const barColor = 'bg-blue-500'; // Changed from emerald to blue
+      const barColor = 'bg-off-black'; // Changed to off-black from new color palette
 
       return (
         <div className="flex flex-col gap-1 pr-4">
@@ -381,7 +381,7 @@ export const CryptoBalancesColumns: ColumnDef<DuneBalanceItem>[] = [
               )}
             </div>
           </div>
-          <div className="text-xs text-right font-medium tabular-nums text-blue-600">
+          <div className="text-xs text-right font-medium tabular-nums text-off-black">
             {formattedValue}
           </div>
         </div>

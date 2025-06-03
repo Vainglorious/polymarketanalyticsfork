@@ -580,8 +580,8 @@ export default function PositionsDashboard({
                   className={cn(
                     'hover:no-underline px-4 py-2 text-sm font-medium border border-gray-200 rounded-lg',
                     'flex justify-center items-center gap-2 bg-white hover:bg-gray-50',
-                    'focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50',
-                    hasFilters && 'text-[#1652f0]'
+                    'focus:outline-none focus:ring-2 focus:ring-[#191919]/50',
+                    hasFilters && 'text-[#191919]'
                   )}
                 >
                   <Filter className="h-4 w-4 !rotate-0" />
@@ -686,14 +686,14 @@ export default function PositionsDashboard({
                               setShowTraderDropdown(true);
                               setShowMarketDropdown(false);
                             }}
-                            className="w-full pl-10 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50"
+                            className="w-full pl-10 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#191919]/50"
                           />
                           {showTraderDropdown &&
                             (traderOptions.length > 0 || loadingTraders) && (
                               <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
                                 {loadingTraders ? (
                                   <div className="p-3 flex items-center justify-center">
-                                    <Loader2 className="h-5 w-5 animate-spin text-[#1652f0]" />
+                                    <Loader2 className="h-5 w-5 animate-spin text-[#191919]" />
                                   </div>
                                 ) : (
                                   traderOptions.map((trader) => (
@@ -712,7 +712,7 @@ export default function PositionsDashboard({
                                         className={cn(
                                           'w-4 h-4 mr-2 flex-shrink-0 border rounded',
                                           isTraderSelected(trader.trader_id)
-                                            ? 'bg-[#1652f0] border-[#1652f0] flex items-center justify-center'
+                                            ? 'bg-[#191919] border-[#191919] flex items-center justify-center'
                                             : 'border-gray-300'
                                         )}
                                       >
@@ -757,14 +757,14 @@ export default function PositionsDashboard({
                               setShowMarketDropdown(true);
                               setShowTraderDropdown(false);
                             }}
-                            className="w-full pl-10 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50"
+                            className="w-full pl-10 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#191919]/50"
                           />
                           {showMarketDropdown &&
                             (marketOptions.length > 0 || loadingMarkets) && (
                               <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-y-auto">
                                 {loadingMarkets ? (
                                   <div className="p-3 flex items-center justify-center">
-                                    <Loader2 className="h-5 w-5 animate-spin text-[#1652f0]" />
+                                    <Loader2 className="h-5 w-5 animate-spin text-[#191919]" />
                                   </div>
                                 ) : (
                                   marketOptions.map((market) => (
@@ -784,7 +784,7 @@ export default function PositionsDashboard({
                                           className={cn(
                                             'w-4 h-4 mr-2 flex-shrink-0 border rounded',
                                             isMarketSelected(market.event_id)
-                                              ? 'bg-[#1652f0] border-[#1652f0] flex items-center justify-center'
+                                              ? 'bg-[#191919] border-[#191919] flex items-center justify-center'
                                               : 'border-gray-300'
                                           )}
                                         >
@@ -843,7 +843,7 @@ export default function PositionsDashboard({
                               onCheckedChange={() =>
                                 handleMarketStatusChange('Active')
                               }
-                              className="data-[state=checked]:bg-[#1652f0]"
+                              className="data-[state=checked]:bg-[#191919]"
                             />
                             <label
                               htmlFor="status-active"
@@ -859,7 +859,7 @@ export default function PositionsDashboard({
                               onCheckedChange={() =>
                                 handleMarketStatusChange('Closed')
                               }
-                              className="data-[state=checked]:bg-[#1652f0]"
+                              className="data-[state=checked]:bg-[#191919]"
                             />
                             <label
                               htmlFor="status-closed"
@@ -876,7 +876,7 @@ export default function PositionsDashboard({
                         </h3>
                         {loadingAllTraderTags ? (
                           <div className="flex items-center space-x-2">
-                            <Loader2 className="h-4 w-4 animate-spin text-[#1652f0]" />
+                            <Loader2 className="h-4 w-4 animate-spin text-[#191919]" />
                             <span className="text-sm text-gray-500">
                               Loading tags...
                             </span>
@@ -929,9 +929,9 @@ export default function PositionsDashboard({
                         onClick={applyFilters}
                         disabled={!isFilterDirty}
                         className={cn(
-                          'px-3 py-2 text-sm text-white bg-[#1652f0] rounded-lg flex-1 flex items-center justify-center gap-1',
+                          'px-3 py-2 text-sm text-white bg-[#191919] rounded-lg flex-1 flex items-center justify-center gap-1',
                           isFilterDirty
-                            ? 'hover:bg-[#1652f0]/90'
+                            ? 'hover:bg-[#191919]/90'
                             : 'opacity-50 cursor-not-allowed'
                         )}
                       >
@@ -951,7 +951,7 @@ export default function PositionsDashboard({
               checked={showTraderTags}
               onCheckedChange={setShowTraderTags}
               aria-label="Toggle trader tags"
-              className="data-[state=checked]:bg-[#1652f0]"
+              className="data-[state=checked]:bg-[#191919]"
             />
             <Label
               htmlFor="trader-tags-toggle-positions"
@@ -992,7 +992,7 @@ export default function PositionsDashboard({
                   // fetchPositions will be called by useEffect dependency change
                   // fetchPositions(); // No longer needed, query will refetch based on params
                 }}
-                className="text-[#1652f0] hover:underline"
+                className="text-[#191919] hover:underline"
               >
                 Clear all filters and show active markets
               </button>

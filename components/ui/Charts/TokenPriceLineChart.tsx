@@ -38,11 +38,11 @@ interface TokenPriceLineChartProps {
 
 // Array of colors for different lines
 const COLORS = [
-  '#1652f0', // Primary Blue
-  '#4c7bf7', // Light Blue
-  '#82a4ff', // Lighter Blue
-  '#22c55e', // Green
-  '#ef4444', // Red
+  '#191919', // Off-black
+  '#53B97C', // Good (Green)
+  '#E55A47', // Bad (Red)
+  '#676767', // Neutral (Gray)
+  '#F0AB49', // Not Great (Orange)
   '#6366f1', // Indigo
   '#8b5cf6', // Purple
   '#ec4899', // Pink
@@ -234,15 +234,15 @@ export function TokenPriceLineChart({
       ...lineChartOptions.chart,
       type: 'candlestick' as const
     },
-    colors: ['#22c55e', '#ef4444'],
+    colors: ['#53B97C', '#E55A47'],
     stroke: {
       width: 1
     },
     plotOptions: {
       candlestick: {
         colors: {
-          upward: '#22c55e',
-          downward: '#ef4444'
+          upward: '#53B97C',
+          downward: '#E55A47'
         }
       }
     }

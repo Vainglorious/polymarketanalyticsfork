@@ -8,13 +8,13 @@ import {
   ChartTooltipContent
 } from '@/components/ui/Chart';
 
-// Define the color palette
+// Define the color palette using the new data colors
 const DISTINCT_COLORS = [
-  '#1652f0', // Blue (Primary)
-  '#4c7bf7', // Light Blue
-  '#82a4ff', // Lighter Blue
-  '#b8ccff', // Very Light Blue
-  '#eef3ff' // Extremely Light Blue
+  '#53B97C', // Good (Green)
+  '#676767', // Neutral (Gray)
+  '#F0AB49', // Not Great (Orange)
+  '#E55A47', // Bad (Red)
+  '#191919' // Off-black for additional data points
 ];
 
 interface PieChartCardProps {

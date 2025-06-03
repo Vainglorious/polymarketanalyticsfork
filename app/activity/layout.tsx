@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     siteName: 'Polymarket Analytics',
     images: [
       {
-        url: getURL('opengraph-image.jpeg?v=2'),
+        url: getURL('opengraph-image.jpeg?v=3'),
         width: 1200,
         height: 600,
         alt: 'Polymarket Analytics Dashboard'

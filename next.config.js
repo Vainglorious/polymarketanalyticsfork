@@ -13,41 +13,41 @@ const nextConfig = {
     // your project has ESLint errors.
     ignoreDuringBuilds: true
   },
-  async headers() {
-    return [
-      {
-        // Specific long-term caching for favicon files
-        source: '/favicon.ico',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable'
-          }
-        ]
-      },
-      {
-        // Cache other favicon variants
-        source: '/(favicon-.*\\.png|apple-touch-icon\\.png)',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable'
-          }
-        ]
-      },
-      {
-        // Cache polymarket analytics assets
-        source:
-          '/(polymarketanalytics\\.svg|polymarket-icon\\.png|twitter\\.svg)',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable'
-          }
-        ]
-      }
-    ];
-  },
+  // async headers() {
+  //   return [
+  //     {
+  //       // Reduced caching for favicon files during development/updates
+  //       source: '/favicon.ico',
+  //       headers: [
+  //         {
+  //           key: 'Cache-Control',
+  //           value: 'public, max-age=300, no-cache'
+  //         }
+  //       ]
+  //     },
+  //     {
+  //       // Cache other favicon variants
+  //       source: '/(favicon-.*\\.png|apple-touch-icon\\.png)',
+  //       headers: [
+  //         {
+  //           key: 'Cache-Control',
+  //           value: 'public, max-age=300, no-cache'
+  //         }
+  //       ]
+  //     },
+  //     {
+  //       // Cache polymarket analytics assets (temporarily reduced for logo update)
+  //       source:
+  //         '/(polymarketanalytics\\.svg|polymarket-icon\\.png|twitter\\.svg)',
+  //       headers: [
+  //         {
+  //           key: 'Cache-Control',
+  //           value: 'public, max-age=300, no-cache'
+  //         }
+  //       ]
+  //     }
+  //   ];
+  // },
   pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx']
 };
 

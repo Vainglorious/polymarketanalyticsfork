@@ -66,17 +66,17 @@ const CreatorFilter: React.FC<CreatorFilterProps> = ({
     <div className={`relative w-full ${className}`}>
       <button
         onClick={() => setShowDropdown(!showDropdown)}
-        className="w-full p-2 border border-gray-200 text-sm text-gray-900 bg-white flex justify-between items-center hover:bg-gray-50 transition-colors rounded-lg focus:border-[#1652f0]/50 focus:ring-[#1652f0]/50 focus:outline-none"
+        className="w-full p-2 border border-gray-200 text-sm text-gray-900 bg-white flex justify-between items-center hover:bg-gray-50 transition-colors rounded-lg focus:border-[#191919]/50 focus:ring-[#191919]/50 focus:outline-none"
       >
         <span className="truncate">{getDisplayText()}</span>
         <div className="flex items-center gap-2">
           {selectedCreators.length > 0 && (
             <X
-              className="h-4 w-4 text-[#1652f0] hover:text-[#1652f0]/80 cursor-pointer"
+              className="h-4 w-4 text-[#191919] hover:text-[#191919]/80 cursor-pointer"
               onClick={handleClear}
             />
           )}
-          <ChevronsUpDown className="h-4 w-4 text-[#1652f0]" />
+          <ChevronsUpDown className="h-4 w-4 text-[#191919]" />
         </div>
       </button>
       {showDropdown && (
@@ -89,7 +89,7 @@ const CreatorFilter: React.FC<CreatorFilterProps> = ({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`Search ${label.toLowerCase()}s...`}
-            className="w-full p-2 border-b border-gray-200 text-sm text-gray-900 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#1652f0]"
+            className="w-full p-2 border-b border-gray-200 text-sm text-gray-900 bg-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-[#191919]"
           />
           {filteredCreators.map((creator, index) => (
             <div
@@ -99,7 +99,7 @@ const CreatorFilter: React.FC<CreatorFilterProps> = ({
             >
               <span>{creator}</span>
               {selectedCreators.includes(creator) && (
-                <Check className="h-4 w-4 text-[#1652f0]" />
+                <Check className="h-4 w-4 text-[#191919]" />
               )}
             </div>
           ))}

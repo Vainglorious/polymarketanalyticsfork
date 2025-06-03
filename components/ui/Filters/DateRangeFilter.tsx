@@ -56,11 +56,11 @@ const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
         <div className="flex items-center gap-2">
           {(startDate || endDate) && (
             <X
-              className="h-4 w-4 text-[#1652f0] hover:text-[#1652f0]/80 cursor-pointer"
+              className="h-4 w-4 text-[#191919] hover:text-[#191919]/80 cursor-pointer"
               onClick={handleClear}
             />
           )}
-          <ChevronsUpDown className="h-4 w-4 text-[#1652f0]" />
+          <ChevronsUpDown className="h-4 w-4 text-[#191919]" />
         </div>
       </button>
       {showDropdown && (

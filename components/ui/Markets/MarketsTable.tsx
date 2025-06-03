@@ -654,7 +654,7 @@ export function MarketsTable({
 
       {isLoading && !isError && (
         <div className="flex justify-center items-center h-64">
-          <Loader2 className="h-16 w-16 animate-spin text-[#1652f0]" />
+          <Loader2 className="h-16 w-16 animate-spin text-[#191919]" />
         </div>
       )}
 
@@ -743,7 +743,7 @@ export function MarketsTable({
                               )}
                               <a
                                 href={`/markets/${event.event_id}`}
-                                className="text-xs font-medium text-blue-600 hover:text-blue-800 hover:underline"
+                                className="text-xs font-medium text-gray-900 hover:text-gray-700 underline"
                               >
                                 {event.event_title}
                               </a>
@@ -753,8 +753,8 @@ export function MarketsTable({
                             <span
                               className={`px-1.5 py-0.5 rounded-full text-xs ${
                                 event.event_status === 'Active'
-                                  ? 'bg-blue-50 text-blue-700'
-                                  : 'bg-red-50 text-red-700'
+                                  ? 'bg-green-100 text-green-800'
+                                  : 'bg-red-100 text-red-800'
                               }`}
                             >
                               {event.event_status}
@@ -847,12 +847,12 @@ export function MarketsTable({
                                 <>
                                   <a
                                     href={`/tags/${encodeURIComponent(event.event_tags[0])}`}
-                                    className="px-1.5 py-0.5 text-xs rounded-full bg-[#1652f0]/10 text-[#1652f0] hover:bg-[#1652f0]/20 transition-colors"
+                                    className="px-1.5 py-0.5 text-xs rounded-full bg-[#191919]/10 text-[#191919] hover:bg-[#191919]/20 transition-colors"
                                   >
                                     {event.event_tags[0]}
                                   </a>
                                   {event.event_tags.length > 1 && (
-                                    <span className="px-1.5 py-0.5 text-xs rounded-full bg-[#1652f0]/5 text-[#1652f0]/90">
+                                    <span className="px-1.5 py-0.5 text-xs rounded-full bg-[#191919]/5 text-[#191919]/90">
                                       +{event.event_tags.length - 1}
                                     </span>
                                   )}
@@ -952,8 +952,8 @@ export function MarketsTable({
                                 <span
                                   className={`px-1.5 py-0.5 rounded-full text-xs ${
                                     market.market_status === 'Active'
-                                      ? 'bg-blue-50 text-blue-700'
-                                      : 'bg-red-50 text-red-700'
+                                      ? 'bg-green-100 text-green-800'
+                                      : 'bg-red-100 text-red-800'
                                   }`}
                                 >
                                   {market.market_status}

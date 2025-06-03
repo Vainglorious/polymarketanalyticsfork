@@ -131,8 +131,8 @@ export function AnimatedFeatures() {
           animate={inView1 ? 'visible' : 'hidden'}
         >
           <div className="flex items-center gap-3 mb-4">
-            <div className="bg-blue-100 p-3 rounded-lg">
-              <Users className="h-6 w-6 text-blue-600" />
+            <div className="bg-off-black p-3 rounded-lg">
+              <Users className="h-6 w-6 text-white" />
             </div>
             <h3 className="text-2xl font-bold text-gray-900">
               Browse Top Traders
@@ -146,7 +146,7 @@ export function AnimatedFeatures() {
           </p>
           <Link
             href="/traders"
-            className="inline-flex items-center text-blue-600 hover:text-blue-700 font-medium"
+            className="inline-flex items-center text-off-black hover:text-off-black font-medium"
           >
             Explore Traders
             <ArrowUpRight className="ml-1 h-4 w-4" />
@@ -165,8 +165,8 @@ export function AnimatedFeatures() {
           animate={inView2 ? 'visible' : 'hidden'}
         >
           <div className="flex items-center gap-3 mb-4">
-            <div className="bg-blue-100 p-3 rounded-lg">
-              <SearchIcon className="h-6 w-6 text-blue-600" />
+            <div className="bg-off-black p-3 rounded-lg">
+              <SearchIcon className="h-6 w-6 text-white" />
             </div>
             <h3 className="text-2xl font-bold text-gray-900">Search Markets</h3>
           </div>
@@ -178,7 +178,7 @@ export function AnimatedFeatures() {
           </p>
           <Link
             href="/search"
-            className="inline-flex items-center text-blue-600 hover:text-blue-700 font-medium"
+            className="inline-flex items-center text-off-black hover:text-off-black font-medium"
           >
             Search Markets
             <ArrowUpRight className="ml-1 h-4 w-4" />
@@ -225,8 +225,8 @@ export function AnimatedFeatures() {
           animate={inView3 ? 'visible' : 'hidden'}
         >
           <div className="flex items-center gap-3 mb-4">
-            <div className="bg-blue-100 p-3 rounded-lg">
-              <Activity className="h-6 w-6 text-blue-600" />
+            <div className="bg-off-black p-3 rounded-lg">
+              <Activity className="h-6 w-6 text-white" />
             </div>
             <h3 className="text-2xl font-bold text-gray-900">
               Track Market Activity
@@ -240,7 +240,7 @@ export function AnimatedFeatures() {
           </p>
           <Link
             href="/activity"
-            className="inline-flex items-center text-blue-600 hover:text-blue-700 font-medium"
+            className="inline-flex items-center text-off-black hover:text-off-black font-medium"
           >
             View Activity
             <ArrowUpRight className="ml-1 h-4 w-4" />
@@ -259,8 +259,8 @@ export function AnimatedFeatures() {
           animate={inView4 ? 'visible' : 'hidden'}
         >
           <div className="flex items-center gap-3 mb-4">
-            <div className="bg-blue-100 p-3 rounded-lg">
-              <Briefcase className="h-6 w-6 text-blue-600" />
+            <div className="bg-off-black p-3 rounded-lg">
+              <Briefcase className="h-6 w-6 text-white" />
             </div>
             <h3 className="text-2xl font-bold text-gray-900">
               Build Your Portfolio
@@ -274,7 +274,7 @@ export function AnimatedFeatures() {
           </p>
           <Link
             href="/portfolio"
-            className="inline-flex items-center text-blue-600 hover:text-blue-700 font-medium"
+            className="inline-flex items-center text-off-black hover:text-off-black font-medium"
           >
             Create Portfolio
             <ArrowUpRight className="ml-1 h-4 w-4" />

@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       tags: [post.tag, 'Polymarket', 'Polymarket Research'],
       images: [
         {
-          url: getURL('opengraph-image.jpeg?v=2'),
+          url: getURL('opengraph-image.jpeg?v=3'),
           width: 1200,
           height: 600,
           alt: post.title
@@ -63,7 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       creator: '@Primo_Data',
       title: post.title,
       description: post.subtitle || `${post.title} - Polymarket Research`,
-      images: [getURL('opengraph-image.jpeg?v=2')]
+      images: [getURL('opengraph-image.jpeg?v=3')]
     },
     alternates: {
       canonical: getURL(`research/${params.slug}`)
@@ -138,10 +138,10 @@ export default async function PostPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
       />
       <main className="min-h-screen w-full overflow-x-hidden">
-        <div className="w-full pt-12 pb-8 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-[#1652f0] to-[#0e3aa1]">
+        <div className="w-full pt-12 pb-8 px-4 sm:px-6 lg:px-8 bg-[#191919]">
           <div className="max-w-4xl mx-auto">
             <div className="text-center mb-6">
-              <span className="inline-flex px-3 py-1 bg-blue-200 text-blue-800 rounded-full text-sm font-medium mb-4 max-w-full">
+              <span className="inline-flex px-3 py-1 bg-data-neutral text-white rounded-full text-sm font-medium mb-4 max-w-full">
                 {post.tag}
               </span>
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4 text-white">

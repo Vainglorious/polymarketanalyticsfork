@@ -144,7 +144,7 @@ function SearchPageContent() {
             className={cn(
               'relative px-6 py-3 rounded-lg',
               'data-[state=inactive]:bg-white data-[state=inactive]:border data-[state=inactive]:border-gray-200 data-[state=inactive]:text-gray-500',
-              'data-[state=active]:bg-[#1652f0] data-[state=active]:text-white'
+              'data-[state=active]:bg-[#191919] data-[state=active]:text-white'
             )}
           >
             <div className="flex items-center">
@@ -165,7 +165,7 @@ function SearchPageContent() {
             className={cn(
               'relative px-6 py-3 rounded-lg',
               'data-[state=inactive]:bg-white data-[state=inactive]:border data-[state=inactive]:border-gray-200 data-[state=inactive]:text-gray-500',
-              'data-[state=active]:bg-[#1652f0] data-[state=active]:text-white'
+              'data-[state=active]:bg-[#191919] data-[state=active]:text-white'
             )}
           >
             <div className="flex items-center">
@@ -186,7 +186,7 @@ function SearchPageContent() {
             className={cn(
               'relative px-6 py-3 rounded-lg',
               'data-[state=inactive]:bg-white data-[state=inactive]:border data-[state=inactive]:border-gray-200 data-[state=inactive]:text-gray-500',
-              'data-[state=active]:bg-[#1652f0] data-[state=active]:text-white'
+              'data-[state=active]:bg-[#191919] data-[state=active]:text-white'
             )}
           >
             <div className="flex items-center">
@@ -207,7 +207,7 @@ function SearchPageContent() {
             className={cn(
               'relative px-6 py-3 rounded-lg',
               'data-[state=inactive]:bg-white data-[state=inactive]:border data-[state=inactive]:border-gray-200 data-[state=inactive]:text-gray-500',
-              'data-[state=active]:bg-[#1652f0] data-[state=active]:text-white'
+              'data-[state=active]:bg-[#191919] data-[state=active]:text-white'
             )}
           >
             <div className="flex items-center">
@@ -239,7 +239,7 @@ function SearchPageContent() {
         <TabsContent value="traders">
           {isLoadingTraders ? (
             <div className="flex justify-center items-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+              <Loader2 className="h-8 w-8 animate-spin text-[#191919]" />
             </div>
           ) : traderData.length === 0 ? (
             <div className="text-center py-12">
@@ -261,7 +261,7 @@ function SearchPageContent() {
         <TabsContent value="tags">
           {isLoadingTags ? (
             <div className="flex justify-center items-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+              <Loader2 className="h-8 w-8 animate-spin text-[#191919]" />
             </div>
           ) : filteredTagData.length === 0 ? (
             <div className="text-center py-12">
@@ -278,7 +278,7 @@ function SearchPageContent() {
         <TabsContent value="creators">
           {isLoadingCreators ? (
             <div className="flex justify-center items-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+              <Loader2 className="h-8 w-8 animate-spin text-[#191919]" />
             </div>
           ) : filteredCreatorData.length === 0 ? (
             <div className="text-center py-12">
@@ -306,7 +306,7 @@ function SearchLoading() {
   return (
     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="flex justify-center items-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-[#1652f0]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#191919]" />
       </div>
     </div>
   );

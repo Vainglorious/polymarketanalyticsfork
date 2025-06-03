@@ -651,7 +651,7 @@ export function Dashboard() {
           </p>
           <button
             onClick={() => window.location.reload()}
-            className="px-4 py-2 bg-[#1652f0] text-white text-sm font-medium rounded-lg hover:bg-[#1652f0]/90 focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50"
+            className="px-4 py-2 bg-[#191919] text-white text-sm font-medium rounded-lg hover:bg-[#191919]/90 focus:outline-none focus:ring-2 focus:ring-[#191919]/50"
           >
             Refresh
           </button>
@@ -668,7 +668,7 @@ export function Dashboard() {
               </label>
               {tagsLoading ? (
                 <div className="flex items-center space-x-2">
-                  <Loader2 className="h-4 w-4 animate-spin text-[#1652f0]" />
+                  <Loader2 className="h-4 w-4 animate-spin text-[#191919]" />
                   <span className="text-sm text-gray-500">
                     Loading categories...
                   </span>
@@ -693,7 +693,7 @@ export function Dashboard() {
                   <AccordionTrigger
                     className={cn(
                       'hover:no-underline text-sm w-full flex justify-between items-center p-3 border border-gray-200 rounded-lg bg-white hover:bg-gray-50',
-                      'sm:px-4 sm:py-2 sm:font-medium sm:justify-center sm:gap-2 sm:bg-white sm:text-[#1652f0] sm:border sm:border-gray-200 sm:hover:bg-gray-50 sm:focus:outline-none sm:focus:ring-2 sm:focus:ring-[#1652f0]/50 sm:w-auto'
+                      'sm:px-4 sm:py-2 sm:font-medium sm:justify-center sm:gap-2 sm:bg-white sm:text-[#191919] sm:border sm:border-gray-200 sm:hover:bg-gray-50 sm:focus:outline-none sm:focus:ring-2 sm:focus:ring-[#191919]/50 sm:w-auto'
                     )}
                   >
                     <div className="flex items-center gap-2">
@@ -809,12 +809,12 @@ export function Dashboard() {
                               handleFilter();
                             }
                           }}
-                          className="w-full md:w-1/3 px-3 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#1652f0]/50 focus:outline-none text-gray-900 text-sm [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-cancel-button]:w-4 [&::-webkit-search-cancel-button]:h-4 [&::-webkit-search-cancel-button]:bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20fill%3D%22rgb(22%2C%2082%2C%20240)%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M19%206.41L17.59%205%2012%2010.59%206.41%205%205%206.41%2010.59%2012%205%2017.59%206.41%2019%2012%2013.41%2017.59%2019%2019%2017.59%2013.41%2012z%22%2F%3E%3C%2Fsvg%3E')] [&::-webkit-search-cancel-button]:bg-contain [&::-webkit-search-cancel-button]:cursor-pointer"
+                          className="w-full md:w-1/3 px-3 py-2 bg-white border border-gray-200 rounded-lg focus:border-[#191919]/50 focus:outline-none text-gray-900 text-sm [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-cancel-button]:w-4 [&::-webkit-search-cancel-button]:h-4 [&::-webkit-search-cancel-button]:bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20fill%3D%22rgb(22%2C%2082%2C%20240)%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M19%206.41L17.59%205%2012%2010.59%206.41%205%205%206.41%2010.59%2012%205%2017.59%206.41%2019%2012%2013.41%2017.59%2019%2019%2017.59%2013.41%2012z%22%2F%3E%3C%2Fsvg%3E')] [&::-webkit-search-cancel-button]:bg-contain [&::-webkit-search-cancel-button]:cursor-pointer"
                         />
                         <div className="flex gap-2 w-full md:w-auto">
                           <button
                             onClick={handleFilter}
-                            className="flex-1 md:flex-none px-4 py-2 bg-[#1652f0] text-white text-sm font-medium rounded-lg hover:bg-[#1652f0]/90 focus:outline-none focus:ring-2 focus:ring-[#1652f0]/50 flex items-center justify-center gap-2"
+                            className="flex-1 md:flex-none px-4 py-2 bg-[#191919] text-white text-sm font-medium rounded-lg hover:bg-[#191919]/90 focus:outline-none focus:ring-2 focus:ring-[#191919]/50 flex items-center justify-center gap-2"
                           >
                             <Filter className="h-4 w-4" />
                             Apply Filters
@@ -841,7 +841,7 @@ export function Dashboard() {
                 checked={showTraderTags}
                 onCheckedChange={setShowTraderTags}
                 aria-label="Toggle trader tags"
-                className="data-[state=checked]:bg-[#1652f0]"
+                className="data-[state=checked]:bg-[#191919]"
               />
               <Label
                 htmlFor="trader-tags-toggle"

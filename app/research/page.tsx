@@ -63,7 +63,7 @@ export const metadata: Metadata = {
       'Polymarket research, analysis, news, and insights from traders, researchers, and builders in the community.',
     images: [
       {
-        url: getURL('opengraph-image.jpeg?v=2'),
+        url: getURL('opengraph-image.jpeg?v=3'),
         width: 1200,
         height: 600,
         alt: 'Polymarket Analytics Research'
@@ -77,7 +77,7 @@ export const metadata: Metadata = {
     title: 'Polymarket Research & Insights | Polymarket Analytics',
     description:
       'Polymarket research, analysis, news, and insights from traders, researchers, and builders in the community.',
-    images: [getURL('opengraph-image.jpeg?v=2')]
+    images: [getURL('opengraph-image.jpeg?v=3')]
   },
   alternates: {
     canonical: getURL('research')
@@ -152,7 +152,7 @@ export default async function ResearchPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
       />
-      <div className="bg-[#1652f0]">
+      <div className="bg-[#191919]">
         <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
           <h1 className="text-3xl font-bold text-white font-display">
             Polymarket Research
@@ -181,7 +181,7 @@ export default async function ResearchPage() {
                       <CardHeader className="pb-2 relative">
                         <div className="flex justify-between items-start mb-2">
                           {post.tag && (
-                            <span className="inline-flex px-2.5 py-0.5 text-xs font-medium rounded-full bg-blue-100 text-blue-700 max-w-full">
+                            <span className="inline-flex px-2.5 py-0.5 text-xs font-medium rounded-full bg-data-neutral text-white max-w-full">
                               {post.tag}
                             </span>
                           )}
@@ -197,7 +197,7 @@ export default async function ResearchPage() {
                             </span>
                           </div>
                         </div>
-                        <CardTitle className="leading-tight hover:text-blue-600 transition-colors text-2xl">
+                        <CardTitle className="leading-tight transition-colors text-2xl">
                           {post.title}
                         </CardTitle>
                         {post.subtitle && (

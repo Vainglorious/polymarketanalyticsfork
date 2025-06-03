@@ -43,7 +43,7 @@ export const metadata: Metadata = {
       'Build custom portfolios by combining multiple Polymarket traders and crypto wallets into a single view. Track positions, PnL, and crypto holdings across Ethereum, Polygon, Base, and Solana blockchains.',
     images: [
       {
-        url: getURL('opengraph-image.jpeg?v=2'),
+        url: getURL('opengraph-image.jpeg?v=3'),
         width: 1200,
         height: 600,
         alt: 'Polymarket Analytics Dashboard'
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
     title: 'Polymarket & Crypto Portfolio Tracker | Polymarket Analytics',
     description:
       'Build custom portfolios by combining multiple Polymarket traders and crypto wallets into a single view. Track positions, PnL, and crypto holdings across Ethereum, Polygon, Base, and Solana blockchains.',
-    images: [getURL('opengraph-image.jpeg?v=2')]
+    images: [getURL('opengraph-image.jpeg?v=3')]
   },
   alternates: {
     canonical: getURL('portfolio')
@@ -118,7 +118,7 @@ export default async function PortfolioPage() {
   return (
     <div>
       {/* Header Section - Simplified with Blue Background */}
-      <div className="bg-[#1652f0] text-white border-b border-blue-700 pt-6 pb-4">
+      <div className="bg-[#191919] text-white border-b border-blue-700 pt-6 pb-4">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center mb-3">
             <div>

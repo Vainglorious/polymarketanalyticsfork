@@ -53,12 +53,12 @@ const TabsTrigger = React.forwardRef<
     ref={ref}
     className={cn(
       'inline-flex items-center justify-center whitespace-nowrap px-3 md:px-6 py-1 md:py-2 text-sm font-medium text-gray-600 transition-all duration-200',
-      'hover:text-[#1652f0] hover:bg-gray-50',
-      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1652f0] focus-visible:ring-offset-0',
+      'hover:text-[#191919] hover:bg-gray-50',
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191919] focus-visible:ring-offset-0',
       'disabled:pointer-events-none disabled:opacity-50',
-      'data-[state=active]:text-[#1652f0] data-[state=active]:font-semibold',
-      'data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:right-0 data-[state=active]:after:h-[3px] data-[state=active]:after:bg-[#1652f0] data-[state=active]:after:rounded-b-sm',
-      'data-[state=active]:bg-gradient-to-b data-[state=active]:from-[#1652f0]/10 data-[state=active]:to-[#1652f0]/5',
+      'data-[state=active]:text-[#191919] data-[state=active]:font-semibold',
+      'data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:right-0 data-[state=active]:after:h-[3px] data-[state=active]:after:bg-[#191919] data-[state=active]:after:rounded-b-sm',
+      'data-[state=active]:bg-gradient-to-b data-[state=active]:from-[#191919]/10 data-[state=active]:to-[#191919]/5',
       'relative flex-shrink-0 rounded-t-md',
       className
     )}
@@ -73,7 +73,7 @@ const TabsContent = React.forwardRef<
   <TabsPrimitive.Content
     ref={ref}
     className={cn(
-      'mt-6 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1652f0] focus-visible:ring-offset-2',
+      'mt-6 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191919] focus-visible:ring-offset-2',
       'animate-in fade-in-50 slide-in-from-bottom-1 duration-200',
       className
     )}
@@ -227,7 +227,7 @@ export default function CreatorPageClient({ params }: Props) {
 
   return (
     <main>
-      <div className="flex-grow bg-[#1652f0]">
+      <div className="flex-grow bg-[#191919]">
         <div className="max-w-7xl mx-auto pt-4 sm:px-6 lg:px-8">
           <div className="px-4 py-2 sm:px-0">
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-6">

@@ -118,9 +118,9 @@ const TagsInput: React.FC<TagsInputProps> = ({
     switch (operator) {
       case 'AND':
         return {
-          bgColor: 'bg-[#1652f0]/10',
-          textColor: 'text-[#1652f0]',
-          hoverColor: 'hover:bg-[#1652f0]/20',
+          bgColor: 'bg-[#191919]/10',
+          textColor: 'text-[#191919]',
+          hoverColor: 'hover:bg-[#191919]/20',
           icon: <Plus className="h-3 w-3" />
         };
       case 'OR':
@@ -150,7 +150,7 @@ const TagsInput: React.FC<TagsInputProps> = ({
   return (
     <div
       ref={containerRef}
-      className={`flex flex-wrap items-center gap-2 px-3 py-2 bg-white border border-gray-200 rounded-lg focus-within:border-[#1652f0]/50 focus-within:ring-1 focus-within:ring-[#1652f0]/50 ${className}`}
+      className={`flex flex-wrap items-center gap-2 px-3 py-2 bg-white border border-gray-200 rounded-lg focus-within:border-[#191919]/50 focus-within:ring-1 focus-within:ring-[#191919]/50 ${className}`}
       onClick={focusInput}
     >
       {tags.map((tag, index) => {

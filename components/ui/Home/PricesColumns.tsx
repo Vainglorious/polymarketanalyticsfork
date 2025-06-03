@@ -215,7 +215,7 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
           </div>
           <div className="relative w-full h-1.5 bg-gray-200 rounded">
             <div
-              className="absolute top-0 left-0 h-full bg-[#1652f0] rounded"
+              className="absolute top-0 left-0 h-full bg-[#191919] rounded"
               style={{ width: `${percentage}%` }}
             />
           </div>
@@ -329,7 +329,7 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
             <Link
               key={index}
               href={`/tags/${encodeURIComponent(tag)}`}
-              className="px-2 py-0.5 text-xs rounded-full bg-[#1652f0]/10 text-[#1652f0] hover:bg-[#1652f0]/20 transition-colors"
+              className="px-2 py-0.5 text-xs rounded-full bg-[#191919]/10 text-[#191919] hover:bg-[#191919]/20 transition-colors"
             >
               {tag}
             </Link>
@@ -337,7 +337,7 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
           {remainingCount > 0 && (
             <button
               onClick={() => setShowAllTags(!showAllTags)}
-              className="px-2 py-0.5 text-xs rounded-full bg-[#1652f0]/5 text-[#1652f0]/90 hover:bg-[#1652f0]/10 transition-colors"
+              className="px-2 py-0.5 text-xs rounded-full bg-[#191919]/5 text-[#191919]/90 hover:bg-[#191919]/10 transition-colors"
             >
               {showAllTags ? '-' : `+${remainingCount}`}
             </button>

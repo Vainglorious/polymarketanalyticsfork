@@ -26,7 +26,7 @@ import {
   CryptoBalancesColumns as BaseCryptoBalancesColumns,
   DuneBalanceItem as BaseDuneBalanceItem
 } from '@/components/ui/Traders/CryptoBalancesColumns'; // Import crypto table components
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'; // Import Tabs components
+import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { cn } from '@/utils'; // Import cn utility
 import PieChartCard from '@/components/ui/Charts/PieChartCard'; // Import PieChartCard
 import { ChartConfig } from '@/components/ui/Chart'; // Import ChartConfig
@@ -213,6 +213,60 @@ const CryptoBalancesColumns = [
   // Include all the original columns
   ...BaseCryptoBalancesColumns
 ];
+
+// Custom Tabs components to match trader Detail.tsx design
+const Tabs = TabsPrimitive.Root;
+
+const TabsList = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.List>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
+>(({ className, ...props }, ref) => (
+  <TabsPrimitive.List
+    ref={ref}
+    className={cn(
+      'inline-flex h-9 md:h-11 items-center justify-center p-0.5 bg-white border border-gray-200 shadow-sm w-auto overflow-x-auto md:overflow-x-visible rounded-xl',
+      className
+    )}
+    {...props}
+  />
+));
+
+const TabsTrigger = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.Trigger>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>
+>(({ className, ...props }, ref) => (
+  <TabsPrimitive.Trigger
+    ref={ref}
+    className={cn(
+      'inline-flex items-center justify-center whitespace-nowrap px-3 md:px-6 py-1 md:py-2 text-sm font-medium text-gray-600 transition-all duration-200',
+      'hover:text-[#191919] hover:bg-gray-50',
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191919] focus-visible:ring-offset-0',
+      'disabled:pointer-events-none disabled:opacity-50',
+      'data-[state=active]:text-[#191919] data-[state=active]:font-semibold',
+      'data-[state=active]:after:absolute data-[state=active]:after:bottom-0 data-[state=active]:after:left-0 data-[state=active]:after:right-0 data-[state=active]:after:h-[3px] data-[state=active]:after:bg-[#191919] data-[state=active]:after:rounded-b-sm',
+      'data-[state=active]:bg-gradient-to-b data-[state=active]:from-[#191919]/10 data-[state=active]:to-[#191919]/5',
+      'relative flex-shrink-0 rounded-t-md',
+      className
+    )}
+    {...props}
+  />
+));
+
+const TabsContent = React.forwardRef<
+  React.ElementRef<typeof TabsPrimitive.Content>,
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
+>(({ className, ...props }, ref) => (
+  <TabsPrimitive.Content
+    ref={ref}
+    className={cn(
+      'mt-6 ring-offset-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#191919] focus-visible:ring-offset-2',
+      'animate-in fade-in-50 slide-in-from-bottom-1 duration-200',
+      className
+    )}
+    {...props}
+  />
+));
+TabsContent.displayName = TabsPrimitive.Content.displayName;
 
 // Chart Configs
 const pieChartConfigOverall = {
@@ -402,8 +456,8 @@ const usePolymarketPieData = (
     const chartData: PolymarketPieChartItem[] = mainSlices.map(
       (slice, index) => ({
         question: slice.label, // Use combined label, key is 'question' for PieChartCard
-        value: slice.value
-        // fill is implicitly undefined here, matching the optional type
+        value: slice.value,
+        fill: GREEN_COLORS[index % GREEN_COLORS.length] // Add green fill color like crypto holdings
       })
     );
 
@@ -1033,7 +1087,7 @@ const PortfolioDetail = () => {
       {
         label: 'Polymarket',
         value: polymarketTotalValue + totalPolymarketUsdcValue,
-        fill: '#1652f0'
+        fill: '#3b82f6'
       }, // Blue - Combined Polymarket value including USDC
       { label: 'Crypto', value: totalCryptoValue, fill: '#10b981' } // Green (emerald-500)
     ],
@@ -1686,7 +1740,7 @@ const PortfolioDetail = () => {
                 ? 'bg-slate-600 hover:bg-slate-700' // Ethereum colors - changed to slate/grey
                 : /^[1-9A-HJ-NP-Za-km-z]{44}$/.test(searchTerm.trim())
                   ? 'bg-[#9945FF] hover:bg-[#8034E8]' // Solana colors
-                  : 'bg-[#1652f0] hover:bg-blue-700' // Default colors
+                  : 'bg-[#191919] hover:bg-blue-700' // Default colors
             )}
           >
             {isAddingWallet ? (
@@ -2023,7 +2077,7 @@ const PortfolioDetail = () => {
                     }
                     size="sm"
                     variant="default"
-                    className="bg-[#1652f0] hover:bg-blue-700 text-white border-transparent shadow-sm"
+                    className="bg-[#191919] hover:bg-blue-700 text-white border-transparent shadow-sm"
                   >
                     <Save className="h-4 w-4 mr-2" />
                     Save Portfolio
@@ -2392,66 +2446,28 @@ const PortfolioDetail = () => {
                   <div className="flex justify-start mb-6">
                     {' '}
                     {/* Removed px-4 sm:px-0 */}
-                    <TabsList
-                      className={cn(
-                        'inline-flex h-10 items-center justify-center rounded-lg bg-gray-100 p-1 text-gray-500 w-auto overflow-x-auto md:overflow-x-visible' // Modernized TabsList style
-                      )}
-                    >
+                    <TabsList className="relative bg-white border border-gray-200">
                       {/* Always show Overview if sources are selected */}
-                      <TabsTrigger
-                        value="overview"
-                        className={cn(
-                          'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium ring-offset-white transition-all',
-                          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2',
-                          'disabled:pointer-events-none disabled:opacity-50',
-                          'data-[state=active]:bg-white data-[state=active]:text-blue-700 data-[state=active]:font-semibold data-[state=active]:shadow-sm' // Modernized active state
-                        )}
-                      >
-                        Overview
-                      </TabsTrigger>
+                      <TabsTrigger value="overview">Overview</TabsTrigger>
                       {/* Conditionally render Polymarket tab */}
                       {(positions.length > 0 ||
                         isLoadingPositions ||
                         totalPolymarketUsdcValue > 0 || // Show tab if there's USDC value
                         selectedSources.some((s) => s.type === 'trader')) && (
-                        <TabsTrigger
-                          value="polymarket"
-                          className={cn(
-                            'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium ring-offset-white transition-all',
-                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2',
-                            'disabled:pointer-events-none disabled:opacity-50',
-                            'data-[state=active]:bg-white data-[state=active]:text-blue-700 data-[state=active]:font-semibold data-[state=active]:shadow-sm' // Modernized active state
-                          )}
-                        >
+                        <TabsTrigger value="polymarket">
                           Polymarket Positions
                         </TabsTrigger>
                       )}
                       {/* Add Polymarket History tab - only if there are traders */}
                       {selectedSources.some((s) => s.type === 'trader') && (
-                        <TabsTrigger
-                          value="polymarketHistory"
-                          className={cn(
-                            'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium ring-offset-white transition-all',
-                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2',
-                            'disabled:pointer-events-none disabled:opacity-50',
-                            'data-[state=active]:bg-white data-[state=active]:text-blue-700 data-[state=active]:font-semibold data-[state=active]:shadow-sm' // Modernized active state
-                          )}
-                        >
+                        <TabsTrigger value="polymarketHistory">
                           Polymarket PnL History
                         </TabsTrigger>
                       )}
                       {/* Conditionally render Crypto tab */}
                       {(aggregatedCryptoBalances.length > 0 ||
                         isLoadingCrypto) && (
-                        <TabsTrigger
-                          value="crypto"
-                          className={cn(
-                            'inline-flex items-center justify-center whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium ring-offset-white transition-all',
-                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2',
-                            'disabled:pointer-events-none disabled:opacity-50',
-                            'data-[state=active]:bg-white data-[state=active]:text-blue-700 data-[state=active]:font-semibold data-[state=active]:shadow-sm' // Modernized active state
-                          )}
-                        >
+                        <TabsTrigger value="crypto">
                           Crypto Holdings
                         </TabsTrigger>
                       )}
@@ -2462,7 +2478,7 @@ const PortfolioDetail = () => {
                   <TabsContent value="overview" className="mt-0">
                     {isLoadingPositions || isLoadingCrypto ? (
                       <div className="flex justify-center items-center h-64">
-                        <Loader2 className="h-16 w-16 animate-spin text-blue-500" />
+                        <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
                       </div>
                     ) : combinedTotalValue > 0 ? (
                       /* Remove container styles for charts */
@@ -2519,7 +2535,7 @@ const PortfolioDetail = () => {
                         {/* No need for the H2 title here as it's in the tab */}
                         {isLoadingPositions ? (
                           <div className="flex justify-center items-center h-64">
-                            <Loader2 className="h-16 w-16 animate-spin text-blue-500" />
+                            <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
                           </div>
                         ) : positions.length > 0 ? (
                           /* Enhanced shadow, remove border */
@@ -2595,10 +2611,7 @@ const PortfolioDetail = () => {
                         <div className="col-span-2 mb-6">
                           {isLoadingPnlHistory ? (
                             <div className="flex justify-center items-center h-64 flex-col">
-                              <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
-                              <span className="text-gray-500 mt-4">
-                                Loading historical data...
-                              </span>
+                              <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
                             </div>
                           ) : filteredPnlHistory.length > 0 ? (
                             <LineChartCard
@@ -2628,7 +2641,7 @@ const PortfolioDetail = () => {
                         <div>
                           {isLoadingPnlHistory ? (
                             <div className="flex justify-center items-center h-64">
-                              <Loader2 className="h-32 w-32 animate-spin text-[#1652f0]" />
+                              <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
                             </div>
                           ) : filteredPositionHistory.length > 0 ? (
                             <DataTable
@@ -2657,7 +2670,7 @@ const PortfolioDetail = () => {
                         {/* No need for the H2 title here as it's in the tab */}
                         {isLoadingCrypto ? (
                           <div className="flex justify-center items-center h-64">
-                            <Loader2 className="h-16 w-16 animate-spin text-blue-500" />
+                            <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
                           </div>
                         ) : aggregatedCryptoBalances.length > 0 ? (
                           <div className="bg-white rounded-lg shadow overflow-hidden border border-gray-200">

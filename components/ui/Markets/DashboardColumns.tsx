@@ -186,8 +186,8 @@ export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
       <span
         className={`px-2 py-1 rounded-full text-xs ${
           !row.original.closed
-            ? 'bg-green-50 text-green-700'
-            : 'bg-red-50 text-red-700'
+            ? 'bg-green-100 text-green-800'
+            : 'bg-red-100 text-red-800'
         }`}
       >
         {row.original.closed ? 'Closed' : 'Active'}
@@ -289,7 +289,7 @@ export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
             <a
               key={index}
               href={`/tags/${encodeURIComponent(tag)}`}
-              className="px-2 py-0.5 text-xs rounded-full bg-[#1652f0]/10 text-[#1652f0] hover:bg-[#1652f0]/20 transition-colors"
+              className="px-2 py-0.5 text-xs rounded-full bg-[#191919]/10 text-[#191919] hover:bg-[#191919]/20 transition-colors"
             >
               {tag}
             </a>
@@ -297,7 +297,7 @@ export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
           {remainingCount > 0 && (
             <button
               onClick={() => setShowAllTags(!showAllTags)}
-              className="px-2 py-0.5 text-xs rounded-full bg-[#1652f0]/5 text-[#1652f0]/90 hover:bg-[#1652f0]/10 transition-colors"
+              className="px-2 py-0.5 text-xs rounded-full bg-[#191919]/5 text-[#191919]/90 hover:bg-[#191919]/10 transition-colors"
             >
               {showAllTags ? '-' : `+${remainingCount}`}
             </button>

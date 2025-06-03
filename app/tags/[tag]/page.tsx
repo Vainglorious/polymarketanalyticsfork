@@ -73,7 +73,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     image: {
       '@type': 'ImageObject',
-      url: getURL('opengraph-image.jpeg?v=2'),
+      url: getURL('opengraph-image.jpeg?v=3'),
       width: 1200,
       height: 600
     }
@@ -93,7 +93,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: 'Polymarket Analytics',
       images: [
         {
-          url: getURL('opengraph-image.jpeg?v=2'),
+          url: getURL('opengraph-image.jpeg?v=3'),
           width: 1200,
           height: 600,
           alt: 'Polymarket Analytics Dashboard'
@@ -106,7 +106,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       creator: '@Primo_Data',
       title,
       description,
-      images: [getURL('opengraph-image.jpeg?v=2')]
+      images: [getURL('opengraph-image.jpeg?v=3')]
     },
     other: {
       'script:ld+json': JSON.stringify(collectionSchema)
