@@ -116,12 +116,12 @@ export default function ActivityPage() {
               <TabsList className="relative bg-white border border-gray-200">
                 <TabsTrigger value="trades">Trades</TabsTrigger>
                 <TabsTrigger value="positions">Positions</TabsTrigger>
-                {/* <TabsTrigger value="transfers">
+                <TabsTrigger value="transfers">
                   Deposits/Withdrawals{' '}
                   <span className="text-xs bg-blue-100 text-blue-600 px-1.5 py-0.5 rounded-full ml-1">
                     Beta
                   </span>
-                </TabsTrigger> */}
+                </TabsTrigger>
               </TabsList>
             </div>
             <TabsContent value="trades">
