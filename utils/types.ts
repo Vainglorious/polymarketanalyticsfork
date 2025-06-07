@@ -233,6 +233,17 @@ export interface PerformerData {
   losers: Array<{ trader: string; value: number; trader_id: string }>;
 }
 
+export interface NewsArticle {
+  id: string;
+  title: string;
+  url: string;
+  publishedDate: string;
+  author: string;
+  text: string;
+  image?: string;
+  favicon?: string;
+}
+
 export interface ResearchPost {
   // ... existing code ...
 }

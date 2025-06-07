@@ -46,6 +46,7 @@ import DateRangeFilter from '@/components/ui/Filters/DateRangeFilter';
 import RangeFilter from '@/components/ui/Filters/RangeFilter';
 import { format } from 'date-fns';
 import { TradesColumns, Trade } from '@/components/ui/Activity/TradesColumns';
+import { NewsFeed } from './NewsFeed';
 
 const useTotalGainsLossesBarChartData = (filteredItems: Item[]) => {
   return useCallback(() => {
@@ -755,6 +756,14 @@ export function Detail({
                         )}
                       </div>
                     )}
+
+                    {/* News Feed Section */}
+                    {/* <div className="mt-4">
+                      <NewsFeed
+                        eventSlug={eventStates.slug}
+                        eventTitle={eventStates.title}
+                      />
+                    </div> */}
                   </>
                 )}
               </div>

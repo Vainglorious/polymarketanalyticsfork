@@ -3,8 +3,10 @@ import { clickhouseClient } from '@/lib/clickhouse';
 
 export const revalidate = 900; // Cache for 15 minutes
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const { searchParams } = new URL(request.url);
+    const limit = searchParams.get('limit');
     const result = await clickhouseClient.query({
       query: `
         SELECT distinct
@@ -54,7 +56,8 @@ export async function GET() {
         where 1=1
         and m.closed = FALSE
 
-        order by outcome_1_price desc
+        order by m.one_day_price_change desc
+        ${limit ? `LIMIT ${parseInt(limit)}` : ''}
       `,
       format: 'JSONEachRow'
     });
@@ -65,7 +68,10 @@ export async function GET() {
       { data },
       {
         headers: {
-          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200'
+          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type'
         }
       }
     );
@@ -76,4 +82,16 @@ export async function GET() {
       { status: 500 }
     );
   }
+}
+
+// Handle OPTIONS request for CORS
+export async function OPTIONS() {
+  return new Response(null, {
+    status: 200,
+    headers: {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type'
+    }
+  });
 }

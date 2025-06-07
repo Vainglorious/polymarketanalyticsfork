@@ -13,6 +13,25 @@ const nextConfig = {
     // your project has ESLint errors.
     ignoreDuringBuilds: true
   },
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'polymarket-upload.s3.us-east-2.amazonaws.com',
+        pathname: '/**'
+      },
+      {
+        protocol: 'https',
+        hostname: 'polymarket.com',
+        pathname: '/**'
+      },
+      {
+        protocol: 'https',
+        hostname: '*.polymarket.com',
+        pathname: '/**'
+      }
+    ]
+  },
   // async headers() {
   //   return [
   //     {
@@ -21,7 +40,7 @@ const nextConfig = {
   //       headers: [
   //         {
   //           key: 'Cache-Control',
-  //           value: 'public, max-age=300, no-cache'
+  //           value: 'public, max-age=31536000, immutable'
   //         }
   //       ]
   //     },
@@ -31,7 +50,7 @@ const nextConfig = {
   //       headers: [
   //         {
   //           key: 'Cache-Control',
-  //           value: 'public, max-age=300, no-cache'
+  //           value: 'public, max-age=31536000, immutable'
   //         }
   //       ]
   //     },
@@ -42,7 +61,7 @@ const nextConfig = {
   //       headers: [
   //         {
   //           key: 'Cache-Control',
-  //           value: 'public, max-age=300, no-cache'
+  //           value: 'public, max-age=31536000, immutable'
   //         }
   //       ]
   //     }

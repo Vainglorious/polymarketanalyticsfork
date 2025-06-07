@@ -58,7 +58,7 @@ export const metadata: Metadata = {
         url: 'https://polymarketanalytics.com',
         logo: {
           '@type': 'ImageObject',
-          url: 'https://polymarketanalytics.com/apple-touch-icon.png',
+          url: 'https://polymarketanalytics.com/apple-touch-icon-v2.png',
           width: 180,
           height: 180
         }

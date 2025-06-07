@@ -109,7 +109,7 @@ export default async function PostPage({ params }: Props) {
       name: 'Polymarket Analytics',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://polymarketanalytics.com/apple-touch-icon.png'
+        url: 'https://polymarketanalytics.com/apple-touch-icon-v2.png'
       }
     },
     datePublished: post.date,

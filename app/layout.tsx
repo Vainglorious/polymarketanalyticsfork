@@ -15,7 +15,7 @@ const organizationSchema = {
   url: 'https://polymarketanalytics.com',
   logo: {
     '@type': 'ImageObject',
-    url: 'https://polymarketanalytics.com/apple-touch-icon.png',
+    url: 'https://polymarketanalytics.com/apple-touch-icon-v2.png',
     width: 180,
     height: 180
   },
@@ -37,9 +37,9 @@ export const metadata: Metadata = {
     'Polymarket Analytics, Polymarket Data, Polymarket trading analytics, Political prediction market data, Political prediction market analytics',
   icons: {
     icon: [
-      { url: '/favicon-v2-16x16.png', sizes: '16x16', type: 'image/png' },
-      { url: '/favicon-v2-32x32.png', sizes: '32x32', type: 'image/png' },
-      { url: '/favicon-v2-48x48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/favicon-16x16-v2.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon-32x32-v2.png', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-48x48-v2.png', sizes: '48x48', type: 'image/png' },
       { url: '/favicon-v2.ico', sizes: 'any' }
     ],
     apple: [
