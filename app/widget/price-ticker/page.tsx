@@ -40,11 +40,11 @@ export default function PriceTickerWidgetPage() {
           transition={{ duration: 0.5 }}
         >
           <h1 className="text-4xl font-bold text-gray-900 mb-4">
-            Price Ticker Widget
+            Polymarket Ticker Widget
           </h1>
           <p className="text-lg text-gray-600 mb-8">
-            Display live Polymarket prices on your website with our customizable
-            ticker widget
+            Display Polymarket prices for the top ten biggest market movers on
+            your website/app/stream
           </p>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -142,13 +142,11 @@ export default function PriceTickerWidgetPage() {
 
           {/* Embed Code Section */}
           <div className="mt-8 bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">
-              Website Widget
-            </h2>
+            <h2 className="text-xl font-semibold text-gray-900 mb-4">Widget</h2>
             <p className="text-sm text-gray-600 mb-4">
-              Copy and paste this code into your website where you want the
-              ticker to appear. You can load multiple widgets on the same page,
-              but only include the script once.
+              Copy and paste this code into your website/app/stream where you
+              want the ticker to appear. You can load multiple widgets on the
+              same page, but only include the script once.
             </p>
 
             <div className="relative">
