@@ -1,3 +1,9 @@
+User-agent: AhrefsSiteAudit
+Allow: /
+
+User-agent: AhrefsBot
+Allow: /
+
 User-agent: *
 Allow: /
 Allow: /markets/
