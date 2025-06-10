@@ -3,20 +3,20 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import {
-  CalculatorIcon,
   Loader2,
   DollarSign,
   StarIcon,
   TrophyIcon,
   TrendingUp,
-  BarChart,
+  TrendingDown,
   List,
   Filter,
   FilterX,
   X,
   Search,
   ArrowDownCircle,
-  ArrowUpCircle
+  ArrowUpCircle,
+  BarChart3
 } from 'lucide-react';
 
 import { Checkbox } from '@/components/ui/checkbox';
@@ -37,9 +37,6 @@ import EventTitleFilter from '@/components/ui/Filters/EventTitleFilter';
 import QuestionFilter from '@/components/ui/Filters/QuestionFilter';
 import TagFilter from '@/components/ui/Filters/TagFilter';
 import DateRangeFilter from '@/components/ui/Filters/DateRangeFilter';
-import PieChartCard from '@/components/ui/Charts/PieChartCard';
-import { ChartConfig } from '@/components/ui/Chart';
-import { BarChartCard } from '@/components/ui/Charts/BarChartCard';
 import { LineChartCard } from '@/components/ui/Charts/LineChartCard';
 import { Item, PnLDataPoint } from '@/utils/types';
 import { HistoryColumns } from './HistoryColumns';
@@ -90,7 +87,16 @@ interface Props {
   traderName: string;
 }
 
-const useTagBarData = (
+interface RankedWinLossItem {
+  rank: number;
+  event_title: string;
+  event_id: string;
+  value: number;
+  market_icon?: string;
+  isLoss: boolean;
+}
+
+const useTagRankedData = (
   filteredItems: Item[],
   isWinning: boolean,
   selectedTags: string[]
@@ -133,49 +139,16 @@ const useTagBarData = (
 
     return filteredEntries
       .sort((a, b) => (isWinning ? b[1] - a[1] : a[1] - b[1])) // Sort by absolute value for losses
-      .slice(0, 10)
-      .map(([event_title, value]) => ({
-        event_title,
-        value: Number(Math.abs(value).toFixed(2)), // Use absolute value for display
-        event_id: `tags/${encodeURIComponent(event_title)}` // Using tags/ prefix for proper linking
+      .slice(0, 100)
+      .map(([tag_name, value], index) => ({
+        rank: index + 1,
+        event_title: tag_name,
+        event_id: `tags/${encodeURIComponent(tag_name)}`,
+        value: Number(Math.abs(value).toFixed(2)),
+        isLoss: !isWinning
       }));
   }, [filteredItems, isWinning, selectedTags]);
 };
-
-const pieChartConfigGains = {
-  value: {
-    label: 'Current Value'
-  }
-} satisfies ChartConfig;
-
-const pieChartConfigShares = {
-  value: {
-    label: 'Current Shares'
-  }
-} satisfies ChartConfig;
-
-const pieChartConfigCrypto = {
-  value: {
-    label: 'Crypto Value'
-  }
-} satisfies ChartConfig;
-
-// Define color palettes for charts using new data colors
-const NEUTRAL_COLORS = [
-  '#676767', // Neutral (Gray)
-  '#8B8B8B', // Lighter Neutral
-  '#A5A5A5', // Even Lighter Neutral
-  '#BEBEBE', // Light Neutral
-  '#D8D8D8' // Very Light Neutral
-];
-
-const DATA_COLORS = [
-  '#53B97C', // Good (Green)
-  '#F0AB49', // Not Great (Orange)
-  '#E55A47', // Bad (Red)
-  '#676767', // Neutral (Gray)
-  '#191919' // Off-black
-];
 
 const Tabs = TabsPrimitive.Root;
 
@@ -229,6 +202,626 @@ const TabsContent = React.forwardRef<
   />
 ));
 TabsContent.displayName = TabsPrimitive.Content.displayName;
+
+// PositionsOverview component with tabs for Current Value and Shares
+const PositionsOverview = ({
+  currentValueRankedData,
+  currentSharesRankedData,
+  isLoading
+}: {
+  currentValueRankedData: any[];
+  currentSharesRankedData: any[];
+  isLoading: boolean;
+}) => {
+  const [activeTab, setActiveTab] = useState<'value' | 'shares'>('value');
+
+  if (isLoading) {
+    return (
+      <div className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow h-full rounded-xl">
+        <div className="p-3 border-b border-gray-200 bg-[#191919] rounded-t-xl">
+          <h3 className="text-lg text-white font-semibold">
+            Current Positions
+          </h3>
+          <p className="text-xs text-white/70 mt-0.5">
+            Loading position data...
+          </p>
+        </div>
+        <div className="p-2 flex justify-center items-center h-64">
+          <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow h-full rounded-xl">
+      <div className="p-3 border-b border-gray-200 bg-[#191919] rounded-t-xl">
+        <h3 className="text-lg text-white font-semibold">Current Positions</h3>
+        <p className="text-xs text-white/70 mt-0.5">
+          Largest positions by value and shares
+        </p>
+      </div>
+      <div className="flex border-b border-gray-200">
+        <button
+          onClick={() => setActiveTab('value')}
+          className={`flex-1 px-3 py-2.5 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors
+            ${
+              activeTab === 'value'
+                ? 'bg-gray-50 text-gray-900 border-b-2 border-[#191919]'
+                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+            }`}
+        >
+          <DollarSign
+            className={`h-3.5 w-3.5 ${activeTab === 'value' ? 'text-[#191919]' : 'text-gray-600'}`}
+          />
+          Current Value
+        </button>
+        <button
+          onClick={() => setActiveTab('shares')}
+          className={`flex-1 px-3 py-2.5 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors
+            ${
+              activeTab === 'shares'
+                ? 'bg-gray-50 text-gray-900 border-b-2 border-[#191919]'
+                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+            }`}
+        >
+          <BarChart3
+            className={`h-3.5 w-3.5 ${activeTab === 'shares' ? 'text-[#191919]' : 'text-gray-600'}`}
+          />
+          Current Shares
+        </button>
+      </div>
+      <div className="h-[calc(100%-95px)] overflow-hidden p-2">
+        <div className="h-full">
+          {activeTab === 'value' && (
+            <>
+              {currentValueRankedData.length === 0 ? (
+                <div className="flex items-center justify-center h-full text-gray-500 text-sm">
+                  No active positions
+                </div>
+              ) : (
+                <div className="space-y-1 max-h-[400px] overflow-y-auto">
+                  {currentValueRankedData.map((item) => {
+                    const totalValue = currentValueRankedData.reduce(
+                      (sum, d) => sum + d.value,
+                      0
+                    );
+                    const maxValue = Math.max(
+                      ...currentValueRankedData.map((d) => d.value)
+                    );
+                    const percentage = (item.value / maxValue) * 100;
+                    const portfolioPercentage = (item.value / totalValue) * 100;
+
+                    return (
+                      <div
+                        key={`${item.rank}-${item.event_title}`}
+                        className="flex items-center gap-2 p-1.5 hover:bg-gray-50 rounded-md transition-colors"
+                      >
+                        <div className="flex-shrink-0 w-6 text-center">
+                          <span className="text-xs font-medium text-gray-500">
+                            #{item.rank}
+                          </span>
+                        </div>
+                        <div className="flex-shrink-0">
+                          {item.market_icon ? (
+                            <img
+                              src={item.market_icon}
+                              alt={item.event_title}
+                              className="w-6 h-6 rounded-full border border-gray-200"
+                            />
+                          ) : (
+                            <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center">
+                              <span className="text-[10px] text-gray-500">
+                                📊
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start justify-between mb-0.5">
+                            <div className="min-w-0 flex-1 mr-2">
+                              <a
+                                href={`/markets/${item.event_id}`}
+                                className="text-xs font-medium text-gray-900 hover:text-gray-700 underline truncate block"
+                                title={item.event_title}
+                              >
+                                {item.event_title}
+                              </a>
+                              {item.actual_question && (
+                                <p
+                                  className="text-[10px] text-gray-600 truncate"
+                                  title={item.actual_question}
+                                >
+                                  {item.actual_question}
+                                </p>
+                              )}
+                            </div>
+                            <div className="text-right flex-shrink-0 flex flex-col justify-start">
+                              <span className="text-xs font-semibold text-gray-900 block">
+                                $
+                                {item.value.toLocaleString(undefined, {
+                                  minimumFractionDigits: 0,
+                                  maximumFractionDigits: 0
+                                })}
+                              </span>
+                              <span className="text-[10px] text-gray-500">
+                                {portfolioPercentage.toFixed(1)}% of Portfolio
+                              </span>
+                            </div>
+                          </div>
+                          <div className="w-full bg-gray-200 rounded-full h-1.5">
+                            <div
+                              className="h-1.5 rounded-full transition-all duration-300"
+                              style={{
+                                width: `${percentage}%`,
+                                backgroundColor: '#676767'
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          )}
+          {activeTab === 'shares' && (
+            <>
+              {currentSharesRankedData.length === 0 ? (
+                <div className="flex items-center justify-center h-full text-gray-500 text-sm">
+                  No active positions
+                </div>
+              ) : (
+                <div className="space-y-1 max-h-[400px] overflow-y-auto">
+                  {currentSharesRankedData.map((item) => {
+                    const totalShares = currentSharesRankedData.reduce(
+                      (sum, d) => sum + d.value,
+                      0
+                    );
+                    const maxValue = Math.max(
+                      ...currentSharesRankedData.map((d) => d.value)
+                    );
+                    const percentage = (item.value / maxValue) * 100;
+                    const portfolioPercentage =
+                      (item.value / totalShares) * 100;
+
+                    return (
+                      <div
+                        key={`${item.rank}-${item.event_title}`}
+                        className="flex items-center gap-2 p-1.5 hover:bg-gray-50 rounded-md transition-colors"
+                      >
+                        <div className="flex-shrink-0 w-6 text-center">
+                          <span className="text-xs font-medium text-gray-500">
+                            #{item.rank}
+                          </span>
+                        </div>
+                        <div className="flex-shrink-0">
+                          {item.market_icon ? (
+                            <img
+                              src={item.market_icon}
+                              alt={item.event_title}
+                              className="w-6 h-6 rounded-full border border-gray-200"
+                            />
+                          ) : (
+                            <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center">
+                              <span className="text-[10px] text-gray-500">
+                                📊
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start justify-between mb-0.5">
+                            <div className="min-w-0 flex-1 mr-2">
+                              <a
+                                href={`/markets/${item.event_id}`}
+                                className="text-xs font-medium text-gray-900 hover:text-gray-700 underline truncate block"
+                                title={item.event_title}
+                              >
+                                {item.event_title}
+                              </a>
+                              {item.actual_question && (
+                                <p
+                                  className="text-[10px] text-gray-600 truncate"
+                                  title={item.actual_question}
+                                >
+                                  {item.actual_question}
+                                </p>
+                              )}
+                            </div>
+                            <div className="text-right flex-shrink-0 flex flex-col justify-start">
+                              <span className="text-xs font-semibold text-gray-900 block">
+                                {item.value.toLocaleString(undefined, {
+                                  minimumFractionDigits: 0,
+                                  maximumFractionDigits: 0
+                                })}
+                              </span>
+                              <span className="text-[10px] text-gray-500">
+                                {portfolioPercentage.toFixed(1)}% of Portfolio
+                              </span>
+                            </div>
+                          </div>
+                          <div className="w-full bg-gray-200 rounded-full h-1.5">
+                            <div
+                              className="h-1.5 rounded-full transition-all duration-300"
+                              style={{
+                                width: `${percentage}%`,
+                                backgroundColor: '#676767'
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// WinsLossesOverview component with tabs for Wins and Losses
+const WinsLossesOverview = ({
+  totalGainsRankedData,
+  totalLossesRankedData,
+  isLoading
+}: {
+  totalGainsRankedData: RankedWinLossItem[];
+  totalLossesRankedData: RankedWinLossItem[];
+  isLoading: boolean;
+}) => {
+  const [activeTab, setActiveTab] = useState<'wins' | 'losses'>('wins');
+
+  if (isLoading) {
+    return (
+      <div className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow h-full rounded-xl">
+        <div className="p-3 border-b border-gray-200 bg-[#191919] rounded-t-xl">
+          <h3 className="text-lg text-white font-semibold">
+            Market Performance
+          </h3>
+          <p className="text-xs text-white/70 mt-0.5">
+            Loading performance data...
+          </p>
+        </div>
+        <div className="p-2 flex justify-center items-center h-64">
+          <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
+        </div>
+      </div>
+    );
+  }
+
+  const maxWinsValue = Math.max(
+    ...totalGainsRankedData.map((item) => Math.abs(item.value))
+  );
+  const maxLossesValue = Math.max(
+    ...totalLossesRankedData.map((item) => Math.abs(item.value))
+  );
+
+  return (
+    <div className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow h-full rounded-xl">
+      <div className="p-3 border-b border-gray-200 bg-[#191919] rounded-t-xl">
+        <h3 className="text-lg text-white font-semibold">Market Performance</h3>
+        <p className="text-xs text-white/70 mt-0.5">
+          Biggest wins and losses by market
+        </p>
+      </div>
+      <div className="flex border-b border-gray-200">
+        <button
+          onClick={() => setActiveTab('wins')}
+          className={`flex-1 px-3 py-2.5 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors
+            ${
+              activeTab === 'wins'
+                ? 'bg-gray-50 text-gray-900 border-b-2 border-green-500'
+                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+            }`}
+        >
+          <TrendingUp
+            className={`h-3.5 w-3.5 ${activeTab === 'wins' ? 'text-green-600' : 'text-gray-600'}`}
+          />
+          Biggest Wins
+        </button>
+        <button
+          onClick={() => setActiveTab('losses')}
+          className={`flex-1 px-3 py-2.5 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors
+            ${
+              activeTab === 'losses'
+                ? 'bg-gray-50 text-gray-900 border-b-2 border-red-500'
+                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+            }`}
+        >
+          <TrendingDown
+            className={`h-3.5 w-3.5 ${activeTab === 'losses' ? 'text-red-600' : 'text-gray-600'}`}
+          />
+          Biggest Losses
+        </button>
+      </div>
+      <div className="h-[calc(100%-95px)] overflow-hidden p-2">
+        <div className="space-y-1 max-h-[400px] overflow-y-auto">
+          {activeTab === 'wins' &&
+            totalGainsRankedData.map((item) => {
+              const percentage = (Math.abs(item.value) / maxWinsValue) * 100;
+
+              return (
+                <div
+                  key={item.event_id}
+                  className="flex items-center gap-2 p-1.5 hover:bg-gray-50 rounded-md transition-colors"
+                >
+                  <div className="flex-shrink-0 w-6 text-center">
+                    <span className="text-xs font-medium text-gray-500">
+                      #{item.rank}
+                    </span>
+                  </div>
+                  <div className="flex-shrink-0">
+                    {item.market_icon ? (
+                      <img
+                        src={item.market_icon}
+                        alt={item.event_title}
+                        className="w-6 h-6 rounded-full border border-gray-200"
+                      />
+                    ) : (
+                      <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center">
+                        <span className="text-[10px] text-gray-500">📊</span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between mb-0.5">
+                      <a
+                        href={`/markets/${item.event_id}`}
+                        className="text-xs font-medium text-gray-900 hover:text-gray-700 underline truncate"
+                        title={item.event_title}
+                      >
+                        {item.event_title}
+                      </a>
+                      <span className="text-xs font-semibold ml-2 flex-shrink-0 text-green-600">
+                        +$
+                        {Math.abs(item.value).toLocaleString(undefined, {
+                          minimumFractionDigits: 0,
+                          maximumFractionDigits: 0
+                        })}
+                      </span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-1.5">
+                      <div
+                        className="h-1.5 rounded-full transition-all duration-300 bg-green-500"
+                        style={{ width: `${percentage}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          {activeTab === 'losses' &&
+            totalLossesRankedData.map((item) => {
+              const percentage = (Math.abs(item.value) / maxLossesValue) * 100;
+
+              return (
+                <div
+                  key={item.event_id}
+                  className="flex items-center gap-2 p-1.5 hover:bg-gray-50 rounded-md transition-colors"
+                >
+                  <div className="flex-shrink-0 w-6 text-center">
+                    <span className="text-xs font-medium text-gray-500">
+                      #{item.rank}
+                    </span>
+                  </div>
+                  <div className="flex-shrink-0">
+                    {item.market_icon ? (
+                      <img
+                        src={item.market_icon}
+                        alt={item.event_title}
+                        className="w-6 h-6 rounded-full border border-gray-200"
+                      />
+                    ) : (
+                      <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center">
+                        <span className="text-[10px] text-gray-500">📊</span>
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between mb-0.5">
+                      <a
+                        href={`/markets/${item.event_id}`}
+                        className="text-xs font-medium text-gray-900 hover:text-gray-700 underline truncate"
+                        title={item.event_title}
+                      >
+                        {item.event_title}
+                      </a>
+                      <span className="text-xs font-semibold ml-2 flex-shrink-0 text-red-600">
+                        -$
+                        {Math.abs(item.value).toLocaleString(undefined, {
+                          minimumFractionDigits: 0,
+                          maximumFractionDigits: 0
+                        })}
+                      </span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-1.5">
+                      <div
+                        className="h-1.5 rounded-full transition-all duration-300 bg-red-500"
+                        style={{ width: `${percentage}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// CategoriesOverview component with tabs for Best and Worst categories
+const CategoriesOverview = ({
+  winningTagsRankedData,
+  losingTagsRankedData,
+  isLoading
+}: {
+  winningTagsRankedData: RankedWinLossItem[];
+  losingTagsRankedData: RankedWinLossItem[];
+  isLoading: boolean;
+}) => {
+  const [activeTab, setActiveTab] = useState<'best' | 'worst'>('best');
+
+  if (isLoading) {
+    return (
+      <div className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow h-full rounded-xl">
+        <div className="p-3 border-b border-gray-200 bg-[#191919] rounded-t-xl">
+          <h3 className="text-lg text-white font-semibold">
+            Category Performance
+          </h3>
+          <p className="text-xs text-white/70 mt-0.5">
+            Loading category data...
+          </p>
+        </div>
+        <div className="p-2 flex justify-center items-center h-64">
+          <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
+        </div>
+      </div>
+    );
+  }
+
+  const maxWinsValue = Math.max(
+    ...winningTagsRankedData.map((item) => Math.abs(item.value))
+  );
+  const maxLossesValue = Math.max(
+    ...losingTagsRankedData.map((item) => Math.abs(item.value))
+  );
+
+  return (
+    <div className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow h-full rounded-xl">
+      <div className="p-3 border-b border-gray-200 bg-[#191919] rounded-t-xl">
+        <h3 className="text-lg text-white font-semibold">
+          Category Performance
+        </h3>
+        <p className="text-xs text-white/70 mt-0.5">
+          Performance by market categories
+        </p>
+      </div>
+      <div className="flex border-b border-gray-200">
+        <button
+          onClick={() => setActiveTab('best')}
+          className={`flex-1 px-3 py-2.5 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors
+            ${
+              activeTab === 'best'
+                ? 'bg-gray-50 text-gray-900 border-b-2 border-green-500'
+                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+            }`}
+        >
+          <TrendingUp
+            className={`h-3.5 w-3.5 ${activeTab === 'best' ? 'text-green-600' : 'text-gray-600'}`}
+          />
+          Best Categories
+        </button>
+        <button
+          onClick={() => setActiveTab('worst')}
+          className={`flex-1 px-3 py-2.5 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors
+            ${
+              activeTab === 'worst'
+                ? 'bg-gray-50 text-gray-900 border-b-2 border-red-500'
+                : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+            }`}
+        >
+          <TrendingDown
+            className={`h-3.5 w-3.5 ${activeTab === 'worst' ? 'text-red-600' : 'text-gray-600'}`}
+          />
+          Worst Categories
+        </button>
+      </div>
+      <div className="h-[calc(100%-95px)] overflow-hidden p-2">
+        <div className="space-y-1 max-h-[400px] overflow-y-auto">
+          {activeTab === 'best' &&
+            winningTagsRankedData.map((item) => {
+              const percentage = (Math.abs(item.value) / maxWinsValue) * 100;
+
+              return (
+                <div
+                  key={item.event_id}
+                  className="flex items-center gap-2 p-1.5 hover:bg-gray-50 rounded-md transition-colors"
+                >
+                  <div className="flex-shrink-0 w-6 text-center">
+                    <span className="text-xs font-medium text-gray-500">
+                      #{item.rank}
+                    </span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between mb-0.5">
+                      <a
+                        href={`/${item.event_id}`}
+                        className="text-xs font-medium text-gray-900 hover:text-gray-700 underline truncate"
+                        title={item.event_title}
+                      >
+                        {item.event_title}
+                      </a>
+                      <span className="text-xs font-semibold ml-2 flex-shrink-0 text-green-600">
+                        +$
+                        {Math.abs(item.value).toLocaleString(undefined, {
+                          minimumFractionDigits: 0,
+                          maximumFractionDigits: 0
+                        })}
+                      </span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-1.5">
+                      <div
+                        className="h-1.5 rounded-full transition-all duration-300 bg-green-500"
+                        style={{ width: `${percentage}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          {activeTab === 'worst' &&
+            losingTagsRankedData.map((item) => {
+              const percentage = (Math.abs(item.value) / maxLossesValue) * 100;
+
+              return (
+                <div
+                  key={item.event_id}
+                  className="flex items-center gap-2 p-1.5 hover:bg-gray-50 rounded-md transition-colors"
+                >
+                  <div className="flex-shrink-0 w-6 text-center">
+                    <span className="text-xs font-medium text-gray-500">
+                      #{item.rank}
+                    </span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between mb-0.5">
+                      <a
+                        href={`/${item.event_id}`}
+                        className="text-xs font-medium text-gray-900 hover:text-gray-700 underline truncate"
+                        title={item.event_title}
+                      >
+                        {item.event_title}
+                      </a>
+                      <span className="text-xs font-semibold ml-2 flex-shrink-0 text-red-600">
+                        -$
+                        {Math.abs(item.value).toLocaleString(undefined, {
+                          minimumFractionDigits: 0,
+                          maximumFractionDigits: 0
+                        })}
+                      </span>
+                    </div>
+                    <div className="w-full bg-gray-200 rounded-full h-1.5">
+                      <div
+                        className="h-1.5 rounded-full transition-all duration-300 bg-red-500"
+                        style={{ width: `${percentage}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+        </div>
+      </div>
+    </div>
+  );
+};
 
 // Define valid tabs for type safety and validation
 const VALID_TRADER_TABS = [
@@ -419,8 +1012,8 @@ const Detail = ({ traderId, traderName }: Props) => {
     filterStates.tags
   );
 
-  const { gains: totalGainsBarChartData, losses: totalLossesBarChartData } =
-    useTotalGainsLossesBarChartData(
+  const { gains: totalGainsRankedData, losses: totalLossesRankedData } =
+    useTotalGainsLossesRankedData(
       items,
       filterStates.questions,
       filterStates.eventTitles,
@@ -442,17 +1035,109 @@ const Detail = ({ traderId, traderName }: Props) => {
     return { totalPnL, totalValue, count };
   }, [filteredItems]);
 
-  const currentValuePieChartData = usePieData(
-    filteredItems,
-    'current_value',
-    NEUTRAL_COLORS
-  )();
+  // Filter out positions with zero current_value for the shares chart
+  const filteredItemsWithValue = useMemo(() => {
+    return filteredItems.filter((item) => Number(item.current_value || 0) >= 1);
+  }, [filteredItems]);
 
-  const currentSharesPieChartData = usePieData(
-    filteredItems,
-    'current_shares',
-    NEUTRAL_COLORS
-  )();
+  // Create ranked data with market icons for the position charts
+  const currentValueRankedData = useMemo(() => {
+    const aggregatedData = filteredItems.reduce(
+      (
+        acc: Record<
+          string,
+          {
+            event_title: string;
+            question: string;
+            event_id: string;
+            market_icon?: string;
+            value: number;
+          }
+        >,
+        item
+      ) => {
+        const label = `${item.event_title || 'Unknown Event'} - ${item.question || 'Unknown Question'}`;
+        const value = Number(item.current_value || 0);
+
+        if (value >= 1) {
+          if (!acc[label]) {
+            acc[label] = {
+              event_title: item.event_title || 'Unknown Event',
+              question: item.question || 'Unknown Question',
+              event_id: item.event_id,
+              market_icon: item.market_icon,
+              value: 0
+            };
+          }
+          acc[label].value += value;
+        }
+        return acc;
+      },
+      {}
+    );
+
+    return Object.entries(aggregatedData)
+      .sort(([, a], [, b]) => b.value - a.value)
+      .map(([label, data], index) => ({
+        rank: index + 1,
+        question: label, // Keep this for compatibility with PositionRankedList
+        event_title: data.event_title,
+        actual_question: data.question,
+        event_id: data.event_id,
+        market_icon: data.market_icon,
+        value: data.value,
+        fill: '#676767'
+      }));
+  }, [filteredItems]);
+
+  const currentSharesRankedData = useMemo(() => {
+    const aggregatedData = filteredItemsWithValue.reduce(
+      (
+        acc: Record<
+          string,
+          {
+            event_title: string;
+            question: string;
+            event_id: string;
+            market_icon?: string;
+            value: number;
+          }
+        >,
+        item
+      ) => {
+        const label = `${item.event_title || 'Unknown Event'} - ${item.question || 'Unknown Question'}`;
+        const value = Number(item.current_shares || 0);
+
+        if (value > 0) {
+          if (!acc[label]) {
+            acc[label] = {
+              event_title: item.event_title || 'Unknown Event',
+              question: item.question || 'Unknown Question',
+              event_id: item.event_id,
+              market_icon: item.market_icon,
+              value: 0
+            };
+          }
+          acc[label].value += value;
+        }
+        return acc;
+      },
+      {}
+    );
+
+    return Object.entries(aggregatedData)
+      .sort(([, a], [, b]) => b.value - a.value)
+      .map(([label, data], index) => ({
+        rank: index + 1,
+        question: label, // Keep this for compatibility with PositionRankedList
+        event_title: data.event_title,
+        actual_question: data.question,
+        event_id: data.event_id,
+        market_icon: data.market_icon,
+        value: data.value,
+        fill: '#676767'
+      }));
+  }, [filteredItemsWithValue]);
 
   const filteredPnlHistory = useMemo(() => {
     return dataStates.pnlHistory.filter((item) => {
@@ -482,8 +1167,16 @@ const Detail = ({ traderId, traderName }: Props) => {
     });
   }, [dataStates.historyItems, filterStates.startDate, filterStates.endDate]);
 
-  const winningTagsData = useTagBarData(filteredItems, true, filterStates.tags);
-  const losingTagsData = useTagBarData(filteredItems, false, filterStates.tags);
+  const winningTagsRankedData = useTagRankedData(
+    filteredItems,
+    true,
+    filterStates.tags
+  );
+  const losingTagsRankedData = useTagRankedData(
+    filteredItems,
+    false,
+    filterStates.tags
+  );
 
   const filteredTagPerformanceItems = useMemo(() => {
     return dataStates.tagPerformanceItems.filter((item) => {
@@ -1046,7 +1739,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-3 col-span-1 md:col-span-3 gap-4 mt-0 md:mt-0 pt-3 md:pt-0 border-t border-white/20 md:border-t-0">
+                        <div className="grid grid-cols-3 col-span-1 md:col-span-3 gap-2 mt-0 md:mt-0 pt-3 md:pt-0 border-t border-white/20 md:border-t-0">
                           <div className="col-span-1 md:border-l md:border-white/20 md:pl-4">
                             <span className="text-white/70 text-xs">
                               Polymarket Positions
@@ -1154,106 +1847,22 @@ const Detail = ({ traderId, traderName }: Props) => {
               </div>
 
               <TabsContent value="overview">
-                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
-                  {loadingStates.markets ? (
-                    <div className="flex justify-center items-center h-64 col-span-1 sm:col-span-2">
-                      <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
-                    </div>
-                  ) : (
-                    <>
-                      <h2 className="text-2xl font-display mb-2 text-gray-800 border-b pb-2 border-gray-200 col-span-1 sm:col-span-2">
-                        Holdings
-                      </h2>
-                      <PieChartCard
-                        title="Current Value by Position"
-                        icon={DollarSign}
-                        pieChartData={currentValuePieChartData}
-                        pieChartConfig={pieChartConfigGains}
-                        isLoss={false}
-                      />
-                      <PieChartCard
-                        title="Current Shares by Position"
-                        icon={CalculatorIcon}
-                        pieChartData={currentSharesPieChartData}
-                        pieChartConfig={pieChartConfigShares}
-                        isLoss={false}
-                      />
-                    </>
-                  )}
-                </div>
-
-                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
-                  {loadingStates.markets ? (
-                    <div className="flex justify-center items-center h-64 col-span-1 sm:col-span-2">
-                      <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
-                    </div>
-                  ) : (
-                    <>
-                      <h2 className="text-2xl font-display my-2 text-gray-800 border-b pb-2 border-gray-200 col-span-1 sm:col-span-2">
-                        Wins &amp; Losses
-                      </h2>
-                      <BarChartCard
-                        title="Top 10 Wins"
-                        subtitle={
-                          <div className="text-sm text-gray-600">
-                            <div>Largest net gains by market</div>
-                          </div>
-                        }
-                        data={totalGainsBarChartData}
-                        isLoss={false}
-                        selectedTraderName={selectedTraderName}
-                        barColor="#53B97C"
-                      />
-                      <BarChartCard
-                        title="Top 10 Losses"
-                        subtitle={
-                          <div className="text-sm text-gray-600">
-                            <div>Largest net losses by market</div>
-                          </div>
-                        }
-                        data={totalLossesBarChartData}
-                        isLoss={true}
-                        selectedTraderName={selectedTraderName}
-                        barColor="#E55A47"
-                      />
-                    </>
-                  )}
-                </div>
-
-                <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 mb-6">
-                  {loadingStates.markets ? (
-                    <div className="flex justify-center items-center h-64 col-span-1 sm:col-span-2">
-                      <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
-                    </div>
-                  ) : (
-                    <>
-                      <BarChartCard
-                        title="Top Winning Categories"
-                        subtitle={
-                          <div className="text-sm text-gray-600">
-                            <div>Largest net gains by market category</div>
-                          </div>
-                        }
-                        data={winningTagsData}
-                        isLoss={false}
-                        selectedTraderName={selectedTraderName}
-                        isCategory={true}
-                        barColor="#53B97C"
-                      />
-                      <BarChartCard
-                        title="Top Losing Categories"
-                        subtitle={
-                          <div className="text-sm text-gray-600">
-                            <div>Largest net losses by market category</div>
-                          </div>
-                        }
-                        data={losingTagsData}
-                        isLoss={true}
-                        selectedTraderName={selectedTraderName}
-                        isCategory={true}
-                      />
-                    </>
-                  )}
+                <div className="grid gap-4 grid-cols-1 md:grid-cols-3 mb-6">
+                  <PositionsOverview
+                    currentValueRankedData={currentValueRankedData}
+                    currentSharesRankedData={currentSharesRankedData}
+                    isLoading={loadingStates.markets}
+                  />
+                  <WinsLossesOverview
+                    totalGainsRankedData={totalGainsRankedData}
+                    totalLossesRankedData={totalLossesRankedData}
+                    isLoading={loadingStates.markets}
+                  />
+                  <CategoriesOverview
+                    winningTagsRankedData={winningTagsRankedData}
+                    losingTagsRankedData={losingTagsRankedData}
+                    isLoading={loadingStates.markets}
+                  />
                 </div>
               </TabsContent>
 
@@ -1640,7 +2249,7 @@ const useFilteredItems = (
   }, [items, selectedQuestions, selectedEventTitles, selectedTags]);
 };
 
-const useTotalGainsLossesBarChartData = (
+const useTotalGainsLossesRankedData = (
   items: Item[],
   selectedQuestions: string[],
   selectedEventTitles: string[],
@@ -1658,7 +2267,12 @@ const useTotalGainsLossesBarChartData = (
       (
         acc: Record<
           string,
-          { value: number; event_title: string; event_id: string }
+          {
+            value: number;
+            event_title: string;
+            event_id: string;
+            market_icon?: string;
+          }
         >,
         item: Item
       ) => {
@@ -1667,7 +2281,8 @@ const useTotalGainsLossesBarChartData = (
             acc[item.event_title] = {
               value: 0,
               event_title: item.event_title,
-              event_id: item.event_id
+              event_id: item.event_id,
+              market_icon: item.market_icon
             };
           }
           acc[item.event_title].value +=
@@ -1677,7 +2292,12 @@ const useTotalGainsLossesBarChartData = (
       },
       {} as Record<
         string,
-        { value: number; event_title: string; event_id: string }
+        {
+          value: number;
+          event_title: string;
+          event_id: string;
+          market_icon?: string;
+        }
       >
     );
 
@@ -1685,88 +2305,32 @@ const useTotalGainsLossesBarChartData = (
       (a, b) => Math.abs(b[1].value) - Math.abs(a[1].value)
     );
 
-    const gains = sortedData
+    const gains: RankedWinLossItem[] = sortedData
       .filter(([_, { value }]) => value > 0)
-      .slice(0, 10)
-      .map(([event_title, { value, event_id }]) => ({
+      .slice(0, 100)
+      .map(([event_title, { value, event_id, market_icon }], index) => ({
+        rank: index + 1,
         event_title,
+        event_id,
         value: Number(value.toFixed(2)),
-        event_id
+        market_icon,
+        isLoss: false
       }));
 
-    const losses = sortedData
+    const losses: RankedWinLossItem[] = sortedData
       .filter(([_, { value }]) => value < 0)
-      .slice(0, 10)
-      .map(([event_title, { value, event_id }]) => ({
+      .slice(0, 100)
+      .map(([event_title, { value, event_id, market_icon }], index) => ({
+        rank: index + 1,
         event_title,
+        event_id,
         value: Number(Math.abs(value).toFixed(2)),
-        event_id
+        market_icon,
+        isLoss: true
       }));
 
     return { gains, losses };
   }, [filteredItems]);
-};
-
-const usePieData = (
-  filteredItems: Item[],
-  valueType: keyof Item,
-  colorPalette: string[]
-) => {
-  return useCallback(() => {
-    const valuesByCombinedLabel = filteredItems.reduce(
-      (acc: Record<string, number>, item: Item) => {
-        // Combine event_title and question for a more descriptive label
-        const label = `${item.event_title || 'Unknown Event'} - ${item.question || 'Unknown Question'}`;
-        if (!acc[label]) {
-          acc[label] = 0;
-        }
-        const value = Number(item[valueType] || 0);
-        // Ensure we only sum positive values for chart representation
-        if (value > 0) {
-          acc[label] += value;
-        }
-        return acc;
-      },
-      {} as Record<string, number>
-    );
-
-    const totalValue = Object.values(valuesByCombinedLabel).reduce(
-      (sum, v) => sum + v,
-      0
-    );
-    const threshold = totalValue * 0.01; // 1% threshold
-
-    const mainSlices: { label: string; value: number }[] = [];
-    let otherValue = 0;
-
-    Object.entries(valuesByCombinedLabel).forEach(([label, value]) => {
-      if (value >= threshold) {
-        mainSlices.push({ label, value });
-      } else {
-        otherValue += value;
-      }
-    });
-
-    // Sort main slices descending by value
-    mainSlices.sort((a, b) => b.value - a.value);
-
-    const chartData = mainSlices.map((slice, index) => ({
-      question: slice.label, // Keep 'question' key for chart component compatibility, but value is combined label
-      value: slice.value,
-      fill: colorPalette[index % colorPalette.length]
-    }));
-
-    if (otherValue > 0) {
-      chartData.push({
-        question: 'Other', // Label for the grouped small slices
-        value: otherValue,
-        // Assign a neutral gray color for the 'Other' category
-        fill: '#9ca3af' // Tailwind gray-400
-      });
-    }
-
-    return chartData;
-  }, [filteredItems, valueType, colorPalette]);
 };
 
 // TradesDashboardWrapper component for the Trades tab

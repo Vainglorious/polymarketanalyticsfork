@@ -17,6 +17,7 @@ Allow: /polymarket-vs-kalshi/
 Allow: /terminal/
 Allow: /research/
 Allow: /portfolio/
+Allow: /robots.txt
 Allow: /sitemap.xml
 Disallow: /api/
 
