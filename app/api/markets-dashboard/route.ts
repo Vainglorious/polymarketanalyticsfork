@@ -11,6 +11,8 @@ export interface MarketStats {
   volume: number;
   tags: string[];
   creator_name: string;
+  creator_image: string | null;
+  creator_url: string | null;
   total_open_interest: number;
   isFavorite?: boolean;
 }
@@ -64,6 +66,8 @@ export async function POST(request: Request) {
         e.volume, 
         e.tags, 
         e.creator_name,
+        e.creator_image,
+        e.creator_url,
         COALESCE(eo.total_open_interest, 0) AS total_open_interest
       FROM polymarket_events e
       LEFT JOIN event_oi eo ON e.event_id = eo.event_id
@@ -88,6 +92,8 @@ export async function POST(request: Request) {
     const stats = rawStats.map((stat: any) => ({
       ...stat,
       total_open_interest: Number(stat.total_open_interest || 0),
+      creator_image: stat.creator_image || null,
+      creator_url: stat.creator_url || null,
       tags: stat.tags
         ? stat.tags.split(';').map((tag: string) => tag.trim())
         : []

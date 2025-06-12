@@ -70,8 +70,8 @@ function SearchPageContent() {
     []) as AvailableTagWithCount[];
   const isLoadingTags = tagQueryResult.isLoading;
 
-  const creatorQueryResult = creatorDataQuery(query, creatorSorting, true);
-  const creatorData = creatorQueryResult.data || [];
+  const creatorQueryResult = creatorDataQuery(true);
+  const allCreatorData = creatorQueryResult.data || [];
   const isLoadingCreators = creatorQueryResult.isLoading;
 
   // Filter market data based on search query - This will be handled by MarketsTable via initialSearchQuery
@@ -91,10 +91,10 @@ function SearchPageContent() {
 
   // Filter creator data based on search query
   const filteredCreatorData = React.useMemo(() => {
-    return (creatorData as CreatorData[]).filter((creator: CreatorData) =>
+    return (allCreatorData as CreatorData[]).filter((creator: CreatorData) =>
       creator.creator_name.toLowerCase().includes(query.toLowerCase())
     );
-  }, [creatorData, query]);
+  }, [allCreatorData, query]);
 
   // Effect to default to markets tab when a new search query is entered
   useEffect(() => {

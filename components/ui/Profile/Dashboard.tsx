@@ -120,7 +120,7 @@ export default function ProfileDashboard() {
     availableTagsQuery(true);
 
   const { data: creatorData = [], isLoading: isCreatorsLoading } =
-    creatorDataQuery(undefined, undefined, true);
+    creatorDataQuery(true);
 
   const isLoading =
     isMarketsLoading ||

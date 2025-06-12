@@ -1216,11 +1216,8 @@ export function usePolymarketData() {
       refetchOnReconnect: false
     });
 
-  // --- NEW fetch function for the dedicated creators API route ---
-  const fetchCreatorDashboardData = async (
-    searchQuery?: string,
-    sorting?: SortingState
-  ) => {
+  // --- Simplified fetch function for all creator data (no server-side filtering) ---
+  const fetchCreatorDashboardData = async () => {
     try {
       const token = await getAccessToken(); // Needed for fetching favorites
 
@@ -1235,13 +1232,13 @@ export function usePolymarketData() {
           }).catch(() => null)
         : Promise.resolve(null);
 
-      // Fetch aggregated creator data from the new endpoint
+      // Fetch all creator data from the new endpoint (no search/sort params)
       const creatorsResPromise = fetchWithRetry(
         '/api/creators-dashboard',
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ searchQuery, sorting }) // Pass search and sort
+          body: JSON.stringify({}) // No search or sort - get all data
         },
         'Failed to fetch creator dashboard data'
       );
@@ -1281,17 +1278,13 @@ export function usePolymarketData() {
     }
   };
 
-  // --- MODIFIED creatorDataQuery to use the new fetch function and expect SortingState ---
-  const creatorDataQuery = (
-    searchQuery?: string,
-    sorting?: SortingState,
-    enabled: boolean = false
-  ) =>
+  // --- Simplified creatorDataQuery to fetch all data once ---
+  const creatorDataQuery = (enabled: boolean = false) =>
     useQuery({
-      // Update queryKey
-      queryKey: ['creatorDashboardData', user?.id, searchQuery, sorting],
-      // Use the new fetch function
-      queryFn: () => fetchCreatorDashboardData(searchQuery, sorting),
+      // Simplified queryKey - no search/sort since it's handled client-side
+      queryKey: ['creatorDashboardData', user?.id],
+      // Use the simplified fetch function
+      queryFn: fetchCreatorDashboardData,
       staleTime: 1000 * 60 * 15, // 15 minutes
       retry: 1,
       enabled: enabled && ready, // Use the passed enabled flag combined with ready

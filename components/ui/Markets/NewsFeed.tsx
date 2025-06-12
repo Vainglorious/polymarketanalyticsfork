@@ -93,7 +93,7 @@ export function NewsFeed({ eventSlug, eventTitle }: NewsFeedProps) {
         <h3 className="text-md text-white mb-4 flex items-center gap-2">
           Related News
           <span className="ml-2 text-xs text-white/60">
-            • Powered by{' '}
+            Powered by{' '}
             <a
               href="https://adj.news/"
               target="_blank"
@@ -118,7 +118,7 @@ export function NewsFeed({ eventSlug, eventTitle }: NewsFeedProps) {
         <h3 className="text-md text-white mb-4 flex items-center gap-2">
           Related News
           <span className="ml-2 text-xs text-white/60">
-            • Powered by{' '}
+            Powered by{' '}
             <a
               href="https://adj.news/"
               target="_blank"
@@ -142,7 +142,7 @@ export function NewsFeed({ eventSlug, eventTitle }: NewsFeedProps) {
         <h3 className="text-md text-white mb-4 flex items-center gap-2">
           Related News
           <span className="ml-2 text-xs text-white/60">
-            • Powered by{' '}
+            Powered by{' '}
             <a
               href="https://adj.news/"
               target="_blank"
@@ -165,7 +165,7 @@ export function NewsFeed({ eventSlug, eventTitle }: NewsFeedProps) {
       <h3 className="text-md text-white mb-4">
         Related News
         <span className="ml-2 text-xs text-white/60">
-          • Powered by{' '}
+          Powered by{' '}
           <a
             href="https://adj.news/"
             target="_blank"

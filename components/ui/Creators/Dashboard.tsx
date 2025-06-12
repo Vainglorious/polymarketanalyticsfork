@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import { SortingState } from '@tanstack/react-table';
 import { DataTable } from '@/components/ui/Charts/DataTable';
-import { Loader2 } from 'lucide-react';
 import { CreatorColumns } from '@/components/ui/Creators/DashboardColumns';
 import CreatorFilter from '@/components/ui/Filters/CreatorFilter';
 import { usePolymarketData } from '@/context/DataContext';
@@ -11,24 +10,24 @@ import { usePolymarketData } from '@/context/DataContext';
 // Add this interface to define the structure of creator data
 interface CreatorData {
   creator_name: string;
+  creator_url: string | null;
+  creator_image: string | null;
   market_count: number;
+  active_market_count: number;
   total_volume: number;
+  open_interest: number;
   isFavorite?: boolean;
 }
 
 export function Dashboard() {
   const [sorting, setSorting] = useState<SortingState>([
-    { id: 'total_volume', desc: true }
+    { id: 'open_interest', desc: true }
   ]);
   const [selectedCreator, setSelectedCreator] = useState<string[]>([]);
 
-  // Use the updated creatorDataQuery, passing selectedCreator as searchQuery and full sorting array
-  const creatorQueryResult = usePolymarketData().creatorDataQuery(
-    selectedCreator.length > 0 ? selectedCreator[0] : undefined,
-    sorting, // Pass the full array
-    true // Enable the query
-  );
-  const creatorData = creatorQueryResult.data || [];
+  // Fetch all data once (search and sorting handled client-side)
+  const creatorQueryResult = usePolymarketData().creatorDataQuery(true);
+  const allCreatorData = creatorQueryResult.data || [];
   const isLoadingCreators = creatorQueryResult.isLoading;
   const isErrorCreators = creatorQueryResult.isError;
 
@@ -36,10 +35,54 @@ export function Dashboard() {
   const allCreators = React.useMemo(() => {
     return Array.from(
       new Set(
-        (creatorData as CreatorData[]).map((creator) => creator.creator_name)
+        (allCreatorData as CreatorData[]).map((creator) => creator.creator_name)
       )
     ).sort();
-  }, [creatorData]);
+  }, [allCreatorData]);
+
+  // Client-side filtering and sorting
+  const creatorData = React.useMemo(() => {
+    let filteredData = [...allCreatorData] as CreatorData[];
+
+    // Apply search filter - support multiple selected creators
+    if (selectedCreator.length > 0) {
+      filteredData = filteredData.filter((creator) =>
+        selectedCreator.some((selectedName) =>
+          creator.creator_name
+            .toLowerCase()
+            .includes(selectedName.toLowerCase())
+        )
+      );
+    }
+
+    // Apply sorting
+    if (sorting.length > 0) {
+      const sort = sorting[0];
+      filteredData.sort((a, b) => {
+        let aValue: any = a[sort.id as keyof CreatorData];
+        let bValue: any = b[sort.id as keyof CreatorData];
+
+        // Handle string sorting
+        if (typeof aValue === 'string' && typeof bValue === 'string') {
+          aValue = aValue.toLowerCase();
+          bValue = bValue.toLowerCase();
+        }
+
+        // Handle null/undefined values
+        if (aValue == null && bValue == null) return 0;
+        if (aValue == null) return sort.desc ? 1 : -1;
+        if (bValue == null) return sort.desc ? -1 : 1;
+
+        let comparison = 0;
+        if (aValue < bValue) comparison = -1;
+        else if (aValue > bValue) comparison = 1;
+
+        return sort.desc ? -comparison : comparison;
+      });
+    }
+
+    return filteredData;
+  }, [allCreatorData, selectedCreator, sorting]);
 
   // Check for initial loading: either actively loading OR no data and no error (initial state)
   const isInitialLoading =
@@ -47,7 +90,7 @@ export function Dashboard() {
 
   if (isInitialLoading) {
     return (
-      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8">
         {/* Filter Skeleton */}
         <div className="mb-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -88,7 +131,7 @@ export function Dashboard() {
   }
 
   return (
-    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <section className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8">
       {isErrorCreators ? (
         <div className="flex flex-col items-center justify-center h-64 text-center">
           <p className="text-red-500 text-lg mb-2">Error loading creators.</p>
@@ -96,7 +139,7 @@ export function Dashboard() {
         </div>
       ) : (
         <div>
-          <div className="mb-6">
+          <div className="mb-4">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <div>
                 <CreatorFilter
@@ -112,6 +155,7 @@ export function Dashboard() {
             data={creatorData as CreatorData[]}
             sorting={sorting}
             onSortingChange={setSorting}
+            pageSize={100}
             //isLoading={isLoadingCreators} // isLoading is now handled by the skeleton above
             isError={isErrorCreators} // This can still be useful for DataTable's internal error display
             noResultsMessage="No creators found."

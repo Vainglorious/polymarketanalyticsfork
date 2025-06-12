@@ -25,6 +25,8 @@ export interface MarketStats {
   volume: number;
   tags: string[];
   creator_name: string;
+  creator_image: string | null;
+  creator_url: string | null;
   total_open_interest: number;
   isFavorite?: boolean;
 }
@@ -169,8 +171,12 @@ export interface TagStats {
 
 export interface CreatorData {
   creator_name: string;
+  creator_url: string | null;
+  creator_image: string | null;
   market_count: number;
+  active_market_count: number;
   total_volume: number;
+  open_interest: number;
   isFavorite?: boolean;
 }
 

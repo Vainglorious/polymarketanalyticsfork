@@ -4,9 +4,9 @@ import React, { useState, useEffect } from 'react';
 import { SortingState, OnChangeFn } from '@tanstack/react-table';
 import { StarIcon, Loader2 } from 'lucide-react';
 import { CreatorMarkets } from '@/components/ui/Creators/CreatorMarkets';
-import { TagPositions } from '@/components/ui/Tags/TagPositions';
-import { TagWinnersLosers } from '@/components/ui/Tags/TagWinnersLosers';
-import { TagStats } from '@/components/ui/Tags/TagStats';
+import { CreatorPositions } from '@/components/ui/Creators/CreatorPositions';
+import { CreatorWinnersLosers } from '@/components/ui/Creators/CreatorWinnersLosers';
+import { CreatorStats } from '@/components/ui/Creators/CreatorStats';
 import { usePolymarketData } from '@/context/DataContext';
 import { usePrivy } from '@privy-io/react-auth';
 import { usePathname, useRouter } from 'next/navigation';
@@ -125,8 +125,7 @@ export default function CreatorPageClient({ params }: Props) {
   }, [pathname]);
 
   // Get creator data with favorite status, enabling the query
-  // Pass undefined for search and sorting as we need the full list here
-  const { data: creatorData } = creatorDataQuery(undefined, undefined, true);
+  const { data: creatorData } = creatorDataQuery(true);
 
   // Simple check for favorite status
   const isFavorite = React.useMemo(() => {
@@ -166,6 +165,15 @@ export default function CreatorPageClient({ params }: Props) {
     isLoading: isLoadingStats,
     isError: isMarketDataError
   } = marketStatsQuery({ creator: decodedCreator });
+
+  // Get creator details from the first market (all markets from same creator will have same creator details)
+  const creatorDetails =
+    marketStatsData.length > 0
+      ? {
+          creator_image: marketStatsData[0].creator_image,
+          creator_url: marketStatsData[0].creator_url
+        }
+      : { creator_image: null, creator_url: null };
 
   // Only query positions data if the positions or traders tabs have been viewed
   const shouldFetchPositions =
@@ -233,24 +241,54 @@ export default function CreatorPageClient({ params }: Props) {
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-6">
               <div className="col-span-1 sm:col-span-8">
                 <div className="flex items-center gap-4">
-                  <h2 className="text-4xl font-display text-white mb-2">
-                    {decodedCreator}
-                  </h2>
-                  <button
-                    onClick={handleFavoriteClick}
-                    disabled={isUpdatingFavorite}
-                    className="p-1 hover:bg-white/10 rounded-full"
-                  >
-                    {isUpdatingFavorite ? (
-                      <Loader2 className="h-6 w-6 animate-spin text-white" />
-                    ) : isFavorite ? (
-                      <StarIcon className="h-6 w-6 text-yellow-500 fill-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]" />
-                    ) : (
-                      <StarIcon className="h-6 w-6 text-white" />
-                    )}
-                  </button>
+                  {creatorDetails.creator_image && (
+                    <img
+                      src={creatorDetails.creator_image}
+                      alt={decodedCreator}
+                      className="h-12 w-12 sm:h-16 sm:w-16 rounded-full border-2 border-white flex-shrink-0"
+                    />
+                  )}
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 flex-1">
+                    <h2 className="text-3xl sm:text-4xl font-display text-white">
+                      {decodedCreator}
+                    </h2>
+                    <div className="flex items-center gap-2">
+                      {creatorDetails.creator_url && (
+                        <a
+                          href={creatorDetails.creator_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-white/80 hover:text-white transition-colors p-1 hover:bg-white/10 rounded-full"
+                          title="View Twitter profile"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            fill="currentColor"
+                            viewBox="0 0 16 16"
+                          >
+                            <path d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z" />
+                          </svg>
+                        </a>
+                      )}
+                      <button
+                        onClick={handleFavoriteClick}
+                        disabled={isUpdatingFavorite}
+                        className="p-1 hover:bg-white/10 rounded-full"
+                      >
+                        {isUpdatingFavorite ? (
+                          <Loader2 className="h-6 w-6 animate-spin text-white" />
+                        ) : isFavorite ? (
+                          <StarIcon className="h-6 w-6 text-yellow-500 fill-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]" />
+                        ) : (
+                          <StarIcon className="h-6 w-6 text-white" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
                 </div>
-                <TagStats
+                <CreatorStats
                   marketStats={marketStatsData}
                   positions={positions}
                   isLoadingStats={isLoadingStats}
@@ -295,17 +333,17 @@ export default function CreatorPageClient({ params }: Props) {
 
                   <TabsContent value="traders">
                     {!loadedTabs.has('traders') ? null : (
-                      <TagWinnersLosers
+                      <CreatorWinnersLosers
                         positions={positions}
                         isLoading={isLoadingPositions}
-                        tag={decodedCreator}
+                        creator={decodedCreator}
                       />
                     )}
                   </TabsContent>
 
                   <TabsContent value="positions">
                     {!loadedTabs.has('positions') ? null : (
-                      <TagPositions
+                      <CreatorPositions
                         positions={positions}
                         isLoadingPositions={isLoadingPositions}
                         isError={isPositionsError}

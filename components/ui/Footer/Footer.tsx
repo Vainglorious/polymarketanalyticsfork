@@ -7,7 +7,7 @@ export default function Footer() {
   const dataLinks = [
     { href: '/traders', label: 'Traders' },
     { href: '/markets', label: 'Markets' },
-    { href: '/creators', label: 'Creators' },
+    { href: '/creators', label: 'Creators', icon: '/twitter.svg' },
     { href: '/tags', label: 'Tags' },
     { href: '/activity', label: 'Activity' }
   ];
@@ -60,8 +60,15 @@ export default function Footer() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="hover:text-white transition-colors duration-200 text-sm"
+                    className="hover:text-white transition-colors duration-200 text-sm flex items-center gap-2"
                   >
+                    {link.icon && (
+                      <img
+                        src={link.icon}
+                        alt=""
+                        className="inline-block h-3 w-3 invert filter mr-0"
+                      />
+                    )}
                     {link.label}
                   </Link>
                 </li>

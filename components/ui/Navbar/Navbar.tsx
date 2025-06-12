@@ -111,6 +111,15 @@ export default function Navbar() {
                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300" />
               </Link>
             ))}
+
+            <Link
+              href="/creators"
+              className="relative group text-sm text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
+            >
+              <img src="/twitter.svg" alt="" className="inline-block h-3 w-3" />
+              Creators
+              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300" />
+            </Link>
           </nav>
         </div>
         <div className="flex items-center gap-4">
@@ -234,6 +243,21 @@ export default function Navbar() {
                 <div className="relative inline-block">{item}</div>
               </Link>
             ))}
+
+            <Link
+              href="/creators"
+              className="block px-4 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-background/50 relative flex items-center gap-2"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              <div className="relative inline-flex items-center gap-2">
+                <img
+                  src="/twitter.svg"
+                  alt=""
+                  className="inline-block h-3 w-3"
+                />
+                Creators
+              </div>
+            </Link>
             <div className="px-4 py-2">
               <Button
                 onClick={() => {
