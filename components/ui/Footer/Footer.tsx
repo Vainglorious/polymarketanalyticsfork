@@ -13,9 +13,10 @@ export default function Footer() {
   ];
 
   const resourceLinks = [
+    { href: '/research', label: 'Research' },
+    { href: '/widget/price-ticker', label: 'Ticker Widget' },
     { href: '/portfolio', label: 'Portfolio Tracker' },
-    { href: '/polymarket-vs-kalshi', label: 'Polymarket vs Kalshi' },
-    { href: '/research', label: 'Research' }
+    { href: '/polymarket-vs-kalshi', label: 'Polymarket vs Kalshi' }
   ];
 
   const companyLinks = [{ href: '/privacy', label: 'Privacy Policy' }];
