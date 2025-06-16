@@ -137,7 +137,7 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
                   <TableHead
                     key={header.id}
                     className={cn(
-                      'font-bold h-7 px-2 text-left',
+                      'font-bold h-6 px-2 text-left',
                       header.id !== 'favorite'
                         ? 'hover:bg-primary/20 transition-colors'
                         : ''
@@ -178,8 +178,11 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
                   className="border-b-2 border-card-foreground/8"
                 >
                   {columns.map((_, j) => (
-                    <TableCell key={`skeleton-cell-${j}`} className="h-12 px-6">
-                      <div className="h-4 bg-gray-200/50 rounded animate-pulse" />
+                    <TableCell
+                      key={`skeleton-cell-${j}`}
+                      className="py-1.5 px-2"
+                    >
+                      <div className="h-3 bg-gray-200/50 rounded animate-pulse" />
                     </TableCell>
                   ))}
                 </motion.tr>
@@ -198,7 +201,7 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
                 {row.getVisibleCells().map((cell) => (
                   <TableCell
                     key={cell.id}
-                    className="text-foreground/80 dark:text-foreground/90 group-hover:text-foreground transition-colors h-6 px-2"
+                    className="text-foreground/80 dark:text-foreground/90 group-hover:text-foreground transition-colors py-1.5 px-2"
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </TableCell>

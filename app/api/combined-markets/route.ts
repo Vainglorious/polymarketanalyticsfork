@@ -18,6 +18,7 @@ interface CombinedMarketData {
   source: string;
   market_volume: number;
   market_open_interest: number;
+  event_description: string;
 }
 
 // Define operator types
@@ -52,7 +53,7 @@ const parseSearchTerm = (term: string): ParsedSearchTerm => {
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
-    const { searchQuery, selectedSources } = body;
+    const { searchQuery, selectedSources, selectedStatuses } = body;
 
     // Build WHERE clauses based on filters
     let whereConditions = [];
@@ -93,6 +94,8 @@ export async function POST(request: Request) {
               market_title ILIKE '%${term}%' OR 
               outcome_1_title ILIKE '%${term}%' OR 
               outcome_2_title ILIKE '%${term}%' OR 
+              event_description ILIKE '%${term}%' OR 
+              event_tags ILIKE '%${term}%' OR 
               source ILIKE '%${term}%' OR 
               toString(event_start_date) ILIKE '%${term}%' OR 
               toString(event_end_date) ILIKE '%${term}%')`;
@@ -107,6 +110,8 @@ export async function POST(request: Request) {
               market_title ILIKE '%${term}%' OR 
               outcome_1_title ILIKE '%${term}%' OR 
               outcome_2_title ILIKE '%${term}%' OR 
+              event_description ILIKE '%${term}%' OR 
+              event_tags ILIKE '%${term}%' OR 
               source ILIKE '%${term}%' OR 
               toString(event_start_date) ILIKE '%${term}%' OR 
               toString(event_end_date) ILIKE '%${term}%')`;
@@ -121,6 +126,8 @@ export async function POST(request: Request) {
               market_title NOT ILIKE '%${term}%' AND 
               outcome_1_title NOT ILIKE '%${term}%' AND 
               outcome_2_title NOT ILIKE '%${term}%' AND 
+              event_description NOT ILIKE '%${term}%' AND 
+              event_tags NOT ILIKE '%${term}%' AND 
               source NOT ILIKE '%${term}%' AND 
               toString(event_start_date) NOT ILIKE '%${term}%' AND 
               toString(event_end_date) NOT ILIKE '%${term}%')`;
@@ -137,6 +144,13 @@ export async function POST(request: Request) {
         .map((source: string) => `source = '${source}'`)
         .join(' OR ');
       whereConditions.push(`(${sourceConditions})`);
+    }
+
+    if (selectedStatuses && selectedStatuses.length > 0) {
+      const statusConditions = selectedStatuses
+        .map((status: string) => `market_status = '${status}'`)
+        .join(' OR ');
+      whereConditions.push(`(${statusConditions})`);
     }
 
     const whereClause =
@@ -162,10 +176,11 @@ export async function POST(request: Request) {
         event_slug,
         source,
         market_volume,
-        market_open_interest
-      FROM polymarket_kalshi_markets
+        market_open_interest,
+        event_description
+      FROM polymarket_kalshi_limitless_markets
       ${whereClause}
-      ORDER BY event_start_date DESC
+      LIMIT 100000
     `;
 
     const result = await clickhouseClient.query({

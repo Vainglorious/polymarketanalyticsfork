@@ -8,20 +8,6 @@ import { SortingState } from '@tanstack/react-table';
 import React from 'react';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 
-// Interface for individual price points from the new API for Featured Markets
-interface FeaturedPricePoint {
-  dttm: string; // ISO string
-  price: number;
-  outcomeName: string;
-  source: string;
-  market: string;
-}
-
-// Type for the structured response from the new API for Featured Markets
-// Record<marketTitle, PricePoint[]>
-// e.g. { "NBA Champion..." : [PricePoint, PricePoint], ... }
-type FeaturedMarketPricesResponse = Record<string, FeaturedPricePoint[]>;
-
 // Interface for Home Events API
 interface HomeEvent {
   event_id: string;
@@ -1470,54 +1456,6 @@ export function usePolymarketData() {
       refetchOnReconnect: false
     });
 
-  // --- NEW fetch function for Featured Market Prices ---
-  const fetchFeaturedMarketPrices = async (
-    marketTitles?: string[]
-  ): Promise<FeaturedMarketPricesResponse> => {
-    try {
-      let apiUrl = '/api/featured-market-prices';
-      if (marketTitles && marketTitles.length > 0) {
-        apiUrl += `?titles=${marketTitles.map(encodeURIComponent).join(',')}`;
-      }
-
-      const response = await fetch(apiUrl);
-      if (!response.ok) {
-        const errorData = await response
-          .json()
-          .catch(() => ({ error: 'Failed to fetch featured market prices' }));
-        throw new Error(
-          errorData.error || 'Failed to fetch featured market prices'
-        );
-      }
-      const data: FeaturedMarketPricesResponse = await response.json();
-      return data;
-    } catch (error) {
-      console.error('Error fetching featured prices:', error);
-      if (error instanceof Error) {
-        throw error;
-      }
-      throw new Error(
-        'An unknown error occurred while fetching featured market prices'
-      );
-    }
-  };
-
-  // --- NEW query hook for Featured Market Prices ---
-  const featuredMarketPricesQuery = (
-    marketTitles?: string[],
-    enabled: boolean = true
-  ) =>
-    useQuery<FeaturedMarketPricesResponse, Error>({
-      queryKey: ['featuredMarketPrices', marketTitles],
-      queryFn: () => fetchFeaturedMarketPrices(marketTitles),
-      staleTime: 1000 * 60 * 15, // 15 minutes
-      retry: 1,
-      enabled: enabled,
-      refetchOnWindowFocus: false,
-      refetchOnMount: true, // Fetch on mount
-      refetchOnReconnect: false
-    });
-
   // --- NEW fetch function for Home Events ---
   const fetchHomeEvents = async (
     type: 'endingSoon' | 'newMarkets'
@@ -1876,6 +1814,29 @@ export function usePolymarketData() {
       retry: 1
     });
 
+  // Add new fetch function for market metrics
+  const fetchMarketMetrics = async () => {
+    const response = await fetch('/api/market-metrics', {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' }
+    });
+    if (!response.ok) throw new Error('Failed to fetch market metrics');
+    return response.json();
+  };
+
+  // Add new query hook for market metrics
+  const marketMetricsQuery = (enabled: boolean = true) =>
+    useQuery({
+      queryKey: ['marketMetrics'],
+      queryFn: fetchMarketMetrics,
+      enabled: enabled,
+      staleTime: 1000 * 60 * 15, // 15 minutes
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+      refetchOnReconnect: false,
+      retry: 1
+    });
+
   return {
     marketQuery,
     traderPnlQuery,
@@ -1903,7 +1864,6 @@ export function usePolymarketData() {
     combinedMarketsQuery,
     availableTagsQuery,
     groupedMarketQuery,
-    featuredMarketPricesQuery,
     homeEventsQuery,
     traderPerformanceHighlightsQuery,
     activityPositionsQuery,
@@ -1912,6 +1872,7 @@ export function usePolymarketData() {
     homePricesQuery,
     userFavoriteMarketIdsQuery,
     marketEventPerformersQuery,
+    marketMetricsQuery,
     privyReady: ready
   };
 }

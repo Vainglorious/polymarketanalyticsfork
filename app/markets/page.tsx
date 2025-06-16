@@ -1,4 +1,6 @@
-import { Dashboard as MarketsDashboard } from '@/components/ui/Markets/Dashboard';
+// import { Dashboard as MarketsDashboard } from '@/components/ui/Markets/Dashboard';
+import { Dashboard as MarketsDashboard } from '@/components/ui/CombinedMarkets/Dashboard';
+
 import { Metadata } from 'next';
 import { getURL } from '@/utils/helpers';
 import { Suspense } from 'react';
@@ -72,20 +74,16 @@ export default function MarketsPage() {
             Markets
           </h1>
           <p className="text-white/80 text-base mt-1">
-            Explore all Polymarket prediction markets
+            Explore prediction markets across Polymarket, Kalshi, and Limitless
           </p>
         </section>
       </div>
-      <div className="bg-gray-100">
-        <div className="max-w-7xl mx-auto pb-8">
-          <Suspense
-            fallback={
-              <div className="text-center py-10">Loading markets...</div>
-            }
-          >
-            <MarketsDashboard />
-          </Suspense>
-        </div>
+      <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+        <Suspense
+          fallback={<div className="text-center py-10">Loading markets...</div>}
+        >
+          <MarketsDashboard />
+        </Suspense>
       </div>
     </main>
   );
