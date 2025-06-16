@@ -8,7 +8,7 @@ import SourceFilter from '@/components/ui/CombinedMarkets/SourceFilter';
 import StatusFilter from '@/components/ui/CombinedMarkets/StatusFilter';
 import { MetricCards } from '@/components/ui/CombinedMarkets/MetricCards';
 import TagsInput from '@/components/ui/Search/TagsInput';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { usePolymarketData } from '@/context/DataContext';
 import { Loader2, FilterX } from 'lucide-react';
 import { usePrivy } from '@privy-io/react-auth';
@@ -38,6 +38,7 @@ interface CombinedMarketData {
 export function Dashboard() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const pathname = usePathname();
   const {
     combinedMarketsQuery,
     combinedMarketsQuery: usePolymarketDataCombinedMarketsQuery,
@@ -107,7 +108,7 @@ export function Dashboard() {
     const newParams = Object.fromEntries(params.entries());
     if (JSON.stringify(currentParams) !== JSON.stringify(newParams)) {
       router.push(
-        `/polymarket-vs-kalshi${params.toString() ? '?' + params.toString() : ''}`,
+        `${pathname}${params.toString() ? '?' + params.toString() : ''}`,
         {
           scroll: false
         }
