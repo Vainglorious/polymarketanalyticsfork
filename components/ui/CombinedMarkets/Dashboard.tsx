@@ -142,7 +142,15 @@ export function Dashboard() {
     const eventsMap = new Map<string, CombinedMarketData[]>();
 
     clientFilteredMarketData.forEach((market: CombinedMarketData) => {
-      const key = market.event_title; // Group by event_title
+      // Normalize event_title for grouping to handle slight variations
+      const normalizedTitle = market.event_title
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, ' ') // Replace multiple spaces with single space
+        .replace(/[^\w\s]/g, '') // Remove punctuation for grouping
+        .trim();
+
+      const key = normalizedTitle; // Group by normalized event_title
       if (!eventsMap.has(key)) {
         eventsMap.set(key, []);
       }
@@ -150,8 +158,9 @@ export function Dashboard() {
     });
 
     return Array.from(eventsMap.entries()).map(
-      ([eventTitle, marketsGroup]: [string, CombinedMarketData[]]) => {
+      ([normalizedTitle, marketsGroup]: [string, CombinedMarketData[]]) => {
         const representativeMarket = marketsGroup[0];
+        const displayTitle = representativeMarket.event_title; // Use original title for display
 
         // Sort markets within the group by outcome_1_price in descending order
         const sortedMarketsGroup = [...marketsGroup].sort((a, b) => {
@@ -164,7 +173,7 @@ export function Dashboard() {
           ...representativeMarket, // Spread first market's data for the group row
           event_id: representativeMarket.event_id + '_group', // Ensure unique ID for group row
           market_id: representativeMarket.market_id + '_group_market', // Ensure unique ID for group row if needed by columns
-          market_title: eventTitle, // Explicitly set the group's title
+          market_title: displayTitle, // Explicitly set the group's title
           source:
             marketsGroup.length > 0
               ? marketsGroup.every((m) => m.source === marketsGroup[0].source)
