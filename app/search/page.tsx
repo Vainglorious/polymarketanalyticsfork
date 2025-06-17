@@ -1,23 +1,44 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, Suspense, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { DashboardColumns as TraderColumns } from '@/components/ui/Traders/DashboardColumns';
 import { DashboardColumns as TagColumns } from '@/components/ui/Tags/DashboardColumns';
 import { CreatorColumns } from '@/components/ui/Creators/DashboardColumns';
+import { DashboardColumns as CombinedMarketColumns } from '@/components/ui/CombinedMarkets/DashboardColumns';
 import { usePolymarketData } from '@/context/DataContext';
-import { SortingState } from '@tanstack/react-table';
+import { SortingState, ExpandedState } from '@tanstack/react-table';
 import { Loader2 } from 'lucide-react';
 import { CreatorData } from '@/utils/types';
 import { cn } from '@/utils/cn';
-import { MarketsTable } from '@/components/ui/Markets/MarketsTable';
 
 // Define the new tag data structure - Updated to include event_count
 interface AvailableTagWithCount {
   tag: string;
   event_count: number;
+}
+
+interface CombinedMarketData {
+  event_id: string;
+  market_id: string;
+  event_title: string;
+  market_title: string;
+  event_start_date: string;
+  event_end_date: string;
+  market_status: string;
+  outcome_1_title: string;
+  outcome_2_title: string;
+  outcome_1_price: number;
+  outcome_2_price: number;
+  event_tags: string[];
+  event_icon: string;
+  event_slug: string;
+  source: string;
+  market_volume: number;
+  market_open_interest: number;
+  event_description: string;
 }
 
 // Create a separate component that uses useSearchParams
@@ -29,20 +50,16 @@ function SearchPageContent() {
   // Add state for filtered market count
   const [filteredMarketCount, setFilteredMarketCount] = useState(0);
 
-  // Market state - sorting is now handled by MarketsTable
-  // const [marketSorting, setMarketSorting] = useState<SortingState>([
-  //   { id: 'volume', desc: true }
-  // ]);
+  // Combined Markets state
+  const [combinedMarketSorting, setCombinedMarketSorting] =
+    useState<SortingState>([{ id: 'market_open_interest', desc: true }]);
+  const [combinedMarketExpanded, setCombinedMarketExpanded] =
+    useState<ExpandedState>({});
 
   // Trader state
   const [traderSorting, setTraderSorting] = useState<SortingState>([
     { id: 'overall_gain', desc: true }
   ]);
-
-  // Tag state - remove sorting as it's just a list of names now
-  // const [tagSorting, setTagSorting] = useState<SortingState>([
-  //   { id: 'total_volume', desc: true }
-  // ]);
 
   // Creator state
   const [creatorSorting, setCreatorSorting] = useState<SortingState>([
@@ -50,16 +67,21 @@ function SearchPageContent() {
   ]);
 
   const {
-    // marketQuery, // We will use groupedMarketQuery for the markets tab
-    groupedMarketQuery, // Add this
+    combinedMarketsQuery,
     traderPnlQuery,
     availableTagsQuery,
     creatorDataQuery
   } = usePolymarketData();
 
-  // Fetch data for MarketsTable using groupedMarketQuery
-  const { data: rawGroupedMarketData = [], isLoading: isLoadingMarkets } =
-    groupedMarketQuery(true, query);
+  // Fetch data for CombinedMarkets using combinedMarketsQuery
+  const {
+    data: fetchedCombinedMarketData = [],
+    isLoading: isLoadingCombinedMarkets
+  } = combinedMarketsQuery(
+    query || undefined,
+    undefined, // No status filter for search - show all statuses
+    undefined // No source filter for search
+  );
 
   const { data: traderData = [], isLoading: isLoadingTraders } = traderPnlQuery(
     query,
@@ -74,10 +96,80 @@ function SearchPageContent() {
   const allCreatorData = creatorQueryResult.data || [];
   const isLoadingCreators = creatorQueryResult.isLoading;
 
-  // Filter market data based on search query - This will be handled by MarketsTable via initialSearchQuery
-  // const filteredMarketData = React.useMemo(() => {
-  //   return marketData as MarketStats[];
-  // }, [marketData]);
+  // Group combined market data by event_title for expandable rows
+  const groupedCombinedMarketData = useMemo(() => {
+    if (fetchedCombinedMarketData.length === 0) {
+      return [];
+    }
+
+    const eventsMap = new Map<string, CombinedMarketData[]>();
+
+    fetchedCombinedMarketData.forEach((market: CombinedMarketData) => {
+      // Normalize event_title for grouping to handle slight variations
+      const normalizedTitle = market.event_title
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, ' ') // Replace multiple spaces with single space
+        .replace(/[^\w\s]/g, '') // Remove punctuation for grouping
+        .trim();
+
+      const key = normalizedTitle; // Group by normalized event_title
+      if (!eventsMap.has(key)) {
+        eventsMap.set(key, []);
+      }
+      eventsMap.get(key)!.push(market);
+    });
+
+    const grouped = Array.from(eventsMap.entries()).map(
+      ([normalizedTitle, marketsGroup]: [string, CombinedMarketData[]]) => {
+        const representativeMarket = marketsGroup[0];
+        const displayTitle = representativeMarket.event_title; // Use original title for display
+
+        // Sort markets within the group by outcome_1_price in descending order
+        const sortedMarketsGroup = [...marketsGroup].sort((a, b) => {
+          const priceA = a.outcome_1_price ?? -Infinity; // Default null/undefined to -Infinity for sorting
+          const priceB = b.outcome_1_price ?? -Infinity; // Default null/undefined to -Infinity for sorting
+          return priceB - priceA; // For descending order
+        });
+
+        return {
+          ...representativeMarket, // Spread first market's data for the group row
+          event_id: representativeMarket.event_id + '_group', // Ensure unique ID for group row
+          market_id: representativeMarket.market_id + '_group_market', // Ensure unique ID for group row if needed by columns
+          market_title: displayTitle, // Explicitly set the group's title
+          source:
+            marketsGroup.length > 0
+              ? marketsGroup.every((m) => m.source === marketsGroup[0].source)
+                ? marketsGroup[0].source
+                : 'Mixed'
+              : 'N/A',
+          market_status: '', // Clear market-specific status for group row
+          outcome_1_price: NaN, // Clear market-specific price for group row
+          outcome_2_price: NaN, // Clear market-specific price for group row
+          market_volume: marketsGroup.reduce(
+            (acc, m: CombinedMarketData) => acc + (m.market_volume || 0),
+            0
+          ),
+          market_open_interest: marketsGroup.reduce(
+            (acc, m: CombinedMarketData) => acc + (m.market_open_interest || 0),
+            0
+          ),
+          subRows: sortedMarketsGroup, // Use the sorted markets for subRows
+          isGroupRow: true
+        };
+      }
+    );
+
+    // Update filtered market count
+    setFilteredMarketCount(grouped.length);
+    return grouped;
+  }, [fetchedCombinedMarketData]);
+
+  // Memoize the columns to prevent unnecessary re-renders
+  const combinedMarketColumns = React.useMemo(
+    () => CombinedMarketColumns(),
+    []
+  );
 
   // Filter tag data based on search query - update logic for new structure
   const filteredTagData = React.useMemo(() => {
@@ -226,14 +318,29 @@ function SearchPageContent() {
         </TabsList>
 
         <TabsContent value="markets">
-          <MarketsTable
-            rawMarketData={rawGroupedMarketData}
-            isLoading={isLoadingMarkets}
-            initialSearchQuery={query}
-            manageUrlState={false}
-            showFilters={false}
-            onFilteredCountChange={setFilteredMarketCount}
-          />
+          {isLoadingCombinedMarkets ? (
+            <div className="flex justify-center items-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin text-[#191919]" />
+            </div>
+          ) : groupedCombinedMarketData.length === 0 ? (
+            <div className="text-center py-12">
+              <p className="text-gray-600">
+                No markets found matching "{query}"
+              </p>
+            </div>
+          ) : (
+            <DataTable
+              columns={combinedMarketColumns}
+              data={groupedCombinedMarketData}
+              sorting={combinedMarketSorting}
+              onSortingChange={setCombinedMarketSorting}
+              pageSize={100}
+              isLoading={isLoadingCombinedMarkets}
+              expanded={combinedMarketExpanded}
+              onExpandedChange={setCombinedMarketExpanded}
+              getSubRows={(originalRow: any) => originalRow.subRows}
+            />
+          )}
         </TabsContent>
 
         <TabsContent value="traders">

@@ -145,7 +145,7 @@ export const DashboardColumns = (): ColumnDef<CombinedMarketData>[] => [
               >
                 {market.market_title}
               </a>
-            ) : (
+            ) : market.source?.toLowerCase() === 'polymarket' ? (
               <Link
                 href={`/markets/${market.event_id.replace('_group', '')}`}
                 target="_blank"
@@ -154,6 +154,11 @@ export const DashboardColumns = (): ColumnDef<CombinedMarketData>[] => [
               >
                 {market.market_title}
               </Link>
+            ) : (
+              // Mixed sources - no link, just display title
+              <span className="text-gray-700 font-medium">
+                {market.market_title}
+              </span>
             )}
           </div>
         );
@@ -296,34 +301,58 @@ export const DashboardColumns = (): ColumnDef<CombinedMarketData>[] => [
           if (allSameSource && firstSource === 'polymarket') {
             return (
               <div className="flex items-center justify-start w-[100px]">
-                <Image
-                  src="/polymarket-logo.png"
-                  alt="Polymarket Logo"
-                  width={80}
-                  height={16}
-                />
+                <Link
+                  href={`/markets/${market.event_id.replace('_group', '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Image
+                    src="/polymarket-logo.png"
+                    alt="Polymarket Logo"
+                    width={80}
+                    height={16}
+                    className="cursor-pointer hover:opacity-80 transition-opacity"
+                  />
+                </Link>
               </div>
             );
           } else if (allSameSource && firstSource === 'kalshi') {
+            const kalshiMarket = subRows.find(
+              (m) => m.source?.toLowerCase() === 'kalshi'
+            );
             return (
               <div className="flex items-center justify-start w-[100px]">
-                <Image
-                  src="/kalshi.svg"
-                  alt="Kalshi Logo"
-                  width={40}
-                  height={8}
-                />
+                <a
+                  href={kalshiMarket?.event_slug || market.event_slug || '#'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Image
+                    src="/kalshi.svg"
+                    alt="Kalshi Logo"
+                    width={40}
+                    height={8}
+                    className="cursor-pointer hover:opacity-80 transition-opacity"
+                  />
+                </a>
               </div>
             );
           } else if (allSameSource && firstSource === 'limitless') {
             return (
               <div className="flex items-center justify-start w-[100px]">
-                <Image
-                  src="/limitless.jpeg"
-                  alt="Limitless Logo"
-                  width={80}
-                  height={20}
-                />
+                <a
+                  href={`https://limitless.exchange/markets/${market.event_slug}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Image
+                    src="/limitless.jpeg"
+                    alt="Limitless Logo"
+                    width={80}
+                    height={20}
+                    className="cursor-pointer hover:opacity-80 transition-opacity"
+                  />
+                </a>
               </div>
             );
           } else {
@@ -338,31 +367,54 @@ export const DashboardColumns = (): ColumnDef<CombinedMarketData>[] => [
             return (
               <div className="flex items-center justify-start w-[200px] gap-1">
                 {uniqueSources.includes('polymarket') && (
-                  <Image
-                    src="/polymarket-logo.png"
-                    alt="Polymarket Logo"
-                    width={80}
-                    height={16}
-                    className="flex-shrink-0"
-                  />
+                  <Link
+                    href={`/markets/${subRows.find((m) => m.source?.toLowerCase() === 'polymarket')?.event_id || market.event_id.replace('_group', '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Image
+                      src="/polymarket-logo.png"
+                      alt="Polymarket Logo"
+                      width={80}
+                      height={16}
+                      className="flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
+                    />
+                  </Link>
                 )}
                 {uniqueSources.includes('kalshi') && (
-                  <Image
-                    src="/kalshi.svg"
-                    alt="Kalshi Logo"
-                    width={40}
-                    height={8}
-                    className="flex-shrink-0"
-                  />
+                  <a
+                    href={
+                      subRows.find((m) => m.source?.toLowerCase() === 'kalshi')
+                        ?.event_slug ||
+                      market.event_slug ||
+                      '#'
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Image
+                      src="/kalshi.svg"
+                      alt="Kalshi Logo"
+                      width={40}
+                      height={8}
+                      className="flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
+                    />
+                  </a>
                 )}
                 {uniqueSources.includes('limitless') && (
-                  <Image
-                    src="/limitless.jpeg"
-                    alt="Limitless Logo"
-                    width={80}
-                    height={20}
-                    className="flex-shrink-0"
-                  />
+                  <a
+                    href={`https://limitless.exchange/markets/${subRows.find((m) => m.source?.toLowerCase() === 'limitless')?.event_slug || market.event_slug}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Image
+                      src="/limitless.jpeg"
+                      alt="Limitless Logo"
+                      width={80}
+                      height={20}
+                      className="flex-shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
+                    />
+                  </a>
                 )}
               </div>
             );
@@ -381,29 +433,55 @@ export const DashboardColumns = (): ColumnDef<CombinedMarketData>[] => [
       if (source?.toLowerCase() === 'polymarket') {
         return (
           <div className="flex items-center justify-start w-[100px]">
-            <Image
-              src="/polymarket-logo.png"
-              alt="Polymarket Logo"
-              width={80}
-              height={16}
-            />
+            <Link
+              href={`/markets/${market.event_id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Image
+                src="/polymarket-logo.png"
+                alt="Polymarket Logo"
+                width={80}
+                height={16}
+                className="cursor-pointer hover:opacity-80 transition-opacity"
+              />
+            </Link>
           </div>
         );
       } else if (source?.toLowerCase() === 'kalshi') {
         return (
           <div className="flex items-center justify-start w-[100px]">
-            <Image src="/kalshi.svg" alt="Kalshi Logo" width={40} height={8} />
+            <a
+              href={market.event_slug || '#'}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Image
+                src="/kalshi.svg"
+                alt="Kalshi Logo"
+                width={40}
+                height={8}
+                className="cursor-pointer hover:opacity-80 transition-opacity"
+              />
+            </a>
           </div>
         );
       } else if (source?.toLowerCase() === 'limitless') {
         return (
           <div className="flex items-center justify-start w-[100px]">
-            <Image
-              src="/limitless.jpeg"
-              alt="Limitless Logo"
-              width={80}
-              height={20}
-            />
+            <a
+              href={`https://limitless.exchange/markets/${market.event_slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Image
+                src="/limitless.jpeg"
+                alt="Limitless Logo"
+                width={80}
+                height={20}
+                className="cursor-pointer hover:opacity-80 transition-opacity"
+              />
+            </a>
           </div>
         );
       } else {

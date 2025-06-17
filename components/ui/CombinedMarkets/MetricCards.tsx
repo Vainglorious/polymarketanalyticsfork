@@ -39,21 +39,48 @@ const CustomYAxisTick = (props: any) => {
 
   let logoSrc = '';
   let logoWidth = logoSize;
+  let homepageUrl = '';
+
   if (payload.value === 'Polymarket') {
     logoSrc = '/polymarket-logo.png';
     logoWidth = logoSize * 4; // Wider Polymarket logo
+    homepageUrl = 'https://polymarket.com';
   } else if (payload.value === 'Kalshi') {
     logoSrc = '/kalshi.svg';
     logoWidth = logoSize * 2; // Kalshi logo aspect ratio
+    homepageUrl = 'https://kalshi.com';
   } else if (payload.value === 'Limitless') {
     logoSrc = '/limitless.jpeg'; // Add Limitless logo
-    logoWidth = logoSize * 4.5; // Adjust as needed for Limitless logo aspect ratio
+    logoWidth = logoSize * 4; // Reduced width for better aspect ratio
+    homepageUrl = 'https://limitless.exchange';
   }
 
   if (logoSrc) {
     return (
       <g transform={`translate(${adjustedX},${y - logoSize / 2})`}>
-        <image href={logoSrc} height={logoSize} width={logoWidth} />
+        <foreignObject width={logoWidth} height={logoSize}>
+          <a
+            href={homepageUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ display: 'block', width: '100%', height: '100%' }}
+          >
+            <img
+              src={logoSrc}
+              alt={payload.value}
+              style={{
+                height: logoSize,
+                width: logoWidth,
+                cursor: 'pointer',
+                transition: 'opacity 0.2s',
+                objectFit: 'contain',
+                objectPosition: 'center'
+              }}
+              onMouseOver={(e) => (e.currentTarget.style.opacity = '0.8')}
+              onMouseOut={(e) => (e.currentTarget.style.opacity = '1')}
+            />
+          </a>
+        </foreignObject>
       </g>
     );
   }
