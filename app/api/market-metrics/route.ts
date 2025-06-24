@@ -28,12 +28,28 @@ export async function GET() {
 
     const data = (await result.json()) as MarketMetrics[];
 
-    return Response.json({ data });
+    return Response.json(
+      { data },
+      {
+        headers: {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          Pragma: 'no-cache',
+          Expires: '0'
+        }
+      }
+    );
   } catch (error) {
     console.error('Error running market metrics query:', error);
     return Response.json(
       { error: 'An error occurred while fetching market metrics data' },
-      { status: 500 }
+      {
+        status: 500,
+        headers: {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          Pragma: 'no-cache',
+          Expires: '0'
+        }
+      }
     );
   }
 }

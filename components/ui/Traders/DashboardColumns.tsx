@@ -26,7 +26,7 @@ export const DashboardColumns = ({
   {
     id: 'favorite',
     header: '',
-    size: 40,
+    size: 80,
     cell: ({ row }) => {
       const [showDialog, setShowDialog] = React.useState(false);
       const [isLoading, setIsLoading] = React.useState(false);
@@ -34,6 +34,7 @@ export const DashboardColumns = ({
       const { updateFavorite } = usePolymarketData();
 
       const isFavorite = row.original.isFavorite ?? false;
+      const traderAddress = row.original.trader;
 
       const handleFavoriteClick = async () => {
         if (!authenticated) {
@@ -52,21 +53,66 @@ export const DashboardColumns = ({
         }
       };
 
+      const handlePolyculeClick = () => {
+        window.open(`https://polycule.trade/copy/${traderAddress}`, '_blank');
+      };
+
       return (
         <>
-          <button
-            onClick={handleFavoriteClick}
-            disabled={isLoading}
-            className="p-1 hover:bg-gray-100 rounded-full disabled:opacity-50"
-          >
-            {isLoading ? (
-              <Loader2 className="h-5 w-5 animate-spin" />
-            ) : isFavorite ? (
-              <StarIcon className="h-5 w-5 text-yellow-400 fill-yellow-400" />
-            ) : (
-              <StarIcon className="h-5 w-5 text-gray-300" />
-            )}
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={handleFavoriteClick}
+              disabled={isLoading}
+              className="p-1 hover:bg-gray-100 rounded-full disabled:opacity-50"
+            >
+              {isLoading ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : isFavorite ? (
+                <StarIcon className="h-5 w-5 text-yellow-400 fill-yellow-400" />
+              ) : (
+                <StarIcon className="h-5 w-5 text-gray-300" />
+              )}
+            </button>
+
+            {/* <button
+              onClick={handlePolyculeClick}
+              className="p-1 hover:bg-gray-100 rounded-full transition-colors"
+              title="Copy trade on Polycule"
+            >
+              <img
+                src="/polycule.jpg"
+                alt="Polycule"
+                className="h-5 w-5 rounded-full object-cover"
+                style={{
+                  display: 'block',
+                  minWidth: '20px',
+                  minHeight: '20px',
+                  backgroundColor: '#f0f0f0'
+                }}
+                onError={(e) => {
+                  console.error('Polycule image failed to load');
+                  // Show a fallback text/icon
+                  const target = e.target as HTMLImageElement;
+                  target.style.display = 'none';
+                  const parent = target.parentElement;
+                  if (parent && !parent.querySelector('.polycule-fallback')) {
+                    const fallback = document.createElement('div');
+                    fallback.className = 'polycule-fallback';
+                    fallback.style.cssText =
+                      'width: 20px; height: 20px; background: #4f46e5; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 10px; font-weight: bold;';
+                    fallback.textContent = 'P';
+                    parent.appendChild(fallback);
+                  }
+                }}
+                onLoad={() =>
+                  console.log(
+                    'Polycule image loaded successfully for:',
+                    traderAddress
+                  )
+                }
+              />
+            </button> */}
+          </div>
 
           <Dialog open={showDialog} onOpenChange={setShowDialog}>
             <DialogContent className="sm:max-w-[425px] rounded-xl border-2 border-card-foreground/8">

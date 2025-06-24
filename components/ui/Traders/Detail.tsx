@@ -1549,7 +1549,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                     {/* Mobile: Rank Card and icons in same row */}
                     <div className="flex sm:hidden items-center gap-3 mt-2">
                       {traderHeaderInfo?.rank !== undefined && (
-                        <div className="bg-amber-500/30 backdrop-blur-sm rounded-xl px-3 py-1.5 shadow border border-amber-500/50">
+                        <div className="bg-amber-500/30 backdrop-blur-sm rounded-lg px-3 py-1 shadow border border-amber-500/50">
                           <div className="flex items-center gap-2">
                             <TrophyIcon className="h-4 w-4 text-amber-400" />
                             <div>
@@ -1563,16 +1563,32 @@ const Detail = ({ traderId, traderName }: Props) => {
                           </div>
                         </div>
                       )}
+                      {/* <button
+                        onClick={() =>
+                          window.open(
+                            `https://polycule.trade/copy/${traderId}`,
+                            '_blank'
+                          )
+                        }
+                        className="bg-green-500/20 backdrop-blur-sm hover:bg-green-500/30 transition-colors rounded-lg px-2 py-1 flex items-center gap-1.5 text-white text-xs font-medium border border-green-500/30"
+                      >
+                        <img
+                          src="/polycule.jpg"
+                          alt="Polycule"
+                          className="h-5 w-5 rounded-full object-cover"
+                        />
+                        Copy Trade
+                      </button> */}
                       <a
                         href={`https://polymarket.com/profile/${traderId}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center hover:shadow-md hover:shadow-white w-fit"
+                        className="flex items-center hover:shadow-md hover:shadow-white w-fit rounded-full"
                       >
                         <img
                           src="/polymarket-icon.png"
                           alt="Polymarket"
-                          className="h-6 w-6"
+                          className="h-6 w-6 rounded-full"
                         />
                       </a>
                       <button
@@ -1583,7 +1599,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                         {isPendingFavorite ? (
                           <Loader2 className="h-6 w-6 animate-spin text-white" />
                         ) : isFavorite ? (
-                          <StarIcon className="h-4 w-4 text-yellow-500 fill-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]" />
+                          <StarIcon className="h-5 w-5 text-yellow-500 fill-yellow-500 drop-shadow-[0_0_4px_rgba(234,179,8,0.5)]" />
                         ) : (
                           <StarIcon className="h-6 w-6 text-white" />
                         )}
@@ -1592,16 +1608,32 @@ const Detail = ({ traderId, traderName }: Props) => {
                   </div>
                   {/* Desktop: Icons moved to the right */}
                   <div className="hidden sm:flex items-center gap-3 mt-2 sm:mt-0">
+                    {/* <button
+                      onClick={() =>
+                        window.open(
+                          `https://polycule.trade/copy/${traderId}`,
+                          '_blank'
+                        )
+                      }
+                      className="bg-green-500/20 backdrop-blur-sm hover:bg-green-500/30 transition-colors rounded-lg px-3 py-1.5 flex items-center gap-1.5 text-white text-xs font-medium border border-green-500/30"
+                    >
+                      <img
+                        src="/polycule.jpg"
+                        alt="Polycule"
+                        className="h-5 w-5 rounded-full object-cover"
+                      />
+                      Copy Trade
+                    </button> */}
                     <a
                       href={`https://polymarket.com/profile/${traderId}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center hover:shadow-md hover:shadow-white w-fit"
+                      className="flex items-center hover:shadow-md hover:shadow-white w-fit rounded-full"
                     >
                       <img
                         src="/polymarket-icon.png"
                         alt="Polymarket"
-                        className="h-6 w-6"
+                        className="h-6 w-6 rounded-full"
                       />
                     </a>
                     <button

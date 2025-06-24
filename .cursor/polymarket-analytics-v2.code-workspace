@@ -1,11 +1,14 @@
 {
-	"folders": [
-		{
-			"path": ".."
-		},
-		{
-			"path": "../../polymarket-analytics-scripts"
-		}
-	],
-	"settings": {}
+  "folders": [
+    {
+      "path": ".."
+    },
+    {
+      "path": "../../polymarket-analytics-scripts"
+    },
+    {
+      "path": "../../polymarket-analytics-dbt"
+    }
+  ],
+  "settings": {}
 }

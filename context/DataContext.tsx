@@ -1818,7 +1818,12 @@ export function usePolymarketData() {
   const fetchMarketMetrics = async () => {
     const response = await fetch('/api/market-metrics', {
       method: 'GET',
-      headers: { 'Content-Type': 'application/json' }
+      headers: {
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        Pragma: 'no-cache',
+        Expires: '0'
+      }
     });
     if (!response.ok) throw new Error('Failed to fetch market metrics');
     return response.json();
@@ -1830,7 +1835,7 @@ export function usePolymarketData() {
       queryKey: ['marketMetrics'],
       queryFn: fetchMarketMetrics,
       enabled: enabled,
-      staleTime: 1000 * 60 * 5, // Reduced to 5 minutes for fresher data
+      staleTime: 0, // Always consider data stale to force fresh fetches
       refetchOnWindowFocus: true, // Refetch when window regains focus
       refetchOnMount: true, // Always refetch when component mounts
       refetchOnReconnect: true, // Refetch when reconnecting to network
