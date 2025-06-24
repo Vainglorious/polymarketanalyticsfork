@@ -123,13 +123,13 @@ export default function Footer() {
           &copy; {new Date().getFullYear()} Polymarket Analytics. All rights
           reserved.
         </span>
-        {/* <a
+        <a
           href="mailto:max@polymarketanalytics.com"
           className="mt-2 md:mt-0 hover:text-white transition-colors duration-200 flex items-center"
         >
           <Mail className="inline-block h-5 w-5 mr-2 opacity-70" />
           max@polymarketanalytics.com
-        </a> */}
+        </a>
         {/* Twitter link moved to the top-left column */}
       </div>
     </footer>
