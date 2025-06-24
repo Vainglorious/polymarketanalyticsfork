@@ -2,6 +2,7 @@
 
 import React, { useMemo } from 'react';
 import { usePolymarketData } from '@/context/DataContext';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   BarChart,
   Bar,
@@ -90,10 +91,21 @@ const CustomYAxisTick = (props: any) => {
 
 export function MetricCards() {
   const { marketMetricsQuery } = usePolymarketData();
+  const queryClient = useQueryClient();
 
-  // Fetch market metrics for the aggregate charts
-  const { data: marketMetricsData, isLoading: metricsLoading } =
-    marketMetricsQuery();
+  // Fetch market metrics for the aggregate charts with explicit refetch
+  const {
+    data: marketMetricsData,
+    isLoading: metricsLoading,
+    refetch
+  } = marketMetricsQuery();
+
+  // Force refetch on component mount to ensure fresh data
+  React.useEffect(() => {
+    // Invalidate the cache and refetch immediately
+    queryClient.invalidateQueries({ queryKey: ['marketMetrics'] });
+    refetch();
+  }, [queryClient, refetch]); // Include dependencies
 
   // Calculate aggregate metrics and prepare data for charts from API data
   const { marketChartData, volumeChartData, oiChartData, totalMetrics } =
