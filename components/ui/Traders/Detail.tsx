@@ -1563,7 +1563,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                           </div>
                         </div>
                       )}
-                      {/* <button
+                      <button
                         onClick={() =>
                           window.open(
                             `https://polycule.trade/copy/${traderId}`,
@@ -1578,7 +1578,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                           className="h-5 w-5 rounded-full object-cover"
                         />
                         Copy Trade
-                      </button> */}
+                      </button>
                       <a
                         href={`https://polymarket.com/profile/${traderId}`}
                         target="_blank"
@@ -1608,7 +1608,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                   </div>
                   {/* Desktop: Icons moved to the right */}
                   <div className="hidden sm:flex items-center gap-3 mt-2 sm:mt-0">
-                    {/* <button
+                    <button
                       onClick={() =>
                         window.open(
                           `https://polycule.trade/copy/${traderId}`,
@@ -1623,7 +1623,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                         className="h-5 w-5 rounded-full object-cover"
                       />
                       Copy Trade
-                    </button> */}
+                    </button>
                     <a
                       href={`https://polymarket.com/profile/${traderId}`}
                       target="_blank"
