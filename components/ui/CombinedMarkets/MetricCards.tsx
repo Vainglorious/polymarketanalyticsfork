@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { usePolymarketData } from '@/context/DataContext';
 import {
   BarChart,
   Bar,
@@ -12,7 +11,6 @@ import {
   Cell,
   LabelList
 } from 'recharts';
-import Image from 'next/image';
 
 interface MarketMetrics {
   source: string;
@@ -88,13 +86,15 @@ const CustomYAxisTick = (props: any) => {
   return null;
 };
 
-export function MetricCards() {
-  const { marketMetricsQuery } = usePolymarketData();
+interface MetricCardsProps {
+  data?: any;
+  isLoading?: boolean;
+}
 
-  // Fetch market metrics for the aggregate charts with explicit refetch
-  const { data: marketMetricsData, isLoading: metricsLoading } =
-    marketMetricsQuery();
-
+export function MetricCards({
+  data: marketMetricsData,
+  isLoading: metricsLoading
+}: MetricCardsProps) {
   // Calculate aggregate metrics and prepare data for charts from API data
   const { marketChartData, volumeChartData, oiChartData, totalMetrics } =
     useMemo(() => {

@@ -1835,10 +1835,10 @@ export function usePolymarketData() {
       queryKey: ['marketMetrics'],
       queryFn: fetchMarketMetrics,
       enabled: enabled,
-      staleTime: 0,
-      refetchOnWindowFocus: true,
+      staleTime: 1000 * 60 * 5, // 5 minutes
+      refetchOnWindowFocus: false,
       refetchOnMount: true,
-      refetchOnReconnect: true,
+      refetchOnReconnect: false,
       retry: 1
     });
 

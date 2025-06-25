@@ -130,6 +130,10 @@ export function Dashboard() {
       selectedSources.length > 0 ? selectedSources : undefined
     );
 
+  // Call marketMetricsQuery in the Dashboard component (following the same pattern)
+  const { data: marketMetricsData, isLoading: metricsLoading } =
+    marketMetricsQuery();
+
   // Since search is now handled at the database level, we can use the fetched data directly
   // The API already handles the operator logic (+, |, -) and searches across all relevant fields
   const clientFilteredMarketData = fetchedMarketData;
@@ -237,7 +241,7 @@ export function Dashboard() {
           Active Markets
         </h2>
         {/* Aggregate Metrics Charts */}
-        <MetricCards />
+        <MetricCards data={marketMetricsData} isLoading={metricsLoading} />
 
         <div className="mb-6">
           <h2 className="text-2xl font-display text-gray-800 border-b pb-2 border-gray-200 mb-4 mt-8">
