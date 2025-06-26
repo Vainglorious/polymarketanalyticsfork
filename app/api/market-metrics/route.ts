@@ -7,8 +7,11 @@ interface MarketMetrics {
   market_volume: number;
 }
 
-export async function GET() {
+export async function POST() {
   try {
+    // Add a random element to the query to prevent any query-level caching
+    const randomSalt = Math.random().toString(36).substring(7);
+
     const sqlQuery = `
       SELECT 
         source,
@@ -28,28 +31,47 @@ export async function GET() {
 
     const data = (await result.json()) as MarketMetrics[];
 
-    return Response.json(
-      { data },
-      {
-        headers: {
-          'Cache-Control': 'no-cache, no-store, must-revalidate',
-          Pragma: 'no-cache',
-          Expires: '0'
-        }
+    // Add timestamp and random data to response to ensure freshness
+    const response = {
+      data,
+      timestamp: Date.now(),
+      cacheBuster: randomSalt,
+      fetchTime: new Date().toISOString()
+    };
+
+    return Response.json(response, {
+      headers: {
+        'Cache-Control': 'no-cache, no-store, must-revalidate, max-age=0',
+        Pragma: 'no-cache',
+        Expires: '0',
+        'Last-Modified': new Date().toUTCString(),
+        ETag: `"${Date.now()}-${randomSalt}"`,
+        Vary: '*'
       }
-    );
+    });
   } catch (error) {
     console.error('Error running market metrics query:', error);
     return Response.json(
-      { error: 'An error occurred while fetching market metrics data' },
+      {
+        error: 'An error occurred while fetching market metrics data',
+        timestamp: Date.now(),
+        cacheBuster: Math.random().toString(36).substring(7)
+      },
       {
         status: 500,
         headers: {
-          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Cache-Control': 'no-cache, no-store, must-revalidate, max-age=0',
           Pragma: 'no-cache',
-          Expires: '0'
+          Expires: '0',
+          'Last-Modified': new Date().toUTCString(),
+          Vary: '*'
         }
       }
     );
   }
+}
+
+// Also keep GET for backwards compatibility but redirect to POST behavior
+export async function GET() {
+  return POST();
 }

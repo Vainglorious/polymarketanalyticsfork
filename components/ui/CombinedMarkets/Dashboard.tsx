@@ -35,6 +35,20 @@ interface CombinedMarketData {
   event_description: string;
 }
 
+interface MarketMetrics {
+  source: string;
+  market_count: number;
+  market_open_interest: number;
+  market_volume: number;
+}
+
+interface MarketMetricsResponse {
+  data: MarketMetrics[];
+  timestamp: number;
+  cacheBuster: string;
+  fetchTime: string;
+}
+
 export function Dashboard() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -46,7 +60,8 @@ export function Dashboard() {
   const { authenticated, login } = usePrivy();
 
   // Direct API call for market metrics to avoid caching issues
-  const [marketMetricsData, setMarketMetricsData] = useState(null);
+  const [marketMetricsData, setMarketMetricsData] =
+    useState<MarketMetricsResponse | null>(null);
   const [metricsLoading, setMetricsLoading] = useState(true);
 
   // Fetch market metrics directly with cache busting
@@ -54,13 +69,22 @@ export function Dashboard() {
     try {
       setMetricsLoading(true);
       const timestamp = Date.now();
-      const response = await fetch(`/api/market-metrics?t=${timestamp}`, {
-        method: 'GET',
+      const randomId = Math.random().toString(36).substring(7);
+
+      const response = await fetch(`/api/market-metrics`, {
+        method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Cache-Control': 'no-cache, no-store, must-revalidate',
-          Pragma: 'no-cache'
+          Pragma: 'no-cache',
+          'X-Timestamp': timestamp.toString(),
+          'X-Random': randomId
         },
+        body: JSON.stringify({
+          timestamp,
+          cacheBuster: randomId,
+          requestId: `${timestamp}-${randomId}`
+        }),
         cache: 'no-store'
       });
 
@@ -69,6 +93,11 @@ export function Dashboard() {
       }
 
       const data = await response.json();
+      console.log(
+        'Fresh market metrics data:',
+        data.timestamp,
+        data.cacheBuster
+      );
       setMarketMetricsData(data);
     } catch (error) {
       console.error('Error fetching market metrics:', error);
@@ -80,8 +109,22 @@ export function Dashboard() {
 
   // Fetch metrics on component mount and when pathname changes
   useEffect(() => {
+    console.log(
+      'Dashboard: Fetching market metrics on mount/pathname change',
+      pathname
+    );
     fetchMarketMetricsDirect();
   }, [pathname]);
+
+  // Debug logging
+  useEffect(() => {
+    console.log('Dashboard: Component rendered', {
+      pathname,
+      hasMetricsData: !!marketMetricsData,
+      metricsLoading,
+      timestamp: marketMetricsData?.timestamp
+    });
+  });
 
   // Memoize the columns to prevent unnecessary re-renders
   const columns = React.useMemo(() => DashboardColumns(), []);
