@@ -41,10 +41,47 @@ export function Dashboard() {
   const pathname = usePathname();
   const {
     combinedMarketsQuery,
-    combinedMarketsQuery: usePolymarketDataCombinedMarketsQuery,
-    marketMetricsQuery
+    combinedMarketsQuery: usePolymarketDataCombinedMarketsQuery
   } = usePolymarketData();
   const { authenticated, login } = usePrivy();
+
+  // Direct API call for market metrics to avoid caching issues
+  const [marketMetricsData, setMarketMetricsData] = useState(null);
+  const [metricsLoading, setMetricsLoading] = useState(true);
+
+  // Fetch market metrics directly with cache busting
+  const fetchMarketMetricsDirect = async () => {
+    try {
+      setMetricsLoading(true);
+      const timestamp = Date.now();
+      const response = await fetch(`/api/market-metrics?t=${timestamp}`, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          Pragma: 'no-cache'
+        },
+        cache: 'no-store'
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch market metrics');
+      }
+
+      const data = await response.json();
+      setMarketMetricsData(data);
+    } catch (error) {
+      console.error('Error fetching market metrics:', error);
+      setMarketMetricsData(null);
+    } finally {
+      setMetricsLoading(false);
+    }
+  };
+
+  // Fetch metrics on component mount and when pathname changes
+  useEffect(() => {
+    fetchMarketMetricsDirect();
+  }, [pathname]);
 
   // Memoize the columns to prevent unnecessary re-renders
   const columns = React.useMemo(() => DashboardColumns(), []);
@@ -129,10 +166,6 @@ export function Dashboard() {
       selectedStatuses.length > 0 ? selectedStatuses : undefined,
       selectedSources.length > 0 ? selectedSources : undefined
     );
-
-  // Call marketMetricsQuery in the Dashboard component (following the same pattern)
-  const { data: marketMetricsData, isLoading: metricsLoading } =
-    marketMetricsQuery();
 
   // Since search is now handled at the database level, we can use the fetched data directly
   // The API already handles the operator logic (+, |, -) and searches across all relevant fields

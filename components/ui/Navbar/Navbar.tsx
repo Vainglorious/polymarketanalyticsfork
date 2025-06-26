@@ -48,7 +48,7 @@ export default function Navbar() {
               <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300" />
             </Link>
 
-            {['Activity', 'Portfolio', 'Research'].map((item) => (
+            {['Activity'].map((item) => (
               <Link
                 key={item}
                 href={`/${item.toLowerCase().replace(' ', '-')}`}
@@ -135,12 +135,7 @@ export default function Navbar() {
               <div className="relative inline-block">Markets</div>
             </Link>
 
-            {[
-              'Activity',
-              'Portfolio',
-              'Research',
-              ...(authenticated ? ['Profile'] : [])
-            ].map((item) => (
+            {['Activity', ...(authenticated ? ['Profile'] : [])].map((item) => (
               <Link
                 key={item}
                 href={`/${item.toLowerCase().replace(' ', '-')}`}
