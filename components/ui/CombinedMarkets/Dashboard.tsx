@@ -53,10 +53,7 @@ export function Dashboard() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const {
-    combinedMarketsQuery,
-    combinedMarketsQuery: usePolymarketDataCombinedMarketsQuery
-  } = usePolymarketData();
+  const { combinedMarketsQuery } = usePolymarketData();
   const { authenticated, login } = usePrivy();
 
   // Direct API call for market metrics to avoid caching issues
@@ -93,11 +90,11 @@ export function Dashboard() {
       }
 
       const data = await response.json();
-      console.log(
-        'Fresh market metrics data:',
-        data.timestamp,
-        data.cacheBuster
-      );
+      // console.log(
+      //   'Fresh market metrics data:',
+      //   data.timestamp,
+      //   data.cacheBuster
+      // );
       setMarketMetricsData(data);
     } catch (error) {
       console.error('Error fetching market metrics:', error);
@@ -109,22 +106,22 @@ export function Dashboard() {
 
   // Fetch metrics on component mount and when pathname changes
   useEffect(() => {
-    console.log(
-      'Dashboard: Fetching market metrics on mount/pathname change',
-      pathname
-    );
+    // console.log(
+    //   'Dashboard: Fetching market metrics on mount/pathname change',
+    //   pathname
+    // );
     fetchMarketMetricsDirect();
   }, [pathname]);
 
   // Debug logging
-  useEffect(() => {
-    console.log('Dashboard: Component rendered', {
-      pathname,
-      hasMetricsData: !!marketMetricsData,
-      metricsLoading,
-      timestamp: marketMetricsData?.timestamp
-    });
-  });
+  // useEffect(() => {
+  //   console.log('Dashboard: Component rendered', {
+  //     pathname,
+  //     hasMetricsData: !!marketMetricsData,
+  //     metricsLoading,
+  //     timestamp: marketMetricsData?.timestamp
+  //   });
+  // });
 
   // Memoize the columns to prevent unnecessary re-renders
   const columns = React.useMemo(() => DashboardColumns(), []);
@@ -145,7 +142,7 @@ export function Dashboard() {
   });
 
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>(() => {
-    const status = searchParams.get('status');
+    const status = searchParams.get('marketStatus');
     return status ? status.split(',').filter(Boolean) : ['Active'];
   });
 
@@ -172,8 +169,8 @@ export function Dashboard() {
     }
 
     const statusesFilter = selectedStatuses.join(',');
-    if (statusesFilter && statusesFilter !== 'Active') {
-      params.set('status', statusesFilter);
+    if (statusesFilter) {
+      params.set('marketStatus', statusesFilter);
     }
 
     if (
@@ -200,11 +197,11 @@ export function Dashboard() {
     selectedStatuses,
     sorting,
     router,
-    searchParams
+    pathname
   ]);
 
   const { data: fetchedMarketData = [], isLoading: marketDataLoading } =
-    usePolymarketDataCombinedMarketsQuery(
+    combinedMarketsQuery(
       searchTags.length > 0 ? searchTags.join(',') : undefined,
       selectedStatuses.length > 0 ? selectedStatuses : undefined,
       selectedSources.length > 0 ? selectedSources : undefined
@@ -281,34 +278,15 @@ export function Dashboard() {
 
   // Get all unique sources for filtering from the client-filtered data
   const allSources = React.useMemo(() => {
-    const sourceSet = new Set<string>();
-    clientFilteredMarketData.forEach((market: CombinedMarketData) => {
-      if (market.source) {
-        sourceSet.add(market.source);
-      }
-    });
-    // Custom sort to prioritize Polymarket, then Kalshi, then Limitless
-    return Array.from(sourceSet).sort((a, b) => {
-      if (a.toLowerCase() === 'polymarket') return -1;
-      if (b.toLowerCase() === 'polymarket') return 1;
-      if (a.toLowerCase() === 'kalshi') return -1;
-      if (b.toLowerCase() === 'kalshi') return 1;
-      if (a.toLowerCase() === 'limitless') return -1;
-      if (b.toLowerCase() === 'limitless') return 1;
-      return a.localeCompare(b);
-    });
-  }, [clientFilteredMarketData]);
+    // Hardcoded sources instead of dynamic
+    return ['Polymarket', 'Kalshi', 'Limitless'];
+  }, []);
 
   // Get all unique statuses for filtering from the client-filtered data
   const allStatuses = React.useMemo(() => {
-    const statusSet = new Set<string>();
-    clientFilteredMarketData.forEach((market: CombinedMarketData) => {
-      if (market.market_status) {
-        statusSet.add(market.market_status);
-      }
-    });
-    return Array.from(statusSet).sort();
-  }, [clientFilteredMarketData]);
+    // Hardcoded statuses instead of dynamic
+    return ['Active', 'Closed'];
+  }, []);
 
   return (
     <section className="w-full max-w-7xl">

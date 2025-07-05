@@ -141,7 +141,7 @@ export async function POST(request: Request) {
 
     if (selectedSources && selectedSources.length > 0) {
       const sourceConditions = selectedSources
-        .map((source: string) => `source = '${source}'`)
+        .map((source: string) => `source ILIKE '${source}'`)
         .join(' OR ');
       whereConditions.push(`(${sourceConditions})`);
     }
