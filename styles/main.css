@@ -153,26 +153,3 @@ body {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: none;
 }
-
-/* Optimize input fields for mobile */
-input[type='text'],
-input[type='search'],
-input[type='email'],
-input[type='tel'],
-input[type='url'],
-input[type='password'],
-textarea {
-  font-size: 16px; /* Prevents zoom on iOS */
-}
-
-@media (max-width: 768px) {
-  input[type='text'],
-  input[type='search'],
-  input[type='email'],
-  input[type='tel'],
-  input[type='url'],
-  input[type='password'],
-  textarea {
-    font-size: 16px !important; /* Force 16px to prevent zoom */
-  }
-}

@@ -36,6 +36,14 @@ export function Search() {
     e.target.focus();
   };
 
+  const handleInputTouch = (e: React.TouchEvent<HTMLInputElement>) => {
+    // Prevent default to avoid delays and ensure immediate focus
+    e.stopPropagation();
+    if (inputRef.current) {
+      inputRef.current.focus();
+    }
+  };
+
   const handleButtonTouch = (e: React.TouchEvent<HTMLButtonElement>) => {
     e.preventDefault();
     submitSearch();
@@ -52,8 +60,9 @@ export function Search() {
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
             onFocus={handleInputFocus}
+            onTouchStart={handleInputTouch}
             placeholder="Search markets, traders, etc..."
-            className="w-full pl-4 pr-10 py-2 text-sm bg-white/90 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-300 focus:border-transparent text-gray-900 placeholder-gray-500 shadow-inner backdrop-blur-sm touch-manipulation"
+            className="w-full pl-4 pr-12 py-2 text-sm bg-white/90 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-300 focus:border-transparent text-gray-900 placeholder-gray-500 shadow-inner backdrop-blur-sm touch-manipulation"
             aria-label="Search markets, traders, etc..."
             autoComplete="off"
             autoCorrect="off"
@@ -65,7 +74,7 @@ export function Search() {
             onTouchStart={
               query.trim().length >= 2 ? handleButtonTouch : undefined
             }
-            className={`absolute right-0 inset-y-0 px-3 flex items-center justify-center touch-manipulation ${
+            className={`absolute right-0 inset-y-0 px-3 flex items-center justify-center touch-manipulation pointer-events-auto ${
               query.trim().length < 2
                 ? 'opacity-50 cursor-not-allowed'
                 : 'cursor-pointer'

@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { MenuIcon, User, LogOut, LogIn, X } from 'lucide-react';
+import { MenuIcon, User, LogOut, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
 import { Search } from '@/components/ui/Search/Search';
 import { usePrivy } from '@privy-io/react-auth';
@@ -123,64 +123,52 @@ export default function Navbar() {
       {mobileMenuOpen && (
         <div className="md:hidden bg-white border-t border-gray-200">
           <div className="pt-2 pb-3 space-y-1">
-            <div className="flex items-center justify-between px-4 mb-2">
-              <span className="text-base font-semibold">Menu</span>
-              <button
-                onClick={() => setMobileMenuOpen(false)}
-                onTouchStart={(e) => {
-                  e.preventDefault();
-                  setMobileMenuOpen(false);
-                }}
-                className="p-1 text-muted-foreground hover:text-primary transition-colors touch-manipulation"
-                type="button"
-                aria-label="Close mobile menu"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
             <div className="px-4 mb-4 w-full">
-              <Search />
+              <div
+                className="touch-manipulation"
+                onTouchStart={(e) => e.stopPropagation()}
+              >
+                <Search />
+              </div>
             </div>
             <Link
               href="/traders"
-              className="block px-4 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-background/50 relative flex items-center gap-2"
+              className="block px-4 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-background/50 touch-manipulation"
               onClick={() => setMobileMenuOpen(false)}
             >
-              <div className="relative inline-block">Traders</div>
+              Traders
             </Link>
 
             <Link
               href="/markets"
-              className="block px-4 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-background/50 relative flex items-center gap-2"
+              className="block px-4 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-background/50 touch-manipulation"
               onClick={() => setMobileMenuOpen(false)}
             >
-              <div className="relative inline-block">Markets</div>
+              Markets
             </Link>
 
             {['Activity', ...(authenticated ? ['Profile'] : [])].map((item) => (
               <Link
                 key={item}
                 href={`/${item.toLowerCase().replace(' ', '-')}`}
-                className="block px-4 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-background/50 relative flex items-center gap-2"
+                className="block px-4 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-background/50 touch-manipulation"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <div className="relative inline-block">{item}</div>
+                {item}
               </Link>
             ))}
 
             <Link
               href="/creators"
-              className="block px-4 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-background/50 relative flex items-center gap-2"
+              className="block px-4 py-2 text-base font-medium text-muted-foreground hover:text-primary hover:bg-background/50 touch-manipulation"
               onClick={() => setMobileMenuOpen(false)}
             >
-              <div className="relative inline-flex items-center gap-2">
-                <img
-                  src="/twitter.svg"
-                  alt=""
-                  className="inline-block h-3 w-3"
-                />
-                Creators
-              </div>
+              <img
+                src="/twitter.svg"
+                alt=""
+                className="inline-block h-3 w-3 mr-2"
+              />
+              Creators
             </Link>
             <div className="px-4 py-2">
               <Button
