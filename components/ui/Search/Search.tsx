@@ -4,7 +4,11 @@ import React, { useState, useRef } from 'react';
 import { Search as SearchIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
-export function Search() {
+interface SearchProps {
+  onSearch?: () => void;
+}
+
+export function Search({ onSearch }: SearchProps) {
   const [query, setQuery] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
@@ -28,6 +32,9 @@ export function Search() {
       setIsLoading(true);
       router.push(`/search?q=${encodeURIComponent(trimmedQuery)}`);
       setQuery('');
+      if (onSearch) {
+        onSearch();
+      }
     }
   };
 

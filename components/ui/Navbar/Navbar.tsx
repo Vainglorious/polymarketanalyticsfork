@@ -128,7 +128,7 @@ export default function Navbar() {
                 className="touch-manipulation"
                 onTouchStart={(e) => e.stopPropagation()}
               >
-                <Search />
+                <Search onSearch={() => setMobileMenuOpen(false)} />
               </div>
             </div>
             <Link
