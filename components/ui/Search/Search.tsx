@@ -31,6 +31,16 @@ export function Search() {
     }
   };
 
+  const handleInputFocus = (e: React.FocusEvent<HTMLInputElement>) => {
+    // Ensure the input is properly focused on mobile
+    e.target.focus();
+  };
+
+  const handleButtonTouch = (e: React.TouchEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    submitSearch();
+  };
+
   return (
     <div className="relative w-full">
       <form onSubmit={handleSearch} className="relative">
@@ -41,13 +51,21 @@ export function Search() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
+            onFocus={handleInputFocus}
             placeholder="Search markets, traders, etc..."
-            className="w-full pl-4 pr-10 py-2 text-sm bg-white/90 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-300 focus:border-transparent text-gray-900 placeholder-gray-500 shadow-inner backdrop-blur-sm"
+            className="w-full pl-4 pr-10 py-2 text-sm bg-white/90 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-300 focus:border-transparent text-gray-900 placeholder-gray-500 shadow-inner backdrop-blur-sm touch-manipulation"
             aria-label="Search markets, traders, etc..."
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck="false"
           />
           <button
             type="submit"
-            className={`absolute right-0 inset-y-0 px-3 flex items-center justify-center ${
+            onTouchStart={
+              query.trim().length >= 2 ? handleButtonTouch : undefined
+            }
+            className={`absolute right-0 inset-y-0 px-3 flex items-center justify-center touch-manipulation ${
               query.trim().length < 2
                 ? 'opacity-50 cursor-not-allowed'
                 : 'cursor-pointer'

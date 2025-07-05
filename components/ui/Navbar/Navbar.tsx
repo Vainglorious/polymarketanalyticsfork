@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { MenuIcon, User, LogOut, LogIn } from 'lucide-react';
+import { MenuIcon, User, LogOut, LogIn, X } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
 import { Search } from '@/components/ui/Search/Search';
 import { usePrivy } from '@privy-io/react-auth';
@@ -102,13 +102,20 @@ export default function Navbar() {
             </span>
           </Button>
           <div className="flex items-center md:hidden">
-            <div
+            <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 cursor-pointer text-muted-foreground hover:text-primary transition-colors"
+              onTouchStart={(e) => {
+                e.preventDefault();
+                setMobileMenuOpen(!mobileMenuOpen);
+              }}
+              className="p-2 cursor-pointer text-muted-foreground hover:text-primary transition-colors touch-manipulation"
+              type="button"
+              aria-label="Toggle mobile menu"
+              aria-expanded={mobileMenuOpen}
             >
               <MenuIcon className="h-6 w-6" />
               <span className="sr-only">Open main menu</span>
-            </div>
+            </button>
           </div>
         </div>
       </div>
@@ -116,6 +123,21 @@ export default function Navbar() {
       {mobileMenuOpen && (
         <div className="md:hidden bg-white border-t border-gray-200">
           <div className="pt-2 pb-3 space-y-1">
+            <div className="flex items-center justify-between px-4 mb-2">
+              <span className="text-base font-semibold">Menu</span>
+              <button
+                onClick={() => setMobileMenuOpen(false)}
+                onTouchStart={(e) => {
+                  e.preventDefault();
+                  setMobileMenuOpen(false);
+                }}
+                className="p-1 text-muted-foreground hover:text-primary transition-colors touch-manipulation"
+                type="button"
+                aria-label="Close mobile menu"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
             <div className="px-4 mb-4 w-full">
               <Search />
             </div>
