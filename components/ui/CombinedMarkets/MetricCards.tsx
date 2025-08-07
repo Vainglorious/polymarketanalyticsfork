@@ -255,55 +255,6 @@ export function MetricCards({
 
   return (
     <div className="grid gap-6 md:grid-cols-3 mb-6 -mt-2">
-      {/* Market Count Chart */}
-      <div className="p-4 border rounded-lg shadow-sm bg-white">
-        <h3 className="text-sm font-medium text-center mb-1 text-gray-700">
-          Total Markets
-        </h3>
-        <p className="text-center text-lg font-bold mb-3 text-gray-800">
-          {totalMetrics.totalCount.toLocaleString()}
-        </p>
-        <ResponsiveContainer width="100%" height={120}>
-          <BarChart
-            data={marketChartData}
-            layout="vertical"
-            margin={{ top: 5, right: 60, left: chartLeftMargin, bottom: 5 }}
-            barCategoryGap="20%"
-          >
-            <XAxis type="number" hide={true} />
-            <YAxis
-              type="category"
-              dataKey="name"
-              axisLine={false}
-              tickLine={false}
-              width={chartLeftMargin - 10}
-              tick={<CustomYAxisTick />}
-            />
-            <Tooltip
-              cursor={{ fill: 'rgba(230, 230, 230, 0.5)' }}
-              formatter={formatNumber}
-              contentStyle={{
-                fontSize: '12px',
-                borderRadius: '4px',
-                padding: '4px 8px'
-              }}
-            />
-            <Bar dataKey="value" barSize={newBarSize} radius={[4, 4, 4, 4]}>
-              {marketChartData.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={barColors[entry.name]} />
-              ))}
-              <LabelList
-                dataKey="value"
-                position="right"
-                formatter={(value: number) => formatLabelValue(value, true)}
-                style={{ fontSize: '10px', fill: '#374151' }}
-                offset={8}
-              />
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-
       {/* Volume Chart */}
       <div className="p-4 border rounded-lg shadow-sm bg-white">
         <h3 className="text-sm font-medium text-center mb-1 text-gray-700">
@@ -345,6 +296,55 @@ export function MetricCards({
                 dataKey="value"
                 position="right"
                 formatter={(value: number) => formatLabelValue(value)}
+                style={{ fontSize: '10px', fill: '#374151' }}
+                offset={8}
+              />
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+
+      {/* Market Count Chart */}
+      <div className="p-4 border rounded-lg shadow-sm bg-white">
+        <h3 className="text-sm font-medium text-center mb-1 text-gray-700">
+          Total Markets
+        </h3>
+        <p className="text-center text-lg font-bold mb-3 text-gray-800">
+          {totalMetrics.totalCount.toLocaleString()}
+        </p>
+        <ResponsiveContainer width="100%" height={120}>
+          <BarChart
+            data={marketChartData}
+            layout="vertical"
+            margin={{ top: 5, right: 60, left: chartLeftMargin, bottom: 5 }}
+            barCategoryGap="20%"
+          >
+            <XAxis type="number" hide={true} />
+            <YAxis
+              type="category"
+              dataKey="name"
+              axisLine={false}
+              tickLine={false}
+              width={chartLeftMargin - 10}
+              tick={<CustomYAxisTick />}
+            />
+            <Tooltip
+              cursor={{ fill: 'rgba(230, 230, 230, 0.5)' }}
+              formatter={formatNumber}
+              contentStyle={{
+                fontSize: '12px',
+                borderRadius: '4px',
+                padding: '4px 8px'
+              }}
+            />
+            <Bar dataKey="value" barSize={newBarSize} radius={[4, 4, 4, 4]}>
+              {marketChartData.map((entry, index) => (
+                <Cell key={`cell-${index}`} fill={barColors[entry.name]} />
+              ))}
+              <LabelList
+                dataKey="value"
+                position="right"
+                formatter={(value: number) => formatLabelValue(value, true)}
                 style={{ fontSize: '10px', fill: '#374151' }}
                 offset={8}
               />
