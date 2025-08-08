@@ -62,6 +62,7 @@ import {
   Transfer
 } from '@/components/ui/Activity/TransfersColumns';
 import MetricCard from '@/components/ui/MetricCard';
+import { track } from '@vercel/analytics';
 
 // Define the structure for the full Dune response
 interface DuneBalancesResponse {
@@ -1564,12 +1565,10 @@ const Detail = ({ traderId, traderName }: Props) => {
                         </div>
                       )}
                       <button
-                        onClick={() =>
-                          window.open(
-                            `https://polycule.trade/copy/${traderId}`,
-                            '_blank'
-                          )
-                        }
+                        onClick={() => {
+                          track('CopyTradeClick', { source: 'trader_detail', trader: traderId });
+                          window.open(`https://polycule.trade/copy/${traderId}`, '_blank');
+                        }}
                         className="bg-green-500/20 backdrop-blur-sm hover:bg-green-500/30 transition-colors rounded-lg px-2 py-1 flex items-center gap-1.5 text-white text-xs font-medium border border-green-500/30"
                       >
                         <img
@@ -1609,12 +1608,10 @@ const Detail = ({ traderId, traderName }: Props) => {
                   {/* Desktop: Icons moved to the right */}
                   <div className="hidden sm:flex items-center gap-3 mt-2 sm:mt-0">
                     <button
-                      onClick={() =>
-                        window.open(
-                          `https://polycule.trade/copy/${traderId}`,
-                          '_blank'
-                        )
-                      }
+                      onClick={() => {
+                        track('CopyTradeClick', { source: 'trader_detail', trader: traderId });
+                        window.open(`https://polycule.trade/copy/${traderId}`, '_blank');
+                      }}
                       className="bg-green-500/20 backdrop-blur-sm hover:bg-green-500/30 transition-colors rounded-lg px-3 py-1.5 flex items-center gap-1.5 text-white text-xs font-medium border border-green-500/30"
                     >
                       <img
