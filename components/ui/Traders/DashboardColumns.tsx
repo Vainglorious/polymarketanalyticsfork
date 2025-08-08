@@ -15,6 +15,7 @@ import {
   DialogDescription
 } from '@/components/ui/dialog';
 import { tableStyles } from '@/lib/table-styles';
+import { track } from '@vercel/analytics';
 
 interface DashboardColumnsProps {
   showTraderTags: boolean;
@@ -54,6 +55,7 @@ export const DashboardColumns = ({
       };
 
       const handlePolyculeClick = () => {
+        track('CopyTradeClick', { source: 'trader_list', trader: traderAddress });
         window.open(`https://polycule.trade/copy/${traderAddress}`, '_blank');
       };
 

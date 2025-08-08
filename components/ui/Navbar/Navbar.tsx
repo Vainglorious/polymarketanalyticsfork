@@ -7,6 +7,7 @@ import { MenuIcon, User, LogOut, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
 import { Search } from '@/components/ui/Search/Search';
 import { usePrivy } from '@privy-io/react-auth';
+import { track } from '@vercel/analytics';
 
 export default function Navbar() {
   const { login, logout, authenticated } = usePrivy();
@@ -173,6 +174,7 @@ export default function Navbar() {
             <div className="px-4 py-2">
               <Button
                 onClick={() => {
+                  track('Login', { location: 'navbar' });
                   authenticated ? logout() : login();
                   setMobileMenuOpen(false);
                 }}
