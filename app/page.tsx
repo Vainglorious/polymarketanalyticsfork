@@ -5,8 +5,7 @@ import { Markets } from '@/components/ui/Home/Markets';
 import { Traders } from '@/components/ui/Home/Traders';
 import { AnimatedFeatures } from '@/components/ui/Home/AnimatedFeatures';
 import { Prices } from '@/components/ui/Home/Prices';
-import { track } from '@vercel/analytics';
-import { TrackedExternalLink } from '@/components/ui/Analytics/TrackedExternalLink';
+import { TrackedExternalLink } from '@/components/ui/VercelAnalytics/TrackedExternalLink';
 
 const websiteSchema = {
   '@context': 'https://schema.org',
