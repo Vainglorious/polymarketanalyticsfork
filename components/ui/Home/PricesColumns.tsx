@@ -47,6 +47,9 @@ export const PricesColumns = (): ColumnDef<PriceData>[] => [
               src={price.market_icon || price.event_icon}
               alt={price.market_title}
               className="w-8 h-8 mr-2 md:mr-3 rounded-full flex-shrink-0"
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).src = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
+              }}
             />
           )}
           <div className="min-w-0 flex-1">
