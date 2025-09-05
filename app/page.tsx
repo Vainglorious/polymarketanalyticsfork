@@ -5,6 +5,7 @@ import { Markets } from '@/components/ui/Home/Markets';
 import { Traders } from '@/components/ui/Home/Traders';
 import { AnimatedFeatures } from '@/components/ui/Home/AnimatedFeatures';
 import { Prices } from '@/components/ui/Home/Prices';
+import { track } from '@vercel/analytics';
 
 const websiteSchema = {
   '@context': 'https://schema.org',
@@ -193,6 +194,9 @@ export default function IndexPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="relative group flex items-center gap-2"
+                onClick={() => {
+                  track('PolymarketOutboundLink', { source: 'index_page' });
+                }}
               >
                 <div className="absolute inset-0 bg-primary/10 blur-lg opacity-0 group-hover:opacity-100 transition-opacity" />
                 <img
