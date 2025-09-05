@@ -6,6 +6,7 @@ import { Traders } from '@/components/ui/Home/Traders';
 import { AnimatedFeatures } from '@/components/ui/Home/AnimatedFeatures';
 import { Prices } from '@/components/ui/Home/Prices';
 import { track } from '@vercel/analytics';
+import { TrackedExternalLink } from '@/components/ui/Analytics/TrackedExternalLink';
 
 const websiteSchema = {
   '@context': 'https://schema.org',
@@ -189,14 +190,13 @@ export default function IndexPage() {
               <span className="md:text-sm text-[10px] text-muted-foreground">
                 Supported by:
               </span>
-              <a
+                            <TrackedExternalLink
                 href="https://polymarket.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="relative group flex items-center gap-2"
-                onClick={() => {
-                  track('PolymarketOutboundLink', { source: 'index_page' });
-                }}
+                event="PolymarketOutboundLink"
+                eventProps={{ source: 'index_page' }}
               >
                 <div className="absolute inset-0 bg-primary/10 blur-lg opacity-0 group-hover:opacity-100 transition-opacity" />
                 <img
@@ -204,7 +204,7 @@ export default function IndexPage() {
                   className="md:h-8 h-5 w-auto grayscale hover:grayscale-0 transition-all duration-300"
                   alt="polymarket"
                 />
-              </a>
+              </TrackedExternalLink>
             </div>
           </div>
         </div>
