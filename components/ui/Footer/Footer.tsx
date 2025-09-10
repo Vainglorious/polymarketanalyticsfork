@@ -19,7 +19,10 @@ export default function Footer() {
     { href: '/polymarket-vs-kalshi', label: 'Polymarket vs Kalshi' }
   ];
 
-  const companyLinks = [{ href: '/privacy', label: 'Privacy Policy' }];
+  const companyLinks = [
+    { href: '/privacy', label: 'Privacy Policy' },
+    { href: 'mailto:adil@polymarketanalytics.com', label: 'Contact Us' }
+  ];
 
   return (
     <footer className="bg-off-black text-white/70 py-8 px-6">
