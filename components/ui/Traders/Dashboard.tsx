@@ -186,6 +186,7 @@ export function Dashboard() {
   >([]);
 
   const [showTraderTags, setShowTraderTags] = useState<boolean>(false);
+  const [showActive, setShowActive] = useState<boolean>(false);
 
   const prevSelectedOverallCategory = useRef(selectedOverallCategory);
 
@@ -639,6 +640,24 @@ export function Dashboard() {
   const combinedIsLoading =
     !privyReady || isLoadingGlobalRange || isLoadingTraderPnl;
 
+  {/* Helper to read active positions */}
+  const getActive = (r: any) =>
+    (typeof r.active_positions === 'number' ? r.active_positions : r.activePositions) ?? 0;
+
+// Helper to read current value
+const getCurrentValue = (r: any) =>
+  (typeof r.total_current_value === 'number' ? r.total_current_value : r.currentValue) ?? 0;
+
+
+  const displayedData = useMemo(() => {
+    if (!traderPnlData) return [];
+    if (!showActive) return traderPnlData;
+
+  return traderPnlData.filter(
+    (r: any) => getActive(r) >= 5 && getCurrentValue(r) >= 1000
+  );
+}, [showActive, traderPnlData]);
+
   return (
     <section className="w-full py-4">
       <h2 className="text-2xl font-display mb-4 text-gray-800 border-b pb-2 border-gray-200 col-span-1 sm:col-span-2">
@@ -834,7 +853,7 @@ export function Dashboard() {
               </Accordion>
             </div>
 
-            {/* Trader Tags Toggle Switch */}
+            {/* Trader Tags Toggle Switch and Active Toggle Switch */}
             <div className="flex items-center space-x-2 pb-1 sm:pb-0 sm:ml-1 mb-1.5">
               <Switch
                 id="trader-tags-toggle"
@@ -849,12 +868,25 @@ export function Dashboard() {
               >
                 Show Trader Tags
               </Label>
+              <Switch
+                id="active-toggle"
+                checked={showActive}
+                onCheckedChange={setShowActive}
+                aria-label="Toggle active"
+                className="data-[state=checked]:bg-[#191919]"
+              />
+              <Label
+                htmlFor="trader-tags-active-positions-toggle"
+                className="text-sm text-gray-700"
+              >
+                Active
+              </Label>
             </div>
           </div>
 
           <DataTable
             columns={columns}
-            data={traderPnlData || []}
+            data={displayedData}
             sorting={traderPnlSorting}
             onSortingChange={handleSortingChange}
             isLoading={combinedIsLoading}
