@@ -11,7 +11,7 @@ import TagsInput from '@/components/ui/Search/TagsInput';
 import { useRouter, useSearchParams, usePathname } from 'next/navigation';
 import { usePolymarketData } from '@/context/DataContext';
 import { Loader2, FilterX } from 'lucide-react';
-import { usePrivy } from '@privy-io/react-auth';
+import { useWallet } from '@/lib/useWallet';
 import { Button } from '@/components/ui/button';
 
 interface CombinedMarketData {
@@ -54,7 +54,7 @@ export function Dashboard() {
   const router = useRouter();
   const pathname = usePathname();
   const { combinedMarketsQuery } = usePolymarketData();
-  const { authenticated, login } = usePrivy();
+  const { authenticated, login } = useWallet();
 
   // Direct API call for market metrics to avoid caching issues
   const [marketMetricsData, setMarketMetricsData] =

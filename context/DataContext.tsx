@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { usePrivy } from '@privy-io/react-auth';
+import { useWallet } from '@/lib/useWallet';
 import { MarketStats, PriceData, FavoriteParams } from '@/utils/types';
 import { toast } from '@/components/ui/Toasts/use-toast';
 import { SortingState } from '@tanstack/react-table';
@@ -56,7 +56,7 @@ const VALID_MARKET_TABS = [
 ];
 
 export function usePolymarketData() {
-  const { user, getAccessToken, ready } = usePrivy();
+  const { user, getAccessToken, ready } = useWallet();
   const queryClient = useQueryClient();
 
   // Helper function for fetching with retry logic for rate limiting

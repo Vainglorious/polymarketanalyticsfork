@@ -8,7 +8,7 @@ import { CreatorPositions } from '@/components/ui/Creators/CreatorPositions';
 import { CreatorWinnersLosers } from '@/components/ui/Creators/CreatorWinnersLosers';
 import { CreatorStats } from '@/components/ui/Creators/CreatorStats';
 import { usePolymarketData } from '@/context/DataContext';
-import { usePrivy } from '@privy-io/react-auth';
+import { useWallet } from '@/lib/useWallet';
 import { usePathname, useRouter } from 'next/navigation';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { cn } from '@/utils';
@@ -96,7 +96,7 @@ export default function CreatorPageClient({ params }: Props) {
   } = usePolymarketData();
 
   const [showDialog, setShowDialog] = useState(false);
-  const { authenticated, login } = usePrivy();
+  const { authenticated, login } = useWallet();
   const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();

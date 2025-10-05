@@ -6,11 +6,11 @@ import Image from 'next/image';
 import { MenuIcon, User, LogOut, LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
 import { Search } from '@/components/ui/Search/Search';
-import { usePrivy } from '@privy-io/react-auth';
+import { useWallet } from '@/lib/useWallet';
 import { track } from '@vercel/analytics';
 
 export default function Navbar() {
-  const { login, logout, authenticated } = usePrivy();
+  const { login, logout, authenticated } = useWallet();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (

@@ -1,8 +1,11 @@
 'use client';
 
-import { PrivyProvider } from '@privy-io/react-auth';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+import { WagmiProvider, createConfig, http } from 'wagmi';
+import { polygon } from 'wagmi/chains';
+import { RainbowKitProvider, getDefaultConfig } from '@rainbow-me/rainbowkit';
+import '@rainbow-me/rainbowkit/styles.css';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -13,32 +16,28 @@ const queryClient = new QueryClient({
   }
 });
 
+const config = getDefaultConfig({
+  appName: 'Polymarket Analytics',
+  projectId:
+    process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || 'YOUR_PROJECT_ID',
+  chains: [polygon],
+  transports: {
+    [polygon.id]: http()
+  }
+});
+
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <QueryClientProvider client={queryClient}>
-      <PrivyProvider
-        appId={process.env.NEXT_PUBLIC_PRIVY_APP_ID!}
-        config={{
-          appearance: {
-            theme: 'light',
-            logo: '',
-            landingHeader: 'Welcome to Polymarket Analytics',
-            walletList: [
-              'metamask',
-              'coinbase_wallet',
-              'phantom',
-              'wallet_connect'
-            ]
-          },
-          loginMethods: ['email', 'wallet']
-        }}
-      >
-        {children}
+    <WagmiProvider config={config}>
+      <QueryClientProvider client={queryClient}>
+        <RainbowKitProvider>
+          {children}
 
-        {process.env.NODE_ENV === 'development' && (
-          <ReactQueryDevtools initialIsOpen={false} />
-        )}
-      </PrivyProvider>
-    </QueryClientProvider>
+          {process.env.NODE_ENV === 'development' && (
+            <ReactQueryDevtools initialIsOpen={false} />
+          )}
+        </RainbowKitProvider>
+      </QueryClientProvider>
+    </WagmiProvider>
   );
 }

@@ -3,7 +3,7 @@ import { MarketStats } from '@/utils/types';
 import { Button } from '@/components/ui/Button/Button';
 import { ArrowUpDown, StarIcon, Loader2 } from 'lucide-react';
 import React from 'react';
-import { usePrivy } from '@privy-io/react-auth';
+import { useWallet } from '@/lib/useWallet';
 import { usePolymarketData } from '@/context/DataContext';
 import {
   Dialog,
@@ -21,7 +21,7 @@ export const DashboardColumns = (): ColumnDef<MarketStats>[] => [
     header: '',
     cell: ({ row }) => {
       const [showDialog, setShowDialog] = React.useState(false);
-      const { authenticated, login } = usePrivy();
+      const { authenticated, login } = useWallet();
       const { updateFavorite, isUpdatingFavorite } = usePolymarketData();
 
       const isFavorite = row.original.isFavorite ?? false;

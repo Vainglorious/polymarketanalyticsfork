@@ -28,7 +28,7 @@ import {
   DialogHeader,
   DialogTitle
 } from '@/components/ui/dialog';
-import { usePrivy } from '@privy-io/react-auth';
+import { useWallet } from '@/lib/useWallet';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { cn } from '@/utils';
 import { OpenInterestLineChart } from '@/components/ui/Charts/OpenInterestLineChart';
@@ -228,7 +228,7 @@ export function Detail({
     { id: 'overall_gain_usd', desc: true }
   ]);
 
-  const { authenticated, login } = usePrivy();
+  const { authenticated, login } = useWallet();
 
   const {
     singleMarketDetailsQuery,

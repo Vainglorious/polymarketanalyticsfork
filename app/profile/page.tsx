@@ -1,12 +1,12 @@
 'use client';
 
-import { usePrivy } from '@privy-io/react-auth';
+import { useWallet } from '@/lib/useWallet';
 import { redirect } from 'next/navigation';
 import ProfileDashboard from '@/components/ui/Profile/Dashboard';
 import { Loader2 } from 'lucide-react';
 
 export default function ProfilePage() {
-  const { authenticated, ready } = usePrivy();
+  const { authenticated, ready } = useWallet();
 
   if (!ready) {
     return (

@@ -6,7 +6,7 @@ import { ArrowUpDown, StarIcon, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { tableStyles } from '@/lib/table-styles';
-import { usePrivy } from '@privy-io/react-auth';
+import { useWallet } from '@/lib/useWallet';
 import { usePolymarketData } from '@/context/DataContext';
 import {
   Dialog,
@@ -40,7 +40,7 @@ export const CategoryLeaderboardColumns: ColumnDef<CategoryLeaderboardItem>[] =
       cell: ({ row }) => {
         const [showDialog, setShowDialog] = React.useState(false);
         const [isLoading, setIsLoading] = React.useState(false);
-        const { authenticated, login } = usePrivy();
+        const { authenticated, login } = useWallet();
         const { updateFavorite } = usePolymarketData();
 
         const isFavorite = row.original.isFavorite ?? false;

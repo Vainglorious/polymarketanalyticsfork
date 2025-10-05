@@ -7,7 +7,7 @@ import { TagMarkets } from '@/components/ui/Tags/TagMarkets';
 import { TagPositions } from '@/components/ui/Tags/TagPositions';
 import { TagStats } from '@/components/ui/Tags/TagStats';
 import { usePolymarketData } from '@/context/DataContext';
-import { usePrivy } from '@privy-io/react-auth';
+import { useWallet } from '@/lib/useWallet';
 import { usePathname, useRouter } from 'next/navigation';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { cn } from '@/utils';
@@ -151,7 +151,7 @@ export default function TagPageClient({ params, initialMarketStats }: Props) {
   } = usePolymarketData();
 
   const [showDialog, setShowDialog] = useState(false);
-  const { authenticated, login } = usePrivy();
+  const { authenticated, login } = useWallet();
 
   // MODIFIED: Call availableTagsQuery with controlled enabled state
   const { data: availableTags = [] } = availableTagsQuery(
