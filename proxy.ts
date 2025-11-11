@@ -88,7 +88,7 @@ function getLimiters() {
   return { apiLimiter, generalLimiter };
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   // Get IP address with fallbacks
   const ip =
     request.ip ||
