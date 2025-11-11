@@ -7,6 +7,9 @@ import 'styles/main.css';
 import { Analytics } from '@vercel/analytics/react';
 import { getURL } from '@/utils/helpers';
 import { Providers } from '@/components/ui/providers';
+import { GoogleTagManager } from '@next/third-parties/google';
+
+const GTM_ID = 'GTM-NLM7SLX5';
 
 const organizationSchema = {
   '@context': 'https://schema.org',
@@ -94,6 +97,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: PropsWithChildren) {
   return (
     <html lang="en" suppressHydrationWarning className="bg-white">
+      <GoogleTagManager gtmId={GTM_ID} />
       <head>
         <script
           type="application/ld+json"
