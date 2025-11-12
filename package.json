@@ -17,6 +17,7 @@
     "@mdx-js/loader": "^3.1.0",
     "@mdx-js/react": "^3.1.0",
     "@next/mdx": "^15.3.0",
+    "@next/third-parties": "^16.0.2",
     "@privy-io/react-auth": "^2.4.5",
     "@privy-io/server-auth": "^1.18.8",
     "@radix-ui/react-accordion": "^1.2.3",
