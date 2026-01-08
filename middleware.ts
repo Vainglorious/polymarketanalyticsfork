@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
+const API_LIMIT = 200;
+const GENERAL_LIMIT = 60;
+
 // Simple in-memory store with automatic cleanup
 class RateLimiter {
   private windowMs: number;
@@ -80,10 +83,10 @@ let generalLimiter: RateLimiter;
 // Initialize the limiters
 function getLimiters() {
   if (!apiLimiter) {
-    apiLimiter = new RateLimiter(60 * 1000, 120); // 120 requests per minute
+    apiLimiter = new RateLimiter(60 * 1000, API_LIMIT); // 200 requests per minute
   }
   if (!generalLimiter) {
-    generalLimiter = new RateLimiter(60 * 1000, 60); // 60 requests per minute
+    generalLimiter = new RateLimiter(60 * 1000, GENERAL_LIMIT); // 60 requests per minute
   }
   return { apiLimiter, generalLimiter };
 }
@@ -137,7 +140,7 @@ export function middleware(request: NextRequest) {
         headers: {
           'Content-Type': 'application/json',
           'Retry-After': '30',
-          'X-RateLimit-Limit': isApiRequest ? '120' : '60',
+          'X-RateLimit-Limit': isApiRequest ? API_LIMIT.toString() : GENERAL_LIMIT.toString(),
           'X-RateLimit-Remaining': '0',
           // Add cache control to prevent caching the 429 response
           'Cache-Control':
@@ -153,7 +156,7 @@ export function middleware(request: NextRequest) {
   const response = NextResponse.next();
 
   // Add headers to show rate limit info
-  response.headers.set('X-RateLimit-Limit', isApiRequest ? '120' : '60');
+  response.headers.set('X-RateLimit-Limit', isApiRequest ? API_LIMIT.toString() : GENERAL_LIMIT.toString());
   response.headers.set(
     'X-RateLimit-Remaining',
     limiter.getRemainingRequests(key).toString()
