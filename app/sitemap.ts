@@ -35,8 +35,8 @@ async function getMarketCount(): Promise<number> {
         query: sqlQuery,
         format: 'JSONEachRow'
       });
-      const data = await result.json<{ count: string }[]>();
-      return parseInt(data[0]?.count || '0', 10);
+      const data: { count: string }[] = await result.json();
+      return data.length > 0 ? parseInt(data[0].count, 10) : 0;
     } catch (error) {
       console.error('Error getting market count:', error);
       return 0;
