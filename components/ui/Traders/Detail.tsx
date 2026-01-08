@@ -1564,7 +1564,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                           </div>
                         </div>
                       )}
-                      {/* <button
+                      <button
                         onClick={() => {
                           track('CopyTradeClick', { source: 'trader_detail', trader: traderId });
                           window.open(`https://polycule.trade/copy/${traderId}`, '_blank');
@@ -1577,7 +1577,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                           className="h-5 w-5 rounded-full object-cover"
                         />
                         Copy Trade
-                      </button> */}
+                      </button>
                       <a
                         href={`https://polymarket.com/profile/${traderId}`}
                         target="_blank"
@@ -1609,14 +1609,8 @@ const Detail = ({ traderId, traderName }: Props) => {
                   <div className="hidden sm:flex items-center gap-3 mt-2 sm:mt-0">
                     <button
                       onClick={() => {
-                        track('CopyTradeClick', {
-                          source: 'trader_detail',
-                          trader: traderId
-                        });
-                        window.open(
-                          `https://polycule.trade/copy/${traderId}`,
-                          '_blank'
-                        );
+                        track('CopyTradeClick', { source: 'trader_detail', trader: traderId });
+                        window.open(`https://polycule.trade/copy/${traderId}`, '_blank');
                       }}
                       className="bg-green-500/20 backdrop-blur-sm hover:bg-green-500/30 transition-colors rounded-lg px-3 py-1.5 flex items-center gap-1.5 text-white text-xs font-medium border border-green-500/30"
                     >

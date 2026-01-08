@@ -55,10 +55,7 @@ export const DashboardColumns = ({
       };
 
       const handlePolyculeClick = () => {
-        track('CopyTradeClick', {
-          source: 'trader_list',
-          trader: traderAddress
-        });
+        track('CopyTradeClick', { source: 'trader_list', trader: traderAddress });
         window.open(`https://polycule.trade/copy/${traderAddress}`, '_blank');
       };
 
@@ -79,7 +76,7 @@ export const DashboardColumns = ({
               )}
             </button>
 
-            {/* <button
+            <button
               onClick={handlePolyculeClick}
               className="p-1 hover:bg-gray-100 rounded-full transition-colors"
               title="Copy trade on Polycule"
@@ -116,7 +113,7 @@ export const DashboardColumns = ({
                   )
                 }
               />
-            </button> */}
+            </button>
           </div>
 
           <Dialog open={showDialog} onOpenChange={setShowDialog}>
