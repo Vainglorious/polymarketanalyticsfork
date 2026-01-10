@@ -1607,7 +1607,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                   </div>
                   {/* Desktop: Icons moved to the right */}
                   <div className="hidden sm:flex items-center gap-3 mt-2 sm:mt-0">
-                    <button
+                    {/* <button
                       onClick={() => {
                         track('CopyTradeClick', {
                           source: 'trader_detail',
@@ -1626,7 +1626,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                         className="h-5 w-5 rounded-full object-cover"
                       />
                       Copy Trade
-                    </button>
+                    </button> */}
                     <a
                       href={`https://polymarket.com/profile/${traderId}`}
                       target="_blank"
