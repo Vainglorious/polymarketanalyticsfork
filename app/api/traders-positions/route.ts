@@ -19,13 +19,13 @@ export async function POST(request: Request) {
     if (trader_id && typeof trader_id === 'string') {
       // Handle single trader ID
       const formattedTraderId = trader_id.toLowerCase().replace(/'/g, "\\'");
-      whereClause = `WHERE lower(trader_id) = '${formattedTraderId}'`;
+      whereClause = `WHERE trader_id = '${formattedTraderId}'`;
     } else if (Array.isArray(trader_ids) && trader_ids.length > 0) {
       // Handle multiple trader IDs
       const formattedTraderIds = trader_ids
         .map((id) => `'${id.toLowerCase().replace(/'/g, "\\'")}'`) // Lowercase and escape single quotes
         .join(',');
-      whereClause = `WHERE lower(trader_id) IN (${formattedTraderIds})`;
+      whereClause = `WHERE trader_id IN (${formattedTraderIds})`;
     } else {
       // Neither valid trader_id nor trader_ids provided
       return Response.json(
