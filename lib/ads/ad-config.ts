@@ -1,0 +1,104 @@
+export interface Advertiser {
+  id: string;
+  name: string;
+  logoUrl: string;
+  tagline: string;
+  description: string;
+  bulletPoints: string[];
+  ctaText: string;
+  ctaUrl: string;
+  brandColor: string;
+}
+
+export const ADVERTISERS: Record<string, Advertiser> = {
+  superp: {
+    id: 'superp',
+    name: 'Superp',
+    logoUrl: '/ads/superp.svg',
+    tagline: 'Supercharged Prediction Markets',
+    description:
+      'Trade smarter with advanced analytics, real-time signals, and AI-powered insights on every market.',
+    bulletPoints: [
+      'AI-powered market signals',
+      'Real-time portfolio tracking',
+      'Advanced order types',
+      'Zero trading fees for new users',
+    ],
+    ctaText: 'Trade Now',
+    ctaUrl: 'https://www.superp.xyz/en',
+    brandColor: '#6366f1',
+  },
+  polygun: {
+    id: 'polygun',
+    name: 'Polygun',
+    logoUrl: '/ads/polygun.svg',
+    tagline: 'Fire Up Your Trading',
+    description:
+      'The fastest way to enter and exit prediction market positions with lightning-fast execution.',
+    bulletPoints: [
+      'Sub-second order execution',
+      'One-click trading interface',
+      'Multi-market dashboards',
+      'Built-in risk management',
+    ],
+    ctaText: 'Trade Now',
+    ctaUrl: 'https://polygun.xyz/',
+    brandColor: '#f97316',
+  },
+  polycule: {
+    id: 'polycule',
+    name: 'Polycule',
+    logoUrl: '/ads/polycule.svg',
+    tagline: 'Connected Market Intelligence',
+    description:
+      'Discover hidden correlations across prediction markets and trade on insights others miss.',
+    bulletPoints: [
+      'Cross-market correlation maps',
+      'Social sentiment analysis',
+      'Whale wallet tracking',
+      'Custom alert pipelines',
+    ],
+    ctaText: 'Trade Now',
+    ctaUrl: 'https://polycule.com',
+    brandColor: '#ec4899',
+  },
+  schrodinger: {
+    id: 'schrodinger',
+    name: 'Schrodinger',
+    logoUrl: '/ads/schrodinger.svg',
+    tagline: 'Quantum Edge Trading',
+    description:
+      'State-of-the-art probabilistic models that give you an edge before the market moves.',
+    bulletPoints: [
+      'Probabilistic outcome models',
+      'Monte Carlo simulations',
+      'Backtested strategies',
+      'Institutional-grade analytics',
+    ],
+    ctaText: 'Trade Now',
+    ctaUrl: 'https://schrodinger.bet/',
+    brandColor: '#10b981',
+  },
+};
+
+interface ProbabilityEntry {
+  threshold: number;
+  advertiserId: string | null;
+}
+
+export const AD_PROBABILITY_TABLE: ProbabilityEntry[] = [
+  { threshold: 0.2, advertiserId: 'superp' },
+  { threshold: 0.4, advertiserId: 'polygun' },
+  { threshold: 0.6, advertiserId: 'polycule' },
+  { threshold: 0.8, advertiserId: 'schrodinger' },
+  { threshold: 1.0, advertiserId: null },
+];
+
+export function selectAd(roll: number): Advertiser | null {
+  for (const entry of AD_PROBABILITY_TABLE) {
+    if (roll < entry.threshold) {
+      return entry.advertiserId ? ADVERTISERS[entry.advertiserId] : null;
+    }
+  }
+  return null;
+}

@@ -2,6 +2,7 @@ import { Suspense, cache } from 'react';
 import Detail from '@/components/ui/Traders/Detail';
 import { Metadata } from 'next';
 import { getURL } from '@/utils/helpers';
+import { AdPopup } from '@/components/ui/Ads/AdPopup';
 
 type Props = {
   params: { id: string };
@@ -113,6 +114,7 @@ export default async function TraderPage({ params }: Props) {
 
   return (
     <div>
+      <AdPopup />
       <Suspense fallback={<div className="p-4">Loading details...</div>}>
         {/* Pass traderId and traderName to the client component */}
         <Detail traderId={params.id} traderName={traderName} />
