@@ -15,7 +15,7 @@ import {
   DialogDescription
 } from '@/components/ui/dialog';
 import { tableStyles } from '@/lib/table-styles';
-import { track } from '@vercel/analytics';
+import { useCopyTrade } from '@/lib/ads/use-copy-trade';
 
 interface DashboardColumnsProps {
   showTraderTags: boolean;
@@ -27,13 +27,14 @@ export const DashboardColumns = ({
   {
     id: 'favorite',
     header: '',
-    size: 80,
+    size: 100,
     cell: ({ row }) => {
       const [showDialog, setShowDialog] = React.useState(false);
       const [isLoading, setIsLoading] = React.useState(false);
       const { authenticated, login } = usePrivy();
       const { updateFavorite } = usePolymarketData();
 
+      const { bot, handleCopyTradeClick } = useCopyTrade();
       const isFavorite = row.original.isFavorite ?? false;
       const traderAddress = row.original.trader;
 
@@ -54,17 +55,9 @@ export const DashboardColumns = ({
         }
       };
 
-      const handlePolyculeClick = () => {
-        track('CopyTradeClick', {
-          source: 'trader_list',
-          trader: traderAddress
-        });
-        window.open(`https://polycule.trade/copy/${traderAddress}`, '_blank');
-      };
-
       return (
         <>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 min-w-[60px]">
             <button
               onClick={handleFavoriteClick}
               disabled={isLoading}
@@ -78,45 +71,19 @@ export const DashboardColumns = ({
                 <StarIcon className="h-5 w-5 text-gray-300" />
               )}
             </button>
-
-             {/*<button
-              onClick={handlePolyculeClick}
-              className="p-1 hover:bg-gray-100 rounded-full transition-colors"
-              title="Copy trade on Polycule"
-            >
-              <img
-                src="/polycule.jpg"
-                alt="Polycule"
-                className="h-5 w-5 rounded-full object-cover"
-                style={{
-                  display: 'block',
-                  minWidth: '20px',
-                  minHeight: '20px',
-                  backgroundColor: '#f0f0f0'
-                }}
-                onError={(e) => {
-                  console.error('Polycule image failed to load');
-                  // Show a fallback text/icon
-                  const target = e.target as HTMLImageElement;
-                  target.style.display = 'none';
-                  const parent = target.parentElement;
-                  if (parent && !parent.querySelector('.polycule-fallback')) {
-                    const fallback = document.createElement('div');
-                    fallback.className = 'polycule-fallback';
-                    fallback.style.cssText =
-                      'width: 20px; height: 20px; background: #4f46e5; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 10px; font-weight: bold;';
-                    fallback.textContent = 'P';
-                    parent.appendChild(fallback);
-                  }
-                }}
-                onLoad={() =>
-                  console.log(
-                    'Polycule image loaded successfully for:',
-                    traderAddress
-                  )
-                }
-              />
-            </button> */}
+            {bot && (
+              <button
+                onClick={() => handleCopyTradeClick(traderAddress, 'trader_list')}
+                className="p-1 hover:bg-gray-100 rounded-full transition-colors"
+                title={`Copy trade on ${bot.name}`}
+              >
+                <img
+                  src={bot.logoUrl}
+                  alt={bot.name}
+                  className="h-5 w-5 rounded-full object-cover"
+                />
+              </button>
+            )}
           </div>
 
           <Dialog open={showDialog} onOpenChange={setShowDialog}>
