@@ -43,7 +43,7 @@ export const ADVERTISERS: Record<string, Advertiser> = {
     ],
     ctaText: 'Trade Now',
     ctaUrl: 'https://t.me/PolyGunSniperBot?start=ref_ethanur',
-    brandColor: '#f97316',
+    brandColor: '#1e3a8a',
   },
   polycule: {
     id: 'polycule',
