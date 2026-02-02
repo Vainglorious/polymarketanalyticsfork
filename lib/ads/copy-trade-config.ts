@@ -43,10 +43,10 @@ interface ProbabilityEntry {
 }
 
 const PROBABILITY_TABLE: ProbabilityEntry[] = [
-  { threshold: 0.2, botId: 'superp' },
-  { threshold: 0.4, botId: 'polygun' },
-  { threshold: 0.6, botId: 'polycule' },
-  { threshold: 0.8, botId: 'schrodinger' },
+  // { threshold: 0.2, botId: 'superp' },
+  { threshold: 0.0725, botId: 'polygun' },
+  // { threshold: 0.6, botId: 'polycule' },
+  // { threshold: 0.8, botId: 'schrodinger' },
   { threshold: 1.0, botId: null },
 ];
 
