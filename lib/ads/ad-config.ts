@@ -87,7 +87,7 @@ interface ProbabilityEntry {
 }
 
 export const AD_PROBABILITY_TABLE: ProbabilityEntry[] = [
-  { threshold: 0.1, advertiserId: 'polygun' },
+  { threshold: 0.0725, advertiserId: 'polygun' },
   // { threshold: 0.4, advertiserId: 'polygun' },
   // { threshold: 0.6, advertiserId: 'polycule' },
   // { threshold: 0.8, advertiserId: 'schrodinger' },
