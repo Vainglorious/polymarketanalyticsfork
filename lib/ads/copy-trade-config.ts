@@ -18,7 +18,7 @@ export const COPY_TRADE_BOTS: Record<string, CopyTradeBot> = {
     id: 'polygun',
     name: 'Polygun',
     logoUrl: '/ads/polygun.svg',
-    telegramUrl: 'https://t.me/PolygunBot',
+    telegramUrl: 'https://t.me/PolyGunSniperBot?start=ref_ethanur',
     brandColor: '#f97316',
   },
   polycule: {
