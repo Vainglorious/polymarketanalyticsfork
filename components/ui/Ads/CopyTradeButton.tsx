@@ -48,7 +48,8 @@ export function CopyTradeButton({
         alt={bot.name}
         className="h-5 w-5 rounded-full object-cover"
       />
-      Copy Trade on {bot.name}
+      {/* Copy Trade on {bot.name} */}
+      Copy Trade
     </button>
   );
 }
