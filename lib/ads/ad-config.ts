@@ -87,11 +87,11 @@ interface ProbabilityEntry {
 }
 
 export const AD_PROBABILITY_TABLE: ProbabilityEntry[] = [
-  { threshold: 0.2, advertiserId: 'superp' },
-  { threshold: 0.4, advertiserId: 'polygun' },
-  { threshold: 0.6, advertiserId: 'polycule' },
-  { threshold: 0.8, advertiserId: 'schrodinger' },
-  { threshold: 1.0, advertiserId: null },
+  { threshold: 0.1, advertiserId: 'polygun' },
+  // { threshold: 0.4, advertiserId: 'polygun' },
+  // { threshold: 0.6, advertiserId: 'polycule' },
+  // { threshold: 0.8, advertiserId: 'schrodinger' },
+  { threshold: 1, advertiserId: null },
 ];
 
 export function selectAd(roll: number): Advertiser | null {
