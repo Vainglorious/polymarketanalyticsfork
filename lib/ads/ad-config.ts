@@ -31,15 +31,15 @@ export const ADVERTISERS: Record<string, Advertiser> = {
   polygun: {
     id: 'polygun',
     name: 'Polygun',
-    logoUrl: '/ads/polygun.svg',
-    tagline: 'Fire Up Your Trading',
+    logoUrl: '/ads/polygun.jpg',
+    tagline: 'Copy Trade Top Wallets on Telegram',
     description:
-      'The fastest way to enter and exit prediction market positions with lightning-fast execution.',
+      'Trade smarter by automatically copying real trades from the best Polymarket wallets, directly inside Telegram.',
     bulletPoints: [
-      'Sub-second order execution',
-      'One-click trading interface',
-      'Multi-market dashboards',
-      'Built-in risk management',
+      'Copy top-performing wallets',
+      'Real-time trade execution',
+      'Auto-portfolio tracking',
+      'Supportive prediction community',
     ],
     ctaText: 'Trade Now',
     ctaUrl: 'https://t.me/PolyGunSniperBot?start=ref_ethanur',
