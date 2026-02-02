@@ -75,7 +75,8 @@ export const DashboardColumns = ({
               <button
                 onClick={() => handleCopyTradeClick(traderAddress, 'trader_list')}
                 className="p-1 hover:bg-gray-100 rounded-full transition-colors"
-                title={`Copy trade on ${bot.name}`}
+                // title={`Copy trade on ${bot.name}`}
+                title= {`Copy Trade`}
               >
                 <img
                   src={bot.logoUrl}

@@ -17,7 +17,7 @@ export const COPY_TRADE_BOTS: Record<string, CopyTradeBot> = {
   polygun: {
     id: 'polygun',
     name: 'Polygun',
-    logoUrl: '/ads/polygun.svg',
+    logoUrl: '/ads/polygun.jpg',
     telegramUrl: 'https://t.me/PolyGunSniperBot?start=ref_ethanur',
     brandColor: '#f97316',
   },
@@ -44,7 +44,7 @@ interface ProbabilityEntry {
 
 const PROBABILITY_TABLE: ProbabilityEntry[] = [
   // { threshold: 0.2, botId: 'superp' },
-  { threshold: 0.0725, botId: 'polygun' },
+  { threshold: 0.5, botId: 'polygun' },
   // { threshold: 0.6, botId: 'polycule' },
   // { threshold: 0.8, botId: 'schrodinger' },
   { threshold: 1.0, botId: null },
