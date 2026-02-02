@@ -42,7 +42,7 @@ export const ADVERTISERS: Record<string, Advertiser> = {
       'Built-in risk management',
     ],
     ctaText: 'Trade Now',
-    ctaUrl: 'https://polygun.xyz/',
+    ctaUrl: 'https://t.me/PolyGunSniperBot?start=ref_ethanur',
     brandColor: '#f97316',
   },
   polycule: {
