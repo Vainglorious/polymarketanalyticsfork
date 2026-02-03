@@ -2,19 +2,26 @@
 
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { track } from '@vercel/analytics';
-import { selectBot, CopyTradeBot, COPY_TRADE_BOTS } from './copy-trade-config';
+import { selectAd, AD_GROUPS, ADVERTISERS, getCookie, setCookie } from './ad-config';
+import type { Advertiser } from './ad-config';
 import React from 'react';
 
-const CT_COOKIE = 'pm_ct';
-
-function getCookie(name: string): string | null {
-  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
-  return match ? decodeURIComponent(match[1]) : null;
+export interface CopyTradeBot {
+  id: string;
+  name: string;
+  logoUrl: string;
+  brandColor: string;
+  url: string;
 }
 
-function setCookie(name: string, value: string, hours: number) {
-  const expires = new Date(Date.now() + hours * 60 * 60 * 1000);
-  document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires.toUTCString()}; path=/; SameSite=Lax`;
+function resolve(adv: Advertiser): CopyTradeBot {
+  return {
+    id: adv.botId ?? adv.id,
+    name: adv.botName ?? adv.name,
+    logoUrl: adv.botLogoUrl ?? adv.logoUrl,
+    brandColor: adv.botBrandColor ?? adv.brandColor,
+    url: adv.botUrl,
+  };
 }
 
 interface CopyTradeContextValue {
@@ -31,31 +38,41 @@ export function CopyTradeProvider({ children }: { children: ReactNode }) {
   const [bot, setBot] = useState<CopyTradeBot | null>(null);
 
   useEffect(() => {
-    const cached = getCookie(CT_COOKIE);
+    const config = AD_GROUPS.sticky;
 
-    if (cached !== null) {
-      if (cached !== 'none') {
-        const restored = COPY_TRADE_BOTS[cached];
-        if (restored) {
-          setBot(restored);
+    // Cookie restore
+    if (config.cookieName) {
+      const cached = getCookie(config.cookieName);
+      if (cached !== null) {
+        if (cached !== 'none') {
+          const adv = ADVERTISERS[cached];
+          if (adv) {
+            setBot(resolve(adv));
+          }
         }
+        return;
       }
-      return;
     }
 
+    // Fresh roll
     const roll = Math.random();
-    const selected = selectBot(roll);
-    const ttl = 3 + Math.random() * 3; // 3–6 hours
+    const selected = selectAd('sticky', roll);
 
-    setCookie(CT_COOKIE, selected ? selected.id : 'none', ttl);
+    // Persist to cookie
+    if (config.cookieName && config.cookieTtlRange) {
+      const [min, max] = config.cookieTtlRange;
+      const ttl = min + Math.random() * (max - min);
+      setCookie(config.cookieName, selected ? selected.id : 'none', ttl);
+    }
 
     if (selected) {
-      track(`${selected.name} CopyTradeImpression`, {
-        bot: selected.name,
+      const resolved = resolve(selected);
+      track(`${resolved.name} CopyTradeImpression`, {
+        bot: resolved.name,
         source: 'copy-trade',
-        trader: selected.id,
+        trader: resolved.id,
       });
-      setBot(selected);
+      setBot(resolved);
     }
   }, []);
 
@@ -66,7 +83,7 @@ export function CopyTradeProvider({ children }: { children: ReactNode }) {
         source,
         trader: traderId,
       });
-      window.open(bot.telegramUrl, '_blank');
+      window.open(bot.url, '_blank');
     }
   };
 

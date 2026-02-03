@@ -1,13 +1,51 @@
+// Ad config — single source of truth
+
+export type AdGroup = 'volatile' | 'sticky';
+
+export interface AdGroupConfig {
+  cookieName?: string;
+  cookieTtlRange?: [number, number]; // [min, max] hours
+  probability: { threshold: number; advertiserId: string | null }[];
+}
+
+export const AD_GROUPS: Record<AdGroup, AdGroupConfig> = {
+  volatile: {
+    probability: [
+      { threshold: 0.0725, advertiserId: 'polygun' },
+      { threshold: 0.15, advertiserId: 'lute' },
+      // { threshold: 0.4, advertiserId: 'polycule' },
+      // { threshold: 0.6, advertiserId: 'schrodinger' },
+      { threshold: 1, advertiserId: null },
+    ],
+  },
+  sticky: {
+    cookieName: 'pm_sticky',
+    cookieTtlRange: [3, 6],
+    probability: [
+      { threshold: 0.0725, advertiserId: 'polygun' },
+      { threshold: 0.15, advertiserId: 'lute' },
+      // { threshold: 0.4, advertiserId: 'polycule' },
+      // { threshold: 0.6, advertiserId: 'schrodinger' },
+      { threshold: 1, advertiserId: null },
+    ],
+  },
+};
+
 export interface Advertiser {
   id: string;
   name: string;
   logoUrl: string;
+  brandColor: string;
   tagline: string;
   description: string;
   bulletPoints: string[];
   ctaText: string;
   ctaUrl: string;
-  brandColor: string;
+  botUrl: string;
+  botId?: string;
+  botName?: string;
+  botLogoUrl?: string;
+  botBrandColor?: string;
 }
 
 export const ADVERTISERS: Record<string, Advertiser> = {
@@ -15,6 +53,7 @@ export const ADVERTISERS: Record<string, Advertiser> = {
     id: 'superp',
     name: 'Superp',
     logoUrl: '/ads/superp.svg',
+    brandColor: '#6366f1',
     tagline: 'Supercharged Prediction Markets',
     description:
       'Trade smarter with advanced analytics, real-time signals, and AI-powered insights on every market.',
@@ -26,12 +65,13 @@ export const ADVERTISERS: Record<string, Advertiser> = {
     ],
     ctaText: 'Trade Now',
     ctaUrl: 'https://www.superp.xyz/en',
-    brandColor: '#6366f1',
+    botUrl: 'https://t.me/SuperpBot',
   },
   polygun: {
     id: 'polygun',
     name: 'Polygun',
     logoUrl: '/ads/polygun.jpg',
+    brandColor: '#1e3a8a',
     tagline: 'Copy Trade Top Wallets on Telegram',
     description:
       'Trade smarter by automatically copying real trades from the best Polymarket wallets, directly inside Telegram.',
@@ -43,12 +83,13 @@ export const ADVERTISERS: Record<string, Advertiser> = {
     ],
     ctaText: 'Trade Now',
     ctaUrl: 'https://t.me/PolyGunSniperBot?start=ref_ethanur',
-    brandColor: '#1e3a8a',
+    botUrl: 'https://t.me/PolyGunSniperBot?start=ref_ethanur',
   },
   polycule: {
     id: 'polycule',
     name: 'Polycule',
     logoUrl: '/ads/polycule.svg',
+    brandColor: '#ec4899',
     tagline: 'Connected Market Intelligence',
     description:
       'Discover hidden correlations across prediction markets and trade on insights others miss.',
@@ -60,12 +101,14 @@ export const ADVERTISERS: Record<string, Advertiser> = {
     ],
     ctaText: 'Trade Now',
     ctaUrl: 'https://polycule.com',
-    brandColor: '#ec4899',
+    botUrl: 'https://t.me/PolyculeBot',
+    botId: 'polycule2',
   },
   schrodinger: {
     id: 'schrodinger',
     name: 'Schrodinger',
     logoUrl: '/ads/schrodinger.svg',
+    brandColor: '#10b981',
     tagline: 'Quantum Edge Trading',
     description:
       'State-of-the-art probabilistic models that give you an edge before the market moves.',
@@ -77,12 +120,13 @@ export const ADVERTISERS: Record<string, Advertiser> = {
     ],
     ctaText: 'Trade Now',
     ctaUrl: 'https://schrodinger.bet/',
-    brandColor: '#10b981',
+    botUrl: 'https://t.me/SchrodingerBot',
   },
   lute: {
     id: 'lute',
     name: 'Lute',
     logoUrl: '/ads/lutegreen.svg',
+    brandColor: '#03ffb7',
     tagline: 'Social Trading for Everyone',
     description: 'Trade smarter by social trading.',
     bulletPoints: [
@@ -92,29 +136,31 @@ export const ADVERTISERS: Record<string, Advertiser> = {
     ],
     ctaText: 'Trade Now',
     ctaUrl: 'https://lute.gg/@PAnalytics',
-    brandColor: '#03ffb7', 
+    botUrl: 'https://lute.gg/@PAnalytics',
+    botName: 'lute',
+    botLogoUrl: '/ads/luteblack.svg',
+    botBrandColor: '#d1d5db',
   },
 };
 
-interface ProbabilityEntry {
-  threshold: number;
-  advertiserId: string | null;
-}
-
-export const AD_PROBABILITY_TABLE: ProbabilityEntry[] = [
-  { threshold: 0.0725, advertiserId: 'polygun' },
-  { threshold: 0.15, advertiserId: 'lute' },
-  // { threshold: 0.4, advertiserId: 'polygun' },
-  // { threshold: 0.6, advertiserId: 'polycule' },
-  // { threshold: 0.8, advertiserId: 'schrodinger' },
-  { threshold: 1, advertiserId: null },
-];
-
-export function selectAd(roll: number): Advertiser | null {
-  for (const entry of AD_PROBABILITY_TABLE) {
+export function selectAd(group: AdGroup, roll: number): Advertiser | null {
+  const config = AD_GROUPS[group];
+  for (const entry of config.probability) {
     if (roll < entry.threshold) {
-      return entry.advertiserId ? ADVERTISERS[entry.advertiserId] : null;
+      if (!entry.advertiserId) return null;
+      return ADVERTISERS[entry.advertiserId] ?? null;
     }
   }
   return null;
+}
+
+export function getCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+export function setCookie(name: string, value: string, hours: number) {
+  const expires = new Date(Date.now() + hours * 60 * 60 * 1000);
+  document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires.toUTCString()}; path=/; SameSite=Lax`;
 }

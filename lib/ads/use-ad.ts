@@ -2,61 +2,51 @@
 
 import { useState, useEffect } from 'react';
 import { track } from '@vercel/analytics';
-import { selectAd, Advertiser, ADVERTISERS } from './ad-config';
+import { selectAd, AD_GROUPS, ADVERTISERS, getCookie, setCookie } from './ad-config';
+import type { AdGroup, Advertiser } from './ad-config';
 
-const AD_COOKIE = 'pm_ad';
+export type DisplayAd = Advertiser;
 
-function getCookie(name: string): string | null {
-  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
-  return match ? decodeURIComponent(match[1]) : null;
-}
-
-function setCookie(name: string, value: string, hours: number) {
-  const expires = new Date(Date.now() + hours * 60 * 60 * 1000);
-  document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires.toUTCString()}; path=/; SameSite=Lax`;
-}
-
-export function useAd(placement: 'banner' | 'popup') {
-  const [ad, setAd] = useState<Advertiser | null>(null);
+export function useAd(group: AdGroup) {
+  const [ad, setAd] = useState<DisplayAd | null>(null);
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const cached = getCookie(AD_COOKIE);
+    const config = AD_GROUPS[group];
 
-    if (cached !== null) {
-      if (cached !== 'none') {
-        const advertiser = ADVERTISERS[cached];
-        if (advertiser) {
-          setAd(advertiser);
-          setIsVisible(true);
+    // Cookie restore
+    if (config.cookieName) {
+      const cached = getCookie(config.cookieName);
+      if (cached !== null) {
+        if (cached !== 'none') {
+          const adv = ADVERTISERS[cached];
+          if (adv) {
+            setAd(adv);
+            setIsVisible(true);
+          }
         }
+        return;
       }
-      return;
     }
 
+    // Fresh roll
     const roll = Math.random();
-    const selected = selectAd(roll);
-    const ttl = 3 + Math.random() * 3; // 3–6 hours
+    const selected = selectAd(group, roll);
 
-    setCookie(AD_COOKIE, selected ? selected.id : 'none', ttl);
+    // Persist to cookie
+    if (config.cookieName && config.cookieTtlRange) {
+      const [min, max] = config.cookieTtlRange;
+      const ttl = min + Math.random() * (max - min);
+      setCookie(config.cookieName, selected ? selected.id : 'none', ttl);
+    }
 
     if (selected) {
       setAd(selected);
       setIsVisible(true);
-      track(`${selected.name} AdImpression`, {
-        advertiser: selected.id,
-        placement,
-      });
     }
-  }, [placement]);
+  }, [group]);
 
   const dismiss = () => {
-    if (ad) {
-      track(`${ad.name} AdDismissed`, {
-        advertiser: ad.id,
-        placement,
-      });
-    }
     setIsVisible(false);
   };
 
@@ -64,7 +54,7 @@ export function useAd(placement: 'banner' | 'popup') {
     if (ad) {
       track(`${ad.name} AdClick`, {
         advertiser: ad.id,
-        placement,
+        group,
       });
     }
   };
