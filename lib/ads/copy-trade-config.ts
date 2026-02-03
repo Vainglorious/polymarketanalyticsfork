@@ -22,7 +22,7 @@ export const COPY_TRADE_BOTS: Record<string, CopyTradeBot> = {
     brandColor: '#1e3a8a',
   },
   polycule: {
-    id: 'polycule',
+    id: 'polycule2',
     name: 'Polycule',
     logoUrl: '/ads/polycule.svg',
     telegramUrl: 'https://t.me/PolyculeBot',
@@ -34,6 +34,13 @@ export const COPY_TRADE_BOTS: Record<string, CopyTradeBot> = {
     logoUrl: '/ads/schrodinger.svg',
     telegramUrl: 'https://t.me/SchrodingerBot',
     brandColor: '#10b981',
+  },
+  lute: {
+    id: 'lute',
+    name: 'lute',
+    logoUrl: '/ads/luteblack.png',
+    telegramUrl: '',
+    brandColor: '#d1d5db',
   },
 };
 
