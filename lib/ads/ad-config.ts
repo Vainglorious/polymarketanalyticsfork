@@ -82,7 +82,7 @@ export const ADVERTISERS: Record<string, Advertiser> = {
   lute: {
     id: 'lute',
     name: 'Lute',
-    logoUrl: '/ads/luteblack.svg',
+    logoUrl: '/ads/lutegreen.svg',
     tagline: 'Social Trading for Everyone',
     description: 'Trade smarter by social trading.',
     bulletPoints: [
@@ -103,7 +103,7 @@ interface ProbabilityEntry {
 
 export const AD_PROBABILITY_TABLE: ProbabilityEntry[] = [
   { threshold: 0.0725, advertiserId: 'polygun' },
-  { threshold: 0.5, advertiserId: 'lute' },
+  { threshold: 0.15, advertiserId: 'lute' },
   // { threshold: 0.4, advertiserId: 'polygun' },
   // { threshold: 0.6, advertiserId: 'polycule' },
   // { threshold: 0.8, advertiserId: 'schrodinger' },
