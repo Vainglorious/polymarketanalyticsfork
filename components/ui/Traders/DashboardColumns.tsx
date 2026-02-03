@@ -15,7 +15,7 @@ import {
   DialogDescription
 } from '@/components/ui/dialog';
 import { tableStyles } from '@/lib/table-styles';
-import { useCopyTrade } from '@/lib/ads/use-copy-trade';
+import { useAd } from '@/lib/ads/use-ad';
 
 interface DashboardColumnsProps {
   showTraderTags: boolean;
@@ -34,7 +34,7 @@ export const DashboardColumns = ({
       const { authenticated, login } = usePrivy();
       const { updateFavorite } = usePolymarketData();
 
-      const { bot, handleCopyTradeClick } = useCopyTrade();
+      const { bot, handleBotClick } = useAd('sticky');
       const isFavorite = row.original.isFavorite ?? false;
       const traderAddress = row.original.trader;
 
@@ -73,7 +73,7 @@ export const DashboardColumns = ({
             </button>
             {bot && (
               <button
-                onClick={() => handleCopyTradeClick(traderAddress, 'trader_list')}
+                onClick={() => handleBotClick(traderAddress, 'trader_list')}
                 className="p-1 hover:bg-gray-100 rounded-full transition-colors"
                 // title={`Copy trade on ${bot.name}`}
                 title= {`Copy Trade`}

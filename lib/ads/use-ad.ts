@@ -1,11 +1,29 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { track } from '@vercel/analytics';
 import { selectAd, AD_GROUPS, ADVERTISERS, getCookie, setCookie } from './ad-config';
 import type { AdGroup, Advertiser } from './ad-config';
 
 export type DisplayAd = Advertiser;
+
+export interface AdBot {
+  id: string;
+  name: string;
+  logoUrl: string;
+  brandColor: string;
+  url: string;
+}
+
+function resolveBot(adv: Advertiser): AdBot {
+  return {
+    id: adv.botId ?? adv.id,
+    name: adv.botName ?? adv.name,
+    logoUrl: adv.botLogoUrl ?? adv.logoUrl,
+    brandColor: adv.botBrandColor ?? adv.brandColor,
+    url: adv.botUrl,
+  };
+}
 
 export function useAd(group: AdGroup) {
   const [ad, setAd] = useState<DisplayAd | null>(null);
@@ -46,6 +64,8 @@ export function useAd(group: AdGroup) {
     }
   }, [group]);
 
+  const bot = useMemo(() => (ad ? resolveBot(ad) : null), [ad]);
+
   const dismiss = () => {
     setIsVisible(false);
   };
@@ -59,5 +79,16 @@ export function useAd(group: AdGroup) {
     }
   };
 
-  return { ad, isVisible, dismiss, handleCtaClick };
+  const handleBotClick = (traderId: string, source: string) => {
+    if (bot) {
+      track(`${bot.name} BotClick`, {
+        bot: bot.name,
+        source,
+        trader: traderId,
+      });
+      window.open(bot.url, '_blank');
+    }
+  };
+
+  return { ad, bot, isVisible, dismiss, handleCtaClick, handleBotClick };
 }
