@@ -38,8 +38,8 @@ export const COPY_TRADE_BOTS: Record<string, CopyTradeBot> = {
   lute: {
     id: 'lute',
     name: 'lute',
-    logoUrl: '/ads/luteblack.png',
-    telegramUrl: '',
+    logoUrl: '/ads/luteblack.svg',
+    telegramUrl: 'https://lute.gg/@PAnalytics',
     brandColor: '#d1d5db',
   },
 };
@@ -51,7 +51,8 @@ interface ProbabilityEntry {
 
 const PROBABILITY_TABLE: ProbabilityEntry[] = [
   // { threshold: 0.2, botId: 'superp' },
-  { threshold: 0.9, botId: 'polygun' },
+  { threshold: 0.0725, botId: 'polygun' },
+  { threshold: 0.15, botId: 'lute' },
   // { threshold: 0.6, botId: 'polycule' },
   // { threshold: 0.8, botId: 'schrodinger' },
   { threshold: 1.0, botId: null },

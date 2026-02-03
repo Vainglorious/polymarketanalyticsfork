@@ -79,6 +79,21 @@ export const ADVERTISERS: Record<string, Advertiser> = {
     ctaUrl: 'https://schrodinger.bet/',
     brandColor: '#10b981',
   },
+  lute: {
+    id: 'lute',
+    name: 'Lute',
+    logoUrl: '/ads/lutegreen.svg',
+    tagline: 'Social Trading for Everyone',
+    description: 'Trade smarter by social trading.',
+    bulletPoints: [
+      'Copy top traders',
+      'Real-time trade execution',
+      'Supportive trading community',
+    ],
+    ctaText: 'Trade Now',
+    ctaUrl: 'https://lute.gg/@PAnalytics',
+    brandColor: '#03ffb7', 
+  },
 };
 
 interface ProbabilityEntry {
@@ -87,7 +102,8 @@ interface ProbabilityEntry {
 }
 
 export const AD_PROBABILITY_TABLE: ProbabilityEntry[] = [
-  { threshold: 0.9, advertiserId: 'polygun' },
+  { threshold: 0.0725, advertiserId: 'polygun' },
+  { threshold: 0.15, advertiserId: 'lute' },
   // { threshold: 0.4, advertiserId: 'polygun' },
   // { threshold: 0.6, advertiserId: 'polycule' },
   // { threshold: 0.8, advertiserId: 'schrodinger' },
