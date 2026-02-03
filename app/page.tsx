@@ -6,6 +6,7 @@ import { Traders } from '@/components/ui/Home/Traders';
 import { AnimatedFeatures } from '@/components/ui/Home/AnimatedFeatures';
 import { Prices } from '@/components/ui/Home/Prices';
 import { TrackedExternalLink } from '@/components/ui/VercelAnalytics/TrackedExternalLink';
+import { AdBanner } from '@/components/ui/Ads/AdBanner';
 
 const websiteSchema = {
   '@context': 'https://schema.org',
@@ -81,6 +82,7 @@ export const metadata: Metadata = {
 export default function IndexPage() {
   return (
     <main className="w-full bg-gray-50 min-h-screen">
+      <AdBanner />
       {/* Hero Section with Stats and Components */}
       <div className="bg-off-black">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
