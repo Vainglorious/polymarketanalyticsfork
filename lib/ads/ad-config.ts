@@ -79,6 +79,21 @@ export const ADVERTISERS: Record<string, Advertiser> = {
     ctaUrl: 'https://schrodinger.bet/',
     brandColor: '#10b981',
   },
+  lute: {
+    id: 'lute',
+    name: 'Lute',
+    logoUrl: '/ads/luteblack.png',
+    tagline: 'Social Trading for Everyone',
+    description: 'Trade smarter by social trading.',
+    bulletPoints: [
+      'Copy top traders',
+      'Real-time trade execution',
+      'Supportive trading community',
+    ],
+    ctaText: 'Trade Now',
+    ctaUrl: 'https://lute.gg/',
+    brandColor: '#03ffb7', 
+  },
 };
 
 interface ProbabilityEntry {
