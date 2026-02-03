@@ -39,7 +39,7 @@ export const COPY_TRADE_BOTS: Record<string, CopyTradeBot> = {
     id: 'lute',
     name: 'lute',
     logoUrl: '/ads/luteblack.svg',
-    telegramUrl: '',
+    telegramUrl: 'https://lute.gg/@PAnalytics',
     brandColor: '#d1d5db',
   },
 };

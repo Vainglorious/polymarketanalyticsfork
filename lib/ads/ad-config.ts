@@ -91,7 +91,7 @@ export const ADVERTISERS: Record<string, Advertiser> = {
       'Supportive trading community',
     ],
     ctaText: 'Trade Now',
-    ctaUrl: 'https://lute.gg/',
+    ctaUrl: 'https://lute.gg/@PAnalytics',
     brandColor: '#03ffb7', 
   },
 };
