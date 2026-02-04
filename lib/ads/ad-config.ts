@@ -13,6 +13,7 @@ export const AD_GROUPS: Record<AdGroup, AdGroupConfig> = {
     probability: [
       { threshold: 0.0725, advertiserId: 'polygun' },
       { threshold: 0.15, advertiserId: 'lute' },
+      { threshold: 0.3, advertiserId: 'informationmarket' },
       // { threshold: 0.4, advertiserId: 'polycule' },
       // { threshold: 0.6, advertiserId: 'schrodinger' },
       { threshold: 1, advertiserId: null },
@@ -24,6 +25,7 @@ export const AD_GROUPS: Record<AdGroup, AdGroupConfig> = {
     probability: [
       { threshold: 0.0725, advertiserId: 'polygun' },
       { threshold: 0.15, advertiserId: 'lute' },
+      { threshold: 0.3, advertiserId: 'polybot' },
       // { threshold: 0.4, advertiserId: 'polycule' },
       // { threshold: 0.6, advertiserId: 'schrodinger' },
       { threshold: 1, advertiserId: null },
@@ -121,6 +123,42 @@ export const ADVERTISERS: Record<string, Advertiser> = {
     ctaText: 'Trade Now',
     ctaUrl: 'https://schrodinger.bet/',
     botUrl: 'https://t.me/SchrodingerBot',
+  },
+  polybot: {
+    id: 'polybot',
+    name: 'PolyBot',
+    logoUrl: '/ads/polybot.jpg',
+    brandColor: '#4a7dff',
+    tagline: 'The Fastest Way to Trade on Polymarket',
+    description:
+      'Trade prediction markets directly from Telegram with your own Safe wallet. Deposit from multiple chains, execute trades instantly, and copy top traders.',
+    bulletPoints: [
+      'Trade directly within Telegram',
+      'Copy top traders automatically',
+      'Multi-chain deposits, zero gas fees',
+      'Fully self-custodial Safe wallet',
+    ],
+    ctaText: 'Trade Now',
+    ctaUrl: 'https://tracker.polybot.trading/t/IgJHZbx51I',
+    botUrl: 'https://t.me/TradePolyBot',
+  },
+  informationmarket: {
+    id: 'informationmarket',
+    name: 'InformationMarket',
+    logoUrl: '/ads/informationmarket.jpg',
+    brandColor: '#0a3cdb',
+    tagline: 'Copy Trade Top Wallets from Polymarket',
+    description:
+      'InformationMarket is a Telegram bot for copying carefully selected top traders with ultra-fast execution.',
+    bulletPoints: [
+      'Hand-picked top performing wallets',
+      'Ultra-fast, low-latency execution',
+      '$0 gas fees',
+      'Fully self-custodial',
+    ],
+    ctaText: 'Trade Now',
+    ctaUrl: 'http://t.me/informationmarket_bot',
+    botUrl: 'http://t.me/informationmarket_bot',
   },
   lute: {
     id: 'lute',
