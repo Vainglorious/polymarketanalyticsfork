@@ -140,7 +140,7 @@ export const ADVERTISERS: Record<string, Advertiser> = {
     ],
     ctaText: 'Trade Now',
     ctaUrl: 'https://tracker.polybot.trading/t/IgJHZbx51I',
-    botUrl: 'https://t.me/TradePolyBot',
+    botUrl: 'https://tracker.polybot.trading/t/IgJHZbx51I',
   },
   informationmarket: {
     id: 'informationmarket',
