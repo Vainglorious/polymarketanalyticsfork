@@ -4,7 +4,7 @@ subtitle: 'Polymarket, Kalshi, and the illusion of critical mass in on-chain pre
 date: '2026-01-03T12:00:00.000Z'
 author: 'Tim.0x'
 authorType: 'Analysis'
-authorLink: 'https://x.com/whoisetimfon'
+authorLink: 'https://x.com/'
 tag: 'Analysis'
 ---
 
@@ -53,113 +53,76 @@ Not only can it be gamed — it is **mechanically easy** to inflate.
 
 By *atomization*, I mean repeated buy–sell sequences executed back and forth to manufacture the appearance of activity without introducing real liquidity or risk transfer.
 
-As Jez highlighted, one transaction observed by DataDash shows the issue clearly:
+Just as **Jez highlighted [here](https://x.com/izebel_eth/status/1998218921045053619?s=20)**, a more practical way to confirm this came from **[DataDash](https://x.com/datadashboards/status/1998422025140875671?s=20)**:
 
-- A user spent **$1** to buy **510 shares**
-- Polymarket reports **510 shares traded**
-- This is recorded as **$510 in notional volume**, not $1
+A transaction shows a Polymarket user spending **$1** to purchase **510 shares**.
 
-Notional volume, in this form, reflects accounting optics — not economic reality.
+Polymarket reports **510 shares traded**, which will be recorded as **$510 in notional volume** — despite only **$1** of real value changing hands.
 
-This same misinterpretation of metrics contributes to the **overvaluation** of both Polymarket and Kalshi.
+This demonstrates how notional volume can dramatically overstate true activity.
 
-## So… Is Adoption Still Real?
+## Liquidity, Incentives, and Market Structure
 
-Yes — but adoption does not negate local maxima.
+Polymarket and Kalshi are currently overvalued due to deceptive metrics and a misinterpreted sense of critical mass.
 
-Prediction markets have introduced a new asset class. That alone gives them staying power.  
-The question is not *if* they survive, but whether they **escape** this local maxima.
+While **Polymarket incentivizes tighter spreads through trader incentives**  
+([see rewards](https://polymarket.com/rewards)), spread discipline alone cannot manufacture depth.
 
-Three structural dependencies currently keep them trapped:
+Liquidity is structural, not cosmetic.
 
-1. Insufficient liquidity  
-2. Lack of impartial primitives to compete with sportsbooks  
-3. Inability to square all relevant outcome factors  
+When a $2 trade can materially move a market, that is not price discovery — it is fragility.
 
----
+If a token with a $2B FDV can collapse from a $150k short, the valuation was never real.
 
-## 1. Insufficient Liquidity
+The same dynamic applies here.
 
-Prediction markets are a distinct asset class because of how fundamentally different their mechanics are.
+## Market Making: 3.0 vs 4.0
 
-Like all emerging asset classes, they require **capital rotation**, **deep liquidity**, and sustained inflows to mature.
+Market making itself has evolved.
 
-This inevitably brings in the core power players:
-- Exchanges  
-- Market makers  
-- Liquidity providers  
+The shift from **“3.0” to “4.0”** reflects a move away from exploiting price dislocations and toward strategies centered on funding rates, open interest, and positioning  
+([context](https://x.com/cryptobravehq/status/1998333243251417482?s=46)).
 
-Price discovery at scale does not happen without them.
+High open interest *may* provide an entry point for market makers in prediction markets — but whether this becomes sustainably profitable remains an open question.
 
-If liquidity were not a constraint, the **last traded price** would not dominate perception the way it does on Polymarket.
+Kalshi even offers a revealing case study. Its disclosures indirectly highlight how **internal market making can be unprofitable**, despite early-mover advantages  
+([Yahoo Finance](https://finance.yahoo.com/news/kalshi-co-founder-says-house-174507266.html)).
 
-A $2 trade moving a YES price from 66¢ to 68¢ is a liquidity signal — not a valuation signal.
+That should not be the case — and it’s a red flag.
 
-In traditional markets, a $2 order attempting to move price feels like poking an elephant with a baby’s thumb.
+## Competing With Sportsbooks Requires New Primitives
 
-If a token with a $2B FDV can collapse from a $150k short, is it really worth $2B?
+Prediction markets do not yet compete directly with sportsbooks — not because they can’t, but because they don’t need to.
 
-The same applies here.
+That separation may only hold until local maxima is fully explored.
 
-Multi-outcome markets make this even clearer. Each YES/NO share has its own order book, yet both are collateralized to settle at $1. Until resolution, these are independent instruments with weak price anchors.
+The most important missing primitive is **parlays**.
 
-When prices are primarily set by the **most recent trade**, institutions stay sidelined.
+Kalshi has introduced them. Polymarket has as well — but with structural flaws.
 
-Retail benefits in the short term — but volatility and shallow depth obscure long-term growth.
+Polymarket’s reliance on UMA for resolution has repeatedly surfaced as a bottleneck, most notably in the  
+**[Zelenskyy suit market](https://polymarket.com/event/zelenskyy-wears-a-suit-and-tie-during-next-trump-meeting)**.
 
-Even market making itself has evolved. The shift from MM 3.0 to 4.0 favors funding, positioning, and OI — not dislocation.
+Polymarket parlays are conditional rather than stacked, unlike traditional sportsbooks where outcomes compound cleanly. This dramatically increases resolution ambiguity and dispute risk.
 
-Kalshi’s own disclosures suggest that **internal market making is unprofitable**, which should not be the case for an early mover.
-
-That is telling.
-
----
-
-## 2. Competing With Sportsbooks Requires New Primitives
-
-Prediction markets do not currently compete with sportsbooks — not because they can’t, but because they don’t need to.
-
-For now.
-
-That separation collapses once local maxima is fully explored.
-
-The single most important primitive sportsbooks have that prediction markets lack is **parlays**.
-
-Sportsbooks are sticky because stacking outcomes multiplies engagement.
-
-Kalshi has introduced parlays. Polymarket has — but poorly.
-
-Polymarket’s reliance on UMA for resolution introduces bottlenecks, most famously highlighted in the Zelenskyy suit market.
-
-Their parlay markets are conditional, not stacked. Traditional sportsbooks allow outcome dependency across games — not broad conditionals that explode resolution complexity.
-
-This difference matters.
-
----
-
-## 3. Squaring All the Factors
+## Squaring All the Factors
 
 Real-world events are messy.
 
-Polymarket struggles with non-exhaustive outcomes, as seen in the *Time 2025 Person of the Year* market.
+Polymarket continues to struggle with non-exhaustive outcomes, as seen in the *Time 2025 Person of the Year* market, where “Architects of AI” won — but **“Other”** resolved.
 
-Despite “Architects of AI” winning, the market resolved to **“Other”**, triggering widespread dispute.
+This outcome ambiguity will persist until markets become structurally exhaustive.
 
-This will continue until outcomes are non-generic.
+One promising direction is synthetic outcome modeling.
 
-Synthetic outcome generation is one potential solution — and likely a necessary one.
-
-Tulip outlines a compelling framework for how Polymarket could evolve beyond this local maxima.
-
-Until then, understand what you’re trading.
+Tulip outlines a compelling framework for how Polymarket could evolve beyond this local maxima  
+([thread](https://x.com/tulipking/status/1848045072517869826?s=46)).
 
 ## Final Thoughts
 
 Prediction markets are here to stay — but their current peak is not their destination.
 
-Integration into superapps offers distribution, but does not solve structural ceilings.
-
-I’ve been exploring Polymarket, Opinion, XO Market, Polycule, and Fireplace.
+Integration into superapps offers distribution, but does not remove structural ceilings.
 
 Trade wisely.  
 Local maxima are always lower than they appear.
