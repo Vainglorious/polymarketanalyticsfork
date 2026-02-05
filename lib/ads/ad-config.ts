@@ -51,24 +51,6 @@ export interface Advertiser {
 }
 
 export const ADVERTISERS: Record<string, Advertiser> = {
-  superp: {
-    id: 'superp',
-    name: 'Superp',
-    logoUrl: '/ads/superp.svg',
-    brandColor: '#6366f1',
-    tagline: 'Supercharged Prediction Markets',
-    description:
-      'Trade smarter with advanced analytics, real-time signals, and AI-powered insights on every market.',
-    bulletPoints: [
-      'AI-powered market signals',
-      'Real-time portfolio tracking',
-      'Advanced order types',
-      'Zero trading fees for new users',
-    ],
-    ctaText: 'Trade Now',
-    ctaUrl: 'https://www.superp.xyz/en',
-    botUrl: 'https://t.me/SuperpBot',
-  },
   polygun: {
     id: 'polygun',
     name: 'Polygun',
@@ -86,25 +68,6 @@ export const ADVERTISERS: Record<string, Advertiser> = {
     ctaText: 'Trade Now',
     ctaUrl: 'https://t.me/PolyGunSniperBot?start=ref_ethanur',
     botUrl: 'https://t.me/PolyGunSniperBot?start=ref_ethanur',
-  },
-  polycule: {
-    id: 'polycule',
-    name: 'Polycule',
-    logoUrl: '/ads/polycule.svg',
-    brandColor: '#ec4899',
-    tagline: 'Connected Market Intelligence',
-    description:
-      'Discover hidden correlations across prediction markets and trade on insights others miss.',
-    bulletPoints: [
-      'Cross-market correlation maps',
-      'Social sentiment analysis',
-      'Whale wallet tracking',
-      'Custom alert pipelines',
-    ],
-    ctaText: 'Trade Now',
-    ctaUrl: 'https://polycule.com',
-    botUrl: 'https://t.me/PolyculeBot',
-    botId: 'polycule2',
   },
   schrodinger: {
     id: 'schrodinger',
