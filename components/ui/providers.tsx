@@ -3,7 +3,6 @@
 import { PrivyProvider } from '@privy-io/react-auth';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
-import { CopyTradeProvider } from '@/lib/ads/use-copy-trade';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -34,9 +33,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           loginMethods: ['email', 'wallet']
         }}
       >
-        <CopyTradeProvider>
           {children}
-        </CopyTradeProvider>
 
         {process.env.NODE_ENV === 'development' && (
           <ReactQueryDevtools initialIsOpen={false} />

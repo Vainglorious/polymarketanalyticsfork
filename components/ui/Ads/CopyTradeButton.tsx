@@ -1,6 +1,6 @@
 'use client';
 
-import { useCopyTrade } from '@/lib/ads/use-copy-trade';
+import { useAd } from '@/lib/ads/use-ad';
 
 interface CopyTradeButtonProps {
   traderId: string;
@@ -13,14 +13,14 @@ export function CopyTradeButton({
   source,
   variant = 'full',
 }: CopyTradeButtonProps) {
-  const { bot, handleCopyTradeClick } = useCopyTrade();
+  const { bot, handleBotClick } = useAd('sticky');
 
   if (!bot) return null;
 
   if (variant === 'icon') {
     return (
       <button
-        onClick={() => handleCopyTradeClick(traderId, source)}
+        onClick={() => handleBotClick(traderId, source)}
         className="p-1 hover:bg-gray-100 rounded-full transition-colors"
         // title={`Copy trade on ${bot.name}`}
         title= {`Copy Trade`}
@@ -36,7 +36,7 @@ export function CopyTradeButton({
 
   return (
     <button
-      onClick={() => handleCopyTradeClick(traderId, source)}
+      onClick={() => handleBotClick(traderId, source)}
       className="backdrop-blur-sm hover:opacity-80 transition-colors rounded-lg px-3 py-1.5 flex items-center gap-1.5 text-white text-xs font-medium border"
       style={{
         backgroundColor: `${bot.brandColor}33`,
