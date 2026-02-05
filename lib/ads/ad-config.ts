@@ -11,9 +11,9 @@ export interface AdGroupConfig {
 export const AD_GROUPS: Record<AdGroup, AdGroupConfig> = {
   volatile: {
     probability: [
-      { threshold: 0.0725, advertiserId: 'polygun' },
-      { threshold: 0.15, advertiserId: 'lute' },
-      { threshold: 0.3, advertiserId: 'informationmarket' },
+      { threshold: 0.15, advertiserId: 'polygun' },
+      { threshold: 0.2, advertiserId: 'lute' },
+      { threshold: 0.35, advertiserId: 'informationmarket' },
       // { threshold: 0.4, advertiserId: 'polycule' },
       // { threshold: 0.6, advertiserId: 'schrodinger' },
       { threshold: 1, advertiserId: null },
@@ -24,8 +24,8 @@ export const AD_GROUPS: Record<AdGroup, AdGroupConfig> = {
     cookieTtlRange: [3, 6],
     probability: [
       { threshold: 0.17, advertiserId: 'polygun' },
-      { threshold: 0.15, advertiserId: 'lute' },
-      { threshold: 0.3, advertiserId: 'polybot' },
+      { threshold: 0.17, advertiserId: 'lute' },
+      { threshold: 0.34, advertiserId: 'polybot' },
       // { threshold: 0.4, advertiserId: 'polycule' },
       // { threshold: 0.6, advertiserId: 'schrodinger' },
       { threshold: 1, advertiserId: null },
@@ -110,9 +110,9 @@ export const ADVERTISERS: Record<string, Advertiser> = {
     name: 'InformationMarket',
     logoUrl: '/ads/informationmarket.jpg',
     brandColor: '#0a3cdb',
-    tagline: 'Copy Trade Top Wallets from Polymarket',
+    tagline: 'Copy Trade Top Wallets',
     description:
-      'InformationMarket is a Telegram bot for copying carefully selected top traders with ultra-fast execution.',
+      'InformationMarket is a Telegram bot for copying top traders with ultra-fast execution.',
     bulletPoints: [
       'Hand-picked top performing wallets',
       'Ultra-fast, low-latency execution',
