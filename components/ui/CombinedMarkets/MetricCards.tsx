@@ -304,7 +304,7 @@ export function MetricCards({
         </ResponsiveContainer>
       </div>
 
-      {/* Market Count Chart */}
+      {/* Market Count Chart
       <div className="p-4 border rounded-lg shadow-sm bg-white">
         <h3 className="text-sm font-medium text-center mb-1 text-gray-700">
           Total Markets
@@ -351,7 +351,7 @@ export function MetricCards({
             </Bar>
           </BarChart>
         </ResponsiveContainer>
-      </div>
+      </div> */}
 
       {/* Open Interest Chart */}
       <div className="p-4 border rounded-lg shadow-sm bg-white">

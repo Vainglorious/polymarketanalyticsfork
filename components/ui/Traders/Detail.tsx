@@ -41,7 +41,7 @@ import { LineChartCard } from '@/components/ui/Charts/LineChartCard';
 import { Item, PnLDataPoint } from '@/utils/types';
 import { HistoryColumns } from './HistoryColumns';
 import type { HistoryItem } from './HistoryColumns';
-import { useWallet } from '@/lib/useWallet';
+import { usePrivy } from '@privy-io/react-auth';
 import { usePolymarketData } from '@/context/DataContext';
 import {
   Dialog,
@@ -63,6 +63,7 @@ import {
 } from '@/components/ui/Activity/TransfersColumns';
 import MetricCard from '@/components/ui/MetricCard';
 import { track } from '@vercel/analytics';
+import { CopyTradeButton } from '@/components/ui/Ads/CopyTradeButton';
 
 // Define the structure for the full Dune response
 interface DuneBalancesResponse {
@@ -872,7 +873,7 @@ const Detail = ({ traderId, traderName }: Props) => {
     }
   };
 
-  const { authenticated, login } = useWallet();
+  const { authenticated, login } = usePrivy();
   const [showDialog, setShowDialog] = React.useState(false);
   const { updateFavorite, traderPnlQuery } = usePolymarketData();
   // Pass the traderId as search parameter to ensure this trader is included in results
@@ -1564,26 +1565,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                           </div>
                         </div>
                       )}
-                      <button
-                        onClick={() => {
-                          track('CopyTradeClick', {
-                            source: 'trader_detail',
-                            trader: traderId
-                          });
-                          window.open(
-                            `https://polycule.trade/copy/${traderId}`,
-                            '_blank'
-                          );
-                        }}
-                        className="bg-green-500/20 backdrop-blur-sm hover:bg-green-500/30 transition-colors rounded-lg px-2 py-1 flex items-center gap-1.5 text-white text-xs font-medium border border-green-500/30"
-                      >
-                        <img
-                          src="/polycule.jpg"
-                          alt="Polycule"
-                          className="h-5 w-5 rounded-full object-cover"
-                        />
-                        Copy Trade
-                      </button>
+                      <CopyTradeButton traderId={traderId} source="trader_detail" />
                       <a
                         href={`https://polymarket.com/profile/${traderId}`}
                         target="_blank"
@@ -1613,26 +1595,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                   </div>
                   {/* Desktop: Icons moved to the right */}
                   <div className="hidden sm:flex items-center gap-3 mt-2 sm:mt-0">
-                    <button
-                      onClick={() => {
-                        track('CopyTradeClick', {
-                          source: 'trader_detail',
-                          trader: traderId
-                        });
-                        window.open(
-                          `https://polycule.trade/copy/${traderId}`,
-                          '_blank'
-                        );
-                      }}
-                      className="bg-green-500/20 backdrop-blur-sm hover:bg-green-500/30 transition-colors rounded-lg px-3 py-1.5 flex items-center gap-1.5 text-white text-xs font-medium border border-green-500/30"
-                    >
-                      <img
-                        src="/polycule.jpg"
-                        alt="Polycule"
-                        className="h-5 w-5 rounded-full object-cover"
-                      />
-                      Copy Trade
-                    </button>
+                    <CopyTradeButton traderId={traderId} source="trader_detail" />
                     <a
                       href={`https://polymarket.com/profile/${traderId}`}
                       target="_blank"

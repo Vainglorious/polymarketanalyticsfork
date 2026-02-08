@@ -758,12 +758,12 @@ export function Detail({
                     )}
 
                     {/* News Feed Section */}
-                    <div className="mt-4">
+                    {/* <div className="mt-4">
                       <NewsFeed
                         eventSlug={eventStates.slug}
                         eventTitle={eventStates.title}
                       />
-                    </div>
+                    </div> */}
                   </>
                 )}
               </div>

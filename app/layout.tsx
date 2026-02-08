@@ -10,7 +10,6 @@ import { Providers } from '@/components/ui/providers';
 import { GoogleTagManager } from '@next/third-parties/google';
 
 const GTM_ID = 'GTM-NLM7SLX5';
-
 const organizationSchema = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
