@@ -41,7 +41,7 @@ import { LineChartCard } from '@/components/ui/Charts/LineChartCard';
 import { Item, PnLDataPoint } from '@/utils/types';
 import { HistoryColumns } from './HistoryColumns';
 import type { HistoryItem } from './HistoryColumns';
-import { usePrivy } from '@privy-io/react-auth';
+import { useWallet } from '@/lib/useWallet';
 import { usePolymarketData } from '@/context/DataContext';
 import {
   Dialog,
@@ -873,7 +873,7 @@ const Detail = ({ traderId, traderName }: Props) => {
     }
   };
 
-  const { authenticated, login } = usePrivy();
+  const { authenticated, login } = useWallet();
   const [showDialog, setShowDialog] = React.useState(false);
   const { updateFavorite, traderPnlQuery } = usePolymarketData();
   // Pass the traderId as search parameter to ensure this trader is included in results

@@ -33,7 +33,7 @@ export function Dashboard() {
     marketTagsQuery,
     traderTagsQuery,
     tradersByTagQuery,
-    privyReady
+    walletReady
   } = usePolymarketData();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -638,7 +638,7 @@ export function Dashboard() {
 
   // Combined loading state
   const combinedIsLoading =
-    !privyReady || isLoadingGlobalRange || isLoadingTraderPnl;
+    !walletReady || isLoadingGlobalRange || isLoadingTraderPnl;
 
   {/* Helper to read active positions */}
   const getActive = (r: any) =>

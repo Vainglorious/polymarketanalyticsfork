@@ -2,7 +2,7 @@ import { db } from '@/lib/postgres';
 import { savedPortfolioViews } from '@/lib/schemas/favorites.sql';
 import { eq } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
-import { verifyUser } from '@/lib/privyUtils';
+import { verifyUser } from '@/lib/authUtils';
 
 // Define the type for SavedPortfolioView
 interface SavedPortfolioView {

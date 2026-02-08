@@ -87,14 +87,20 @@ export function useWallet() {
       const message = `Sign in to Polymarket Analytics\nAddress: ${address}\nTimestamp: ${timestamp}`;
       const signature = await signMessageAsync({ message });
 
+      // Create token with signature and timestamp for server verification
+      const token = JSON.stringify({
+        signature,
+        timestamp: timestamp.toString()
+      });
+
       // Cache the token with 24-hour expiration
       const expiresAt = timestamp + 24 * 60 * 60 * 1000; // 24 hours
       tokenCache[address] = {
-        token: signature,
+        token,
         expiresAt
       };
 
-      return signature;
+      return token;
     } catch (error) {
       console.error('Failed to sign message:', error);
       return null;

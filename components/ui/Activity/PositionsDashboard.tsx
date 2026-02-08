@@ -180,7 +180,7 @@ export default function PositionsDashboard({
     useState<boolean>(false);
 
   // Use the new hook from DataContext
-  const { activityPositionsQuery, traderTagsQuery, privyReady } =
+  const { activityPositionsQuery, traderTagsQuery, walletReady } =
     usePolymarketData();
 
   const {
@@ -262,7 +262,7 @@ export default function PositionsDashboard({
 
   // Combined loading state
   const isLoading =
-    (activeTab === 'positions' && !privyReady) || queryIsLoadingPositions;
+    (activeTab === 'positions' && !walletReady) || queryIsLoadingPositions;
 
   // Handler for trader search
   const handleTraderSearch = (query: string) => {

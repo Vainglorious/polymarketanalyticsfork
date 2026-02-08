@@ -1638,7 +1638,7 @@ export function usePolymarketData() {
     useQuery({
       queryKey: ['activityPositions', params],
       queryFn: () => fetchActivityPositions(params),
-      enabled: enabled && ready, // Ensure Privy is ready
+      enabled: enabled && ready, // Ensure wallet is ready
       staleTime: 1000 * 60 * 15, // 15 minutes
       retry: 1,
       refetchOnWindowFocus: false,
@@ -1685,7 +1685,7 @@ export function usePolymarketData() {
     useQuery({
       queryKey: ['activityTrades', params],
       queryFn: () => fetchActivityTrades(params),
-      enabled: enabled && ready, // Ensure Privy is ready
+      enabled: enabled && ready, // Ensure wallet is ready
       staleTime: 1000 * 60 * 15, // 15 minutes
       retry: 1,
       refetchOnWindowFocus: false,
@@ -1729,7 +1729,7 @@ export function usePolymarketData() {
     useQuery({
       queryKey: ['activityTransfers', params],
       queryFn: () => fetchActivityTransfers(params),
-      enabled: enabled && ready, // Ensure Privy is ready
+      enabled: enabled && ready, // Ensure wallet is ready
       staleTime: 1000 * 60 * 15, // 15 minutes
       retry: 1,
       refetchOnWindowFocus: false,
@@ -1878,6 +1878,6 @@ export function usePolymarketData() {
     userFavoriteMarketIdsQuery,
     marketEventPerformersQuery,
     marketMetricsQuery,
-    privyReady: ready
+    walletReady: ready
   };
 }
