@@ -7,6 +7,8 @@ import type { AdGroup, Advertiser } from './ad-config';
 
 export type DisplayAd = Advertiser;
 
+export type AdPlacement = 'Banner' | 'Modal' | 'TradersPage' | 'TraderPage';
+
 export interface AdBot {
   id: string;
   name: string;
@@ -25,7 +27,7 @@ function resolveBot(adv: Advertiser): AdBot {
   };
 }
 
-export function useAd(group: AdGroup) {
+export function useAd(group: AdGroup, placement: AdPlacement) {
   const [ad, setAd] = useState<DisplayAd | null>(null);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -72,7 +74,7 @@ export function useAd(group: AdGroup) {
 
   const handleCtaClick = () => {
     if (ad) {
-      track(`${ad.name} AdClick`, {
+      track(`${ad.name} ${placement} AdClick`, {
         advertiser: ad.id,
         group,
       });
@@ -81,7 +83,7 @@ export function useAd(group: AdGroup) {
 
   const handleBotClick = (traderId: string, source: string) => {
     if (bot) {
-      track(`${bot.name} BotClick`, {
+      track(`${bot.name} ${placement} BotClick`, {
         bot: bot.name,
         source,
         trader: traderId,
