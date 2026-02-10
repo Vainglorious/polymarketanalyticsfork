@@ -34,7 +34,7 @@ export const DashboardColumns = ({
       const { authenticated, login } = usePrivy();
       const { updateFavorite } = usePolymarketData();
 
-      const { bot, handleBotClick } = useAd('sticky');
+      const { bot, handleBotClick } = useAd('sticky', 'TradersPage');
       const isFavorite = row.original.isFavorite ?? false;
       const traderAddress = row.original.trader;
 

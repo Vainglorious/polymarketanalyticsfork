@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 import { useAd } from '@/lib/ads/use-ad';
 
 export function AdPopup() {
-  const { ad, isVisible, dismiss, handleCtaClick } = useAd('volatile');
+  const { ad, isVisible, dismiss, handleCtaClick } = useAd('volatile', 'Modal');
 
   if (!isVisible || !ad) return null;
 

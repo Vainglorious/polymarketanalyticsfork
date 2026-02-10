@@ -154,13 +154,6 @@ export const ADVERTISERS: Record<string, Advertiser> = {
       'Trade live Sports (NBA, Premier League, FIFA World Cup), Crypto, Politics and more',
       'Self-Custody, 24/7 access',
     ],
-    // What if you could earn more with just your phone? 
- 
-    // Try Polymarket on Wallet V app (iOS/Android) 
-     
-    // Weekly $1,000 USDC Prize Pools on Predictions 
-    // Trade live Sports (NBA, Premier League, FIFA World Cup), Crypto, Politics and more 
-    // Self-Custody, 24/7 access 
 
     ctaText: 'Download',
     ctaUrl: 'http://dl.walletv.io/',
