@@ -144,7 +144,7 @@ export const ADVERTISERS: Record<string, Advertiser> = {
   },
   walletv: {
     id: 'walletv',
-    name: 'walletv',
+    name: 'Wallet V',
     logoUrl: '/ads/walletv.png',
     brandColor: '#5c3cc7',
     tagline: 'What if you could earn more with just your phone?',

@@ -18,7 +18,7 @@ export function AdBanner() {
               <img
                 src={ad.logoUrl}
                 alt={ad.name}
-                className="shrink-0 h-5 w-5 rounded"
+                className="shrink-0 h-8 w-8 rounded"
               />
               <span className="shrink-0 text-sm font-bold text-gray-900">
                 {ad.name}
