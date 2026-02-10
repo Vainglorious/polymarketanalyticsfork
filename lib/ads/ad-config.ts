@@ -14,7 +14,7 @@ export const AD_GROUPS: Record<AdGroup, AdGroupConfig> = {
       { threshold: 0.15, advertiserId: 'polygun' },
       { threshold: 0.2, advertiserId: 'lute' },
       { threshold: 0.35, advertiserId: 'informationmarket' },
-      // { threshold: 0.4, advertiserId: 'polycule' },
+      { threshold: 0.5, advertiserId: 'walletv' },
       // { threshold: 0.6, advertiserId: 'schrodinger' },
       { threshold: 1, advertiserId: null },
     ],
@@ -140,6 +140,33 @@ export const ADVERTISERS: Record<string, Advertiser> = {
     botUrl: 'https://lute.gg/@PAnalytics',
     botName: 'lute',
     botLogoUrl: '/ads/luteblack.svg',
+    botBrandColor: '#d1d5db',
+  },
+  walletv: {
+    id: 'walletv',
+    name: 'Wallet V',
+    logoUrl: '/ads/walletv.png',
+    brandColor: '#5c3cc7',
+    tagline: 'What if you could earn more with just your phone?',
+    description: 'Try Polymarket on Wallet V app (iOS/Android)',
+    bulletPoints: [
+      'Weekly $1,000 USDC Prize Pools on Predictions',
+      'Trade live Sports (NBA, Premier League, FIFA World Cup), Crypto, Politics and more',
+      'Self-Custody, 24/7 access',
+    ],
+    // What if you could earn more with just your phone? 
+ 
+    // Try Polymarket on Wallet V app (iOS/Android) 
+     
+    // Weekly $1,000 USDC Prize Pools on Predictions 
+    // Trade live Sports (NBA, Premier League, FIFA World Cup), Crypto, Politics and more 
+    // Self-Custody, 24/7 access 
+
+    ctaText: 'Download',
+    ctaUrl: 'http://dl.walletv.io/',
+    botUrl: 'http://dl.walletv.io/',
+    botName: 'walletv',
+    botLogoUrl: '/ads/walletv.png',
     botBrandColor: '#d1d5db',
   },
 };
