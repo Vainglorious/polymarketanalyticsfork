@@ -122,14 +122,10 @@ export default function ProfileDashboard() {
   const { data: creatorData = [], isLoading: isCreatorsLoading } =
     creatorDataQuery(true);
 
-  const isLoading =
-    isMarketsLoading ||
-    isTradersLoading ||
-    isTagsLoading ||
-    isCreatorsLoading ||
-    isLoadingFavoriteMarketIds;
+  // Show full-page loader only while the initial favorites check is loading
+  const isInitialLoading = isLoadingFavoriteMarketIds;
 
-  if (isLoading) {
+  if (isInitialLoading) {
     return (
       <div className="flex flex-col justify-center items-center h-screen">
         <Loader2 className="h-32 w-32 animate-spin text-[#191919]" />
@@ -138,12 +134,15 @@ export default function ProfileDashboard() {
   }
 
   const hasFavorites =
-    marketData.length > 0 || // Simplified check for markets
+    marketData.length > 0 ||
     (traderData as TraderPnlItem[]).some((t) => t.isFavorite) ||
     (availableTags as AvailableTagWithCount[]).some((t) => t.isFavorite) ||
     (creatorData as CreatorData[]).some((c: CreatorData) => c.isFavorite);
 
-  if (!hasFavorites) {
+  // Only show empty state if ALL queries have finished and there are no favorites
+  const allLoaded = !isMarketsLoading && !isTradersLoading && !isTagsLoading && !isCreatorsLoading;
+
+  if (allLoaded && !hasFavorites) {
     return (
       <section className="w-[50%] max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <motion.div
@@ -337,19 +336,43 @@ export default function ProfileDashboard() {
               </div>
 
               <TabsContent value="markets">
-                <FavoritesMarkets markets={marketData} />
+                {isMarketsLoading ? (
+                  <div className="flex justify-center py-12">
+                    <Loader2 className="h-8 w-8 animate-spin text-[#191919]" />
+                  </div>
+                ) : (
+                  <FavoritesMarkets markets={marketData} />
+                )}
               </TabsContent>
 
               <TabsContent value="traders">
-                <FavoriteTraders traders={traderData} />
+                {isTradersLoading ? (
+                  <div className="flex justify-center py-12">
+                    <Loader2 className="h-8 w-8 animate-spin text-[#191919]" />
+                  </div>
+                ) : (
+                  <FavoriteTraders traders={traderData} />
+                )}
               </TabsContent>
 
               <TabsContent value="creators">
-                <FavoriteCreators creators={creatorData as CreatorData[]} />
+                {isCreatorsLoading ? (
+                  <div className="flex justify-center py-12">
+                    <Loader2 className="h-8 w-8 animate-spin text-[#191919]" />
+                  </div>
+                ) : (
+                  <FavoriteCreators creators={creatorData as CreatorData[]} />
+                )}
               </TabsContent>
 
               <TabsContent value="tags">
-                <FavoriteTags />
+                {isTagsLoading ? (
+                  <div className="flex justify-center py-12">
+                    <Loader2 className="h-8 w-8 animate-spin text-[#191919]" />
+                  </div>
+                ) : (
+                  <FavoriteTags />
+                )}
               </TabsContent>
             </Tabs>
           </TabsContent>

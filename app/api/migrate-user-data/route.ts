@@ -12,6 +12,100 @@ import {
 import { eq } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 
+/**
+ * Copy rows from oldUserId to newUserId for a given table.
+ * Selects old rows, re-inserts them with the new userId.
+ * ON CONFLICT DO NOTHING ensures:
+ * - Old data is preserved (never deleted)
+ * - Duplicates are silently skipped
+ */
+async function copyFavorites(
+  table: typeof favoriteMarkets | typeof favoriteTraders | typeof favoriteTags | typeof favoriteCreators,
+  valueKey: 'marketId' | 'traderId' | 'tagName' | 'creatorId',
+  oldUserId: string,
+  newUserId: string
+): Promise<number> {
+  const rows = await db.select().from(table).where(eq(table.userId, oldUserId));
+  if (rows.length === 0) return 0;
+
+  let copied = 0;
+  for (const row of rows) {
+    try {
+      const result = await db
+        .insert(table)
+        .values({
+          userId: newUserId,
+          [valueKey]: (row as any)[valueKey]
+        } as any)
+        .onConflictDoNothing()
+        .returning();
+      copied += result.length;
+    } catch {
+      // Skip on any error
+    }
+  }
+  return copied;
+}
+
+async function copySavedViews(
+  table: typeof savedMarketViews | typeof savedCombinedMarketViews | typeof savedTraderViews,
+  oldUserId: string,
+  newUserId: string
+): Promise<number> {
+  const rows = await db.select().from(table).where(eq(table.userId, oldUserId));
+  if (rows.length === 0) return 0;
+
+  let copied = 0;
+  for (const row of rows) {
+    try {
+      const result = await db
+        .insert(table)
+        .values({
+          userId: newUserId,
+          name: row.name,
+          filters: row.filters
+        })
+        .onConflictDoNothing()
+        .returning();
+      copied += result.length;
+    } catch {
+      // Skip on any error
+    }
+  }
+  return copied;
+}
+
+async function copyPortfolioViews(
+  oldUserId: string,
+  newUserId: string
+): Promise<number> {
+  const rows = await db
+    .select()
+    .from(savedPortfolioViews)
+    .where(eq(savedPortfolioViews.userId, oldUserId));
+  if (rows.length === 0) return 0;
+
+  let copied = 0;
+  for (const row of rows) {
+    try {
+      const result = await db
+        .insert(savedPortfolioViews)
+        .values({
+          userId: newUserId,
+          name: row.name,
+          traderIds: row.traderIds,
+          walletAddresses: row.walletAddresses
+        })
+        .onConflictDoNothing()
+        .returning();
+      copied += result.length;
+    } catch {
+      // Skip on any error
+    }
+  }
+  return copied;
+}
+
 export async function POST(req: Request) {
   try {
     const { oldUserId, newWalletAddress } = await req.json();
@@ -32,114 +126,97 @@ export async function POST(req: Request) {
       );
     }
 
-    // Normalize the old user ID (could be wallet address or Privy DID)
+    // Normalize old ID (Privy DIDs are case-insensitive)
+    // Keep new wallet address as-is (checksummed format matches how the app stores data)
     const normalizedOldId = oldUserId.toLowerCase().trim();
-    const normalizedNewAddress = newWalletAddress.toLowerCase();
+    const normalizedNewAddress = newWalletAddress;
 
     // Don't migrate if old and new are the same
-    if (normalizedOldId === normalizedNewAddress) {
+    if (normalizedOldId === normalizedNewAddress.toLowerCase()) {
       return NextResponse.json(
         { error: 'Old and new identifiers are the same' },
         { status: 400 }
       );
     }
 
-    let totalMigrated = 0;
+    // Copy data from old user to new wallet (old data remains intact)
+    const marketsCount = await copyFavorites(
+      favoriteMarkets,
+      'marketId',
+      normalizedOldId,
+      normalizedNewAddress
+    );
 
-    // Migrate favorite markets
-    const marketsResult = await db
-      .update(favoriteMarkets)
-      .set({ userId: normalizedNewAddress })
-      .where(eq(favoriteMarkets.userId, normalizedOldId))
-      .returning();
-    totalMigrated += marketsResult.length;
+    const tradersCount = await copyFavorites(
+      favoriteTraders,
+      'traderId',
+      normalizedOldId,
+      normalizedNewAddress
+    );
 
-    // Migrate favorite traders
-    const tradersResult = await db
-      .update(favoriteTraders)
-      .set({ userId: normalizedNewAddress })
-      .where(eq(favoriteTraders.userId, normalizedOldId))
-      .returning();
-    totalMigrated += tradersResult.length;
+    const tagsCount = await copyFavorites(
+      favoriteTags,
+      'tagName',
+      normalizedOldId,
+      normalizedNewAddress
+    );
 
-    // Migrate favorite tags
-    const tagsResult = await db
-      .update(favoriteTags)
-      .set({ userId: normalizedNewAddress })
-      .where(eq(favoriteTags.userId, normalizedOldId))
-      .returning();
-    totalMigrated += tagsResult.length;
+    const creatorsCount = await copyFavorites(
+      favoriteCreators,
+      'creatorId',
+      normalizedOldId,
+      normalizedNewAddress
+    );
 
-    // Migrate favorite creators
-    const creatorsResult = await db
-      .update(favoriteCreators)
-      .set({ userId: normalizedNewAddress })
-      .where(eq(favoriteCreators.userId, normalizedOldId))
-      .returning();
-    totalMigrated += creatorsResult.length;
+    const portfolioCount = await copyPortfolioViews(
+      normalizedOldId,
+      normalizedNewAddress
+    );
 
-    // Migrate saved portfolio views
-    const portfolioResult = await db
-      .update(savedPortfolioViews)
-      .set({ userId: normalizedNewAddress })
-      .where(eq(savedPortfolioViews.userId, normalizedOldId))
-      .returning();
-    totalMigrated += portfolioResult.length;
+    const traderViewsCount = await copySavedViews(
+      savedTraderViews,
+      normalizedOldId,
+      normalizedNewAddress
+    );
 
-    // Migrate saved trader views
-    const traderViewsResult = await db
-      .update(savedTraderViews)
-      .set({ userId: normalizedNewAddress })
-      .where(eq(savedTraderViews.userId, normalizedOldId))
-      .returning();
-    totalMigrated += traderViewsResult.length;
+    const marketViewsCount = await copySavedViews(
+      savedMarketViews,
+      normalizedOldId,
+      normalizedNewAddress
+    );
 
-    // Migrate saved market views
-    const marketViewsResult = await db
-      .update(savedMarketViews)
-      .set({ userId: normalizedNewAddress })
-      .where(eq(savedMarketViews.userId, normalizedOldId))
-      .returning();
-    totalMigrated += marketViewsResult.length;
+    const combinedViewsCount = await copySavedViews(
+      savedCombinedMarketViews,
+      normalizedOldId,
+      normalizedNewAddress
+    );
 
-    // Migrate saved combined market views
-    const combinedViewsResult = await db
-      .update(savedCombinedMarketViews)
-      .set({ userId: normalizedNewAddress })
-      .where(eq(savedCombinedMarketViews.userId, normalizedOldId))
-      .returning();
-    totalMigrated += combinedViewsResult.length;
+    const totalMigrated =
+      marketsCount +
+      tradersCount +
+      tagsCount +
+      creatorsCount +
+      portfolioCount +
+      traderViewsCount +
+      marketViewsCount +
+      combinedViewsCount;
 
     return NextResponse.json({
       success: true,
       migratedCount: totalMigrated,
       details: {
-        favoriteMarkets: marketsResult.length,
-        favoriteTraders: tradersResult.length,
-        favoriteTags: tagsResult.length,
-        favoriteCreators: creatorsResult.length,
-        savedPortfolioViews: portfolioResult.length,
-        savedTraderViews: traderViewsResult.length,
-        savedMarketViews: marketViewsResult.length,
-        savedCombinedMarketViews: combinedViewsResult.length
+        favoriteMarkets: marketsCount,
+        favoriteTraders: tradersCount,
+        favoriteTags: tagsCount,
+        favoriteCreators: creatorsCount,
+        savedPortfolioViews: portfolioCount,
+        savedTraderViews: traderViewsCount,
+        savedMarketViews: marketViewsCount,
+        savedCombinedMarketViews: combinedViewsCount
       }
     });
   } catch (error) {
     console.error('[Migration] Error:', error);
-
-    // Handle unique constraint violations (data already exists for new wallet)
-    if (
-      error instanceof Error &&
-      error.message.includes('unique constraint')
-    ) {
-      return NextResponse.json(
-        {
-          error:
-            'Some data could not be migrated because it already exists for your wallet. Your existing data has been preserved.'
-        },
-        { status: 409 }
-      );
-    }
 
     return NextResponse.json(
       { error: 'Failed to migrate user data. Please try again or contact support.' },

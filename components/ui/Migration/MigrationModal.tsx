@@ -38,7 +38,6 @@ export function MigrationModal() {
       const wasDismissed = localStorage.getItem(dismissedKey);
 
       if (!wasDismissed) {
-        // Small delay to let the app settle after connection
         const timer = setTimeout(() => {
           setIsOpen(true);
         }, 1500);
@@ -82,12 +81,11 @@ export function MigrationModal() {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Migration failed');
       setStep('error');
-      // Logout from Privy on error too
       await privyLogout();
     }
   }, [privyUser?.id, address, privyLogout]);
 
-  // Watch for Privy authentication and trigger migration
+  // Watch for Privy authentication and trigger migration automatically
   useEffect(() => {
     if (shouldMigrate && privyAuthenticated && privyUser?.id && address) {
       setShouldMigrate(false);
@@ -108,28 +106,21 @@ export function MigrationModal() {
     setShouldMigrate(false);
   };
 
-  const handleHaveData = async () => {
+  const handleHaveData = () => {
     setStep('logging-in');
     setShouldMigrate(true);
-
     try {
-      // Open Privy login modal
       privyLogin();
-    } catch (err) {
+    } catch {
       setError('Failed to open login. Please try again.');
       setStep('error');
     }
-  };
-
-  const handleNoData = () => {
-    dismissForever();
   };
 
   const handleClose = () => {
     if (step === 'success' || step === 'no-data') {
       dismissForever();
     } else if (step === 'logging-in') {
-      // User closed modal while logging in - reset state
       setShouldMigrate(false);
       setStep('ask');
     } else {
@@ -154,7 +145,7 @@ export function MigrationModal() {
             )}
             {step === 'ask' && 'Welcome Back!'}
             {step === 'logging-in' && 'Sign In to Your Old Account'}
-            {step === 'migrating' && 'Migrating...'}
+            {step === 'migrating' && 'Copying Your Data...'}
             {step === 'success' && 'Migration Complete!'}
             {step === 'error' && 'Migration Failed'}
             {step === 'no-data' && 'No Data Found'}
@@ -166,9 +157,12 @@ export function MigrationModal() {
           <div className="space-y-4">
             <DialogDescription className="text-gray-600">
               Did you have a Polymarket Analytics account before we switched to
-              wallet login? We can migrate your watchlist and saved views to
+              wallet login? We can copy your watchlist and saved views to
               your new wallet.
             </DialogDescription>
+            <p className="text-xs text-gray-400">
+              Your old data will be preserved — we just copy it over.
+            </p>
             <div className="flex flex-col gap-2">
               <Button
                 onClick={handleHaveData}
@@ -178,7 +172,7 @@ export function MigrationModal() {
                 Yes, sign in to migrate
               </Button>
               <Button
-                onClick={handleNoData}
+                onClick={dismissForever}
                 variant="outline"
                 className="w-full rounded-xl"
               >
@@ -191,15 +185,16 @@ export function MigrationModal() {
           </div>
         )}
 
-        {/* Step 2: Logging in with Privy */}
+        {/* Step 2: Waiting for Privy login */}
         {step === 'logging-in' && (
           <div className="flex flex-col items-center justify-center py-8 space-y-4">
             <Loader2 className="h-12 w-12 animate-spin text-primary" />
             <p className="text-gray-600 text-center">
-              Please sign in with your old account...
+              Sign in with your old account to migrate your data.
             </p>
             <p className="text-sm text-gray-400 text-center">
-              Use the same email or wallet you used before
+              Use email or Google for the smoothest experience. Wallet login
+              works too but may require an extra signature.
             </p>
             <Button
               onClick={() => {
@@ -218,9 +213,9 @@ export function MigrationModal() {
         {step === 'migrating' && (
           <div className="flex flex-col items-center justify-center py-8 space-y-4">
             <Loader2 className="h-12 w-12 animate-spin text-primary" />
-            <p className="text-gray-600">Migrating your data...</p>
+            <p className="text-gray-600">Copying your data...</p>
             <p className="text-sm text-gray-400">
-              Moving your favorites and saved views
+              Your old data stays intact — we're just copying it to your wallet
             </p>
           </div>
         )}
@@ -229,15 +224,15 @@ export function MigrationModal() {
         {step === 'success' && (
           <div className="space-y-4">
             <DialogDescription className="text-gray-600">
-              Successfully migrated{' '}
+              Successfully copied{' '}
               <span className="font-semibold text-green-600">
                 {migratedCount} item{migratedCount !== 1 ? 's' : ''}
               </span>{' '}
               to your new wallet!
             </DialogDescription>
             <p className="text-sm text-gray-500">
-              Your favorites and saved views are now linked to your wallet
-              address. You can find them in your Profile.
+              Your favorites and saved views are now available on your wallet.
+              Your old account data has been preserved.
             </p>
             <Button
               onClick={dismissForever}

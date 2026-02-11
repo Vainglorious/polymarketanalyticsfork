@@ -1,5 +1,21 @@
 import { verifyMessage } from 'viem';
 
+// Server-side cache for verified tokens to avoid repeated crypto operations.
+// Key: "userId:token", Value: expiry timestamp.
+const verifiedTokens = new Map<string, number>();
+const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+
+// Clean up expired entries periodically
+let lastCleanup = Date.now();
+function cleanupCache() {
+  const now = Date.now();
+  if (now - lastCleanup < 60_000) return; // cleanup at most every 60s
+  lastCleanup = now;
+  for (const [key, expiresAt] of verifiedTokens) {
+    if (expiresAt < now) verifiedTokens.delete(key);
+  }
+}
+
 /**
  * Verify a wallet signature for authentication
  * @param token - JSON string containing signature and timestamp, or legacy signature string
@@ -15,6 +31,14 @@ export async function verifyUser(
   // Validate address format
   if (!userId || !/^0x[a-fA-F0-9]{40}$/i.test(userId)) {
     throw new Error('Invalid wallet address');
+  }
+
+  // Check cache first to skip expensive crypto verification
+  const cacheKey = `${userId.toLowerCase()}:${token}`;
+  cleanupCache();
+  const cachedExpiry = verifiedTokens.get(cacheKey);
+  if (cachedExpiry && cachedExpiry > Date.now()) {
+    return true;
   }
 
   let signature: string;
@@ -38,6 +62,15 @@ export async function verifyUser(
     return true;
   }
 
+  // Check timestamp is within 24 hours (do this before expensive crypto)
+  const signedAt = parseInt(timestamp, 10);
+  const now = Date.now();
+  const maxAge = 24 * 60 * 60 * 1000; // 24 hours
+
+  if (isNaN(signedAt) || now - signedAt > maxAge) {
+    throw new Error('Token expired');
+  }
+
   // Reconstruct the message that was signed
   const message = `Sign in to Polymarket Analytics\nAddress: ${userId}\nTimestamp: ${timestamp}`;
 
@@ -57,14 +90,8 @@ export async function verifyUser(
     throw new Error('Signature verification failed');
   }
 
-  // Check timestamp is within 24 hours
-  const signedAt = parseInt(timestamp, 10);
-  const now = Date.now();
-  const maxAge = 24 * 60 * 60 * 1000; // 24 hours
-
-  if (isNaN(signedAt) || now - signedAt > maxAge) {
-    throw new Error('Token expired');
-  }
+  // Cache successful verification
+  verifiedTokens.set(cacheKey, now + CACHE_TTL);
 
   return true;
 }
