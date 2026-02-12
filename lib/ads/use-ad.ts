@@ -88,7 +88,8 @@ export function useAd(group: AdGroup, placement: AdPlacement) {
         source,
         trader: traderId,
       });
-      window.open(bot.url, '_blank');
+      const url = bot.url.replace('{traderId}', traderId);
+      window.open(url, '_blank');
     }
   };
 
