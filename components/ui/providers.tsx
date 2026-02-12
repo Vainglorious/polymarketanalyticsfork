@@ -21,7 +21,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
         config={{
           appearance: {
             theme: 'light',
-            logo: '',
             landingHeader: 'Welcome to Polymarket Analytics',
             walletList: [
               'metamask',
