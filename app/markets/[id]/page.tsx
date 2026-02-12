@@ -4,7 +4,7 @@ import { Metadata } from 'next';
 import { getURL } from '@/utils/helpers';
 
 type Props = {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 };
 
 const getEventDetails = cache(async (eventId: string) => {
@@ -33,20 +33,21 @@ const getEventDetails = cache(async (eventId: string) => {
 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
   const { title: eventTitle, description: eventDescription } =
-    await getEventDetails(params.id);
+    await getEventDetails(id);
   const title = eventTitle
     ? `${eventTitle} | Polymarket Analytics`
     : 'Market Details | Polymarket Analytics';
   const description = eventTitle
     ? `Analytics for the "${eventTitle}" prediction market on Polymarket. Get insights to inform your trading decisions.`
     : `Analytics, performance metrics, and trading data for Polymarket prediction markets. View price history and market sentiment.`;
-  const canonicalUrl = getURL(`markets/${params.id}`);
+  const canonicalUrl = getURL(`markets/${id}`);
 
   const marketSchema = {
     '@context': 'https://schema.org',
     '@type': 'FinancialProduct',
-    name: eventTitle || `Market ${params.id}`,
+    name: eventTitle || `Market ${id}`,
     description: description,
     url: canonicalUrl,
     provider: {
@@ -121,8 +122,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function MarketPage({ params }: Props) {
+  const { id } = await params;
   const { title: eventTitle, description: eventDescription } =
-    await getEventDetails(params.id);
+    await getEventDetails(id);
 
   return (
     <div>
@@ -135,7 +137,7 @@ export default async function MarketPage({ params }: Props) {
         ) : (
           <p>
             Detailed analytics and trading data for{' '}
-            {eventTitle || `Market ${params.id}`} on Polymarket. This page
+            {eventTitle || `Market ${id}`} on Polymarket. This page
             provides comprehensive insights into market performance, price
             history, trading volume, and trader positions. Track historical
             price movements, identify top winners and losers, view largest
@@ -146,7 +148,7 @@ export default async function MarketPage({ params }: Props) {
       </div>
       <Suspense>
         <Detail
-          eventId={params.id}
+          eventId={id}
           eventTitle={eventTitle}
           eventDescription={eventDescription}
         />
