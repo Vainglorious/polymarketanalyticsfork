@@ -34,7 +34,7 @@ export const DashboardColumns = ({
       const { authenticated, login } = useWallet();
       const { updateFavorite } = usePolymarketData();
 
-      const { bot, handleBotClick } = useAd('sticky');
+      const { bot, handleBotClick } = useAd('sticky', 'TradersPage');
       const isFavorite = row.original.isFavorite ?? false;
       const traderAddress = row.original.trader;
 
@@ -71,7 +71,7 @@ export const DashboardColumns = ({
                 <StarIcon className="h-5 w-5 text-gray-300" />
               )}
             </button>
-            {bot && (
+            {bot && bot.logoUrl && (
               <button
                 onClick={() => handleBotClick(traderAddress, 'trader_list')}
                 className="p-1 hover:bg-gray-100 rounded-full transition-colors"

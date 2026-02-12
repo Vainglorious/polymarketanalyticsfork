@@ -4,11 +4,11 @@ import { X } from 'lucide-react';
 import { useAd } from '@/lib/ads/use-ad';
 
 export function AdBanner() {
-  const { ad, isVisible, dismiss, handleCtaClick } = useAd('volatile');
+  const { ad, isVisible, dismiss, handleCtaClick } = useAd('volatile', 'Banner');
 
   return (
     <>
-      {isVisible && ad && (
+      {isVisible && ad && ad.logoUrl && (
         <div className="fixed top-16 left-0 right-0 z-40 bg-white border-b border-gray-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
@@ -18,7 +18,7 @@ export function AdBanner() {
               <img
                 src={ad.logoUrl}
                 alt={ad.name}
-                className="shrink-0 h-5 w-5 rounded"
+                className="shrink-0 h-8 w-8 rounded"
               />
               <span className="shrink-0 text-sm font-bold text-gray-900">
                 {ad.name}

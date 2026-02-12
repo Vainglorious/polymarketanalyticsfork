@@ -13,9 +13,9 @@ export function CopyTradeButton({
   source,
   variant = 'full',
 }: CopyTradeButtonProps) {
-  const { bot, handleBotClick } = useAd('sticky');
+  const { bot, handleBotClick } = useAd('sticky', 'TraderPage');
 
-  if (!bot) return null;
+  if (!bot || !bot.logoUrl) return null;
 
   if (variant === 'icon') {
     return (

@@ -29,53 +29,64 @@ export async function POST(request: Request) {
       end_date
     } = await request.json();
 
-    // Build the WHERE clause based on the provided filters
-    let whereClause = 'WHERE 1=1';
+    // Build the inner WHERE clause for the trades subquery (filters that can be pushed down)
+    let innerWhereClause = 'WHERE 1=1';
 
-    // Handle multi-select for trader_id (comma-separated)
+    // Build the outer WHERE clause for filters that need joined tables
+    let outerWhereClause = 'WHERE 1=1';
+
+    // Handle multi-select for trader_id (comma-separated) - can be pushed to inner query
     if (trader_id) {
       const traderIds = trader_id
         .split(',')
         .map((id: string) => `'${id.trim()}'`)
         .join(',');
-      whereClause += ` AND t.trader_id IN (${traderIds})`;
+      innerWhereClause += ` AND trader_id IN (${traderIds})`;
     }
 
-    // Handle multi-select for event_id (comma-separated)
-    if (event_id) {
-      const eventIds = event_id
-        .split(',')
-        .map((id: string) => `'${id.trim()}'`)
-        .join(',');
-      whereClause += ` AND m.event_id IN (${eventIds})`;
-    }
-
-    // Add range filters for value
-    if (min_value !== undefined) {
-      whereClause += ` AND (t.amount * t.price) >= ${min_value}`;
-    }
-
-    if (max_value !== undefined) {
-      whereClause += ` AND (t.amount * t.price) <= ${max_value}`;
-    }
-
-    // Handle side filter (buy/sell)
+    // Handle side filter (buy/sell) - can be pushed to inner query
     if (side) {
       const sides = side
         .split(',')
         .map((s: string) => `'${s.trim().toLowerCase()}'`)
         .join(',');
       if (sides) {
-        whereClause += ` AND t.side IN (${sides})`;
+        innerWhereClause += ` AND side IN (${sides})`;
       }
     }
 
-    // Handle market status filter
+    // Handle date range filter - can be pushed to inner query
+    if (start_date) {
+      innerWhereClause += ` AND cast(trade_dttm as UInt32) >= toUnixTimestamp(toDate('${start_date}'))`;
+    }
+
+    if (end_date) {
+      innerWhereClause += ` AND cast(trade_dttm as UInt32) < toUnixTimestamp(date_add(day, 1, toDate('${end_date}')))`;
+    }
+
+    // Add range filters for value - can be pushed to inner query
+    if (min_value !== undefined) {
+      innerWhereClause += ` AND (amount * price) >= ${min_value}`;
+    }
+
+    if (max_value !== undefined) {
+      innerWhereClause += ` AND (amount * price) <= ${max_value}`;
+    }
+
+    // Handle multi-select for event_id (comma-separated) - needs join, use outer clause
+    if (event_id) {
+      const eventIds = event_id
+        .split(',')
+        .map((id: string) => `'${id.trim()}'`)
+        .join(',');
+      outerWhereClause += ` AND m.event_id IN (${eventIds})`;
+    }
+
+    // Handle market status filter - needs join, use outer clause
     if (market_status) {
       const statuses = market_status.split(',');
 
       if (statuses.length > 0) {
-        // Build a condition for each status
         const statusConditions = [];
 
         if (statuses.includes('Active')) {
@@ -86,25 +97,14 @@ export async function POST(request: Request) {
           statusConditions.push('e.closed = 1');
         }
 
-        // Add the combined status conditions if any exist
         if (statusConditions.length > 0) {
-          whereClause += ` AND (${statusConditions.join(' OR ')})`;
+          outerWhereClause += ` AND (${statusConditions.join(' OR ')})`;
         }
       }
     }
 
-    // Handle date range filter for trade_dttm
-    if (start_date) {
-      whereClause += ` AND cast(t.trade_dttm as UInt32) >= toUnixTimestamp(toDate('${start_date}'))`;
-    }
-
-    if (end_date) {
-      // Add 1 day to end_date to make it inclusive of the selected day
-      whereClause += ` AND cast(t.trade_dttm as UInt32) < toUnixTimestamp(date_add(day, 1, toDate('${end_date}')))`;
-    }
-
     const sqlQuery = `
-      SELECT 
+      SELECT
         fromUnixTimestamp(cast(t.trade_dttm as UInt32)) as trade_dttm,
         t.trader_id as trader_id,
         tr.trader_name,
@@ -118,23 +118,26 @@ export async function POST(request: Request) {
         m.outcome,
         m.icon as market_icon,
         tt.tags as trader_tags
-      FROM 
+      FROM
       (
-      select 
+        SELECT
           trade_dttm,
           token_id,
           trader_id,
           side,
           amount,
           price
-      from polymarket_trades
-      order by trade_dttm desc
+        FROM polymarket_trades
+        ${innerWhereClause}
+        ORDER BY trade_dttm DESC
+        LIMIT 10000
       ) t
       INNER JOIN polymarket_markets_active m ON t.token_id = m.token_id
       INNER JOIN polymarket_events e ON m.event_id = e.event_id
       LEFT JOIN polymarket_traders tr ON t.trader_id = tr.trader_id
-      left join polymarket_trader_tags tt on t.trader_id = tt.trader_id
-      ${whereClause}
+      LEFT JOIN polymarket_trader_tags tt ON t.trader_id = tt.trader_id
+      ${outerWhereClause}
+      ORDER BY t.trade_dttm DESC
       LIMIT 1000
     `;
 
