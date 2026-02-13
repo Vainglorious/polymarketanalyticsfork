@@ -16,8 +16,8 @@ export const AD_GROUPS: Record<AdGroup, AdGroupConfig> = {
       { threshold: 0.35, advertiserId: 'informationmarket' },
       { threshold: 0.5, advertiserId: 'walletv' },
       { threshold: 0.65, advertiserId: 'schrodinger' },
-      { threshold: 1, advertiserId: null },
-    ],
+      { threshold: 1, advertiserId: null }
+    ]
   },
   sticky: {
     cookieName: 'pm_sticky',
@@ -27,9 +27,9 @@ export const AD_GROUPS: Record<AdGroup, AdGroupConfig> = {
       { threshold: 0.17, advertiserId: 'lute' },
       { threshold: 0.34, advertiserId: 'polybot' },
       { threshold: 0.5, advertiserId: 'schrodinger' },
-      { threshold: 1, advertiserId: null },
-    ],
-  },
+      { threshold: 1, advertiserId: null }
+    ]
+  }
 };
 
 export interface Advertiser {
@@ -62,11 +62,11 @@ export const ADVERTISERS: Record<string, Advertiser> = {
       'Copy top-performing wallets',
       'Real-time trade execution',
       'Auto-portfolio tracking',
-      'Supportive prediction community',
+      'Supportive prediction community'
     ],
     ctaText: 'Trade Now',
     ctaUrl: 'https://t.me/PolyGunSniperBot?start=ref_ethanur',
-    botUrl: 'https://t.me/PolyGunSniperBot?start=ref_ethanur',
+    botUrl: 'https://t.me/PolyGunSniperBot?start=ref_ethanur'
   },
   schrodinger: {
     id: 'schrodinger',
@@ -74,17 +74,16 @@ export const ADVERTISERS: Record<string, Advertiser> = {
     logoUrl: '/ads/schrodinger.png',
     brandColor: '#7259f0',
     tagline: 'Mirror Top Traders',
-    description:
-      'Fast execution telegram bot, copy smart money',
+    description: 'Fast execution telegram bot, copy smart money',
     bulletPoints: [
       'Trade on Telegram',
       'Fast Execution',
       'Copy Smart Money',
-      'No trading fees for first $1000',
+      'No trading fees for first $1000'
     ],
     ctaText: 'Copy Trade Now',
     ctaUrl: 'https://schrodinger.fun/',
-    botUrl: 'https://t.me/SchrodingerFunBot',
+    botUrl: 'https://t.me/SchrodingerFunBot?start={traderId}'
   },
   polybot: {
     id: 'polybot',
@@ -98,11 +97,11 @@ export const ADVERTISERS: Record<string, Advertiser> = {
       'Trade directly within Telegram',
       'Copy top traders automatically',
       'Multi-chain deposits, zero gas fees',
-      'Fully self-custodial Safe wallet',
+      'Fully self-custodial Safe wallet'
     ],
     ctaText: 'Trade Now',
     ctaUrl: 'https://tracker.polybot.trading/t/IgJHZbx51I',
-    botUrl: 'https://tracker.polybot.trading/t/IgJHZbx51I',
+    botUrl: 'https://tracker.polybot.trading/t/IgJHZbx51I'
   },
   informationmarket: {
     id: 'informationmarket',
@@ -116,11 +115,11 @@ export const ADVERTISERS: Record<string, Advertiser> = {
       'Hand-picked top performing wallets',
       'Ultra-fast, low-latency execution',
       '$0 gas fees',
-      'Fully self-custodial',
+      'Fully self-custodial'
     ],
     ctaText: 'Trade Now',
     ctaUrl: 'http://t.me/informationmarket_bot',
-    botUrl: 'http://t.me/informationmarket_bot',
+    botUrl: 'http://t.me/informationmarket_bot'
   },
   lute: {
     id: 'lute',
@@ -132,14 +131,14 @@ export const ADVERTISERS: Record<string, Advertiser> = {
     bulletPoints: [
       'Copy top traders',
       'Real-time trade execution',
-      'Supportive trading community',
+      'Supportive trading community'
     ],
     ctaText: 'Trade Now',
     ctaUrl: 'https://lute.gg/@PAnalytics',
     botUrl: 'https://lute.gg/@PAnalytics',
     botName: 'lute',
     botLogoUrl: '/ads/luteblack.svg',
-    botBrandColor: '#d1d5db',
+    botBrandColor: '#d1d5db'
   },
   walletv: {
     id: 'walletv',
@@ -151,7 +150,7 @@ export const ADVERTISERS: Record<string, Advertiser> = {
     bulletPoints: [
       'Weekly $1,000 USDC Prize Pools on Predictions',
       'Trade live Sports (NBA, Premier League, FIFA World Cup), Crypto, Politics and more',
-      'Self-Custody, 24/7 access',
+      'Self-Custody, 24/7 access'
     ],
 
     ctaText: 'Download',
@@ -159,8 +158,8 @@ export const ADVERTISERS: Record<string, Advertiser> = {
     botUrl: 'http://dl.walletv.io/',
     botName: 'walletv',
     botLogoUrl: '/ads/walletv.png',
-    botBrandColor: '#d1d5db',
-  },
+    botBrandColor: '#d1d5db'
+  }
 };
 
 export function selectAd(group: AdGroup, roll: number): Advertiser | null {
