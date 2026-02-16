@@ -366,42 +366,24 @@ export function Dashboard() {
             data={groupedData}
             sorting={sorting}
             onSortingChange={setSorting}
-            pageSize={pageSize}
             isLoading={marketDataLoading}
-            onPageSizeChange={setPageSize}
             expanded={expanded}
             onExpandedChange={setExpanded}
             getSubRows={(originalRow: any) => originalRow.subRows}
+            manualPagination={true}
+            pageCount={totalPages}
+            pagination={{ pageIndex: serverPage - 1, pageSize: SERVER_PAGE_SIZE }}
+            onPaginationChange={(updater) => {
+              const newPagination = typeof updater === 'function'
+                ? updater({ pageIndex: serverPage - 1, pageSize: SERVER_PAGE_SIZE })
+                : updater;
+              setServerPage(newPagination.pageIndex + 1);
+            }}
+            pageSize={SERVER_PAGE_SIZE}
+            onPageSizeChange={setPageSize}
           />
-          {/* Server-side pagination controls */}
-          <div className="flex items-center justify-between mt-4 text-sm text-gray-600">
-            <div>
-              Showing {((serverPage - 1) * SERVER_PAGE_SIZE) + 1}–{Math.min(serverPage * SERVER_PAGE_SIZE, totalResults)} of {totalResults.toLocaleString()} markets
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setServerPage((p) => Math.max(1, p - 1))}
-                disabled={serverPage <= 1 || marketDataLoading}
-              >
-                Previous
-              </Button>
-              <span className="px-2">
-                Page {serverPage} of {totalPages}
-              </span>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setServerPage((p) => Math.min(totalPages, p + 1))}
-                disabled={serverPage >= totalPages || marketDataLoading}
-              >
-                Next
-              </Button>
-            </div>
-          </div>
           <p className="mt-6 text-xs text-gray-500 italic">
-            Note: Data is updated hourly. Market table limit is 100,000.
+            Note: Polymarket is updated hourly. Kalshi is updated every 6 hours.
           </p>
         </div>
       </div>
