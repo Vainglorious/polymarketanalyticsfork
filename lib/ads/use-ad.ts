@@ -63,6 +63,11 @@ export function useAd(group: AdGroup, placement: AdPlacement) {
     if (selected) {
       setAd(selected);
       setIsVisible(true);
+      track(`${selected.name} ${placement} AdImpression`, {
+        advertiser: selected.id,
+        group,
+        placement,
+      });
     }
   }, [group]);
 
