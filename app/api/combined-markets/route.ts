@@ -21,18 +21,14 @@ interface CombinedMarketData {
   event_description: string;
 }
 
-// Define operator types
 type SearchOperator = 'AND' | 'OR' | 'NOT';
 
-// Parse search term to get operator and term
 interface ParsedSearchTerm {
   operator: SearchOperator;
   term: string;
 }
 
-// Function to parse search terms with operators
 const parseSearchTerm = (term: string): ParsedSearchTerm => {
-  // Default is AND
   let operator: SearchOperator = 'AND';
   let cleanTerm = term.trim();
 
@@ -50,44 +46,78 @@ const parseSearchTerm = (term: string): ParsedSearchTerm => {
   return { operator, term: cleanTerm };
 };
 
+// Sanitize input to prevent SQL injection (escape special chars)
+const sanitize = (str: string): string => {
+  return str.replace(/'/g, "\\'").replace(/\\/g, '\\\\');
+};
+
+// Allowed sort columns to prevent injection via sortBy
+const ALLOWED_SORT_COLUMNS = new Set([
+  'market_volume',
+  'market_open_interest',
+  'event_start_date',
+  'event_end_date',
+  'event_title',
+  'market_title',
+  'source',
+  'market_status',
+  'outcome_1_price',
+  'outcome_2_price',
+]);
+
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
-    const { searchQuery, selectedSources, selectedStatuses } = body;
+    const {
+      searchQuery,
+      selectedSources,
+      selectedStatuses,
+      page = 1,
+      pageSize = 100,
+      sortBy = 'market_open_interest',
+      sortOrder = 'DESC',
+    } = body;
+
+    // Validate pagination params
+    const validPage = Math.max(1, Math.floor(Number(page) || 1));
+    const validPageSize = Math.min(500, Math.max(1, Math.floor(Number(pageSize) || 100)));
+    const offset = (validPage - 1) * validPageSize;
+
+    // Validate sort params
+    const validSortBy = ALLOWED_SORT_COLUMNS.has(sortBy) ? sortBy : 'market_open_interest';
+    const validSortOrder = sortOrder === 'ASC' ? 'ASC' : 'DESC';
 
     // Build WHERE clauses based on filters
     let whereConditions = [];
 
     if (searchQuery) {
-      // Handle multiple search terms (comma-separated)
       const searchTerms = searchQuery
         .split(',')
         .map((term: string) => term.trim())
         .filter(Boolean);
 
       if (searchTerms.length > 0) {
-        // Group by operator type
         const andTerms: string[] = [];
         const orTerms: string[] = [];
         const notTerms: string[] = [];
 
         searchTerms.forEach((term: string) => {
           const { operator, term: cleanTerm } = parseSearchTerm(term);
+          const safeTerm = sanitize(cleanTerm);
 
           switch (operator) {
             case 'AND':
-              andTerms.push(cleanTerm);
+              andTerms.push(safeTerm);
               break;
             case 'OR':
-              orTerms.push(cleanTerm);
+              orTerms.push(safeTerm);
               break;
             case 'NOT':
-              notTerms.push(cleanTerm);
+              notTerms.push(safeTerm);
               break;
           }
         });
 
-        // Process AND terms (all must match)
         if (andTerms.length > 0) {
           const andConditions = andTerms.map((term) => {
             return `(event_title ILIKE '%${term}%' OR 
@@ -103,7 +133,6 @@ export async function POST(request: Request) {
           whereConditions.push(`(${andConditions.join(' AND ')})`);
         }
 
-        // Process OR terms (any can match)
         if (orTerms.length > 0) {
           const orConditions = orTerms.map((term) => {
             return `(event_title ILIKE '%${term}%' OR 
@@ -119,7 +148,6 @@ export async function POST(request: Request) {
           whereConditions.push(`(${orConditions.join(' OR ')})`);
         }
 
-        // Process NOT terms (none should match)
         if (notTerms.length > 0) {
           const notConditions = notTerms.map((term) => {
             return `(event_title NOT ILIKE '%${term}%' AND 
@@ -141,14 +169,14 @@ export async function POST(request: Request) {
 
     if (selectedSources && selectedSources.length > 0) {
       const sourceConditions = selectedSources
-        .map((source: string) => `source ILIKE '${source}'`)
+        .map((source: string) => `source ILIKE '${sanitize(source)}'`)
         .join(' OR ');
       whereConditions.push(`(${sourceConditions})`);
     }
 
     if (selectedStatuses && selectedStatuses.length > 0) {
       const statusConditions = selectedStatuses
-        .map((status: string) => `market_status = '${status}'`)
+        .map((status: string) => `market_status = '${sanitize(status)}'`)
         .join(' OR ');
       whereConditions.push(`(${statusConditions})`);
     }
@@ -158,7 +186,14 @@ export async function POST(request: Request) {
         ? 'WHERE ' + whereConditions.join(' AND ')
         : '';
 
-    const sqlQuery = `
+    // Run count and data queries in parallel
+    const countQuery = `
+      SELECT count(*) as total 
+      FROM polymarket_kalshi_limitless_markets 
+      ${whereClause}
+    `;
+
+    const dataQuery = `
       SELECT 
         event_id,
         market_id,
@@ -180,15 +215,19 @@ export async function POST(request: Request) {
         event_description
       FROM polymarket_kalshi_limitless_markets
       ${whereClause}
-      LIMIT 100000
+      ORDER BY ${validSortBy} ${validSortOrder}
+      LIMIT ${validPageSize} OFFSET ${offset}
     `;
 
-    const result = await clickhouseClient.query({
-      query: sqlQuery,
-      format: 'JSONEachRow'
-    });
+    const [countResult, dataResult] = await Promise.all([
+      clickhouseClient.query({ query: countQuery, format: 'JSONEachRow' }),
+      clickhouseClient.query({ query: dataQuery, format: 'JSONEachRow' }),
+    ]);
 
-    const rawData = await result.json();
+    const countRaw: any[] = await countResult.json();
+    const total = Number(countRaw[0]?.total || 0);
+
+    const rawData = await dataResult.json();
     const data = rawData.map((item: any) => ({
       ...item,
       event_tags: item.event_tags
@@ -201,14 +240,20 @@ export async function POST(request: Request) {
         ? new Date(item.event_end_date).toISOString().split('T')[0]
         : null,
       market_volume: item.market_volume,
-      market_open_interest: item.market_open_interest
+      market_open_interest: item.market_open_interest,
     })) as CombinedMarketData[];
 
-    return Response.json({ data });
+    return Response.json({
+      data,
+      total,
+      page: validPage,
+      pageSize: validPageSize,
+      totalPages: Math.ceil(total / validPageSize),
+    });
   } catch (error) {
     console.error('Error running query:', error);
     return Response.json(
-      { error: 'An error occurred while fetching data', data: [] },
+      { error: 'An error occurred while fetching data', data: [], total: 0 },
       { status: 500 }
     );
   }

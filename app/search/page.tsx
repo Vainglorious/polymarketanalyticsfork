@@ -75,13 +75,15 @@ function SearchPageContent() {
 
   // Fetch data for CombinedMarkets using combinedMarketsQuery
   const {
-    data: fetchedCombinedMarketData = [],
+    data: combinedResult,
     isLoading: isLoadingCombinedMarkets
   } = combinedMarketsQuery(
     query || undefined,
-    undefined, // No status filter for search - show all statuses
-    undefined // No source filter for search
+    undefined,
+    undefined
   );
+
+  const fetchedCombinedMarketData = combinedResult?.data || [];
 
   const { data: traderData = [], isLoading: isLoadingTraders } = traderPnlQuery(
     query,
