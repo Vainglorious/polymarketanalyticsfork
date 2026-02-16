@@ -1816,6 +1816,18 @@ export function usePolymarketData() {
       retry: 1,
     });
 
+  const fetchMarketEventPerformers = async (eventId: string) => {
+      const response = await fetch('/api/market-performers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event_id: eventId })
+      });
+      if (!response.ok)
+        throw new Error('Failed to fetch market event performers');
+      return response.json();
+    };
+
+
   // Add new query hook for market event performers
   const marketEventPerformersQuery = (
     eventId: string,
