@@ -56,6 +56,12 @@ export function Dashboard() {
   const { combinedMarketsQuery } = usePolymarketData();
   const { authenticated, login } = usePrivy();
 
+  //pagenation for markets states
+  const [serverPage, setServerPage] = useState(1);
+  const [totalResults, setTotalResults] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const SERVER_PAGE_SIZE = 100;
+
   // Direct API call for market metrics to avoid caching issues
   const [marketMetricsData, setMarketMetricsData] =
     useState<MarketMetricsResponse | null>(null);
@@ -200,12 +206,33 @@ export function Dashboard() {
     pathname
   ]);
 
-  const { data: fetchedMarketData = [], isLoading: marketDataLoading } =
-    combinedMarketsQuery(
-      searchTags.length > 0 ? searchTags.join(',') : undefined,
-      selectedStatuses.length > 0 ? selectedStatuses : undefined,
-      selectedSources.length > 0 ? selectedSources : undefined
-    );
+  // Replace the existing combinedMarketsQuery call with this:
+  const {
+    data: combinedResult,
+    isLoading: marketDataLoading,
+  } = combinedMarketsQuery(
+    searchTags.length > 0 ? searchTags.join(',') : undefined,
+    selectedStatuses.length > 0 ? selectedStatuses : undefined,
+    selectedSources.length > 0 ? selectedSources : undefined,
+    serverPage,
+    SERVER_PAGE_SIZE,
+    sorting.length > 0 ? sorting[0].id : 'market_open_interest',
+    sorting.length > 0 ? (sorting[0].desc ? 'DESC' : 'ASC') : 'DESC'
+  );
+
+  const fetchedMarketData = combinedResult?.data || [];
+
+  useEffect(() => {
+    if (combinedResult) {
+      setTotalResults(combinedResult.total || 0);
+      setTotalPages(combinedResult.totalPages || 1);
+    }
+  }, [combinedResult]);
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setServerPage(1);
+  }, [searchTags, selectedSources, selectedStatuses, sorting]);
 
   // Since search is now handled at the database level, we can use the fetched data directly
   // The API already handles the operator logic (+, |, -) and searches across all relevant fields
@@ -346,6 +373,33 @@ export function Dashboard() {
             onExpandedChange={setExpanded}
             getSubRows={(originalRow: any) => originalRow.subRows}
           />
+          {/* Server-side pagination controls */}
+          <div className="flex items-center justify-between mt-4 text-sm text-gray-600">
+            <div>
+              Showing {((serverPage - 1) * SERVER_PAGE_SIZE) + 1}–{Math.min(serverPage * SERVER_PAGE_SIZE, totalResults)} of {totalResults.toLocaleString()} markets
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setServerPage((p) => Math.max(1, p - 1))}
+                disabled={serverPage <= 1 || marketDataLoading}
+              >
+                Previous
+              </Button>
+              <span className="px-2">
+                Page {serverPage} of {totalPages}
+              </span>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setServerPage((p) => Math.min(totalPages, p + 1))}
+                disabled={serverPage >= totalPages || marketDataLoading}
+              >
+                Next
+              </Button>
+            </div>
+          </div>
           <p className="mt-6 text-xs text-gray-500 italic">
             Note: Data is updated hourly. Market table limit is 100,000.
           </p>

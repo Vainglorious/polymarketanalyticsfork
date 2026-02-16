@@ -1741,7 +1741,11 @@ export function usePolymarketData() {
   const fetchCombinedMarkets = async (
     searchQuery?: string,
     selectedStatuses?: string[],
-    selectedSources?: string[]
+    selectedSources?: string[],
+    page: number = 1,
+    pageSize: number = 100,
+    sortBy: string = 'market_open_interest',
+    sortOrder: string = 'DESC'
   ) => {
     try {
       const response = await fetch('/api/combined-markets', {
@@ -1750,17 +1754,27 @@ export function usePolymarketData() {
         body: JSON.stringify({
           searchQuery,
           selectedStatuses,
-          selectedSources
+          selectedSources,
+          page,
+          pageSize,
+          sortBy,
+          sortOrder,
         })
       });
 
       if (!response.ok)
         throw new Error('Failed to fetch combined markets data');
       const result = await response.json();
-      return result.data || [];
+      return {
+        data: result.data || [],
+        total: result.total || 0,
+        page: result.page || 1,
+        pageSize: result.pageSize || 100,
+        totalPages: result.totalPages || 1,
+      };
     } catch (error) {
       console.error('Error fetching combined markets data:', error);
-      return [];
+      return { data: [], total: 0, page: 1, pageSize: 100, totalPages: 1 };
     }
   };
 
@@ -1768,35 +1782,39 @@ export function usePolymarketData() {
   const combinedMarketsQuery = (
     searchQuery?: string,
     selectedStatuses?: string[],
-    selectedSources?: string[]
+    selectedSources?: string[],
+    page: number = 1,
+    pageSize: number = 100,
+    sortBy: string = 'market_open_interest',
+    sortOrder: string = 'DESC'
   ) =>
     useQuery({
       queryKey: [
         'combinedMarkets',
         searchQuery,
         selectedStatuses,
-        selectedSources
+        selectedSources,
+        page,
+        pageSize,
+        sortBy,
+        sortOrder,
       ],
       queryFn: () =>
-        fetchCombinedMarkets(searchQuery, selectedStatuses, selectedSources),
-      staleTime: 1000 * 60 * 15, // 15 minutes
+        fetchCombinedMarkets(
+          searchQuery,
+          selectedStatuses,
+          selectedSources,
+          page,
+          pageSize,
+          sortBy,
+          sortOrder
+        ),
+      staleTime: 1000 * 60 * 15,
       refetchOnWindowFocus: false,
       refetchOnMount: false,
       refetchOnReconnect: false,
-      retry: 1
+      retry: 1,
     });
-
-  // Add new fetch function for market event performers
-  const fetchMarketEventPerformers = async (eventId: string) => {
-    const response = await fetch('/api/market-performers', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ event_id: eventId })
-    });
-    if (!response.ok)
-      throw new Error('Failed to fetch market event performers');
-    return response.json();
-  };
 
   // Add new query hook for market event performers
   const marketEventPerformersQuery = (
