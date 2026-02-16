@@ -40,7 +40,7 @@ export function Dashboard() {
   const [inputValue, setInputValue] = useState('');
   const [selectedTraderTags, setSelectedTraderTags] = useState<string[]>([]);
   const [traderPnlSorting, setTraderPnlSorting] = useState<SortingState>([
-    { id: 'overall_gain', desc: true }
+    { id: 'rank', desc: false }
   ]);
   const [pageSize, setPageSize] = useState<number>(
     Number(searchParams.get('pageSize')) || 100
