@@ -1,7 +1,7 @@
 'use client';
 
 import { useAccount, useDisconnect, useSignMessage } from 'wagmi';
-import { useConnectModal } from '@rainbow-me/rainbowkit';
+import { useWalletModal } from '@/context/WalletModalContext';
 import { useRef, useCallback } from 'react';
 
 // Token cache stored outside component to persist across renders
@@ -15,16 +15,14 @@ const tokenCache: Record<string, { token: string; expiresAt: number }> = {};
 export function useWallet() {
   const { address, isConnected, isConnecting } = useAccount();
   const { disconnect } = useDisconnect();
-  const { openConnectModal } = useConnectModal();
+  const { openModal } = useWalletModal();
   const { signMessageAsync } = useSignMessage();
 
   // Track if we're currently signing to prevent duplicate requests
   const isSigningRef = useRef(false);
 
   const login = () => {
-    if (openConnectModal) {
-      openConnectModal();
-    }
+    openModal();
   };
 
   const logout = () => {
