@@ -1,11 +1,12 @@
 'use client';
 
+import '@/lib/patchCustomElements';
 import { useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { WagmiProvider, createConfig, http } from 'wagmi';
 import { polygon } from 'wagmi/chains';
-import { metaMask, walletConnect, coinbaseWallet } from 'wagmi/connectors';
+import { walletConnect, coinbaseWallet } from 'wagmi/connectors';
 import { MigrationProvider } from '@/components/ui/Migration/MigrationProvider';
 import { WalletModalProvider } from '@/context/WalletModalContext';
 import { WalletModal } from '@/components/ui/WalletModal/WalletModal';
@@ -13,18 +14,39 @@ import { WalletModal } from '@/components/ui/WalletModal/WalletModal';
 const projectId =
   process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || 'YOUR_PROJECT_ID';
 
-const config = createConfig({
-  chains: [polygon],
-  connectors: [
-    metaMask(),
-    walletConnect({ projectId }),
-    coinbaseWallet({ appName: 'Polymarket Analytics' })
-  ],
-  transports: {
-    [polygon.id]: http()
-  },
-  ssr: true
-});
+// Lazy-init on first client render to avoid SSR errors (indexedDB, etc.).
+// Cache on globalThis to survive HMR (WalletConnect custom-element re-registration).
+function getConfig() {
+  if (typeof window === 'undefined') {
+    // Return a minimal config for SSR — WagmiProvider needs one, but it
+    // won't actually run connector logic on the server.
+    return createConfig({
+      chains: [polygon],
+      connectors: [],
+      transports: { [polygon.id]: http() },
+      ssr: true
+    });
+  }
+
+  const key = '__wagmiConfig';
+  if ((globalThis as any)[key]) return (globalThis as any)[key];
+
+  const c = createConfig({
+    chains: [polygon],
+    connectors: [
+      walletConnect({ projectId }),
+      coinbaseWallet({ appName: 'Polymarket Analytics' })
+    ],
+    transports: { [polygon.id]: http() },
+    ssr: true,
+    // EIP-6963 auto-discovers MetaMask, Rabby, and other injected wallets
+    // without pulling in their SDKs — avoids React Native / indexedDB issues.
+    multiInjectedProviderDiscovery: true
+  });
+
+  (globalThis as any)[key] = c;
+  return c;
+}
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -38,6 +60,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
         }
       })
   );
+
+  const [config] = useState(getConfig);
 
   return (
     <WagmiProvider config={config}>
