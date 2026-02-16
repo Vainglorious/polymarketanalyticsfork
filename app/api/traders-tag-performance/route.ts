@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
           min(total_positions) as minTotalPositions,
           max(total_positions) as maxTotalPositions
       `;
-      const globalWinAmountCondition = 'win_amount < 25000000';
+      const globalWinAmountCondition = 'win_amount < 2500000000';
 
       // Always use polymarket_trader_leaderboards and filter by the provided tag
       // The 'tag' variable comes from the request body (body.tag)
@@ -277,7 +277,7 @@ export async function POST(request: NextRequest) {
       }
 
       // This condition was applied in original code; ensure its applicability to both tables
-      whereClauses.push('win_amount < 25000000');
+      whereClauses.push('win_amount < 2500000000');
 
       const whereString =
         whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
