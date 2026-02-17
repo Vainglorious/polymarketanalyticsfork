@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
       selectedTraderTags,
       favoriteTraderIds, // Array of favorite trader IDs
       includeFavoritesOnly, // Boolean flag to fetch only favorites
-      limit = 1000, // Default limit for data fetching
+      limit = 100, // Default limit for data fetching
       offset = 0 // Default offset for data fetching
     } = body;
 
@@ -308,18 +308,38 @@ export async function POST(request: NextRequest) {
         ${limitClause}
       `;
 
-      const resultForData = await clickhouseClient.query({
-        query: sqlQuery,
-        query_params: query_params,
-        format: 'JSONEachRow'
-      });
+      // Count query for pagination
+      const countQuery = `
+        SELECT count(*) as total
+        FROM ${baseTable} l
+        LEFT JOIN polymarket_trader_tags tt ON l.trader = tt.trader_id
+        ${whereString}
+      `;
+
+      const [countResult, resultForData] = await Promise.all([
+        clickhouseClient.query({
+          query: countQuery,
+          query_params: query_params,
+          format: 'JSONEachRow'
+        }),
+        clickhouseClient.query({
+          query: sqlQuery,
+          query_params: query_params,
+          format: 'JSONEachRow'
+        }),
+      ]);
+
+      const countRaw: any[] = await countResult.json();
+      const total = Number(countRaw[0]?.total || 0);
       const traders = await resultForData.json();
 
-      // If you implement actual pagination, use the count from countQuery.
-      // For now, using length of potentially limited result.
-      const totalCount = traders.length; // This is not true total if limit is applied and less than actual total
-
-      return NextResponse.json({ data: traders, totalCount });
+      return NextResponse.json({
+        data: traders,
+        totalCount: total,
+        page: Math.floor(offset / limit) + 1,
+        pageSize: limit,
+        totalPages: Math.ceil(total / limit),
+      });
     }
   } catch (error) {
     console.error('API Error in traders-tag-performance:', error);

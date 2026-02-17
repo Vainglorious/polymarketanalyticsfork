@@ -69,8 +69,13 @@ export function Dashboard() {
     [number, number]
   >([0, 0]);
 
+  const [serverPage, setServerPage] = useState(1);
+  const [totalResults, setTotalResults] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const SERVER_PAGE_SIZE = 100;
+
   const {
-    data: traderPnlData,
+    data: traderPnlResult,
     isLoading: isLoadingTraderPnl,
     isError,
     error
@@ -85,8 +90,26 @@ export function Dashboard() {
     currentValueRange,
     totalPositionsRange,
     selectedOverallCategory,
-    selectedTraderTags
+    selectedTraderTags,
+    undefined,        // includeFavoritesOnly
+    serverPage,
+    SERVER_PAGE_SIZE
   );
+
+  useEffect(() => {
+    if (traderPnlResult) {
+      const result = traderPnlResult as any;
+      setTotalResults(result.total || 0);
+      setTotalPages(result.totalPages || 1);
+    }
+  }, [traderPnlResult]);
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setServerPage(1);
+  }, [searchQuery, selectedOverallCategory, selectedTraderTags, pnlRange, activePositionsRange, totalWinsRange, totalLossesRange, winRateRange, currentValueRange, totalPositionsRange, traderPnlSorting]);
+
+  const traderPnlData = traderPnlResult?.data || [];
 
   const [globalMinPnL, setGlobalMinPnL] = useState<number>(0);
   const [globalMaxPnL, setGlobalMaxPnL] = useState<number>(0);
@@ -890,11 +913,20 @@ const getCurrentValue = (r: any) =>
             sorting={traderPnlSorting}
             onSortingChange={handleSortingChange}
             isLoading={combinedIsLoading}
-            pageSize={pageSize}
+            manualPagination={true}
+            pageCount={totalPages}
+            pagination={{ pageIndex: serverPage - 1, pageSize: SERVER_PAGE_SIZE }}
+            onPaginationChange={(updater) => {
+              const newPagination = typeof updater === 'function'
+                ? updater({ pageIndex: serverPage - 1, pageSize: SERVER_PAGE_SIZE })
+                : updater;
+              setServerPage(newPagination.pageIndex + 1);
+            }}
+            pageSize={SERVER_PAGE_SIZE}
             onPageSizeChange={handlePageSizeChange}
           />
           <div className="text-xs italic text-gray-500 mt-4">
-            Showing top {formatInteger(traderPnlData?.length || 0)} results{' '}
+            Showing {((serverPage - 1) * SERVER_PAGE_SIZE) + 1}–{Math.min(serverPage * SERVER_PAGE_SIZE, totalResults)} of {totalResults.toLocaleString()} results
             {selectedOverallCategory !== 'Overall' && (
               <>
                 for category <strong>{selectedOverallCategory}</strong>{' '}

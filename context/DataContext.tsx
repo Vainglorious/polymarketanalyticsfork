@@ -952,7 +952,9 @@ export function usePolymarketData() {
     totalPositionsRange?: [number, number],
     tag?: string,
     selectedTraderTags?: string[],
-    includeFavoritesOnly?: boolean
+    includeFavoritesOnly?: boolean,
+    page: number = 1,
+    pageSize: number = 100
   ) => {
     try {
       const token = await getAccessToken();
@@ -982,6 +984,8 @@ export function usePolymarketData() {
         searchQuery: search || undefined,
         sortColumn: sorting?.id || undefined,
         sortDirection: sorting?.desc ? 'DESC' : 'ASC',
+        limit: pageSize,
+        offset: (page - 1) * pageSize,
         minPnL: pnlRange?.[0],
         maxPnL: pnlRange?.[1],
         minActivePositions: activePositionsRange?.[0],
@@ -1054,10 +1058,16 @@ export function usePolymarketData() {
         };
       }
 
-      return result;
+      return {
+        data: result,
+        total: traderData.totalCount || result.length,
+        page,
+        pageSize,
+        totalPages: traderData.totalPages || 1,
+      };
     } catch (error) {
       console.error('Error in fetchTraderData:', error);
-      return [];
+      return { data: [], total: 0, page: 1, pageSize: 100, totalPages: 1 };
     }
   };
 
@@ -1073,7 +1083,9 @@ export function usePolymarketData() {
     totalPositionsRange?: [number, number],
     tag?: string,
     selectedTraderTags?: string[],
-    includeFavoritesOnly?: boolean
+    includeFavoritesOnly?: boolean,
+    page: number = 1,
+    pageSize: number = 100
   ) =>
     useQuery({
       queryKey: [
@@ -1089,7 +1101,9 @@ export function usePolymarketData() {
         totalPositionsRange,
         tag,
         selectedTraderTags,
-        includeFavoritesOnly
+        includeFavoritesOnly,
+        page,
+        pageSize,
       ],
       queryFn: () =>
         fetchTraderData(
@@ -1104,7 +1118,9 @@ export function usePolymarketData() {
           totalPositionsRange,
           tag,
           selectedTraderTags,
-          includeFavoritesOnly
+          includeFavoritesOnly,
+          page,
+          pageSize
         ),
       staleTime: 1000 * 60 * 15, // 15 minutes
       retry: 1,
