@@ -1,6 +1,10 @@
+'use client';
+
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { DashboardColumns } from '@/components/ui/Traders/DashboardColumns';
 import { TraderPnlItem } from '@/utils/types';
+import { useState } from 'react';
+import { SortingState } from '@tanstack/react-table';
 
 interface FavoriteTradersProps {
   traders: TraderPnlItem[];
@@ -8,6 +12,7 @@ interface FavoriteTradersProps {
 
 export function FavoriteTraders({ traders }: FavoriteTradersProps) {
   const favoriteTraders = traders.filter((trader) => trader.isFavorite);
+  const [sorting, setSorting] = useState<SortingState>([]);
 
   if (favoriteTraders.length === 0) {
     return null;
@@ -22,6 +27,8 @@ export function FavoriteTraders({ traders }: FavoriteTradersProps) {
         <DataTable
           columns={DashboardColumns({ showTraderTags: false })}
           data={favoriteTraders}
+          sorting={sorting}
+          onSortingChange={setSorting}
         />
       </div>
     </div>
