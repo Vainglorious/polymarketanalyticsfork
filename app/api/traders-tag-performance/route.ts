@@ -297,7 +297,7 @@ export async function POST(request: NextRequest) {
         favoriteTraderIds &&
         favoriteTraderIds.length > 0
           ? '' // No limit when fetching favorites
-          : `LIMIT ${limit}`;
+          : `LIMIT ${limit} OFFSET ${offset}`;
 
       sqlQuery = `
         SELECT ${columnsToSelect.join(', ')}
