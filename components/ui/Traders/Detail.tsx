@@ -876,8 +876,8 @@ const Detail = ({ traderId, traderName }: Props) => {
   const { authenticated, login } = usePrivy();
   const [showDialog, setShowDialog] = React.useState(false);
   const { updateFavorite, traderPnlQuery } = usePolymarketData();
-  // Pass the traderId as search parameter to ensure this trader is included in results
-  const { data: traderPnlData } = traderPnlQuery(traderId);
+  const { data: traderPnlResult } = traderPnlQuery(traderId);
+  const traderPnlData = (traderPnlResult as any)?.data || [];
   const [isPendingFavorite, setIsPendingFavorite] = useState(false);
 
   // State for header info fetched within this component
