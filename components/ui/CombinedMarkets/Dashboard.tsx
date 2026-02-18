@@ -60,8 +60,6 @@ export function Dashboard() {
   const [serverPage, setServerPage] = useState(1);
   const [totalResults, setTotalResults] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
-  const SERVER_PAGE_SIZE = 100;
-
   // Direct API call for market metrics to avoid caching issues
   const [marketMetricsData, setMarketMetricsData] =
     useState<MarketMetricsResponse | null>(null);
@@ -215,7 +213,7 @@ export function Dashboard() {
     selectedStatuses.length > 0 ? selectedStatuses : undefined,
     selectedSources.length > 0 ? selectedSources : undefined,
     serverPage,
-    SERVER_PAGE_SIZE,
+    pageSize,
     sorting.length > 0 ? sorting[0].id : 'market_open_interest',
     sorting.length > 0 ? (sorting[0].desc ? 'DESC' : 'ASC') : 'DESC'
   );
@@ -232,8 +230,8 @@ export function Dashboard() {
   // Reset to page 1 when filters change
   useEffect(() => {
     setServerPage(1);
-  }, [searchTags, selectedSources, selectedStatuses, sorting]);
-
+  }, [searchTags, selectedSources, selectedStatuses, sorting, pageSize]);
+  
   // Since search is now handled at the database level, we can use the fetched data directly
   // The API already handles the operator logic (+, |, -) and searches across all relevant fields
   const clientFilteredMarketData = fetchedMarketData;
@@ -372,15 +370,18 @@ export function Dashboard() {
             getSubRows={(originalRow: any) => originalRow.subRows}
             manualPagination={true}
             pageCount={totalPages}
-            pagination={{ pageIndex: serverPage - 1, pageSize: SERVER_PAGE_SIZE }}
+            pagination={{ pageIndex: serverPage - 1, pageSize: pageSize }}
             onPaginationChange={(updater) => {
               const newPagination = typeof updater === 'function'
-                ? updater({ pageIndex: serverPage - 1, pageSize: SERVER_PAGE_SIZE })
+                ? updater({ pageIndex: serverPage - 1, pageSize: pageSize })
                 : updater;
               setServerPage(newPagination.pageIndex + 1);
             }}
-            pageSize={SERVER_PAGE_SIZE}
-            onPageSizeChange={setPageSize}
+            pageSize={pageSize}
+            onPageSizeChange={(newSize) => {
+              setPageSize(newSize);
+              setServerPage(1);
+            }}
           />
           <p className="mt-6 text-xs text-gray-500 italic">
             Note: Polymarket is updated hourly. Kalshi is updated every 6 hours.

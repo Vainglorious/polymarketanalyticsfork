@@ -85,10 +85,12 @@ function SearchPageContent() {
 
   const fetchedCombinedMarketData = combinedResult?.data || [];
 
-  const { data: traderData = [], isLoading: isLoadingTraders } = traderPnlQuery(
+  const { data: traderResult = {}, isLoading: isLoadingTraders } = traderPnlQuery(
     query,
     traderSorting[0]
   );
+  const traderData = (traderResult as any)?.data || [];
+  
   const tagQueryResult = availableTagsQuery(true);
   const availableTagsData = (tagQueryResult.data ||
     []) as AvailableTagWithCount[];

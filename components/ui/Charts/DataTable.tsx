@@ -121,7 +121,7 @@ export const DataTable = React.memo(function DataTable<TData, TValue>({
   const dataLength = data.length;
   const pageSizes = [10, 50, 100];
   const maxPageSize = Math.max(...pageSizes);
-  const isPaginationDisabled = dataLength <= 10;
+  const isPaginationDisabled = !manualPagination && dataLength <= 10;
 
   return (
     <div className="rounded overflow-hidden w-full max-w-[95vw] mx-auto border-2 border-gray-200 shadow-sm">
