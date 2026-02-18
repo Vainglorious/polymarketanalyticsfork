@@ -109,8 +109,8 @@ export function Dashboard() {
     setServerPage(1);
   }, [searchQuery, selectedOverallCategory, selectedTraderTags, pnlRange, activePositionsRange, totalWinsRange, totalLossesRange, winRateRange, currentValueRange, totalPositionsRange, traderPnlSorting]);
 
-  const traderPnlData = traderPnlResult?.data || [];
-
+  const traderPnlData = (traderPnlResult as any)?.data || [];
+  
   const [globalMinPnL, setGlobalMinPnL] = useState<number>(0);
   const [globalMaxPnL, setGlobalMaxPnL] = useState<number>(0);
   const [globalMinActivePositions, setGlobalMinActivePositions] =
