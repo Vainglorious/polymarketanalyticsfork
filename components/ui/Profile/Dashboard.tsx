@@ -101,7 +101,7 @@ export default function ProfileDashboard() {
     favoriteMarketIds // Pass the favorite IDs
   );
 
-  const { data: traderData = [], isLoading: isTradersLoading } = traderPnlQuery(
+  const { data: traderResult = [], isLoading: isTradersLoading } = traderPnlQuery(
     '',
     traderSorting[0],
     undefined, // pnlRange
@@ -115,6 +115,7 @@ export default function ProfileDashboard() {
     undefined, // selectedTraderTags
     true // includeFavoritesOnly - new parameter
   );
+  const traderData = (traderResult as any)?.data || [];
 
   const { data: availableTags = [], isLoading: isTagsLoading } =
     availableTagsQuery(true);

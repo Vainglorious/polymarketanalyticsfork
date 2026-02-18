@@ -89,7 +89,8 @@ function SearchPageContent() {
     query,
     traderSorting[0]
   );
-  const traderData = traderResult?.data || [];
+  const traderData = (traderResult as any)?.data || [];
+  
   const tagQueryResult = availableTagsQuery(true);
   const availableTagsData = (tagQueryResult.data ||
     []) as AvailableTagWithCount[];
