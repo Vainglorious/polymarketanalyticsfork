@@ -1,0 +1,85 @@
+import { NextResponse } from 'next/server';
+import { db } from '@/lib/postgres';
+import { users } from '@/lib/schemas/users.sql';
+import { eq } from 'drizzle-orm';
+import { createSessionToken, setSessionCookie } from '@/lib/session';
+import { verifyMessage } from 'viem';
+
+export async function POST(req: Request) {
+  try {
+    const { walletAddress, signature, timestamp } = await req.json();
+
+    if (!walletAddress || !/^0x[a-fA-F0-9]{40}$/i.test(walletAddress)) {
+      return NextResponse.json(
+        { error: 'Invalid wallet address' },
+        { status: 400 }
+      );
+    }
+
+    if (!signature || !timestamp) {
+      return NextResponse.json(
+        { error: 'Signature and timestamp are required' },
+        { status: 400 }
+      );
+    }
+
+    // Verify timestamp is within 5 minutes
+    const signedAt = parseInt(timestamp, 10);
+    if (isNaN(signedAt) || Date.now() - signedAt > 5 * 60 * 1000) {
+      return NextResponse.json(
+        { error: 'Signature expired' },
+        { status: 400 }
+      );
+    }
+
+    // Verify wallet signature
+    const message = `Sign in to Polymarket Analytics\nAddress: ${walletAddress}\nTimestamp: ${timestamp}`;
+    const isValid = await verifyMessage({
+      address: walletAddress as `0x${string}`,
+      message,
+      signature: signature as `0x${string}`
+    });
+
+    if (!isValid) {
+      return NextResponse.json(
+        { error: 'Invalid signature' },
+        { status: 401 }
+      );
+    }
+
+    const normalizedAddress = walletAddress.toLowerCase();
+
+    // Find or create user by wallet address
+    let [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.walletAddress, normalizedAddress))
+      .limit(1);
+
+    if (!user) {
+      [user] = await db
+        .insert(users)
+        .values({ walletAddress: normalizedAddress })
+        .returning();
+    }
+
+    // Create session and set cookie
+    const token = await createSessionToken(user.id);
+    await setSessionCookie(token);
+
+    return NextResponse.json({
+      success: true,
+      user: {
+        id: user.id,
+        email: user.email,
+        walletAddress: user.walletAddress
+      }
+    });
+  } catch (error) {
+    console.error('[Auth] Error in wallet login:', error);
+    return NextResponse.json(
+      { error: 'Failed to authenticate wallet' },
+      { status: 500 }
+    );
+  }
+}

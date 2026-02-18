@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { useAccount } from 'wagmi';
 import { usePrivy } from '@privy-io/react-auth';
 import {
   Dialog,
@@ -12,6 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/Button/Button';
 import { Loader2, CheckCircle, AlertCircle, LogIn } from 'lucide-react';
+import { useAuth } from '@/lib/useAuth';
 
 type MigrationStep =
   | 'ask'
@@ -22,7 +22,7 @@ type MigrationStep =
   | 'no-data';
 
 export function MigrationModal() {
-  const { address, isConnected } = useAccount();
+  const { authenticated, user } = useAuth();
   const { login: privyLogin, authenticated: privyAuthenticated, user: privyUser, logout: privyLogout } = usePrivy();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -31,10 +31,10 @@ export function MigrationModal() {
   const [migratedCount, setMigratedCount] = useState(0);
   const [shouldMigrate, setShouldMigrate] = useState(false);
 
-  // Check if we should show the modal (only once per wallet)
+  // Check if we should show the modal (only once per user)
   useEffect(() => {
-    if (isConnected && address) {
-      const dismissedKey = `migration_dismissed_${address.toLowerCase()}`;
+    if (authenticated && user?.id) {
+      const dismissedKey = `migration_dismissed_${user.id}`;
       const wasDismissed = localStorage.getItem(dismissedKey);
 
       if (!wasDismissed) {
@@ -44,11 +44,11 @@ export function MigrationModal() {
         return () => clearTimeout(timer);
       }
     }
-  }, [isConnected, address]);
+  }, [authenticated, user?.id]);
 
   // Handle migration after Privy login
   const performMigration = useCallback(async () => {
-    if (!privyUser?.id || !address) return;
+    if (!privyUser?.id || !user?.id) return;
 
     setStep('migrating');
     setError('');
@@ -58,8 +58,7 @@ export function MigrationModal() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          oldUserId: privyUser.id,
-          newWalletAddress: address
+          oldUserId: privyUser.id
         })
       });
 
@@ -83,20 +82,20 @@ export function MigrationModal() {
       setStep('error');
       await privyLogout();
     }
-  }, [privyUser?.id, address, privyLogout]);
+  }, [privyUser?.id, user?.id, privyLogout]);
 
   // Watch for Privy authentication and trigger migration automatically
   useEffect(() => {
-    if (shouldMigrate && privyAuthenticated && privyUser?.id && address) {
+    if (shouldMigrate && privyAuthenticated && privyUser?.id && user?.id) {
       setShouldMigrate(false);
       performMigration();
     }
-  }, [shouldMigrate, privyAuthenticated, privyUser?.id, address, performMigration]);
+  }, [shouldMigrate, privyAuthenticated, privyUser?.id, user?.id, performMigration]);
 
   const dismissForever = () => {
-    if (address) {
+    if (user?.id) {
       localStorage.setItem(
-        `migration_dismissed_${address.toLowerCase()}`,
+        `migration_dismissed_${user.id}`,
         'true'
       );
     }
@@ -130,7 +129,7 @@ export function MigrationModal() {
     }
   };
 
-  if (!isConnected || !address) return null;
+  if (!authenticated || !user?.id) return null;
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
@@ -158,7 +157,7 @@ export function MigrationModal() {
             <DialogDescription className="text-gray-600">
               Did you have a Polymarket Analytics account before we switched to
               wallet login? We can copy your watchlist and saved views to
-              your new wallet.
+              your new account.
             </DialogDescription>
             <p className="text-xs text-gray-400">
               Your old data will be preserved — we just copy it over.
@@ -215,7 +214,7 @@ export function MigrationModal() {
             <Loader2 className="h-12 w-12 animate-spin text-primary" />
             <p className="text-gray-600">Copying your data...</p>
             <p className="text-sm text-gray-400">
-              Your old data stays intact — we're just copying it to your wallet
+              Your old data stays intact — we're just copying it to your account
             </p>
           </div>
         )}
@@ -228,10 +227,10 @@ export function MigrationModal() {
               <span className="font-semibold text-green-600">
                 {migratedCount} item{migratedCount !== 1 ? 's' : ''}
               </span>{' '}
-              to your new wallet!
+              to your new account!
             </DialogDescription>
             <p className="text-sm text-gray-500">
-              Your favorites and saved views are now available on your wallet.
+              Your favorites and saved views are now available.
               Your old account data has been preserved.
             </p>
             <Button

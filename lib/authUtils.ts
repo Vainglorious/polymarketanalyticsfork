@@ -1,4 +1,8 @@
 import { verifyMessage } from 'viem';
+import { getSessionFromCookie } from '@/lib/session';
+import { db } from '@/lib/postgres';
+import { users } from '@/lib/schemas/users.sql';
+import { eq } from 'drizzle-orm';
 
 // Server-side cache for verified tokens to avoid repeated crypto operations.
 // Key: "userId:token", Value: expiry timestamp.
@@ -17,18 +21,40 @@ function cleanupCache() {
 }
 
 /**
- * Verify a wallet signature for authentication
- * @param token - JSON string containing signature and timestamp, or legacy signature string
- * @param userId - The wallet address (used as user ID)
- * @returns Promise that resolves if verification succeeds, throws otherwise
+ * Verify user authentication.
+ *
+ * Supports two auth methods:
+ * 1. httpOnly cookie session (JWT) — used by both email and wallet users after login
+ * 2. Wallet signature token (legacy) — Bearer token with signature + timestamp
+ *
+ * @param token - Bearer token (wallet signature JSON), or null if using cookie auth
+ * @param userId - The user ID (UUID for cookie-auth users, or wallet address for legacy)
+ * @returns Promise that resolves to true if verification succeeds, throws otherwise
  */
 export async function verifyUser(
   token: string | null,
   userId: string
 ): Promise<boolean> {
+  // 1. Try cookie-based session auth first
+  try {
+    const session = await getSessionFromCookie();
+    if (session && session.sub === userId) {
+      // Verify the user still exists
+      const [user] = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.id, session.sub))
+        .limit(1);
+      if (user) return true;
+    }
+  } catch {
+    // Cookie auth failed or not available, fall through to wallet auth
+  }
+
+  // 2. Fall back to wallet signature verification (legacy)
   if (!token) throw new Error('Missing auth token');
 
-  // Validate address format
+  // Validate address format (only for wallet-based auth)
   if (!userId || !/^0x[a-fA-F0-9]{40}$/i.test(userId)) {
     throw new Error('Invalid wallet address');
   }

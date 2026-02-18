@@ -1,0 +1,180 @@
+'use client';
+
+import { useAccount, useDisconnect, useSignMessage } from 'wagmi';
+import { useWalletModal } from '@/context/WalletModalContext';
+import { useRef, useCallback, useEffect, useState } from 'react';
+
+interface AuthUser {
+  id: string;
+  email?: string | null;
+  wallet?: { address: string };
+}
+
+/**
+ * Unified auth hook that supports both wallet and email authentication.
+ * Wallet users authenticate via signature → /api/auth/wallet-login → httpOnly cookie.
+ * Email users authenticate via OTP → /api/auth/verify-otp → httpOnly cookie.
+ * Both methods result in the same httpOnly cookie session.
+ */
+export function useAuth() {
+  const { address, isConnected, isConnecting } = useAccount();
+  const { disconnect } = useDisconnect();
+  const { openModal } = useWalletModal();
+  const { signMessageAsync } = useSignMessage();
+
+  // Email session state
+  const [emailUser, setEmailUser] = useState<AuthUser | null>(null);
+  const [emailChecked, setEmailChecked] = useState(false);
+
+  // Track if we've already registered the wallet session
+  const walletRegisteredRef = useRef<string | null>(null);
+  const isSigningRef = useRef(false);
+
+  // Check for existing email session on mount
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/auth/me');
+        const data = await res.json();
+        if (!cancelled && data.user) {
+          setEmailUser(data.user);
+        }
+      } catch {
+        // No session
+      } finally {
+        if (!cancelled) setEmailChecked(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // When wallet connects, register it with the server to get a cookie session
+  useEffect(() => {
+    if (
+      !isConnected ||
+      !address ||
+      walletRegisteredRef.current === address ||
+      isSigningRef.current
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+
+    (async () => {
+      try {
+        isSigningRef.current = true;
+        const timestamp = Date.now();
+        const message = `Sign in to Polymarket Analytics\nAddress: ${address}\nTimestamp: ${timestamp}`;
+        const signature = await signMessageAsync({ message });
+
+        if (cancelled) return;
+
+        const res = await fetch('/api/auth/wallet-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            walletAddress: address,
+            signature,
+            timestamp: timestamp.toString()
+          })
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          walletRegisteredRef.current = address;
+          // Update emailUser state with the server response (which includes the UUID)
+          if (data.user) {
+            setEmailUser(data.user);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to register wallet session:', err);
+      } finally {
+        isSigningRef.current = false;
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isConnected, address, signMessageAsync]);
+
+  const login = () => {
+    openModal();
+  };
+
+  const logout = useCallback(async () => {
+    // Clear server session
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch {
+      // ignore
+    }
+
+    setEmailUser(null);
+    walletRegisteredRef.current = null;
+
+    // Disconnect wallet if connected
+    if (isConnected) {
+      disconnect();
+    }
+  }, [isConnected, disconnect]);
+
+  // Determine the effective user
+  // Priority: server session user (has UUID), then wallet address
+  const serverUser = emailUser;
+  const walletUser: AuthUser | null = address
+    ? {
+        id: address,
+        wallet: { address }
+      }
+    : null;
+
+  const user = serverUser || walletUser;
+  const authenticated =
+    !!serverUser || isConnected;
+  const ready = emailChecked && !isConnecting;
+
+  // Get access token — for cookie-based auth, the cookie is sent automatically.
+  // This returns a placeholder for cookie-auth users or a wallet signature for legacy callers.
+  const getAccessToken = useCallback(async () => {
+    // If we have a server session (cookie), the cookie is sent automatically
+    // Return a sentinel value so callers that check for non-null token still work
+    if (serverUser) {
+      return '__cookie_session__';
+    }
+
+    // Fall back to wallet signature for users who haven't registered yet
+    if (!address) return null;
+
+    try {
+      isSigningRef.current = true;
+      const timestamp = Date.now();
+      const message = `Sign in to Polymarket Analytics\nAddress: ${address}\nTimestamp: ${timestamp}`;
+      const signature = await signMessageAsync({ message });
+
+      return JSON.stringify({
+        signature,
+        timestamp: timestamp.toString()
+      });
+    } catch (error) {
+      console.error('Failed to sign message:', error);
+      return null;
+    } finally {
+      isSigningRef.current = false;
+    }
+  }, [address, signMessageAsync, serverUser]);
+
+  return {
+    login,
+    logout,
+    authenticated,
+    ready,
+    user,
+    getAccessToken
+  };
+}

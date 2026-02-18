@@ -11,12 +11,19 @@ import { track } from '@vercel/analytics';
 import { useAccount } from 'wagmi';
 
 export default function Navbar() {
-  const { login, logout, authenticated } = useWallet();
+  const { login, logout, authenticated, user } = useWallet();
   const { address } = useAccount();
 
   // Format wallet address for display
   const formatAddress = (addr: string) =>
     `${addr.slice(0, 6)}...${addr.slice(-4)}`;
+
+  // Display label: wallet address or email
+  const displayLabel = address
+    ? formatAddress(address)
+    : user?.email
+      ? user.email
+      : null;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -89,12 +96,14 @@ export default function Navbar() {
               <span>Profile</span>
             </Link>
           )}
-          {authenticated && address ? (
+          {authenticated ? (
             <div className="hidden md:flex items-center gap-2">
-              <span className="text-sm text-muted-foreground font-mono bg-gray-100 px-2 py-1 rounded-lg flex items-center gap-1">
-                <Wallet className="h-3 w-3" />
-                {formatAddress(address)}
-              </span>
+              {displayLabel && (
+                <span className="text-sm text-muted-foreground font-mono bg-gray-100 px-2 py-1 rounded-lg flex items-center gap-1 max-w-[200px] truncate">
+                  <Wallet className="h-3 w-3" />
+                  {displayLabel}
+                </span>
+              )}
               <Button
                 onClick={logout}
                 className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl transition-all duration-200 relative group overflow-hidden"
@@ -188,10 +197,10 @@ export default function Navbar() {
               Creators
             </Link>
             <div className="px-4 py-2 space-y-2">
-              {authenticated && address && (
-                <div className="text-sm text-muted-foreground font-mono bg-gray-100 px-3 py-2 rounded-lg flex items-center justify-center gap-1">
+              {authenticated && displayLabel && (
+                <div className="text-sm text-muted-foreground font-mono bg-gray-100 px-3 py-2 rounded-lg flex items-center justify-center gap-1 truncate">
                   <Wallet className="h-3 w-3" />
-                  {formatAddress(address)}
+                  {displayLabel}
                 </div>
               )}
               <Button

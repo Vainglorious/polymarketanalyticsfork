@@ -11,6 +11,7 @@ import {
 } from '@/lib/schemas/favorites.sql';
 import { eq } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
+import { getSessionFromCookie } from '@/lib/session';
 
 /**
  * Copy rows from oldUserId to newUserId for a given table.
@@ -108,87 +109,88 @@ async function copyPortfolioViews(
 
 export async function POST(req: Request) {
   try {
-    const { oldUserId, newWalletAddress } = await req.json();
+    const { oldUserId } = await req.json();
 
-    // Validate inputs
-    if (!oldUserId || !newWalletAddress) {
+    // Validate input
+    if (!oldUserId) {
       return NextResponse.json(
-        { error: 'Missing required fields: oldUserId and newWalletAddress' },
+        { error: 'Missing required field: oldUserId' },
         { status: 400 }
       );
     }
 
-    // Validate new wallet address format
-    if (!/^0x[a-fA-F0-9]{40}$/i.test(newWalletAddress)) {
+    // Verify the user is authenticated via session cookie
+    const session = await getSessionFromCookie();
+    if (!session) {
       return NextResponse.json(
-        { error: 'Invalid wallet address format' },
-        { status: 400 }
+        { error: 'Not authenticated. Please log in first.' },
+        { status: 401 }
       );
     }
+
+    const newUserId = session.sub; // UUID from users table
 
     // Normalize old ID (Privy DIDs are case-insensitive)
-    // Keep new wallet address as-is (checksummed format matches how the app stores data)
     const normalizedOldId = oldUserId.toLowerCase().trim();
-    const normalizedNewAddress = newWalletAddress;
 
     // Don't migrate if old and new are the same
-    if (normalizedOldId === normalizedNewAddress.toLowerCase()) {
+    if (normalizedOldId === newUserId.toLowerCase()) {
       return NextResponse.json(
         { error: 'Old and new identifiers are the same' },
         { status: 400 }
       );
     }
 
-    // Copy data from old user to new wallet (old data remains intact)
+    // Copy data from old Privy user to new UUID user (old data remains intact)
     const marketsCount = await copyFavorites(
       favoriteMarkets,
       'marketId',
       normalizedOldId,
-      normalizedNewAddress
+      newUserId
     );
 
     const tradersCount = await copyFavorites(
       favoriteTraders,
       'traderId',
       normalizedOldId,
-      normalizedNewAddress
+      newUserId
     );
 
     const tagsCount = await copyFavorites(
       favoriteTags,
       'tagName',
       normalizedOldId,
-      normalizedNewAddress
+      newUserId
     );
 
     const creatorsCount = await copyFavorites(
       favoriteCreators,
       'creatorId',
       normalizedOldId,
-      normalizedNewAddress
+      newUserId
     );
 
     const portfolioCount = await copyPortfolioViews(
       normalizedOldId,
-      normalizedNewAddress
+      newUserId
     );
 
     const traderViewsCount = await copySavedViews(
       savedTraderViews,
       normalizedOldId,
-      normalizedNewAddress
+      newUserId
     );
 
     const marketViewsCount = await copySavedViews(
       savedMarketViews,
       normalizedOldId,
-      normalizedNewAddress
+      newUserId
     );
 
     const combinedViewsCount = await copySavedViews(
       savedCombinedMarketViews,
       normalizedOldId,
-      normalizedNewAddress
+      newUserId
     );
 
     const totalMigrated =
