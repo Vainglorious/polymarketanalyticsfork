@@ -72,7 +72,7 @@ export function Dashboard() {
   const [serverPage, setServerPage] = useState(1);
   const [totalResults, setTotalResults] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
-  const SERVER_PAGE_SIZE = 100;
+  const SERVER_PAGE_SIZE = pageSize;
 
   const {
     data: traderPnlResult,
@@ -93,7 +93,7 @@ export function Dashboard() {
     selectedTraderTags,
     undefined,        // includeFavoritesOnly
     serverPage,
-    SERVER_PAGE_SIZE
+    pageSize
   );
 
   useEffect(() => {
@@ -107,10 +107,10 @@ export function Dashboard() {
   // Reset to page 1 when filters change
   useEffect(() => {
     setServerPage(1);
-  }, [searchQuery, selectedOverallCategory, selectedTraderTags, pnlRange, activePositionsRange, totalWinsRange, totalLossesRange, winRateRange, currentValueRange, totalPositionsRange, traderPnlSorting]);
+  }, [searchQuery, selectedOverallCategory, selectedTraderTags, pnlRange, activePositionsRange, totalWinsRange, totalLossesRange, winRateRange, currentValueRange, totalPositionsRange, traderPnlSorting, pageSize]);
 
   const traderPnlData = (traderPnlResult as any)?.data || [];
-  
+
   const [globalMinPnL, setGlobalMinPnL] = useState<number>(0);
   const [globalMaxPnL, setGlobalMaxPnL] = useState<number>(0);
   const [globalMinActivePositions, setGlobalMinActivePositions] =
@@ -410,6 +410,7 @@ export function Dashboard() {
       typeof newSize === 'function' ? newSize(pageSize) : newSize;
 
     setPageSize(newPageSize);
+    setServerPage(1); // Reset to page 1 when page size changes
 
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(searchParams.toString());
@@ -914,19 +915,23 @@ const getCurrentValue = (r: any) =>
             onSortingChange={handleSortingChange}
             isLoading={combinedIsLoading}
             manualPagination={true}
-            pageCount={totalPages}
-            pagination={{ pageIndex: serverPage - 1, pageSize: SERVER_PAGE_SIZE }}
+            pageCount={Math.ceil(totalResults / pageSize) || 1}
+            pagination={{ pageIndex: serverPage - 1, pageSize: pageSize }}
             onPaginationChange={(updater) => {
               const newPagination = typeof updater === 'function'
-                ? updater({ pageIndex: serverPage - 1, pageSize: SERVER_PAGE_SIZE })
+                ? updater({ pageIndex: serverPage - 1, pageSize: pageSize })
                 : updater;
               setServerPage(newPagination.pageIndex + 1);
+              if (newPagination.pageSize !== pageSize) {
+                setPageSize(newPagination.pageSize);
+                setServerPage(1);
+              }
             }}
-            pageSize={SERVER_PAGE_SIZE}
+            pageSize={pageSize}
             onPageSizeChange={handlePageSizeChange}
           />
           <div className="text-xs italic text-gray-500 mt-4">
-            Showing {((serverPage - 1) * SERVER_PAGE_SIZE) + 1}–{Math.min(serverPage * SERVER_PAGE_SIZE, totalResults)} of {totalResults.toLocaleString()} results
+            Showing {((serverPage - 1) * pageSize) + 1}–{Math.min(serverPage * pageSize, totalResults)} of {totalResults.toLocaleString()} results
             {selectedOverallCategory !== 'Overall' && (
               <>
                 for category <strong>{selectedOverallCategory}</strong>{' '}
