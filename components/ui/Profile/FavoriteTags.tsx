@@ -2,10 +2,10 @@
 
 import { DataTable } from '@/components/ui/Charts/DataTable';
 import { DashboardColumns } from '../Tags/DashboardColumns';
-import React from 'react';
+import React, { useState } from 'react';
 import { usePolymarketData } from '@/context/DataContext';
+import { SortingState } from '@tanstack/react-table';
 
-// Import the interface instead of using any
 interface AvailableTagWithCount {
   tag: string;
   event_count: number;
@@ -13,11 +13,10 @@ interface AvailableTagWithCount {
 }
 
 export function FavoriteTags() {
-  // Use availableTagsQuery instead of tagData
   const { availableTagsQuery } = usePolymarketData();
   const { data: availableTags = [] } = availableTagsQuery(true);
+  const [sorting, setSorting] = useState<SortingState>([]);
 
-  // Filter to only show favorites
   const favoriteTags = availableTags.filter(
     (tag: AvailableTagWithCount) => tag.isFavorite
   );
@@ -35,6 +34,8 @@ export function FavoriteTags() {
         <DataTable<AvailableTagWithCount, any>
           columns={DashboardColumns()}
           data={favoriteTags}
+          sorting={sorting}
+          onSortingChange={setSorting}
         />
       </div>
     </div>
