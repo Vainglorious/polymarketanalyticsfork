@@ -26,6 +26,9 @@ export function useAuth() {
   const [emailUser, setEmailUser] = useState<AuthUser | null>(null);
   const [emailChecked, setEmailChecked] = useState(false);
 
+  // Track auto-migration result: true = auto-migrated, false = no match found, null = not checked yet
+  const [autoMigrated, setAutoMigrated] = useState<boolean | null>(null);
+
   // Track if we've already registered the wallet session
   const walletRegisteredRef = useRef<string | null>(null);
   const isSigningRef = useRef(false);
@@ -86,10 +89,11 @@ export function useAuth() {
         if (res.ok) {
           const data = await res.json();
           walletRegisteredRef.current = address;
-          // Update emailUser state with the server response (which includes the UUID)
           if (data.user) {
             setEmailUser(data.user);
           }
+          // Track if auto-migration happened
+          setAutoMigrated(data.autoMigrated?.migrated ?? false);
         }
       } catch (err) {
         console.error('Failed to register wallet session:', err);
@@ -169,12 +173,17 @@ export function useAuth() {
     }
   }, [address, signMessageAsync, serverUser]);
 
+  // needsPrivyMigration: user is authenticated, auto-migration was checked but no match found
+  const needsPrivyMigration = authenticated && autoMigrated === false;
+
   return {
     login,
     logout,
     authenticated,
     ready,
     user,
-    getAccessToken
+    getAccessToken,
+    autoMigrated,
+    needsPrivyMigration
   };
 }

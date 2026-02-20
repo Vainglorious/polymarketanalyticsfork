@@ -22,7 +22,7 @@ type MigrationStep =
   | 'no-data';
 
 export function MigrationModal() {
-  const { authenticated, user } = useAuth();
+  const { authenticated, user, needsPrivyMigration } = useAuth();
   const { login: privyLogin, authenticated: privyAuthenticated, user: privyUser, logout: privyLogout } = usePrivy();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -31,9 +31,10 @@ export function MigrationModal() {
   const [migratedCount, setMigratedCount] = useState(0);
   const [shouldMigrate, setShouldMigrate] = useState(false);
 
-  // Check if we should show the modal (only once per user)
+  // Show the modal only when auto-migration didn't find a match
+  // (needsPrivyMigration = user is logged in but no old Privy record matched their wallet/email)
   useEffect(() => {
-    if (authenticated && user?.id) {
+    if (needsPrivyMigration && user?.id) {
       const dismissedKey = `migration_dismissed_${user.id}`;
       const wasDismissed = localStorage.getItem(dismissedKey);
 
@@ -44,7 +45,7 @@ export function MigrationModal() {
         return () => clearTimeout(timer);
       }
     }
-  }, [authenticated, user?.id]);
+  }, [needsPrivyMigration, user?.id]);
 
   // Handle migration after Privy login
   const performMigration = useCallback(async () => {

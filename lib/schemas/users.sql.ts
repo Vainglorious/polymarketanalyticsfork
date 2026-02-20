@@ -6,6 +6,7 @@ import {
   serial,
   integer,
   uniqueIndex,
+  index,
   check
 } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
@@ -26,6 +27,20 @@ export const users = pgTable(
       'email_or_wallet_required',
       sql`${t.email} IS NOT NULL OR ${t.walletAddress} IS NOT NULL`
     )
+  ]
+);
+
+export const privyUserOldCsv = pgTable(
+  'privy_user_old_csv',
+  {
+    id: text('id').primaryKey(), // Privy ID like cm7hirrp8...
+    walletAddress: text('wallet_address'),
+    email: text('email'),
+    migrated: text('migrated').default('false') // 'true' once migrated
+  },
+  (t) => [
+    index('privy_old_wallet_idx').on(t.walletAddress),
+    index('privy_old_email_idx').on(t.email)
   ]
 );
 

@@ -3,6 +3,7 @@ import { db } from '@/lib/postgres';
 import { emailOtps, users } from '@/lib/schemas/users.sql';
 import { eq } from 'drizzle-orm';
 import { createSessionToken, setSessionCookie } from '@/lib/session';
+import { tryAutoMigrate } from '@/lib/autoMigrate';
 
 export async function POST(req: Request) {
   try {
@@ -79,9 +80,19 @@ export async function POST(req: Request) {
     const token = await createSessionToken(user.id);
     await setSessionCookie(token);
 
+    // Try auto-migrate from old Privy data
+    let autoMigrated = { migrated: false, count: 0 };
+    try {
+      const result = await tryAutoMigrate(user.id, { email: normalizedEmail });
+      autoMigrated = { migrated: result.migrated, count: result.count ?? 0 };
+    } catch (err) {
+      console.error('[Auth] Auto-migrate error (non-fatal):', err);
+    }
+
     return NextResponse.json({
       success: true,
-      user: { id: user.id, email: user.email }
+      user: { id: user.id, email: user.email },
+      autoMigrated
     });
   } catch (error) {
     console.error('[Auth] Error verifying OTP:', error);
