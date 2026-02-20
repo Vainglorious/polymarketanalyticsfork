@@ -75,18 +75,22 @@ function SearchPageContent() {
 
   // Fetch data for CombinedMarkets using combinedMarketsQuery
   const {
-    data: fetchedCombinedMarketData = [],
+    data: combinedResult,
     isLoading: isLoadingCombinedMarkets
   } = combinedMarketsQuery(
     query || undefined,
-    undefined, // No status filter for search - show all statuses
-    undefined // No source filter for search
+    undefined,
+    undefined
   );
 
-  const { data: traderData = [], isLoading: isLoadingTraders } = traderPnlQuery(
+  const fetchedCombinedMarketData = combinedResult?.data || [];
+
+  const { data: traderResult = {}, isLoading: isLoadingTraders } = traderPnlQuery(
     query,
     traderSorting[0]
   );
+  const traderData = (traderResult as any)?.data || [];
+  
   const tagQueryResult = availableTagsQuery(true);
   const availableTagsData = (tagQueryResult.data ||
     []) as AvailableTagWithCount[];

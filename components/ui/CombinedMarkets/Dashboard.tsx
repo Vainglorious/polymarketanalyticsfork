@@ -56,6 +56,10 @@ export function Dashboard() {
   const { combinedMarketsQuery } = usePolymarketData();
   const { authenticated, login } = useWallet();
 
+  //pagenation for markets states
+  const [serverPage, setServerPage] = useState(1);
+  const [totalResults, setTotalResults] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   // Direct API call for market metrics to avoid caching issues
   const [marketMetricsData, setMarketMetricsData] =
     useState<MarketMetricsResponse | null>(null);
@@ -200,13 +204,34 @@ export function Dashboard() {
     pathname
   ]);
 
-  const { data: fetchedMarketData = [], isLoading: marketDataLoading } =
-    combinedMarketsQuery(
-      searchTags.length > 0 ? searchTags.join(',') : undefined,
-      selectedStatuses.length > 0 ? selectedStatuses : undefined,
-      selectedSources.length > 0 ? selectedSources : undefined
-    );
+  // Replace the existing combinedMarketsQuery call with this:
+  const {
+    data: combinedResult,
+    isLoading: marketDataLoading,
+  } = combinedMarketsQuery(
+    searchTags.length > 0 ? searchTags.join(',') : undefined,
+    selectedStatuses.length > 0 ? selectedStatuses : undefined,
+    selectedSources.length > 0 ? selectedSources : undefined,
+    serverPage,
+    pageSize,
+    sorting.length > 0 ? sorting[0].id : 'market_open_interest',
+    sorting.length > 0 ? (sorting[0].desc ? 'DESC' : 'ASC') : 'DESC'
+  );
 
+  const fetchedMarketData = combinedResult?.data || [];
+
+  useEffect(() => {
+    if (combinedResult) {
+      setTotalResults(combinedResult.total || 0);
+      setTotalPages(combinedResult.totalPages || 1);
+    }
+  }, [combinedResult]);
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setServerPage(1);
+  }, [searchTags, selectedSources, selectedStatuses, sorting, pageSize]);
+  
   // Since search is now handled at the database level, we can use the fetched data directly
   // The API already handles the operator logic (+, |, -) and searches across all relevant fields
   const clientFilteredMarketData = fetchedMarketData;
@@ -339,15 +364,27 @@ export function Dashboard() {
             data={groupedData}
             sorting={sorting}
             onSortingChange={setSorting}
-            pageSize={pageSize}
             isLoading={marketDataLoading}
-            onPageSizeChange={setPageSize}
             expanded={expanded}
             onExpandedChange={setExpanded}
             getSubRows={(originalRow: any) => originalRow.subRows}
+            manualPagination={true}
+            pageCount={totalPages}
+            pagination={{ pageIndex: serverPage - 1, pageSize: pageSize }}
+            onPaginationChange={(updater) => {
+              const newPagination = typeof updater === 'function'
+                ? updater({ pageIndex: serverPage - 1, pageSize: pageSize })
+                : updater;
+              setServerPage(newPagination.pageIndex + 1);
+            }}
+            pageSize={pageSize}
+            onPageSizeChange={(newSize) => {
+              setPageSize(newSize);
+              setServerPage(1);
+            }}
           />
           <p className="mt-6 text-xs text-gray-500 italic">
-            Note: Data is updated hourly. Market table limit is 100,000.
+            Note: Polymarket is updated hourly. Kalshi is updated every 6 hours.
           </p>
         </div>
       </div>

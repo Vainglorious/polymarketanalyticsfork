@@ -40,7 +40,7 @@ export function Dashboard() {
   const [inputValue, setInputValue] = useState('');
   const [selectedTraderTags, setSelectedTraderTags] = useState<string[]>([]);
   const [traderPnlSorting, setTraderPnlSorting] = useState<SortingState>([
-    { id: 'overall_gain', desc: true }
+    { id: 'rank', desc: false }
   ]);
   const [pageSize, setPageSize] = useState<number>(
     Number(searchParams.get('pageSize')) || 100
@@ -69,8 +69,13 @@ export function Dashboard() {
     [number, number]
   >([0, 0]);
 
+  const [serverPage, setServerPage] = useState(1);
+  const [totalResults, setTotalResults] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const SERVER_PAGE_SIZE = pageSize;
+
   const {
-    data: traderPnlData,
+    data: traderPnlResult,
     isLoading: isLoadingTraderPnl,
     isError,
     error
@@ -85,8 +90,26 @@ export function Dashboard() {
     currentValueRange,
     totalPositionsRange,
     selectedOverallCategory,
-    selectedTraderTags
+    selectedTraderTags,
+    undefined,        // includeFavoritesOnly
+    serverPage,
+    pageSize
   );
+
+  useEffect(() => {
+    if (traderPnlResult) {
+      const result = traderPnlResult as any;
+      setTotalResults(result.total || 0);
+      setTotalPages(result.totalPages || 1);
+    }
+  }, [traderPnlResult]);
+
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setServerPage(1);
+  }, [searchQuery, selectedOverallCategory, selectedTraderTags, pnlRange, activePositionsRange, totalWinsRange, totalLossesRange, winRateRange, currentValueRange, totalPositionsRange, traderPnlSorting, pageSize]);
+
+  const traderPnlData = (traderPnlResult as any)?.data || [];
 
   const [globalMinPnL, setGlobalMinPnL] = useState<number>(0);
   const [globalMaxPnL, setGlobalMaxPnL] = useState<number>(0);
@@ -387,6 +410,7 @@ export function Dashboard() {
       typeof newSize === 'function' ? newSize(pageSize) : newSize;
 
     setPageSize(newPageSize);
+    setServerPage(1); // Reset to page 1 when page size changes
 
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(searchParams.toString());
@@ -890,11 +914,24 @@ const getCurrentValue = (r: any) =>
             sorting={traderPnlSorting}
             onSortingChange={handleSortingChange}
             isLoading={combinedIsLoading}
+            manualPagination={true}
+            pageCount={Math.ceil(totalResults / pageSize) || 1}
+            pagination={{ pageIndex: serverPage - 1, pageSize: pageSize }}
+            onPaginationChange={(updater) => {
+              const newPagination = typeof updater === 'function'
+                ? updater({ pageIndex: serverPage - 1, pageSize: pageSize })
+                : updater;
+              setServerPage(newPagination.pageIndex + 1);
+              if (newPagination.pageSize !== pageSize) {
+                setPageSize(newPagination.pageSize);
+                setServerPage(1);
+              }
+            }}
             pageSize={pageSize}
             onPageSizeChange={handlePageSizeChange}
           />
           <div className="text-xs italic text-gray-500 mt-4">
-            Showing top {formatInteger(traderPnlData?.length || 0)} results{' '}
+            Showing {((serverPage - 1) * pageSize) + 1}–{Math.min(serverPage * pageSize, totalResults)} of {totalResults.toLocaleString()} results
             {selectedOverallCategory !== 'Overall' && (
               <>
                 for category <strong>{selectedOverallCategory}</strong>{' '}

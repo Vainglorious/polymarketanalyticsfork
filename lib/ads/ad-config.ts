@@ -12,9 +12,8 @@ export const AD_GROUPS: Record<AdGroup, AdGroupConfig> = {
   volatile: {
     probability: [
       { threshold: 0.15, advertiserId: 'polygun' },
-      { threshold: 0.2, advertiserId: 'lute' },
-      { threshold: 0.35, advertiserId: 'informationmarket' },
-      { threshold: 0.5, advertiserId: 'walletv' },
+      { threshold: 0.30, advertiserId: 'informationmarket' },
+      { threshold: 0.45, advertiserId: 'walletv' },
       { threshold: 0.65, advertiserId: 'schrodinger' },
       { threshold: 1, advertiserId: null }
     ]
@@ -24,7 +23,6 @@ export const AD_GROUPS: Record<AdGroup, AdGroupConfig> = {
     cookieTtlRange: [3, 6],
     probability: [
       { threshold: 0.17, advertiserId: 'polygun' },
-      { threshold: 0.17, advertiserId: 'lute' },
       { threshold: 0.34, advertiserId: 'polybot' },
       { threshold: 0.5, advertiserId: 'schrodinger' },
       { threshold: 1, advertiserId: null }
