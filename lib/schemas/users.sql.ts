@@ -56,3 +56,16 @@ export const emailOtps = pgTable(
   },
   (t) => [uniqueIndex('unique_otp_email').on(t.email)]
 );
+
+export const loginDetails = pgTable(
+  'login_details',
+  {
+    id: serial('id').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    loginMethod: text('login_method').notNull(), // 'wallet' or 'email'
+    loginAt: timestamp('login_at').defaultNow().notNull()
+  },
+  (t) => [index('login_details_user_id_idx').on(t.userId)]
+);

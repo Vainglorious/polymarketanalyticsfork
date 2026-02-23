@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db } from '@/lib/postgres';
-import { emailOtps, users } from '@/lib/schemas/users.sql';
+import { emailOtps, users, loginDetails } from '@/lib/schemas/users.sql';
 import { eq } from 'drizzle-orm';
 import { createSessionToken, setSessionCookie } from '@/lib/session';
 import { tryAutoMigrate } from '@/lib/autoMigrate';
@@ -74,6 +74,16 @@ export async function POST(req: Request) {
         .insert(users)
         .values({ email: normalizedEmail })
         .returning();
+    }
+
+    // Log login details
+    try {
+      await db.insert(loginDetails).values({
+        userId: user.id,
+        loginMethod: 'email'
+      });
+    } catch (err) {
+      console.error('[Auth] Failed to log login details (non-fatal):', err);
     }
 
     // Create session and set cookie
