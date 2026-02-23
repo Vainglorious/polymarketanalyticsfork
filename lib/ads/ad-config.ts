@@ -11,9 +11,10 @@ export interface AdGroupConfig {
 export const AD_GROUPS: Record<AdGroup, AdGroupConfig> = {
   volatile: {
     probability: [
-      { threshold: 0.15, advertiserId: 'informationmarket' },
-      { threshold: 0.40, advertiserId: 'walletv' },
-      { threshold: 0.55, advertiserId: 'schrodinger' },
+      { threshold: 0.15, advertiserId: 'polygun' },
+      { threshold: 0.30, advertiserId: 'informationmarket' },
+      { threshold: 0.45, advertiserId: 'walletv' },
+      { threshold: 0.75, advertiserId: 'schrodinger' },
       { threshold: 1, advertiserId: null }
     ]
   },
@@ -21,8 +22,9 @@ export const AD_GROUPS: Record<AdGroup, AdGroupConfig> = {
     cookieName: 'pm_sticky',
     cookieTtlRange: [3, 6],
     probability: [
-      { threshold: 0.1, advertiserId: 'polybot' },
-      { threshold: 0.5, advertiserId: 'schrodinger' },
+      { threshold: 0.15, advertiserId: 'polygun' },
+      { threshold: 0.25, advertiserId: 'polybot' },
+      { threshold: 0.65, advertiserId: 'schrodinger' },
       { threshold: 1, advertiserId: null }
     ]
   }
