@@ -10,6 +10,7 @@ import { walletConnect, coinbaseWallet } from 'wagmi/connectors';
 import { MigrationProvider } from '@/components/ui/Migration/MigrationProvider';
 import { WalletModalProvider } from '@/context/WalletModalContext';
 import { WalletModal } from '@/components/ui/WalletModal/WalletModal';
+import { AuthProvider } from '@/lib/useAuth';
 
 const projectId =
   process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || 'YOUR_PROJECT_ID';
@@ -67,13 +68,15 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <WagmiProvider config={config}>
       <QueryClientProvider client={queryClient}>
         <WalletModalProvider>
-          {children}
-          <WalletModal />
-          <MigrationProvider />
+          <AuthProvider>
+            {children}
+            <WalletModal />
+            <MigrationProvider />
 
-          {process.env.NODE_ENV === 'development' && (
-            <ReactQueryDevtools initialIsOpen={false} />
-          )}
+            {process.env.NODE_ENV === 'development' && (
+              <ReactQueryDevtools initialIsOpen={false} />
+            )}
+          </AuthProvider>
         </WalletModalProvider>
       </QueryClientProvider>
     </WagmiProvider>

@@ -2,7 +2,14 @@
 
 import { useAccount, useDisconnect, useSignMessage } from 'wagmi';
 import { useWalletModal } from '@/context/WalletModalContext';
-import { useRef, useCallback, useEffect, useState } from 'react';
+import {
+  useRef,
+  useCallback,
+  useEffect,
+  useState,
+  createContext,
+  useContext
+} from 'react';
 
 interface AuthUser {
   id: string;
@@ -10,13 +17,23 @@ interface AuthUser {
   wallet?: { address: string };
 }
 
+interface AuthContextValue {
+  login: () => void;
+  logout: () => Promise<void>;
+  authenticated: boolean;
+  ready: boolean;
+  user: AuthUser | null;
+  getAccessToken: () => Promise<string | null>;
+  autoMigrated: boolean | null;
+  needsPrivyMigration: boolean;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
 /**
- * Unified auth hook that supports both wallet and email authentication.
- * Wallet users authenticate via signature → /api/auth/wallet-login → httpOnly cookie.
- * Email users authenticate via OTP → /api/auth/verify-otp → httpOnly cookie.
- * Both methods result in the same httpOnly cookie session.
+ * Provider that runs auth logic once. Wrap your app with this.
  */
-export function useAuth() {
+export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { address, isConnected, isConnecting } = useAccount();
   const { disconnect } = useDisconnect();
   const { openModal } = useWalletModal();
@@ -109,9 +126,9 @@ export function useAuth() {
     };
   }, [isConnected, address]);
 
-  const login = () => {
+  const login = useCallback(() => {
     openModal();
-  };
+  }, [openModal]);
 
   const logout = useCallback(async () => {
     // Clear server session
@@ -141,8 +158,7 @@ export function useAuth() {
     : null;
 
   const user = serverUser || walletUser;
-  const authenticated =
-    !!serverUser || isConnected;
+  const authenticated = !!serverUser || isConnected;
   const ready = emailChecked && !isConnecting;
 
   // Get access token — for cookie-based auth, the cookie is sent automatically.
@@ -161,7 +177,7 @@ export function useAuth() {
       isSigningRef.current = true;
       const timestamp = Date.now();
       const message = `Sign in to Polymarket Analytics\nAddress: ${address}\nTimestamp: ${timestamp}`;
-      const signature = await signMessageAsync({ message });
+      const signature = await signMessageRef.current({ message });
 
       return JSON.stringify({
         signature,
@@ -173,12 +189,12 @@ export function useAuth() {
     } finally {
       isSigningRef.current = false;
     }
-  }, [address, signMessageAsync, serverUser]);
+  }, [address, serverUser]);
 
   // needsPrivyMigration: user is authenticated, auto-migration was checked but no match found
   const needsPrivyMigration = authenticated && autoMigrated === false;
 
-  return {
+  const value: AuthContextValue = {
     login,
     logout,
     authenticated,
@@ -188,4 +204,18 @@ export function useAuth() {
     autoMigrated,
     needsPrivyMigration
   };
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+/**
+ * Unified auth hook that supports both wallet and email authentication.
+ * Reads from the single AuthProvider instance — no duplicate effects.
+ */
+export function useAuth(): AuthContextValue {
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return ctx;
 }
