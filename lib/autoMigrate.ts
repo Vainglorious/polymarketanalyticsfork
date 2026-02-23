@@ -28,7 +28,12 @@ export async function tryAutoMigrate(
 ): Promise<{ migrated: boolean; privyId?: string; count?: number }> {
   const { walletAddress, email } = opts;
 
-  if (!walletAddress && !email) return { migrated: false };
+  console.log('[AutoMigrate] Starting for user:', newUserId, { walletAddress, email });
+
+  if (!walletAddress && !email) {
+    console.log('[AutoMigrate] No wallet or email provided, skipping');
+    return { migrated: false };
+  }
 
   // Build conditions to match the old Privy user
   const conditions = [];
@@ -39,13 +44,31 @@ export async function tryAutoMigrate(
     conditions.push(eq(privyUserOldCsv.email, email.toLowerCase()));
   }
 
+  console.log('[AutoMigrate] Looking up privy_user_old_csv with', {
+    walletAddress: walletAddress?.toLowerCase(),
+    email: email?.toLowerCase()
+  });
+
   const [oldUser] = await db
     .select()
     .from(privyUserOldCsv)
     .where(conditions.length === 1 ? conditions[0] : or(...conditions))
     .limit(1);
 
-  if (!oldUser || oldUser.migrated === 'true') {
+  if (!oldUser) {
+    console.log('[AutoMigrate] No matching old user found');
+    return { migrated: false };
+  }
+
+  console.log('[AutoMigrate] Found old user:', {
+    privyId: oldUser.id,
+    walletAddress: oldUser.walletAddress,
+    email: oldUser.email,
+    migrated: oldUser.migrated
+  });
+
+  if (oldUser.migrated === 'true') {
+    console.log('[AutoMigrate] Old user already migrated, skipping');
     return { migrated: false };
   }
 
@@ -55,24 +78,53 @@ export async function tryAutoMigrate(
   // We need to check both the raw ID and with "did:privy:" prefix
   const oldIds = [privyId, `did:privy:${privyId}`];
 
+  console.log('[AutoMigrate] Copying data from old IDs:', oldIds, '→ new user:', newUserId);
+
   let totalCopied = 0;
 
   for (const oldId of oldIds) {
-    totalCopied += await copyFavorites(favoriteMarkets, 'marketId', oldId, newUserId);
-    totalCopied += await copyFavorites(favoriteTraders, 'traderId', oldId, newUserId);
-    totalCopied += await copyFavorites(favoriteTags, 'tagName', oldId, newUserId);
-    totalCopied += await copyFavorites(favoriteCreators, 'creatorId', oldId, newUserId);
-    totalCopied += await copyPortfolioViews(oldId, newUserId);
-    totalCopied += await copySavedViews(savedMarketViews, oldId, newUserId);
-    totalCopied += await copySavedViews(savedCombinedMarketViews, oldId, newUserId);
-    totalCopied += await copySavedViews(savedTraderViews, oldId, newUserId);
+    const marketsCount = await copyFavorites(favoriteMarkets, 'marketId', oldId, newUserId);
+    console.log(`[AutoMigrate] favoriteMarkets (oldId=${oldId}): copied ${marketsCount}`);
+    totalCopied += marketsCount;
+
+    const tradersCount = await copyFavorites(favoriteTraders, 'traderId', oldId, newUserId);
+    console.log(`[AutoMigrate] favoriteTraders (oldId=${oldId}): copied ${tradersCount}`);
+    totalCopied += tradersCount;
+
+    const tagsCount = await copyFavorites(favoriteTags, 'tagName', oldId, newUserId);
+    console.log(`[AutoMigrate] favoriteTags (oldId=${oldId}): copied ${tagsCount}`);
+    totalCopied += tagsCount;
+
+    const creatorsCount = await copyFavorites(favoriteCreators, 'creatorId', oldId, newUserId);
+    console.log(`[AutoMigrate] favoriteCreators (oldId=${oldId}): copied ${creatorsCount}`);
+    totalCopied += creatorsCount;
+
+    const portfolioCount = await copyPortfolioViews(oldId, newUserId);
+    console.log(`[AutoMigrate] savedPortfolioViews (oldId=${oldId}): copied ${portfolioCount}`);
+    totalCopied += portfolioCount;
+
+    const marketViewsCount = await copySavedViews(savedMarketViews, oldId, newUserId);
+    console.log(`[AutoMigrate] savedMarketViews (oldId=${oldId}): copied ${marketViewsCount}`);
+    totalCopied += marketViewsCount;
+
+    const combinedViewsCount = await copySavedViews(savedCombinedMarketViews, oldId, newUserId);
+    console.log(`[AutoMigrate] savedCombinedMarketViews (oldId=${oldId}): copied ${combinedViewsCount}`);
+    totalCopied += combinedViewsCount;
+
+    const traderViewsCount = await copySavedViews(savedTraderViews, oldId, newUserId);
+    console.log(`[AutoMigrate] savedTraderViews (oldId=${oldId}): copied ${traderViewsCount}`);
+    totalCopied += traderViewsCount;
   }
+
+  console.log('[AutoMigrate] Total items copied:', totalCopied);
 
   // Mark as migrated
   await db
     .update(privyUserOldCsv)
     .set({ migrated: 'true' })
     .where(eq(privyUserOldCsv.id, privyId));
+
+  console.log('[AutoMigrate] Marked old user as migrated. Done.');
 
   return { migrated: true, privyId, count: totalCopied };
 }
@@ -88,6 +140,8 @@ async function copyFavorites(
   const rows = await db.select().from(table).where(eq(table.userId, oldUserId));
   if (rows.length === 0) return 0;
 
+  console.log(`[AutoMigrate]   Found ${rows.length} rows for oldId=${oldUserId} in ${valueKey} table`);
+
   let copied = 0;
   for (const row of rows) {
     try {
@@ -100,8 +154,8 @@ async function copyFavorites(
         .onConflictDoNothing()
         .returning();
       copied += result.length;
-    } catch {
-      // Skip on any error
+    } catch (err) {
+      console.error(`[AutoMigrate]   Error copying ${valueKey} row:`, err);
     }
   }
   return copied;
@@ -114,6 +168,8 @@ async function copySavedViews(
 ): Promise<number> {
   const rows = await db.select().from(table).where(eq(table.userId, oldUserId));
   if (rows.length === 0) return 0;
+
+  console.log(`[AutoMigrate]   Found ${rows.length} saved views for oldId=${oldUserId}`);
 
   let copied = 0;
   for (const row of rows) {
@@ -128,8 +184,8 @@ async function copySavedViews(
         .onConflictDoNothing()
         .returning();
       copied += result.length;
-    } catch {
-      // Skip on any error
+    } catch (err) {
+      console.error(`[AutoMigrate]   Error copying saved view "${row.name}":`, err);
     }
   }
   return copied;
@@ -145,6 +201,8 @@ async function copyPortfolioViews(
     .where(eq(savedPortfolioViews.userId, oldUserId));
   if (rows.length === 0) return 0;
 
+  console.log(`[AutoMigrate]   Found ${rows.length} portfolio views for oldId=${oldUserId}`);
+
   let copied = 0;
   for (const row of rows) {
     try {
@@ -159,8 +217,8 @@ async function copyPortfolioViews(
         .onConflictDoNothing()
         .returning();
       copied += result.length;
-    } catch {
-      // Skip on any error
+    } catch (err) {
+      console.error(`[AutoMigrate]   Error copying portfolio view "${row.name}":`, err);
     }
   }
   return copied;
