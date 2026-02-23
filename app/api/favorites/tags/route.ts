@@ -2,7 +2,7 @@ import { db } from '@/lib/postgres';
 import { favoriteTags } from '@/lib/schemas/favorites.sql';
 import { eq, and } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
-import { verifyUser } from '@/lib/privyUtils';
+import { verifyUser } from '@/lib/authUtils';
 
 export async function POST(req: Request) {
   try {

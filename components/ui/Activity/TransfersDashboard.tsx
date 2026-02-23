@@ -121,7 +121,7 @@ export default function TransfersDashboard({
   const [tempStartDate, setTempStartDate] = useState<string>('');
   const [tempEndDate, setTempEndDate] = useState<string>('');
 
-  const { activityTransfersQuery, privyReady } = usePolymarketData();
+  const { activityTransfersQuery, walletReady } = usePolymarketData();
 
   // Prepare params for activityTransfersQuery
   const transferParams = useMemo(() => {
@@ -172,7 +172,7 @@ export default function TransfersDashboard({
 
   // Combined loading state
   const isLoading =
-    (activeTab === 'transfers' && !privyReady) || queryIsLoadingTransfers;
+    (activeTab === 'transfers' && !walletReady) || queryIsLoadingTransfers;
 
   // Handler for trader search
   const handleTraderSearch = (query: string) => {

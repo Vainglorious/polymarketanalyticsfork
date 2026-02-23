@@ -160,7 +160,7 @@ export default function TradesDashboard({ activeTab }: TradesDashboardProps) {
   >([null, null]);
 
   // Use hooks from DataContext
-  const { activityTradesQuery, traderTagsQuery, privyReady } =
+  const { activityTradesQuery, traderTagsQuery, walletReady } =
     usePolymarketData();
 
   const {
@@ -309,7 +309,7 @@ export default function TradesDashboard({ activeTab }: TradesDashboardProps) {
 
   // Combined loading state
   const isLoading =
-    (activeTab === 'trades' && (!privyReady || loadingRanges)) ||
+    (activeTab === 'trades' && (!walletReady || loadingRanges)) ||
     queryIsLoadingTrades;
 
   // Helper function to compare arrays

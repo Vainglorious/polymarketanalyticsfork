@@ -3,14 +3,27 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { MenuIcon, User, LogOut, LogIn } from 'lucide-react';
+import { MenuIcon, User, LogOut, LogIn, Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
 import { Search } from '@/components/ui/Search/Search';
-import { usePrivy } from '@privy-io/react-auth';
+import { useWallet } from '@/lib/useWallet';
 import { track } from '@vercel/analytics';
+import { useAccount } from 'wagmi';
 
 export default function Navbar() {
-  const { login, logout, authenticated } = usePrivy();
+  const { login, logout, authenticated, user } = useWallet();
+  const { address } = useAccount();
+
+  // Format wallet address for display
+  const formatAddress = (addr: string) =>
+    `${addr.slice(0, 6)}...${addr.slice(-4)}`;
+
+  // Display label: wallet address or email
+  const displayLabel = address
+    ? formatAddress(address)
+    : user?.email
+      ? user.email
+      : null;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -83,25 +96,37 @@ export default function Navbar() {
               <span>Profile</span>
             </Link>
           )}
-          <Button
-            onClick={authenticated ? logout : login}
-            className="hidden md:flex bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl transition-all duration-200 relative group overflow-hidden"
-          >
-            <div className="absolute inset-0 bg-gradient-to-r from-primary/80 to-primary opacity-0 group-hover:opacity-100 transition-opacity" />
-            <span className="relative flex items-center gap-1">
-              {authenticated ? (
-                <>
+          {authenticated ? (
+            <div className="hidden md:flex items-center gap-2">
+              {displayLabel && (
+                <span className="text-sm text-muted-foreground font-mono bg-gray-100 px-2 py-1 rounded-lg flex items-center gap-1 max-w-[200px] truncate">
+                  <Wallet className="h-3 w-3" />
+                  {displayLabel}
+                </span>
+              )}
+              <Button
+                onClick={logout}
+                className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl transition-all duration-200 relative group overflow-hidden"
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-primary/80 to-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+                <span className="relative flex items-center gap-1">
                   <LogOut className="h-4 w-4" />
                   <span>Logout</span>
-                </>
-              ) : (
-                <>
-                  <LogIn className="h-4 w-4" />
-                  <span>Login</span>
-                </>
-              )}
-            </span>
-          </Button>
+                </span>
+              </Button>
+            </div>
+          ) : (
+            <Button
+              onClick={login}
+              className="hidden md:flex bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl transition-all duration-200 relative group overflow-hidden"
+            >
+              <div className="absolute inset-0 bg-gradient-to-r from-primary/80 to-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+              <span className="relative flex items-center gap-1">
+                <LogIn className="h-4 w-4" />
+                <span>Login</span>
+              </span>
+            </Button>
+          )}
           <div className="flex items-center md:hidden">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -171,7 +196,13 @@ export default function Navbar() {
               />
               Creators
             </Link>
-            <div className="px-4 py-2">
+            <div className="px-4 py-2 space-y-2">
+              {authenticated && displayLabel && (
+                <div className="text-sm text-muted-foreground font-mono bg-gray-100 px-3 py-2 rounded-lg flex items-center justify-center gap-1 truncate">
+                  <Wallet className="h-3 w-3" />
+                  {displayLabel}
+                </div>
+              )}
               <Button
                 onClick={() => {
                   track('Login', { location: 'navbar' });

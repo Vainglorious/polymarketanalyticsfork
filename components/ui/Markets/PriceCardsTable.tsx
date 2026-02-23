@@ -5,7 +5,7 @@ import { SortingState } from '@tanstack/react-table';
 import { ColumnDef } from '@tanstack/react-table';
 import { ArrowUpDown } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
-import { usePrivy } from '@privy-io/react-auth';
+import { useWallet } from '@/lib/useWallet';
 import {
   Dialog,
   DialogContent,
@@ -29,7 +29,7 @@ export function PriceCardsTable({
 }: PriceCardsTableProps) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [showDialog, setShowDialog] = useState(false);
-  const { authenticated, login, user, getAccessToken } = usePrivy();
+  const { authenticated, login, user, getAccessToken } = useWallet();
 
   // Normalize the currentPrices data structure
   const normalizedPrices = React.useMemo(() => {

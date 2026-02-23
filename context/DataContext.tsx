@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { usePrivy } from '@privy-io/react-auth';
+import { useWallet } from '@/lib/useWallet';
 import { MarketStats, PriceData, FavoriteParams } from '@/utils/types';
 import { toast } from '@/components/ui/Toasts/use-toast';
 import { SortingState } from '@tanstack/react-table';
@@ -56,7 +56,7 @@ const VALID_MARKET_TABS = [
 ];
 
 export function usePolymarketData() {
-  const { user, getAccessToken, ready } = usePrivy();
+  const { user, getAccessToken, ready } = useWallet();
   const queryClient = useQueryClient();
 
   // Helper function for fetching with retry logic for rate limiting
@@ -1654,7 +1654,7 @@ export function usePolymarketData() {
     useQuery({
       queryKey: ['activityPositions', params],
       queryFn: () => fetchActivityPositions(params),
-      enabled: enabled && ready, // Ensure Privy is ready
+      enabled: enabled && ready, // Ensure wallet is ready
       staleTime: 1000 * 60 * 15, // 15 minutes
       retry: 1,
       refetchOnWindowFocus: false,
@@ -1701,7 +1701,7 @@ export function usePolymarketData() {
     useQuery({
       queryKey: ['activityTrades', params],
       queryFn: () => fetchActivityTrades(params),
-      enabled: enabled && ready, // Ensure Privy is ready
+      enabled: enabled && ready, // Ensure wallet is ready
       staleTime: 1000 * 60 * 15, // 15 minutes
       retry: 1,
       refetchOnWindowFocus: false,
@@ -1745,7 +1745,7 @@ export function usePolymarketData() {
     useQuery({
       queryKey: ['activityTransfers', params],
       queryFn: () => fetchActivityTransfers(params),
-      enabled: enabled && ready, // Ensure Privy is ready
+      enabled: enabled && ready, // Ensure wallet is ready
       staleTime: 1000 * 60 * 15, // 15 minutes
       retry: 1,
       refetchOnWindowFocus: false,
@@ -1924,6 +1924,6 @@ export function usePolymarketData() {
     userFavoriteMarketIdsQuery,
     marketEventPerformersQuery,
     marketMetricsQuery,
-    privyReady: ready
+    walletReady: ready
   };
 }

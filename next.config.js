@@ -67,7 +67,19 @@ const nextConfig = {
   //     }
   //   ];
   // },
-  pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx']
+  pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx'],
+  webpack: (config) => {
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      '@tanstack/react-query': require.resolve('@tanstack/react-query')
+    };
+    // Silence MetaMask SDK's optional React Native dependency warning
+    config.resolve.fallback = {
+      ...config.resolve.fallback,
+      '@react-native-async-storage/async-storage': false
+    };
+    return config;
+  }
 };
 
 module.exports = withMDX(nextConfig);

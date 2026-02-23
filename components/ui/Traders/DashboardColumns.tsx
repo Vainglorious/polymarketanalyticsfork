@@ -5,7 +5,7 @@ import { ArrowUpDown, StarIcon, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/Button/Button';
 import { TraderPnlItem } from '@/utils/types';
 import React from 'react';
-import { usePrivy } from '@privy-io/react-auth';
+import { useWallet } from '@/lib/useWallet';
 import { usePolymarketData } from '@/context/DataContext';
 import {
   Dialog,
@@ -31,7 +31,7 @@ export const DashboardColumns = ({
     cell: ({ row }) => {
       const [showDialog, setShowDialog] = React.useState(false);
       const [isLoading, setIsLoading] = React.useState(false);
-      const { authenticated, login } = usePrivy();
+      const { authenticated, login } = useWallet();
       const { updateFavorite } = usePolymarketData();
 
       const { bot, handleBotClick } = useAd('sticky', 'TradersPage');

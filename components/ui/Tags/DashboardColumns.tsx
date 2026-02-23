@@ -2,7 +2,7 @@ import { ColumnDef } from '@tanstack/react-table';
 import { Button } from '@/components/ui/Button/Button';
 import { ArrowUpDown, StarIcon, Loader2 } from 'lucide-react';
 import { tableStyles } from '@/lib/table-styles';
-import { usePrivy } from '@privy-io/react-auth';
+import { useWallet } from '@/lib/useWallet';
 import {
   Dialog,
   DialogContent,
@@ -27,7 +27,7 @@ export const DashboardColumns = (): ColumnDef<AvailableTagWithCount, any>[] => [
     header: '',
     cell: ({ row }) => {
       const [showDialog, setShowDialog] = React.useState(false);
-      const { authenticated, login } = usePrivy();
+      const { authenticated, login } = useWallet();
       const { updateFavorite, isUpdatingFavorite } = usePolymarketData();
 
       // Use the new type

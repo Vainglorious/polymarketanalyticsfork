@@ -35,7 +35,7 @@ import EventTitleFilter from '@/components/ui/Filters/EventTitleFilter';
 import { LineChartCard } from '@/components/ui/Charts/LineChartCard';
 import { HistoryColumns } from '@/components/ui/Traders/HistoryColumns';
 import type { ColumnDef } from '@tanstack/react-table';
-import { usePrivy } from '@privy-io/react-auth';
+import { useWallet } from '@/lib/useWallet';
 import {
   Dialog,
   DialogContent,
@@ -487,7 +487,7 @@ interface SavedPortfolioView {
 const PortfolioDetail = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { authenticated, login, user, getAccessToken } = usePrivy();
+  const { authenticated, login, user, getAccessToken } = useWallet();
 
   // Define chain color mapping based on brand colors
   const chainColorMap: Record<

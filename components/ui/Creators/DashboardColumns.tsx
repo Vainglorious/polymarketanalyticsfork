@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button/Button';
 import Link from 'next/link';
 import { tableStyles } from '@/lib/table-styles';
 import React from 'react';
-import { usePrivy } from '@privy-io/react-auth';
+import { useWallet } from '@/lib/useWallet';
 import { usePolymarketData } from '@/context/DataContext';
 import {
   Dialog,
@@ -24,7 +24,7 @@ export const CreatorColumns: ColumnDef<CreatorData>[] = [
     header: '',
     cell: ({ row }) => {
       const [showDialog, setShowDialog] = React.useState(false);
-      const { authenticated, login } = usePrivy();
+      const { authenticated, login } = useWallet();
       const { updateFavorite, isUpdatingFavorite } = usePolymarketData();
 
       const isFavorite = row.original.isFavorite ?? false;
