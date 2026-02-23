@@ -139,6 +139,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     setEmailUser(null);
+    setAutoMigrated(null);
     walletRegisteredRef.current = null;
 
     // Disconnect wallet if connected

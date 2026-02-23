@@ -68,8 +68,8 @@ export async function tryAutoMigrate(
   });
 
   if (oldUser.migrated === 'true') {
-    console.log('[AutoMigrate] Old user already migrated, skipping');
-    return { migrated: false };
+    console.log('[AutoMigrate] Old user already migrated, skipping copy');
+    return { migrated: true, privyId: oldUser.id, count: 0 };
   }
 
   const privyId = oldUser.id;
