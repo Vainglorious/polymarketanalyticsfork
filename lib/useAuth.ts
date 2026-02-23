@@ -32,6 +32,8 @@ export function useAuth() {
   // Track if we've already registered the wallet session
   const walletRegisteredRef = useRef<string | null>(null);
   const isSigningRef = useRef(false);
+  const signMessageRef = useRef(signMessageAsync);
+  signMessageRef.current = signMessageAsync;
 
   // Check for existing email session on mount
   useEffect(() => {
@@ -72,7 +74,7 @@ export function useAuth() {
         isSigningRef.current = true;
         const timestamp = Date.now();
         const message = `Sign in to Polymarket Analytics\nAddress: ${address}\nTimestamp: ${timestamp}`;
-        const signature = await signMessageAsync({ message });
+        const signature = await signMessageRef.current({ message });
 
         if (cancelled) return;
 
@@ -105,7 +107,7 @@ export function useAuth() {
     return () => {
       cancelled = true;
     };
-  }, [isConnected, address, signMessageAsync]);
+  }, [isConnected, address]);
 
   const login = () => {
     openModal();
