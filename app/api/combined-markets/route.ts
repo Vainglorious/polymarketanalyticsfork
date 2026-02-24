@@ -65,18 +65,20 @@ const ALLOWED_SORT_COLUMNS = new Set([
   'outcome_2_price'
 ]);
 
-export async function POST(request: Request) {
+export async function GET(request: Request) {
   try {
-    const body = await request.json().catch(() => ({}));
-    const {
-      searchQuery,
-      selectedSources,
-      selectedStatuses,
-      page = 1,
-      pageSize = 100,
-      sortBy = 'market_open_interest',
-      sortOrder = 'DESC'
-    } = body;
+    const { searchParams } = new URL(request.url);
+    const searchQuery = searchParams.get('searchQuery') || undefined;
+    const selectedSources = searchParams.get('selectedSources')
+      ? searchParams.get('selectedSources')!.split(',')
+      : undefined;
+    const selectedStatuses = searchParams.get('selectedStatuses')
+      ? searchParams.get('selectedStatuses')!.split(',')
+      : undefined;
+    const page = parseInt(searchParams.get('page') || '1', 10);
+    const pageSize = parseInt(searchParams.get('pageSize') || '100', 10);
+    const sortBy = searchParams.get('sortBy') || 'market_open_interest';
+    const sortOrder = searchParams.get('sortOrder') || 'DESC';
 
     // Validate pagination params
     const validPage = Math.max(1, Math.floor(Number(page) || 1));
