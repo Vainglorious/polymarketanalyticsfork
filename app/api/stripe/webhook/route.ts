@@ -82,14 +82,18 @@ async function handleCheckoutComplete(session: any) {
   );
   const billingInterval = session.metadata?.billingInterval || 'month';
 
-  console.log('[Stripe Webhook] Subscription data keys:', Object.keys(stripeSub));
-  console.log('[Stripe Webhook] current_period_start:', stripeSub.current_period_start);
-  console.log('[Stripe Webhook] current_period_end:', stripeSub.current_period_end);
+  // In Stripe API 2026-01-28.clover, period dates are on items, not the subscription root
+  const item = stripeSub.items?.data?.[0];
+  const itemPeriod = item?.current_period_start
+    ? { start: item.current_period_start, end: item.current_period_end }
+    : item?.period
+      ? { start: item.period.start, end: item.period.end }
+      : null;
 
   const now = new Date();
-  const periodStart = safeDate(stripeSub.current_period_start) || now;
-  const periodEnd = safeDate(stripeSub.current_period_end) || now;
-  const priceId = stripeSub.items?.data?.[0]?.price?.id || null;
+  const periodStart = safeDate(itemPeriod?.start) || safeDate(stripeSub.start_date) || now;
+  const periodEnd = safeDate(itemPeriod?.end) || now;
+  const priceId = item?.price?.id || item?.pricing?.price_details?.price || null;
 
   await db
     .insert(subscriptions)
@@ -145,7 +149,6 @@ async function handleCheckoutComplete(session: any) {
 async function handleSubscriptionUpdated(sub: any) {
   const stripeSubId = sub.id;
 
-  // Map Stripe status to our status
   const statusMap: Record<string, string> = {
     active: 'active',
     past_due: 'past_due',
@@ -159,13 +162,18 @@ async function handleSubscriptionUpdated(sub: any) {
 
   const status = statusMap[sub.status] || 'active';
 
+  const item = sub.items?.data?.[0];
+  const periodStart = safeDate(item?.current_period_start) || safeDate(item?.period?.start) || safeDate(sub.start_date);
+  const periodEnd = safeDate(item?.current_period_end) || safeDate(item?.period?.end);
+  const priceId = item?.price?.id || item?.pricing?.price_details?.price || null;
+
   await db
     .update(subscriptions)
     .set({
       status,
-      stripePriceId: sub.items?.data?.[0]?.price?.id || null,
-      currentPeriodStart: safeDate(sub.current_period_start),
-      currentPeriodEnd: safeDate(sub.current_period_end),
+      stripePriceId: priceId,
+      currentPeriodStart: periodStart,
+      currentPeriodEnd: periodEnd,
       cancelAtPeriodEnd: sub.cancel_at_period_end ? 1 : 0,
       updatedAt: new Date()
     })
@@ -207,14 +215,17 @@ async function handleInvoicePaymentSucceeded(invoice: any) {
     metadata: { tier: 'premium', type: 'renewal' }
   });
 
-  // Update subscription period
-  const stripeSub: any = await stripe.subscriptions.retrieve(stripeSubId);
+  // Update subscription period from invoice line item
+  const lineItem = invoice.lines?.data?.[0];
+  const periodStart = safeDate(lineItem?.period?.start);
+  const periodEnd = safeDate(lineItem?.period?.end);
+
   await db
     .update(subscriptions)
     .set({
       status: 'active',
-      currentPeriodStart: safeDate(stripeSub.current_period_start),
-      currentPeriodEnd: safeDate(stripeSub.current_period_end),
+      ...(periodStart && { currentPeriodStart: periodStart }),
+      ...(periodEnd && { currentPeriodEnd: periodEnd }),
       updatedAt: new Date()
     })
     .where(eq(subscriptions.stripeSubscriptionId, stripeSubId));
