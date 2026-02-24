@@ -8,6 +8,15 @@ import { eq } from 'drizzle-orm';
 
 export const dynamic = 'force-dynamic';
 
+/** Safely parse a Stripe timestamp (unix seconds or ISO string) into a Date. */
+function safeDate(value: any): Date | null {
+  if (!value) return null;
+  // Stripe may return unix seconds (number) or an ISO string
+  if (typeof value === 'number') return new Date(value * 1000);
+  if (typeof value === 'string') return new Date(value);
+  return null;
+}
+
 export async function POST(request: NextRequest) {
   const body = await request.text();
   const sig = request.headers.get('stripe-signature');
@@ -73,7 +82,15 @@ async function handleCheckoutComplete(session: any) {
   );
   const billingInterval = session.metadata?.billingInterval || 'month';
 
+  console.log('[Stripe Webhook] Subscription data keys:', Object.keys(stripeSub));
+  console.log('[Stripe Webhook] current_period_start:', stripeSub.current_period_start);
+  console.log('[Stripe Webhook] current_period_end:', stripeSub.current_period_end);
+
   const now = new Date();
+  const periodStart = safeDate(stripeSub.current_period_start) || now;
+  const periodEnd = safeDate(stripeSub.current_period_end) || now;
+  const priceId = stripeSub.items?.data?.[0]?.price?.id || null;
+
   await db
     .insert(subscriptions)
     .values({
@@ -83,9 +100,9 @@ async function handleCheckoutComplete(session: any) {
       billingInterval,
       stripeCustomerId: session.customer as string,
       stripeSubscriptionId,
-      stripePriceId: stripeSub.items.data[0]?.price.id,
-      currentPeriodStart: new Date(stripeSub.current_period_start * 1000),
-      currentPeriodEnd: new Date(stripeSub.current_period_end * 1000),
+      stripePriceId: priceId,
+      currentPeriodStart: periodStart,
+      currentPeriodEnd: periodEnd,
       cancelAtPeriodEnd: 0,
       createdAt: now,
       updatedAt: now
@@ -98,9 +115,9 @@ async function handleCheckoutComplete(session: any) {
         billingInterval,
         stripeCustomerId: session.customer as string,
         stripeSubscriptionId,
-        stripePriceId: stripeSub.items.data[0]?.price.id,
-        currentPeriodStart: new Date(stripeSub.current_period_start * 1000),
-        currentPeriodEnd: new Date(stripeSub.current_period_end * 1000),
+        stripePriceId: priceId,
+        currentPeriodStart: periodStart,
+        currentPeriodEnd: periodEnd,
         cancelAtPeriodEnd: 0,
         updatedAt: now
       }
@@ -146,9 +163,9 @@ async function handleSubscriptionUpdated(sub: any) {
     .update(subscriptions)
     .set({
       status,
-      stripePriceId: sub.items.data[0]?.price.id,
-      currentPeriodStart: new Date(sub.current_period_start * 1000),
-      currentPeriodEnd: new Date(sub.current_period_end * 1000),
+      stripePriceId: sub.items?.data?.[0]?.price?.id || null,
+      currentPeriodStart: safeDate(sub.current_period_start),
+      currentPeriodEnd: safeDate(sub.current_period_end),
       cancelAtPeriodEnd: sub.cancel_at_period_end ? 1 : 0,
       updatedAt: new Date()
     })
@@ -196,8 +213,8 @@ async function handleInvoicePaymentSucceeded(invoice: any) {
     .update(subscriptions)
     .set({
       status: 'active',
-      currentPeriodStart: new Date(stripeSub.current_period_start * 1000),
-      currentPeriodEnd: new Date(stripeSub.current_period_end * 1000),
+      currentPeriodStart: safeDate(stripeSub.current_period_start),
+      currentPeriodEnd: safeDate(stripeSub.current_period_end),
       updatedAt: new Date()
     })
     .where(eq(subscriptions.stripeSubscriptionId, stripeSubId));
