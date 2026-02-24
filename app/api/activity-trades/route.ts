@@ -26,7 +26,9 @@ export async function POST(request: Request) {
       side,
       market_status,
       start_date,
-      end_date
+      end_date,
+      limit = 100,
+      offset = 0
     } = await request.json();
 
     // Build the inner WHERE clause for the trades subquery (filters that can be pushed down)
@@ -103,52 +105,76 @@ export async function POST(request: Request) {
       }
     }
 
-    const sqlQuery = `
+    const countQuery = `
+    SELECT count(*) as total
+    FROM
+    (
+      SELECT trade_dttm, token_id, trader_id, side, amount, price
+      FROM polymarket_trades
+      ${innerWhereClause}
+      LIMIT 100000
+    ) t
+    INNER JOIN polymarket_markets_active m ON t.token_id = m.token_id
+    INNER JOIN polymarket_events e ON m.event_id = e.event_id
+    LEFT JOIN polymarket_traders tr ON t.trader_id = tr.trader_id
+    LEFT JOIN polymarket_trader_tags tt ON t.trader_id = tt.trader_id
+    ${outerWhereClause}
+  `;
+
+  const sqlQuery = `
+    SELECT
+      fromUnixTimestamp(cast(t.trade_dttm as UInt32)) as trade_dttm,
+      t.trader_id as trader_id,
+      tr.trader_name,
+      t.side,
+      t.amount,
+      t.price,
+      (t.amount * t.price) as value,
+      m.event_id as event_id,
+      e.title as market_title,
+      m.groupitemtitle as market_subtitle,
+      m.outcome,
+      m.icon as market_icon,
+      tt.tags as trader_tags
+    FROM
+    (
       SELECT
-        fromUnixTimestamp(cast(t.trade_dttm as UInt32)) as trade_dttm,
-        t.trader_id as trader_id,
-        tr.trader_name,
-        t.side,
-        t.amount,
-        t.price,
-        (t.amount * t.price) as value,
-        m.event_id as event_id,
-        e.title as market_title,
-        m.groupitemtitle as market_subtitle,
-        m.outcome,
-        m.icon as market_icon,
-        tt.tags as trader_tags
-      FROM
-      (
-        SELECT
-          trade_dttm,
-          token_id,
-          trader_id,
-          side,
-          amount,
-          price
-        FROM polymarket_trades
-        ${innerWhereClause}
-        ORDER BY trade_dttm DESC
-        LIMIT 10000
-      ) t
-      INNER JOIN polymarket_markets_active m ON t.token_id = m.token_id
-      INNER JOIN polymarket_events e ON m.event_id = e.event_id
-      LEFT JOIN polymarket_traders tr ON t.trader_id = tr.trader_id
-      LEFT JOIN polymarket_trader_tags tt ON t.trader_id = tt.trader_id
-      ${outerWhereClause}
-      ORDER BY t.trade_dttm DESC
-      LIMIT 1000
-    `;
+        trade_dttm,
+        token_id,
+        trader_id,
+        side,
+        amount,
+        price
+      FROM polymarket_trades
+      ${innerWhereClause}
+      ORDER BY trade_dttm DESC
+      LIMIT 100000
+    ) t
+    INNER JOIN polymarket_markets_active m ON t.token_id = m.token_id
+    INNER JOIN polymarket_events e ON m.event_id = e.event_id
+    LEFT JOIN polymarket_traders tr ON t.trader_id = tr.trader_id
+    LEFT JOIN polymarket_trader_tags tt ON t.trader_id = tt.trader_id
+    ${outerWhereClause}
+    ORDER BY t.trade_dttm DESC
+    LIMIT ${limit} OFFSET ${offset}
+  `;
 
-    const result = await clickhouseClient.query({
-      query: sqlQuery,
-      format: 'JSONEachRow'
-    });
+  const [countResult, dataResult] = await Promise.all([
+    clickhouseClient.query({ query: countQuery, format: 'JSONEachRow' }),
+    clickhouseClient.query({ query: sqlQuery, format: 'JSONEachRow' }),
+  ]);
 
-    const data = (await result.json()) as ActivityTrade[];
+  const countRaw: any[] = await countResult.json();
+  const total = Number(countRaw[0]?.total || 0);
+  const data = (await dataResult.json()) as ActivityTrade[];
 
-    return Response.json({ data });
+  return Response.json({
+    data,
+    total,
+    page: Math.floor(offset / limit) + 1,
+    pageSize: limit,
+    totalPages: Math.ceil(total / limit),
+  });
   } catch (error) {
     console.error('Error running query:', error);
     return Response.json(

@@ -1674,8 +1674,8 @@ export function usePolymarketData() {
     end_date?: string; // "yyyy-MM-dd"
     sortBy?: string;
     sortDesc?: boolean;
-    // limit?: number; // API supports limit, default 1000
-    // offset?: number;
+    limit?: number;
+    offset?: number;
   }
 
   const fetchActivityTrades = async (params: ActivityTradesApiParams) => {
