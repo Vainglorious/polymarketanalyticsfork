@@ -168,7 +168,19 @@ export function usePolymarketData() {
             [idField]: id
           })
         });
-        if (!response.ok) throw new Error('Failed to update favorite');
+        if (!response.ok) {
+          if (response.status === 403) {
+            const data = await response.json().catch(() => ({}));
+            if (data.error === 'FAVORITE_LIMIT_REACHED') {
+              const err = new Error('FAVORITE_LIMIT_REACHED');
+              (err as any).upgradeUrl = data.upgradeUrl;
+              (err as any).currentCount = data.currentCount;
+              (err as any).maxCount = data.maxCount;
+              throw err;
+            }
+          }
+          throw new Error('Failed to update favorite');
+        }
         return response.json();
       },
       onMutate: async (variables) => {
@@ -356,12 +368,21 @@ export function usePolymarketData() {
         });
 
         console.error('Error updating favorite:', error);
-        toast({
-          title: 'Error',
-          description: 'Failed to update favorite',
-          variant: 'destructive',
-          duration: 3000
-        });
+        if (error instanceof Error && error.message === 'FAVORITE_LIMIT_REACHED') {
+          toast({
+            title: 'Favorite limit reached',
+            description: 'Free tier is limited to 10 favorites per type. Upgrade to Premium or Elite for unlimited favorites.',
+            variant: 'destructive',
+            duration: 5000
+          });
+        } else {
+          toast({
+            title: 'Error',
+            description: 'Failed to update favorite',
+            variant: 'destructive',
+            duration: 3000
+          });
+        }
       },
       onSuccess: (_, variables) => {
         // Invalidate the favorites query

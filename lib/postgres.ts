@@ -6,6 +6,8 @@ import {
   savedMarketViews
 } from './schemas/favorites.sql';
 import { users, emailOtps, privyUserOldCsv, loginDetails } from './schemas/users.sql';
+import { subscriptions } from './schemas/subscriptions.sql';
+import { payments } from './schemas/payments.sql';
 
 const postgresUrl = process.env.GCP_POSTGRES_URL
   ? process.env.GCP_POSTGRES_URL
@@ -28,6 +30,8 @@ export const db = drizzle(pool, {
     users,
     emailOtps,
     privyUserOldCsv,
-    loginDetails
+    loginDetails,
+    subscriptions,
+    payments
   }
 });
