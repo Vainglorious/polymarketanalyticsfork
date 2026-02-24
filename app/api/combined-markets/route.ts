@@ -62,7 +62,7 @@ const ALLOWED_SORT_COLUMNS = new Set([
   'source',
   'market_status',
   'outcome_1_price',
-  'outcome_2_price',
+  'outcome_2_price'
 ]);
 
 export async function POST(request: Request) {
@@ -75,16 +75,21 @@ export async function POST(request: Request) {
       page = 1,
       pageSize = 100,
       sortBy = 'market_open_interest',
-      sortOrder = 'DESC',
+      sortOrder = 'DESC'
     } = body;
 
     // Validate pagination params
     const validPage = Math.max(1, Math.floor(Number(page) || 1));
-    const validPageSize = Math.min(500, Math.max(1, Math.floor(Number(pageSize) || 100)));
+    const validPageSize = Math.min(
+      500,
+      Math.max(1, Math.floor(Number(pageSize) || 100))
+    );
     const offset = (validPage - 1) * validPageSize;
 
     // Validate sort params
-    const validSortBy = ALLOWED_SORT_COLUMNS.has(sortBy) ? sortBy : 'market_open_interest';
+    const validSortBy = ALLOWED_SORT_COLUMNS.has(sortBy)
+      ? sortBy
+      : 'market_open_interest';
     const validSortOrder = sortOrder === 'ASC' ? 'ASC' : 'DESC';
 
     // Build WHERE clauses based on filters
@@ -189,7 +194,7 @@ export async function POST(request: Request) {
     // Run count and data queries in parallel
     const countQuery = `
       SELECT count(*) as total 
-      FROM polymarket_kalshi_limitless_markets 
+      FROM polymarket_kalshi_limitless_markets FINAL 
       ${whereClause}
     `;
 
@@ -213,7 +218,7 @@ export async function POST(request: Request) {
         market_volume,
         market_open_interest,
         event_description
-      FROM polymarket_kalshi_limitless_markets
+      FROM polymarket_kalshi_limitless_markets FINAL
       ${whereClause}
       ORDER BY ${validSortBy} ${validSortOrder}
       LIMIT ${validPageSize} OFFSET ${offset}
@@ -221,7 +226,7 @@ export async function POST(request: Request) {
 
     const [countResult, dataResult] = await Promise.all([
       clickhouseClient.query({ query: countQuery, format: 'JSONEachRow' }),
-      clickhouseClient.query({ query: dataQuery, format: 'JSONEachRow' }),
+      clickhouseClient.query({ query: dataQuery, format: 'JSONEachRow' })
     ]);
 
     const countRaw: any[] = await countResult.json();
@@ -240,7 +245,7 @@ export async function POST(request: Request) {
         ? new Date(item.event_end_date).toISOString().split('T')[0]
         : null,
       market_volume: item.market_volume,
-      market_open_interest: item.market_open_interest,
+      market_open_interest: item.market_open_interest
     })) as CombinedMarketData[];
 
     return Response.json({
@@ -248,7 +253,7 @@ export async function POST(request: Request) {
       total,
       page: validPage,
       pageSize: validPageSize,
-      totalPages: Math.ceil(total / validPageSize),
+      totalPages: Math.ceil(total / validPageSize)
     });
   } catch (error) {
     console.error('Error running query:', error);
