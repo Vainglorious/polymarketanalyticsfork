@@ -1764,19 +1764,16 @@ export function usePolymarketData() {
     sortOrder: string = 'DESC'
   ) => {
     try {
-      const response = await fetch('/api/combined-markets', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          searchQuery,
-          selectedStatuses,
-          selectedSources,
-          page,
-          pageSize,
-          sortBy,
-          sortOrder,
-        })
-      });
+      const params = new URLSearchParams();
+      if (searchQuery) params.set('searchQuery', searchQuery);
+      if (selectedSources?.length) params.set('selectedSources', selectedSources.join(','));
+      if (selectedStatuses?.length) params.set('selectedStatuses', selectedStatuses.join(','));
+      params.set('page', String(page));
+      params.set('pageSize', String(pageSize));
+      params.set('sortBy', sortBy);
+      params.set('sortOrder', sortOrder);
+
+      const response = await fetch(`/api/combined-markets?${params.toString()}`);
 
       if (!response.ok)
         throw new Error('Failed to fetch combined markets data');
