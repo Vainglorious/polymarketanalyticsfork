@@ -109,7 +109,7 @@ export default function PrivacyPage() {
           <h2 className="text-2xl font-semibold">Contact Us</h2>
           <p className="text-base leading-relaxed">
             If you have any questions about this Privacy Notice, please contact
-            us.
+            us
           </p>
         </section>
       </article>
