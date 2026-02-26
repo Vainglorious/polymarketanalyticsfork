@@ -1,17 +1,14 @@
 import { NextResponse } from 'next/server';
 import { clickhouseClient } from '@/lib/clickhouse';
 
-export const revalidate = 3600;
+export const revalidate = 3600; // Cache for 1 hour
 
 export async function GET() {
   try {
     const result = await clickhouseClient.query({
       query: `
-        SELECT
-          uniq(trader_id) AS trader_ct,
-          uniq(event_id) AS event_ct,
-          count() AS position_ct
-        FROM polymarket_trader_positions_pnl_latest
+      SELECT count(distinct trader_id) trader_ct, count(distinct event_id) event_ct, count(1) position_ct
+      FROM polymarket_trader_positions_pnl_latest
       `,
       format: 'JSONEachRow'
     });
