@@ -7,8 +7,11 @@ export async function GET() {
   try {
     const result = await clickhouseClient.query({
       query: `
-      SELECT count(distinct trader_id) trader_ct, count(distinct event_id) event_ct, count(1) position_ct
-      FROM polymarket_trader_positions_pnl_latest
+      SELECT 
+    uniq(trader_id) as trader_ct,
+    uniq(event_id) as event_ct,
+    count() as position_ct
+FROM polymarket_trader_positions_pnl_latest
       `,
       format: 'JSONEachRow'
     });
