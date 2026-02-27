@@ -275,7 +275,7 @@ export default function PricingPage() {
                 title="Elite"
                 price={`${MINT_PRICE_ETH} ETH`}
                 priceSubtext="/lifetime"
-                subtitle={eliteSubtitle}
+                subtitle="Coming Soon"
                 features={[
                   'Everything in Premium',
                   'Lifetime access',
@@ -285,10 +285,9 @@ export default function PricingPage() {
                   'Priority support'
                 ]}
                 currentTier={tier}
-                ctaLabel={eliteCtaLabel}
-                onCta={handleEliteCta}
-                disabled={isSoldOut || verified}
-                isPending={eliteBusy}
+                ctaLabel="Coming Soon"
+                onCta={() => {}}
+                disabled
               />
             </div>
           )}
