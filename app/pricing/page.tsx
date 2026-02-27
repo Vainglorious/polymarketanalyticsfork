@@ -164,7 +164,7 @@ export default function PricingPage() {
     remaining !== undefined && maxSupply !== undefined
       ? isSoldOut
         ? 'Sold Out'
-        : `${remaining.toString()} / ${maxSupply.toString()} mints remaining`
+        : `${remaining.toString()} / ${maxSupply.toString()} remaining`
       : undefined;
 
   // Build Elite CTA label and pending state
@@ -177,7 +177,7 @@ export default function PricingPage() {
         ? 'Verifying...'
         : verified
           ? 'Elite activated!'
-          : 'Mint NFT';
+          : 'Purchase';
 
   return (
     <main className="min-h-screen w-full overflow-x-hidden">
@@ -279,7 +279,7 @@ export default function PricingPage() {
                 features={[
                   'Everything in Premium',
                   'Lifetime access',
-                  'One-time NFT mint',
+                  'One-time purchase',
                   'Private Telegram group',
                   'Early access to new features',
                   'Priority support'
