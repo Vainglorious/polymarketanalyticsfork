@@ -262,7 +262,7 @@ export default function PricingPage() {
                   'Priority data refresh',
                   'Advanced portfolio tracking',
                   'All Free features included',
-                  'New premium features coming'
+                  'Early access to new features',
                 ]}
                 currentTier={tier}
                 highlighted
