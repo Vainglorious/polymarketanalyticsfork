@@ -173,6 +173,8 @@ export const ADVERTISERS: Record<string, Advertiser> = {
       'Priority Data Refresh',
       'Private Access to the Team'
     ],
+    ctaUrl: 'http://testing.polymarketanalytics.com/pricing/',
+    botUrl: 'http://testing.polymarketanalytics.com/pricing/',
     ctaText: 'Subscribe',
   },
 };
