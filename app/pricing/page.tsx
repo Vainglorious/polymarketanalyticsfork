@@ -164,7 +164,7 @@ export default function PricingPage() {
     remaining !== undefined && maxSupply !== undefined
       ? isSoldOut
         ? 'Sold Out'
-        : `${remaining.toString()} / ${maxSupply.toString()} remaining`
+        : `${remaining.toString()} / ${maxSupply.toString()} currently available`
       : undefined;
 
   // Build Elite CTA label and pending state
