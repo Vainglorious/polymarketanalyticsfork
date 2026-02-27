@@ -31,8 +31,10 @@ export async function GET() {
     }
 
     const tier = (sub.tier as Tier) || 'free';
+    // Date-based tiers (og/legacy/core) and elite are permanent — always active
+    const permanentTiers = ['og', 'legacy', 'core', 'elite'];
     const effectiveTier =
-      sub.status === 'active' || tier === 'elite' ? tier : 'free';
+      sub.status === 'active' || permanentTiers.includes(tier) ? tier : 'free';
 
     return NextResponse.json({
       tier: effectiveTier,

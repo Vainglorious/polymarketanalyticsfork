@@ -371,7 +371,7 @@ export function usePolymarketData() {
         if (error instanceof Error && error.message === 'FAVORITE_LIMIT_REACHED') {
           toast({
             title: 'Favorite limit reached',
-            description: 'Free tier is limited to 10 favorites per type. Upgrade to Premium or Elite for unlimited favorites.',
+            description: 'Free tier is limited to 7 favorites per type. Upgrade to Premium or Elite for unlimited favorites.',
             variant: 'destructive',
             duration: 5000
           });

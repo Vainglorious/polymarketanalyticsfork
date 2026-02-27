@@ -19,12 +19,8 @@ export default function Navbar() {
   const formatAddress = (addr: string) =>
     `${addr.slice(0, 6)}...${addr.slice(-4)}`;
 
-  // Display label: wallet address or email
-  const displayLabel = address
-    ? formatAddress(address)
-    : user?.email
-      ? user.email
-      : null;
+  // Display label: wallet address only (no email)
+  const displayLabel = address ? formatAddress(address) : null;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -93,7 +89,7 @@ export default function Navbar() {
           </nav>
         </div>
         <div className="flex items-center gap-4">
-          <div className="hidden sm:block w-52 md:w-64 lg:w-80">
+          <div className="hidden sm:block w-52 md:w-64 lg:w-80 ml-4">
             <Search />
           </div>
           {authenticated && (

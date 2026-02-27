@@ -36,7 +36,8 @@ export const privyUserOldCsv = pgTable(
     id: text('id').primaryKey(), // Privy ID like cm7hirrp8...
     walletAddress: text('wallet_address'),
     email: text('email'),
-    migrated: text('migrated').default('false') // 'true' once migrated
+    migrated: text('migrated').default('false'), // 'true' once migrated
+    createdAt: timestamp('created_at', { withTimezone: true })
   },
   (t) => [
     index('privy_old_wallet_idx').on(t.walletAddress),
