@@ -161,7 +161,7 @@ export const ADVERTISERS: Record<string, Advertiser> = {
   },
   premium: {
     id: 'premium',
-    name: 'Polymarket Analytics Premium',
+    name: 'Polymarket Analytics',
     logoUrl: '/ads/premium.png',
     brandColor: '#87CEFA',
     tagline: 'Sign up to Polymarket Analytics Premium',
@@ -173,8 +173,8 @@ export const ADVERTISERS: Record<string, Advertiser> = {
       'Priority Data Refresh',
       'Private Feature Requests to the Team'
     ],
-    ctaUrl: 'http://testing.polymarketanalytics.com/pricing/',
-    botUrl: 'http://testing.polymarketanalytics.com/pricing/',
+    ctaUrl: 'http://polymarketanalytics.com/pricing/',
+    botUrl: 'http://polymarketanalytics.com/pricing/',
     ctaText: 'Subscribe',
   },
 };
