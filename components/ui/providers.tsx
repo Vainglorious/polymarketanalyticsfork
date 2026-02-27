@@ -7,7 +7,6 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { WagmiProvider, createConfig, http } from 'wagmi';
 import { polygon, mainnet } from 'wagmi/chains';
 import { walletConnect, coinbaseWallet } from 'wagmi/connectors';
-import { MigrationProvider } from '@/components/ui/Migration/MigrationProvider';
 import { WalletModalProvider } from '@/context/WalletModalContext';
 import { WalletModal } from '@/components/ui/WalletModal/WalletModal';
 import { AuthProvider } from '@/lib/useAuth';
@@ -71,7 +70,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
           <AuthProvider>
             {children}
             <WalletModal />
-            <MigrationProvider />
 
             {process.env.NODE_ENV === 'development' && (
               <ReactQueryDevtools initialIsOpen={false} />
