@@ -2,9 +2,10 @@
 
 import { useSubscription } from '@/hooks/useSubscription';
 import { Button } from '@/components/ui/Button/Button';
-import { Loader2, Crown, Zap, Shield, Star, Gem } from 'lucide-react';
+import { Loader2, Crown, Zap, Shield, Star, Gem, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/utils/cn';
+import { ELITE_TELEGRAM_LINK } from '@/lib/contracts/seadrop';
 
 export function ManageSubscription() {
   const {
@@ -150,10 +151,21 @@ export function ManageSubscription() {
         )}
 
         {tier === 'elite' && (
-          <div className="flex-1">
+          <div className="flex-1 space-y-3">
             <p className="text-sm text-gray-500">
               Lifetime access — no action needed.
             </p>
+            {ELITE_TELEGRAM_LINK && (
+              <a
+                href={ELITE_TELEGRAM_LINK}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#229ED9] px-4 py-2 text-sm font-medium text-white hover:bg-[#1e8ec4] transition-colors"
+              >
+                Join Private Telegram
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+            )}
           </div>
         )}
       </div>

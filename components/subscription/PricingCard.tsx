@@ -40,7 +40,8 @@ export function PricingCard({
       className={cn(
         'relative flex flex-col rounded-2xl border bg-white p-8 shadow-sm transition-shadow hover:shadow-md',
         highlighted && 'border-off-black shadow-lg ring-2 ring-off-black',
-        !highlighted && 'border-gray-200'
+        !highlighted && 'border-gray-200',
+        disabled && !isCurrent && 'opacity-50 grayscale pointer-events-none'
       )}
     >
       {highlighted && (

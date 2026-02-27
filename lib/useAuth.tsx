@@ -192,8 +192,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, [address, serverUser]);
 
-  // needsPrivyMigration: user is authenticated, auto-migration was checked but no match found
-  const needsPrivyMigration = authenticated && autoMigrated === false;
+  // Privy migration is no longer needed — data has been backfilled.
+  const needsPrivyMigration = false;
 
   const value: AuthContextValue = {
     login,
