@@ -10,7 +10,8 @@ export async function getUserTier(userId: string): Promise<Tier> {
     .from(subscriptions)
     .where(eq(subscriptions.userId, userId));
 
-  if (!sub || (sub.status !== 'active' && sub.tier !== 'elite')) return 'free';
+  const permanentTiers = ['og', 'legacy', 'core', 'elite'];
+  if (!sub || (sub.status !== 'active' && !permanentTiers.includes(sub.tier))) return 'free';
   return sub.tier as Tier;
 }
 
@@ -20,7 +21,7 @@ export async function checkFavoriteLimit(
   userIdColumn: PgColumn
 ): Promise<{ allowed: boolean; currentCount: number; maxCount: number }> {
   const tier = await getUserTier(userId);
-  const maxCount = tier === 'free' ? 10 : -1;
+  const maxCount = tier === 'free' ? 7 : -1;
 
   if (maxCount === -1) return { allowed: true, currentCount: 0, maxCount: -1 };
 

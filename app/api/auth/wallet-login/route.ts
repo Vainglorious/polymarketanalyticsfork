@@ -4,7 +4,7 @@ import { users, loginDetails } from '@/lib/schemas/users.sql';
 import { eq } from 'drizzle-orm';
 import { createSessionToken, setSessionCookie } from '@/lib/session';
 import { verifyMessage } from 'viem';
-import { tryAutoMigrate } from '@/lib/autoMigrate';
+import { tryAutoMigrate, assignTierFromPrivy } from '@/lib/autoMigrate';
 
 export async function POST(req: Request) {
   try {
@@ -85,6 +85,13 @@ export async function POST(req: Request) {
       autoMigrated = { migrated: result.migrated, count: result.count ?? 0 };
     } catch (err) {
       console.error('[Auth] Auto-migrate error (non-fatal):', err);
+    }
+
+    // Assign date-based tier from Privy signup (non-fatal)
+    try {
+      await assignTierFromPrivy(user.id, { walletAddress: normalizedAddress });
+    } catch (err) {
+      console.error('[Auth] Tier assignment error (non-fatal):', err);
     }
 
     return NextResponse.json({

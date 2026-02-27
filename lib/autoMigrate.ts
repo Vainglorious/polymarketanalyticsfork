@@ -1,5 +1,6 @@
 import { db } from '@/lib/postgres';
 import { privyUserOldCsv } from '@/lib/schemas/users.sql';
+import { subscriptions } from '@/lib/schemas/subscriptions.sql';
 import {
   favoriteMarkets,
   favoriteTraders,
@@ -11,6 +12,7 @@ import {
   savedCombinedMarketViews
 } from '@/lib/schemas/favorites.sql';
 import { eq, or } from 'drizzle-orm';
+import { getTierFromPrivyDate } from '@/lib/subscription';
 
 /**
  * Try to auto-migrate a user's old Privy data.
@@ -222,4 +224,52 @@ async function copyPortfolioViews(
     }
   }
   return copied;
+}
+
+/**
+ * Assign a date-based tier (OG/Legacy/Core/Free) from the old Privy CSV.
+ *
+ * Looks up privy_user_old_csv by wallet/email, determines the tier from
+ * created_at, and inserts a subscription record with ON CONFLICT DO NOTHING
+ * so existing paid tiers (Premium/Elite) are never overwritten.
+ */
+export async function assignTierFromPrivy(
+  userId: string,
+  opts: { walletAddress?: string | null; email?: string | null }
+): Promise<{ tier: string | null }> {
+  const { walletAddress, email } = opts;
+
+  if (!walletAddress && !email) return { tier: null };
+
+  const conditions = [];
+  if (walletAddress) {
+    conditions.push(eq(privyUserOldCsv.walletAddress, walletAddress.toLowerCase()));
+  }
+  if (email) {
+    conditions.push(eq(privyUserOldCsv.email, email.toLowerCase()));
+  }
+
+  const [oldUser] = await db
+    .select({ createdAt: privyUserOldCsv.createdAt })
+    .from(privyUserOldCsv)
+    .where(conditions.length === 1 ? conditions[0] : or(...conditions))
+    .limit(1);
+
+  if (!oldUser?.createdAt) return { tier: null };
+
+  const tier = getTierFromPrivyDate(oldUser.createdAt);
+
+  // INSERT … ON CONFLICT DO NOTHING — never overwrites existing subscriptions
+  await db
+    .insert(subscriptions)
+    .values({
+      userId,
+      tier,
+      status: 'active',
+      billingInterval: 'lifetime'
+    })
+    .onConflictDoNothing();
+
+  console.log(`[TierAssign] Assigned tier=${tier} for user=${userId}`);
+  return { tier };
 }

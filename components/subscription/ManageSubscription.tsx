@@ -2,7 +2,7 @@
 
 import { useSubscription } from '@/hooks/useSubscription';
 import { Button } from '@/components/ui/Button/Button';
-import { Loader2, Crown, Zap, ExternalLink } from 'lucide-react';
+import { Loader2, Crown, Zap, Shield, Star, Gem } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/utils/cn';
 
@@ -24,14 +24,30 @@ export function ManageSubscription() {
     );
   }
 
+  const tierIcon = {
+    og: <Star className="h-5 w-5 text-amber-500" />,
+    legacy: <Gem className="h-5 w-5 text-purple-500" />,
+    core: <Shield className="h-5 w-5 text-blue-500" />,
+    premium: <Zap className="h-5 w-5 text-blue-500" />,
+    elite: <Crown className="h-5 w-5 text-amber-500" />,
+    free: null
+  }[tier] ?? null;
+
+  const tierLabel = {
+    og: 'OG',
+    legacy: 'Legacy',
+    core: 'Core',
+    premium: 'Premium',
+    elite: 'Elite',
+    free: 'Free'
+  }[tier] ?? tier.charAt(0).toUpperCase() + tier.slice(1);
+
+  const isDateTier = ['og', 'legacy', 'core'].includes(tier);
+
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-6">
+    <div className="w-2/3 rounded-xl border border-gray-200 bg-white p-6">
       <div className="flex items-center gap-3 mb-4">
-        {tier === 'elite' ? (
-          <Crown className="h-5 w-5 text-amber-500" />
-        ) : tier === 'premium' ? (
-          <Zap className="h-5 w-5 text-blue-500" />
-        ) : null}
+        {tierIcon}
         <h3 className="text-lg font-semibold text-gray-900">Subscription</h3>
       </div>
 
@@ -42,11 +58,14 @@ export function ManageSubscription() {
             className={cn(
               'inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold',
               tier === 'free' && 'bg-gray-100 text-gray-700',
+              tier === 'og' && 'bg-amber-100 text-amber-800',
+              tier === 'legacy' && 'bg-purple-100 text-purple-800',
+              tier === 'core' && 'bg-blue-100 text-blue-800',
               tier === 'premium' && 'bg-blue-100 text-blue-800',
               tier === 'elite' && 'bg-amber-100 text-amber-800'
             )}
           >
-            {tier.charAt(0).toUpperCase() + tier.slice(1)}
+            {tierLabel}
           </span>
         </div>
 
@@ -120,6 +139,14 @@ export function ManageSubscription() {
               'Reactivate Subscription'
             )}
           </Button>
+        )}
+
+        {isDateTier && (
+          <div className="flex-1">
+            <p className="text-sm text-gray-500">
+              Lifetime access — assigned based on signup date.
+            </p>
+          </div>
         )}
 
         {tier === 'elite' && (
