@@ -161,17 +161,17 @@ export const ADVERTISERS: Record<string, Advertiser> = {
   },
   premium: {
     id: 'premium',
-    name: 'Premium',
+    name: 'Polymarket Analytics Premium',
     logoUrl: '/ads/premium.png',
-    brandColor: '#1e3a8a',
-    tagline: 'Sign up to Polymarket Premium',
+    brandColor: '#87CEFA',
+    tagline: 'Sign up to Polymarket Analytics Premium',
     description:
-      'Get faster data, access to early premium features, and support your favorite analytics platform',
+      'Get faster data refresh and access to early premium features',
     bulletPoints: [
-      'Faster Queries',
+      'Faster Updated Queries',
       'Favorite as many markets / traders as you want',
       'Priority Data Refresh',
-      'Private Access to the Team'
+      'Private Feature Requests to the Team'
     ],
     ctaUrl: 'http://testing.polymarketanalytics.com/pricing/',
     botUrl: 'http://testing.polymarketanalytics.com/pricing/',
