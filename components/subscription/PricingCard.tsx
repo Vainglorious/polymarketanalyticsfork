@@ -2,19 +2,21 @@
 
 import { cn } from '@/utils/cn';
 import { Button } from '@/components/ui/Button/Button';
-import { Check } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
 
 interface PricingCardProps {
   tier: 'free' | 'premium' | 'elite';
   title: string;
   price: string;
   priceSubtext?: string;
+  subtitle?: string;
   features: string[];
   currentTier?: string;
   highlighted?: boolean;
   ctaLabel: string;
   onCta: () => void;
   disabled?: boolean;
+  isPending?: boolean;
 }
 
 export function PricingCard({
@@ -22,12 +24,14 @@ export function PricingCard({
   title,
   price,
   priceSubtext,
+  subtitle,
   features,
   currentTier,
   highlighted = false,
   ctaLabel,
   onCta,
-  disabled = false
+  disabled = false,
+  isPending = false
 }: PricingCardProps) {
   const isCurrent = currentTier === tier;
 
@@ -57,6 +61,9 @@ export function PricingCard({
             <span className="text-sm text-gray-500">{priceSubtext}</span>
           )}
         </div>
+        {subtitle && (
+          <p className="mt-1.5 text-xs text-gray-500">{subtitle}</p>
+        )}
       </div>
 
       <ul className="mb-8 flex-1 space-y-3">
@@ -70,15 +77,21 @@ export function PricingCard({
 
       <Button
         onClick={onCta}
-        disabled={disabled || isCurrent}
+        disabled={disabled || isCurrent || isPending}
         variant={highlighted ? 'default' : 'outline'}
         className={cn(
           'w-full rounded-xl py-5 text-sm font-semibold',
           highlighted && 'bg-off-black hover:bg-off-black/90',
-          isCurrent && 'cursor-default opacity-60'
+          (isCurrent || isPending) && 'cursor-default opacity-60'
         )}
       >
-        {isCurrent ? 'Current Plan' : ctaLabel}
+        {isPending ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : isCurrent ? (
+          'Current Plan'
+        ) : (
+          ctaLabel
+        )}
       </Button>
     </div>
   );

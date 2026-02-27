@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSessionFromCookie } from '@/lib/session';
-import { createPublicClient, http, parseEther } from 'viem';
+import { createPublicClient, http } from 'viem';
 import { mainnet } from 'viem/chains';
 import { db } from '@/lib/postgres';
 import { subscriptions } from '@/lib/schemas/subscriptions.sql';
@@ -8,10 +8,12 @@ import { payments } from '@/lib/schemas/payments.sql';
 import { eq } from 'drizzle-orm';
 import { stripe } from '@/lib/stripe-server';
 
-const RECEIVING_ADDRESS = (
-  process.env.ELITE_ETH_RECEIVING_ADDRESS || ''
+const SEADROP_ADDRESS = (
+  process.env.NEXT_PUBLIC_SEADROP_ADDRESS || ''
 ).toLowerCase();
-const ETH_AMOUNT = process.env.NEXT_PUBLIC_ELITE_ETH_AMOUNT || '1';
+const NFT_CONTRACT_ADDRESS = (
+  process.env.NEXT_PUBLIC_NFT_CONTRACT_ADDRESS || ''
+).toLowerCase();
 
 const publicClient = createPublicClient({
   chain: mainnet,
@@ -63,27 +65,29 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate recipient
-    if (tx.to?.toLowerCase() !== RECEIVING_ADDRESS) {
+    // Validate tx.to is the SeaDrop contract
+    if (tx.to?.toLowerCase() !== SEADROP_ADDRESS) {
       return NextResponse.json(
-        { success: false, error: 'Transaction sent to wrong address' },
+        { success: false, error: 'Transaction not sent to SeaDrop contract' },
         { status: 400 }
       );
     }
 
-    // Validate amount
-    const requiredAmount = parseEther(ETH_AMOUNT);
-    if (tx.value < requiredAmount) {
-      return NextResponse.json(
-        { success: false, error: 'Insufficient ETH amount' },
-        { status: 400 }
-      );
-    }
-
-    // Validate sender
+    // Validate sender matches claimed wallet
     if (tx.from.toLowerCase() !== walletAddress.toLowerCase()) {
       return NextResponse.json(
         { success: false, error: 'Sender address mismatch' },
+        { status: 400 }
+      );
+    }
+
+    // Verify receipt logs contain a log from the NFT contract (confirms correct collection mint)
+    const hasNftLog = receipt.logs.some(
+      (log) => log.address.toLowerCase() === NFT_CONTRACT_ADDRESS
+    );
+    if (!hasNftLog) {
+      return NextResponse.json(
+        { success: false, error: 'Transaction did not mint from the correct NFT collection' },
         { status: 400 }
       );
     }
@@ -142,12 +146,12 @@ export async function POST(request: NextRequest) {
       userId,
       method: 'eth',
       status: 'succeeded',
-      amount: ETH_AMOUNT,
+      amount: '0.0001',
       currency: 'eth',
       ethTxHash: txHash,
       ethFromAddress: walletAddress,
       ethBlockNumber: String(receipt.blockNumber),
-      metadata: { tier: 'elite', chain: 'mainnet' }
+      metadata: { tier: 'elite', chain: 'mainnet', method: 'seadrop-mint' }
     });
 
     return NextResponse.json({ success: true, tier: 'elite' });
