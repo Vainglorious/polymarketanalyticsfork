@@ -164,7 +164,7 @@ export default function PricingPage() {
     remaining !== undefined && maxSupply !== undefined
       ? isSoldOut
         ? 'Sold Out'
-        : `${remaining.toString()} / ${maxSupply.toString()} remaining`
+        : `${remaining.toString()} / ${maxSupply.toString()} currently available`
       : undefined;
 
   // Build Elite CTA label and pending state
@@ -262,7 +262,7 @@ export default function PricingPage() {
                   'Priority data refresh',
                   'Advanced portfolio tracking',
                   'All Free features included',
-                  'New premium features coming'
+                  'Early access to new features',
                 ]}
                 currentTier={tier}
                 highlighted
