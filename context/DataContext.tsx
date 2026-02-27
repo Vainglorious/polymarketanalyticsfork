@@ -1495,10 +1495,13 @@ export function usePolymarketData() {
 
   // --- NEW fetch function for Home Events ---
   const fetchHomeEvents = async (
-    type: 'endingSoon' | 'newMarkets'
+    type: 'endingSoon' | 'newMarkets',
+    limit?: number  // Add this
   ): Promise<HomeEvent[]> => {
     try {
-      const response = await fetch(`/api/home-events?type=${type}`);
+      const params = new URLSearchParams({ type });
+      if (limit) params.set('limit', String(limit));
+      const response = await fetch(`/api/home-events?${params.toString()}`);
       if (!response.ok) {
         const errorData = await response
           .json()
@@ -1521,11 +1524,12 @@ export function usePolymarketData() {
   // --- NEW query hook for Home Events ---
   const homeEventsQuery = (
     type: 'endingSoon' | 'newMarkets',
-    enabled: boolean = true
+    enabled: boolean = true,
+    limit?: number  // Add this
   ) =>
     useQuery<HomeEvent[], Error>({
-      queryKey: ['homeEvents', type],
-      queryFn: () => fetchHomeEvents(type),
+      queryKey: ['homeEvents', type, limit],  // Add limit to key
+      queryFn: () => fetchHomeEvents(type, limit),
       staleTime: 1000 * 60 * 15, // 15 minutes (matches API revalidate)
       retry: 1,
       enabled: enabled,
@@ -1695,8 +1699,8 @@ export function usePolymarketData() {
     end_date?: string; // "yyyy-MM-dd"
     sortBy?: string;
     sortDesc?: boolean;
-    // limit?: number; // API supports limit, default 1000
-    // offset?: number;
+    limit?: number;
+    offset?: number;
   }
 
   const fetchActivityTrades = async (params: ActivityTradesApiParams) => {
@@ -1785,19 +1789,16 @@ export function usePolymarketData() {
     sortOrder: string = 'DESC'
   ) => {
     try {
-      const response = await fetch('/api/combined-markets', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          searchQuery,
-          selectedStatuses,
-          selectedSources,
-          page,
-          pageSize,
-          sortBy,
-          sortOrder,
-        })
-      });
+      const params = new URLSearchParams();
+      if (searchQuery) params.set('searchQuery', searchQuery);
+      if (selectedSources?.length) params.set('selectedSources', selectedSources.join(','));
+      if (selectedStatuses?.length) params.set('selectedStatuses', selectedStatuses.join(','));
+      params.set('page', String(page));
+      params.set('pageSize', String(pageSize));
+      params.set('sortBy', sortBy);
+      params.set('sortOrder', sortOrder);
+
+      const response = await fetch(`/api/combined-markets?${params.toString()}`);
 
       if (!response.ok)
         throw new Error('Failed to fetch combined markets data');

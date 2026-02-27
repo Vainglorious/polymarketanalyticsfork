@@ -46,7 +46,7 @@ export function NewMarketsEvents() {
     isLoading,
     isError,
     error
-  } = homeEventsQuery('newMarkets', true);
+  } = homeEventsQuery('newMarkets', true, 20);
   const [selectedTag, setSelectedTag] = useState('All');
 
   const filteredEvents = allEvents.filter((event) => {
