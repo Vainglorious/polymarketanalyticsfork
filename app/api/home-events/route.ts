@@ -17,6 +17,7 @@ interface Event {
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const type = searchParams.get('type');
+  const limit = Math.min(parseInt(searchParams.get('limit') || '20'), 100); // cap at 100
 
   try {
     let query = '';
@@ -30,6 +31,8 @@ export async function GET(request: Request) {
           AND enddate >= now()
           AND enddate <= now() + INTERVAL 1 DAY
         ORDER BY enddate ASC
+        LIMIT ${limit}
+
       `;
     } else if (type === 'newMarkets') {
       query = `
@@ -41,6 +44,8 @@ export async function GET(request: Request) {
           AND startdate >= now() - INTERVAL 1 DAY
           AND startdate <= now()
         ORDER BY startdate DESC
+        LIMIT ${limit}
+
       `;
     } else {
       return NextResponse.json(
