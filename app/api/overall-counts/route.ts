@@ -1,14 +1,17 @@
 import { NextResponse } from 'next/server';
 import { clickhouseClient } from '@/lib/clickhouse';
 
-export const revalidate = 3600; // Cache for 1 hour
+export const revalidate = 86400; // Cache for 1 day
 
 export async function GET() {
   try {
     const result = await clickhouseClient.query({
       query: `
-      SELECT count(distinct trader_id) trader_ct, count(distinct event_id) event_ct, count(1) position_ct
-      FROM polymarket_trader_positions_pnl_latest
+      SELECT 
+    uniq(trader_id) as trader_ct,
+    uniq(event_id) as event_ct,
+    count() as position_ct
+FROM polymarket_trader_positions_pnl_latest
       `,
       format: 'JSONEachRow'
     });
@@ -27,7 +30,12 @@ export async function GET() {
       },
       {
         headers: {
-          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200'
+            'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=172800',
+            'CDN-Cache-Control': 'public, max-age=86400',
+            'x-cache-tag': 'polymarket-counts',
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET, OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type'
         }
       }
     );

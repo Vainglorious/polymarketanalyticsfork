@@ -151,6 +151,11 @@ export default function TradesDashboard({ activeTab }: TradesDashboardProps) {
   const [loadingAllTraderTags, setLoadingAllTraderTags] =
     useState<boolean>(false);
 
+  // Pagenation for API
+    const [serverPage, setServerPage] = useState(1);
+    const [totalResults, setTotalResults] = useState(0);
+    const [totalPages, setTotalPages] = useState(1);
+
   // Date Range filter states for Trade Date
   const [tradeDateRange, setTradeDateRange] = useState<
     [Date | null, Date | null]
@@ -282,7 +287,9 @@ export default function TradesDashboard({ activeTab }: TradesDashboardProps) {
       start_date,
       end_date,
       sortBy,
-      sortDesc
+      sortDesc,
+      limit: pageSize,
+      offset: (serverPage - 1) * pageSize
     };
   }, [
     appliedTraderIds,
@@ -291,7 +298,9 @@ export default function TradesDashboard({ activeTab }: TradesDashboardProps) {
     appliedSideFilter,
     appliedTraderTags,
     appliedTradeDateRange,
-    tradesSorting
+    tradesSorting,
+    serverPage,
+    pageSize
   ]);
 
   // Fetch trades using the new query hook
@@ -304,8 +313,20 @@ export default function TradesDashboard({ activeTab }: TradesDashboardProps) {
     tradesParams,
     !loadingRanges && activeTab === 'trades'
   ); // Enable when ranges are not loading AND tab is active
-
+  
   const trades = useMemo(() => tradesData?.data || [], [tradesData]);
+
+  // ADD THESE TWO useEffects HERE:
+  useEffect(() => {
+    if (tradesData) {
+      setTotalResults(tradesData.total || 0);
+      setTotalPages(tradesData.totalPages || 1);
+    }
+  }, [tradesData]);
+
+  useEffect(() => {
+    setServerPage(1);
+  }, [appliedTraderIds, appliedMarketIds, valueRange, appliedSideFilter, appliedTraderTags, appliedTradeDateRange, tradesSorting, pageSize]);
 
   // Combined loading state
   const isLoading =
@@ -965,11 +986,23 @@ export default function TradesDashboard({ activeTab }: TradesDashboardProps) {
             data={trades}
             sorting={tradesSorting}
             onSortingChange={setTradesSorting}
+            manualPagination={true}
+            pageCount={Math.ceil(totalResults / pageSize) || 1}
+            pagination={{ pageIndex: serverPage - 1, pageSize: pageSize }}
+            onPaginationChange={(updater) => {
+              const newPagination = typeof updater === 'function'
+                ? updater({ pageIndex: serverPage - 1, pageSize: pageSize })
+                : updater;
+              setServerPage(newPagination.pageIndex + 1);
+            }}
             pageSize={pageSize}
-            onPageSizeChange={setPageSize}
+            onPageSizeChange={(newSize) => {
+              setPageSize(newSize);
+              setServerPage(1);
+            }}
           />
-          <p className="text-xs text-gray-500 mt-3 italic">
-            Note: Showing a limit of 1000 trades.
+        <p className="text-xs text-gray-500 mt-3 italic">
+            Showing {((serverPage - 1) * pageSize) + 1}–{Math.min(serverPage * pageSize, totalResults)} of {totalResults.toLocaleString()} trades.
           </p>
         </>
       ) : (

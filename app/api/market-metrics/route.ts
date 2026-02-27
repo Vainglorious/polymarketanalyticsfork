@@ -18,7 +18,7 @@ export async function POST() {
         count(1) as market_count,
         sum(market_open_interest) as market_open_interest,
         sum(market_volume) as market_volume
-      FROM polymarket_kalshi_limitless_markets
+      FROM polymarket_kalshi_limitless_markets FINAL
       WHERE market_status = 'Active'
       GROUP BY 1
       ORDER BY 1 ASC
