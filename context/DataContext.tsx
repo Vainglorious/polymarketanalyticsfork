@@ -1474,10 +1474,13 @@ export function usePolymarketData() {
 
   // --- NEW fetch function for Home Events ---
   const fetchHomeEvents = async (
-    type: 'endingSoon' | 'newMarkets'
+    type: 'endingSoon' | 'newMarkets',
+    limit?: number  // Add this
   ): Promise<HomeEvent[]> => {
     try {
-      const response = await fetch(`/api/home-events?type=${type}`);
+      const params = new URLSearchParams({ type });
+      if (limit) params.set('limit', String(limit));
+      const response = await fetch(`/api/home-events?${params.toString()}`);
       if (!response.ok) {
         const errorData = await response
           .json()
@@ -1500,11 +1503,12 @@ export function usePolymarketData() {
   // --- NEW query hook for Home Events ---
   const homeEventsQuery = (
     type: 'endingSoon' | 'newMarkets',
-    enabled: boolean = true
+    enabled: boolean = true,
+    limit?: number  // Add this
   ) =>
     useQuery<HomeEvent[], Error>({
-      queryKey: ['homeEvents', type],
-      queryFn: () => fetchHomeEvents(type),
+      queryKey: ['homeEvents', type, limit],  // Add limit to key
+      queryFn: () => fetchHomeEvents(type, limit),
       staleTime: 1000 * 60 * 15, // 15 minutes (matches API revalidate)
       retry: 1,
       enabled: enabled,
