@@ -3,6 +3,7 @@ import { getSessionFromCookie } from '@/lib/session';
 import { createPublicClient, http } from 'viem';
 import { mainnet } from 'viem/chains';
 import { db } from '@/lib/postgres';
+import { users } from '@/lib/schemas/users.sql';
 import { subscriptions } from '@/lib/schemas/subscriptions.sql';
 import { payments } from '@/lib/schemas/payments.sql';
 import { eq } from 'drizzle-orm';
@@ -140,6 +141,22 @@ export async function POST(request: NextRequest) {
           updatedAt: now
         }
       });
+
+    // Store wallet address on user profile if not already set
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, userId));
+
+    if (user && !user.walletAddress) {
+      await db
+        .update(users)
+        .set({
+          walletAddress: walletAddress.toLowerCase(),
+          updatedAt: now
+        })
+        .where(eq(users.id, userId));
+    }
 
     // Record payment
     await db.insert(payments).values({
