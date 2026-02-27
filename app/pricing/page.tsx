@@ -87,10 +87,10 @@ export default function PricingPage() {
                 price="$0"
                 priceSubtext="/forever"
                 features={[
-                  '10 favorite markets',
-                  '10 favorite traders',
-                  '10 favorite tags',
-                  '10 favorite creators',
+                  '7 favorite markets',
+                  '7 favorite traders',
+                  '7 favorite tags',
+                  '7 favorite creators',
                   'Full market analytics',
                   'Trader leaderboards'
                 ]}
@@ -107,12 +107,12 @@ export default function PricingPage() {
                 price={interval === 'month' ? '$20' : '$150'}
                 priceSubtext={interval === 'month' ? '/month' : '/year'}
                 features={[
-                  'Unlimited favorites',
-                  'Unlimited saved views',
+                  '1000+ favorites',
+                  '1000+ saved views',
                   'Priority data refresh',
                   'Advanced portfolio tracking',
                   'All Free features included',
-                  'Email support'
+                  'New premium features coming'
                 ]}
                 currentTier={tier}
                 highlighted
@@ -127,7 +127,7 @@ export default function PricingPage() {
                 priceSubtext="/lifetime"
                 features={[
                   'Everything in Premium',
-                  'Lifetime access',
+                  'Lifetime access*',
                   'One-time payment',
                   'Pay with MetaMask',
                   'Early access to new features',
