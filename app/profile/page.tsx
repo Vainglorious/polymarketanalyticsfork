@@ -3,6 +3,7 @@
 import { useWallet } from '@/lib/useWallet';
 import { redirect } from 'next/navigation';
 import ProfileDashboard from '@/components/ui/Profile/Dashboard';
+import { ManageSubscription } from '@/components/subscription/ManageSubscription';
 import { Loader2 } from 'lucide-react';
 
 export default function ProfilePage() {
@@ -35,6 +36,9 @@ export default function ProfilePage() {
       </div>
       <div className="bg-gray-100">
         <div className="max-w-7xl mx-auto pb-8">
+          <div className="px-4 sm:px-6 lg:px-8 pt-6">
+            <ManageSubscription />
+          </div>
           <ProfileDashboard />
         </div>
       </div>

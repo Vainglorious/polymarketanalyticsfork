@@ -15,6 +15,7 @@ export const AD_GROUPS: Record<AdGroup, AdGroupConfig> = {
       { threshold: 0.30, advertiserId: 'informationmarket' },
       { threshold: 0.45, advertiserId: 'walletv' },
       { threshold: 0.75, advertiserId: 'schrodinger' },
+      { threshold: 0.99, advertiserId: 'premium'},
       { threshold: 1, advertiserId: null }
     ]
   },
@@ -157,7 +158,25 @@ export const ADVERTISERS: Record<string, Advertiser> = {
     botName: 'walletv',
     botLogoUrl: '/ads/walletv.png',
     botBrandColor: '#d1d5db'
-  }
+  },
+  premium: {
+    id: 'premium',
+    name: 'Polymarket Analytics',
+    logoUrl: '/ads/premium.png',
+    brandColor: '#87CEFA',
+    tagline: 'Sign up to Polymarket Analytics Premium',
+    description:
+      'Get faster data refresh and access to early premium features',
+    bulletPoints: [
+      'Faster Updated Queries',
+      'Favorite as many markets / traders as you want',
+      'Priority Data Refresh',
+      'Private Feature Requests to the Team'
+    ],
+    ctaUrl: 'http://polymarketanalytics.com/pricing/',
+    botUrl: 'http://polymarketanalytics.com/pricing/',
+    ctaText: 'Subscribe',
+  },
 };
 
 export function selectAd(group: AdGroup, roll: number): Advertiser | null {

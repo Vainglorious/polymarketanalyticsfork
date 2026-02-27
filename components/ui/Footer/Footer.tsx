@@ -13,6 +13,8 @@ export default function Footer() {
   ];
 
   const resourceLinks = [
+
+    { href: '/pricing', label: 'Pricing' },
     { href: '/research', label: 'Research' },
     { href: '/widget/price-ticker', label: 'Ticker Widget' },
     { href: '/portfolio', label: 'Portfolio Tracker' },

@@ -5,9 +5,8 @@ import { useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { WagmiProvider, createConfig, http } from 'wagmi';
-import { polygon } from 'wagmi/chains';
+import { polygon, mainnet } from 'wagmi/chains';
 import { walletConnect, coinbaseWallet } from 'wagmi/connectors';
-import { MigrationProvider } from '@/components/ui/Migration/MigrationProvider';
 import { WalletModalProvider } from '@/context/WalletModalContext';
 import { WalletModal } from '@/components/ui/WalletModal/WalletModal';
 import { AuthProvider } from '@/lib/useAuth';
@@ -22,9 +21,9 @@ function getConfig() {
     // Return a minimal config for SSR — WagmiProvider needs one, but it
     // won't actually run connector logic on the server.
     return createConfig({
-      chains: [polygon],
+      chains: [polygon, mainnet],
       connectors: [],
-      transports: { [polygon.id]: http() },
+      transports: { [polygon.id]: http(), [mainnet.id]: http() },
       ssr: true
     });
   }
@@ -33,12 +32,12 @@ function getConfig() {
   if ((globalThis as any)[key]) return (globalThis as any)[key];
 
   const c = createConfig({
-    chains: [polygon],
+    chains: [polygon, mainnet],
     connectors: [
       walletConnect({ projectId }),
       coinbaseWallet({ appName: 'Polymarket Analytics' })
     ],
-    transports: { [polygon.id]: http() },
+    transports: { [polygon.id]: http(), [mainnet.id]: http() },
     ssr: true,
     // EIP-6963 auto-discovers MetaMask, Rabby, and other injected wallets
     // without pulling in their SDKs — avoids React Native / indexedDB issues.
@@ -71,7 +70,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
           <AuthProvider>
             {children}
             <WalletModal />
-            <MigrationProvider />
 
             {process.env.NODE_ENV === 'development' && (
               <ReactQueryDevtools initialIsOpen={false} />

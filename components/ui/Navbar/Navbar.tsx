@@ -9,6 +9,7 @@ import { Search } from '@/components/ui/Search/Search';
 import { useWallet } from '@/lib/useWallet';
 import { track } from '@vercel/analytics';
 import { useAccount } from 'wagmi';
+import { SubscriptionBadge } from '@/components/subscription/SubscriptionBadge';
 
 export default function Navbar() {
   const { login, logout, authenticated, user } = useWallet();
@@ -18,12 +19,8 @@ export default function Navbar() {
   const formatAddress = (addr: string) =>
     `${addr.slice(0, 6)}...${addr.slice(-4)}`;
 
-  // Display label: wallet address or email
-  const displayLabel = address
-    ? formatAddress(address)
-    : user?.email
-      ? user.email
-      : null;
+  // Display label: wallet address only (no email)
+  const displayLabel = address ? formatAddress(address) : null;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
@@ -81,19 +78,22 @@ export default function Navbar() {
               Creators
               <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300" />
             </Link>
+
+            
           </nav>
         </div>
         <div className="flex items-center gap-4">
-          <div className="hidden sm:block w-52 md:w-64 lg:w-80">
+          <div className="hidden sm:block w-52 md:w-64 lg:w-80 ml-4">
             <Search />
           </div>
           {authenticated && (
             <Link
               href="/profile"
-              className="hidden md:flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+              className="hidden md:flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
             >
               <User className="h-4 w-4" />
               <span>Profile</span>
+              <SubscriptionBadge />
             </Link>
           )}
           {authenticated ? (
@@ -196,6 +196,8 @@ export default function Navbar() {
               />
               Creators
             </Link>
+
+            
             <div className="px-4 py-2 space-y-2">
               {authenticated && displayLabel && (
                 <div className="text-sm text-muted-foreground font-mono bg-gray-100 px-3 py-2 rounded-lg flex items-center justify-center gap-1 truncate">
