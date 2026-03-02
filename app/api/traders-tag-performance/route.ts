@@ -22,34 +22,41 @@ const columnMapping: Record<string, string> = {
 
 export async function GET(request: NextRequest) {
   try {
-    const body = await request.json();
-    const {
-      trader_id, // Specifically for fetching all tags for one trader
-      tag, // For general leaderboard, possibly filtered by a specific tag name
-      getGlobalRange,
-      searchQuery,
-      sortColumn,
-      sortDirection = 'DESC', // Default to DESC
-      minPnL,
-      maxPnL,
-      minActivePositions,
-      maxActivePositions,
-      minWinAmount,
-      maxWinAmount,
-      minLossAmount,
-      maxLossAmount,
-      minWinRate,
-      maxWinRate,
-      minCurrentValue,
-      maxCurrentValue,
-      minTotalPositions,
-      maxTotalPositions,
-      selectedTraderTags,
-      favoriteTraderIds, // Array of favorite trader IDs
-      includeFavoritesOnly, // Boolean flag to fetch only favorites
-      limit = 100, // Default limit for data fetching
-      offset = 0 // Default offset for data fetching
-    } = body;
+    const { searchParams } = request.nextUrl;
+
+    // Helper to parse numbers safely
+    const toFloat = (val: string | null) => val !== null ? parseFloat(val) : undefined;
+    const toInt = (val: string | null) => val !== null ? parseInt(val, 10) : undefined;
+
+    const trader_id = searchParams.get('trader_id') ?? undefined;
+    const tag = searchParams.get('tag') ?? undefined;
+    const getGlobalRange = searchParams.get('getGlobalRange') === 'true';
+    const searchQuery = searchParams.get('searchQuery') ?? undefined;
+    const sortColumn = searchParams.get('sortColumn') ?? undefined;
+    const sortDirection = searchParams.get('sortDirection') ?? 'DESC';
+    const includeFavoritesOnly = searchParams.get('includeFavoritesOnly') === 'true';
+    const limit = toInt(searchParams.get('limit')) ?? 100;
+    const offset = toInt(searchParams.get('offset')) ?? 0;
+
+    // Arrays — passed as repeated params: ?favoriteTraderIds=a&favoriteTraderIds=b
+    const favoriteTraderIds = searchParams.getAll('favoriteTraderIds');
+    const selectedTraderTags = searchParams.getAll('selectedTraderTags');
+
+    // Range filters
+    const minPnL = toFloat(searchParams.get('minPnL'));
+    const maxPnL = toFloat(searchParams.get('maxPnL'));
+    const minActivePositions = toInt(searchParams.get('minActivePositions'));
+    const maxActivePositions = toInt(searchParams.get('maxActivePositions'));
+    const minWinAmount = toFloat(searchParams.get('minWinAmount'));
+    const maxWinAmount = toFloat(searchParams.get('maxWinAmount'));
+    const minLossAmount = toFloat(searchParams.get('minLossAmount'));
+    const maxLossAmount = toFloat(searchParams.get('maxLossAmount'));
+    const minWinRate = toFloat(searchParams.get('minWinRate'));
+    const maxWinRate = toFloat(searchParams.get('maxWinRate'));
+    const minCurrentValue = toFloat(searchParams.get('minCurrentValue'));
+    const maxCurrentValue = toFloat(searchParams.get('maxCurrentValue'));
+    const minTotalPositions = toInt(searchParams.get('minTotalPositions'));
+    const maxTotalPositions = toInt(searchParams.get('maxTotalPositions'));
 
     const query_params: Record<string, any> = {};
     let sqlQuery = '';
@@ -90,7 +97,7 @@ export async function GET(request: NextRequest) {
       });
       const data = await result.json();
       const ranges = data && data.length > 0 ? data[0] : {};
-      return NextResponse.json(ranges);
+      return NextResponse.json(ranges, { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' } });
     } else if (trader_id) {
       // Path for fetching all tag performances for a specific trader
       let whereClauses: string[] = ['trader = {trader_id_val:String}'];
@@ -143,10 +150,10 @@ export async function GET(request: NextRequest) {
       });
       const tagPerformanceData = await resultForData.json();
       // Assuming totalCount is for pagination; for now, it's just the length of the returned set
-      return NextResponse.json({
-        data: tagPerformanceData,
-        totalCount: tagPerformanceData.length
-      });
+      return NextResponse.json(
+        { data: tagPerformanceData, totalCount: tagPerformanceData.length },
+        { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' } }
+      );
     } else {
       // Path for general trader leaderboard (can be for "Overall" or a specific tag)
       const baseTable = 'polymarket_trader_leaderboards'; // Always use this table
@@ -203,7 +210,7 @@ export async function GET(request: NextRequest) {
       ) {
         // Create an array of conditions for each tag
         const tagConditions = selectedTraderTags.map((_, index) => {
-          return `position(tt.tags, {trader_tag_${index}:String}) > 0`;
+          return `position(l.tags, {trader_tag_${index}:String}) > 0`;
         });
 
         // Add each tag to the query parameters
@@ -303,7 +310,6 @@ export async function GET(request: NextRequest) {
       sqlQuery = `
         SELECT ${columnsToSelect.join(', ')}
         FROM ${baseTable} l
-        LEFT JOIN polymarket_trader_tags tt ON l.trader = tt.trader_id
         ${whereString}
         ${orderByString}
         ${limitClause}
@@ -313,7 +319,6 @@ export async function GET(request: NextRequest) {
       const countQuery = `
         SELECT count(*) as total
         FROM ${baseTable} l
-        LEFT JOIN polymarket_trader_tags tt ON l.trader = tt.trader_id
         ${whereString}
       `;
 
@@ -334,16 +339,14 @@ export async function GET(request: NextRequest) {
       const total = Number(countRaw[0]?.total || 0);
       const traders = await resultForData.json();
 
-      return NextResponse.json({
-        data: traders,
-        totalCount: total,
-        page: Math.floor(offset / limit) + 1,
-        pageSize: limit,
-        totalPages: Math.ceil(total / limit),
-        headers: {
-          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200'
-        },
-      });
+      return NextResponse.json(
+        { data: traders,
+          totalCount: total,
+          page: Math.floor(offset / limit) + 1,
+          pageSize: limit,
+          totalPages: Math.ceil(total / limit) },
+        { headers: { 'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200' } }
+      );
     }
   } catch (error) {
     console.error('API Error in traders-tag-performance:', error);

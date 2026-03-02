@@ -138,11 +138,11 @@ export function Dashboard() {
         const endpoint = '/api/traders-tag-performance';
         const body = { getGlobalRange: true, tag: category };
 
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
+        const params = new URLSearchParams({
+          getGlobalRange: 'true',
+          tag: category
         });
+        const response = await fetch(`/api/traders-tag-performance?${params.toString()}`);
 
         if (!response.ok) throw new Error('Failed to fetch global range');
         const data = await response.json();

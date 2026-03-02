@@ -1499,7 +1499,8 @@ const Detail = ({ traderId, traderName }: Props) => {
         setDataStates((prev) => ({
           ...prev,
           tagPerformanceItems: tagPerformanceData.data || []
-        }));
+        }
+      ));
       } catch (error) {
         console.error('Error fetching tag performance data:', error);
       } finally {
