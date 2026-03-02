@@ -20,7 +20,7 @@ const columnMapping: Record<string, string> = {
   // Add other mappings as needed
 };
 
-export async function POST(request: NextRequest) {
+export async function GET(request: NextRequest) {
   try {
     const body = await request.json();
     const {
@@ -168,7 +168,7 @@ export async function POST(request: NextRequest) {
         'l.event_ct',
         'l.win_count',
         'l.rank',
-        'tt.tags as trader_tags' // Added trader_tags
+        'l.tags as trader_tags' // this is a join fix?
       ];
       columnsToSelect = [...new Set(columnsToSelect)]; // Ensure unique columns
 
