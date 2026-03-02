@@ -114,7 +114,7 @@ export async function GET(request: NextRequest) {
         query_params['tag_filter_val'] = tag;
       }
 
-      const mappedSortColumn = columnMapping[sortColumn] || 'overall_gain';
+      const mappedSortColumn = (sortColumn ? columnMapping[sortColumn] : undefined) || 'overall_gain';
       const sortOrder = sortDirection.toUpperCase() === 'ASC' ? 'ASC' : 'DESC';
       const orderByString = `ORDER BY ${mappedSortColumn} ${sortOrder}`;
 
@@ -290,8 +290,8 @@ export async function GET(request: NextRequest) {
       const whereString =
         whereClauses.length > 0 ? `WHERE ${whereClauses.join(' AND ')}` : '';
 
-      const mappedSortColumn = columnMapping[sortColumn] || 'overall_gain'; // Simplified default sort column
-      const sortOrder = sortDirection.toUpperCase() === 'ASC' ? 'ASC' : 'DESC';
+        const mappedSortColumn = (sortColumn ? columnMapping[sortColumn] : undefined) || 'overall_gain';
+        const sortOrder = sortDirection.toUpperCase() === 'ASC' ? 'ASC' : 'DESC';
       // Adjust sort column to use alias if necessary, e.g., l.overall_gain
       const orderByString = `ORDER BY l.${mappedSortColumn} ${sortOrder}`;
 
