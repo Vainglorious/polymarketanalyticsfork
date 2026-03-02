@@ -799,11 +799,8 @@ export function usePolymarketData() {
     const response = await fetchWithRetry(
       '/api/traders-tag-performance',
       {
-        method: 'POST',
+        method: 'GET',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          trader_id: traderId
-        })
       },
       'Failed to fetch trader tag performance'
     );
@@ -837,13 +834,8 @@ export function usePolymarketData() {
       const response = await fetchWithRetry(
         '/api/traders-tag-performance',
         {
-          method: 'POST',
+          method: 'GET',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            tag,
-            sortColumn: sorting?.id,
-            sortDirection: sorting?.desc ? 'DESC' : 'ASC'
-          })
         },
         'Failed to fetch traders by tag'
       );
@@ -1030,13 +1022,35 @@ export function usePolymarketData() {
         includeFavoritesOnly: includeFavoritesOnly || undefined
       };
 
+      const params = new URLSearchParams({
+        tag: effectiveTag,
+        sortDirection: sorting?.desc ? 'DESC' : 'ASC',
+        limit: String(pageSize),
+        offset: String((page - 1) * pageSize),
+      });
+      if (sorting?.id) params.set('sortColumn', sorting.id);
+      if (search) params.set('searchQuery', search);
+      if (body.minPnL !== undefined) params.set('minPnL', String(body.minPnL));
+      if (body.maxPnL !== undefined) params.set('maxPnL', String(body.maxPnL));
+      if (body.minActivePositions !== undefined) params.set('minActivePositions', String(body.minActivePositions));
+      if (body.maxActivePositions !== undefined) params.set('maxActivePositions', String(body.maxActivePositions));
+      if (body.minWinAmount !== undefined) params.set('minWinAmount', String(body.minWinAmount));
+      if (body.maxWinAmount !== undefined) params.set('maxWinAmount', String(body.maxWinAmount));
+      if (body.minLossAmount !== undefined) params.set('minLossAmount', String(body.minLossAmount));
+      if (body.maxLossAmount !== undefined) params.set('maxLossAmount', String(body.maxLossAmount));
+      if (body.minWinRate !== undefined) params.set('minWinRate', String(body.minWinRate));
+      if (body.maxWinRate !== undefined) params.set('maxWinRate', String(body.maxWinRate));
+      if (body.minCurrentValue !== undefined) params.set('minCurrentValue', String(body.minCurrentValue));
+      if (body.maxCurrentValue !== undefined) params.set('maxCurrentValue', String(body.maxCurrentValue));
+      if (body.minTotalPositions !== undefined) params.set('minTotalPositions', String(body.minTotalPositions));
+      if (body.maxTotalPositions !== undefined) params.set('maxTotalPositions', String(body.maxTotalPositions));
+      if (body.includeFavoritesOnly) params.set('includeFavoritesOnly', 'true');
+      if (favoriteTraderIds.length > 0) favoriteTraderIds.forEach((id: string) => params.append('favoriteTraderIds', id));
+      if (body.selectedTraderTags?.length) body.selectedTraderTags.forEach((t: string) => params.append('selectedTraderTags', t));
+
       const tradersResponse = await fetchWithRetry(
-        endpoint,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        },
+        `/api/traders-tag-performance?${params.toString()}`,
+        { method: 'GET' },
         `Failed to fetch trader data from ${endpoint}`,
         4,
         1500

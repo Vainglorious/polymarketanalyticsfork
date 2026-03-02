@@ -1486,20 +1486,17 @@ const Detail = ({ traderId, traderName }: Props) => {
           tagPerformance: true
         }));
 
+        const params = new URLSearchParams({ trader_id: traderId });
         const tagPerformanceResponse = await fetch(
-          '/api/traders-tag-performance',
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ trader_id: traderId })
-          }
+          `/api/traders-tag-performance?${params.toString()}`
         );
 
         const tagPerformanceData = await tagPerformanceResponse.json();
         setDataStates((prev) => ({
           ...prev,
           tagPerformanceItems: tagPerformanceData.data || []
-        }));
+        }
+      ));
       } catch (error) {
         console.error('Error fetching tag performance data:', error);
       } finally {
@@ -2398,7 +2395,7 @@ function TradesDashboardWrapper({
     const timeout = setTimeout(async () => {
       try {
         const response = await fetch('/api/markets-search', {
-          method: 'POST',
+          method: 'GET',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ query })
         });
