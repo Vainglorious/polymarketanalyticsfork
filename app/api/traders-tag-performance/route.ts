@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { clickhouseClient } from '@/lib/clickhouse';
 
+export const revalidate = 3600; // 1 hour
 // Helper to map frontend sort columns to backend DB columns
 // Adjust these to your actual DB column names
 const columnMapping: Record<string, string> = {
@@ -339,6 +340,9 @@ export async function POST(request: NextRequest) {
         page: Math.floor(offset / limit) + 1,
         pageSize: limit,
         totalPages: Math.ceil(total / limit),
+        headers: {
+          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=7200'
+        },
       });
     }
   } catch (error) {
