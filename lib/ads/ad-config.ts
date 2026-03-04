@@ -23,9 +23,9 @@ export const AD_GROUPS: Record<AdGroup, AdGroupConfig> = {
     cookieName: 'pm_sticky',
     cookieTtlRange: [3, 6],
     probability: [
-      { threshold: 0.5, advertiserId: 'polygun' },
-      { threshold: 0.99, advertiserId: 'schrodinger' },
-      { threshold: 1, advertiserId: null }
+      { threshold: 1, advertiserId: 'polygun' },
+      // { threshold: 0.99, advertiserId: 'schrodinger' },
+      // { threshold: 1, advertiserId: null }
     ]
   }
 };
