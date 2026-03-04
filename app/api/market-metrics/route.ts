@@ -7,7 +7,7 @@ interface MarketMetrics {
   market_volume: number;
 }
 
-export async function POST() {
+export async function GET() {
   try {
     // Add a random element to the query to prevent any query-level caching
     const randomSalt = Math.random().toString(36).substring(7);
@@ -71,7 +71,3 @@ export async function POST() {
   }
 }
 
-// Also keep GET for backwards compatibility but redirect to POST behavior
-export async function GET() {
-  return POST();
-}

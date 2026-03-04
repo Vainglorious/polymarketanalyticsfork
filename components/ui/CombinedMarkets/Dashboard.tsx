@@ -73,19 +73,13 @@ export function Dashboard() {
       const randomId = Math.random().toString(36).substring(7);
 
       const response = await fetch(`/api/market-metrics`, {
-        method: 'POST',
+        method: 'GET',
         headers: {
-          'Content-Type': 'application/json',
           'Cache-Control': 'no-cache, no-store, must-revalidate',
           Pragma: 'no-cache',
           'X-Timestamp': timestamp.toString(),
           'X-Random': randomId
         },
-        body: JSON.stringify({
-          timestamp,
-          cacheBuster: randomId,
-          requestId: `${timestamp}-${randomId}`
-        }),
         cache: 'no-store'
       });
 
