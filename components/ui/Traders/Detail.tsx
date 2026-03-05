@@ -1828,7 +1828,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                   {/* <TabsTrigger value="historical">Historical PnL</TabsTrigger> */}
                   <TabsTrigger value="categories">Categories</TabsTrigger>
                   <TabsTrigger value="trades">Trades</TabsTrigger>
-                  <TabsTrigger value="crypto">Crypto</TabsTrigger>
+                  {/* <TabsTrigger value="crypto">Crypto</TabsTrigger> */}
                   <TabsTrigger value="transfers">
                     Deposits/Withdrawals{' '}
                     <span className="text-xs bg-blue-100 text-blue-600 px-1.5 py-0.5 rounded-full ml-1">
