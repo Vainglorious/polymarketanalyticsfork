@@ -31,7 +31,7 @@ export async function GET(request: Request) {
     const trader_tags = searchParams.get('trader_tags');
     const start_date = searchParams.get('start_date');
     const end_date = searchParams.get('end_date');
-    const limit = parseInt(searchParams.get('limit') || '1000', 10);
+    const limit = parseInt(searchParams.get('limit') || '500', 10);
     const offset = parseInt(searchParams.get('offset') || '0', 10);
 
     // Build the inner WHERE clause for the trades subquery (filters that can be pushed down)
