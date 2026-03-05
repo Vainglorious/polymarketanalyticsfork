@@ -1718,11 +1718,26 @@ export function usePolymarketData() {
   }
 
   const fetchActivityTrades = async (params: ActivityTradesApiParams) => {
-    const response = await fetch('/api/activity-trades', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(params)
+    const searchParams = new URLSearchParams();
+    
+    if (params.trader_id) searchParams.set('trader_id', params.trader_id);
+    if (params.event_id) searchParams.set('event_id', params.event_id);
+    if (params.min_value !== undefined) searchParams.set('min_value', String(params.min_value));
+    if (params.max_value !== undefined) searchParams.set('max_value', String(params.max_value));
+    if (params.side) searchParams.set('side', params.side);
+    if (params.trader_tags) searchParams.set('trader_tags', params.trader_tags);
+    if (params.start_date) searchParams.set('start_date', params.start_date);
+    if (params.end_date) searchParams.set('end_date', params.end_date);
+    if (params.sortBy) searchParams.set('sortBy', params.sortBy);
+    if (params.sortDesc !== undefined) searchParams.set('sortDesc', String(params.sortDesc));
+    if (params.limit !== undefined) searchParams.set('limit', String(params.limit));
+    if (params.offset !== undefined) searchParams.set('offset', String(params.offset));
+  
+    const response = await fetch(`/api/activity-trades?${searchParams.toString()}`, {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' }
     });
+    
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       throw new Error(
