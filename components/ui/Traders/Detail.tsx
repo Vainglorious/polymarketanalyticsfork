@@ -2880,7 +2880,7 @@ function TradesDashboardWrapper({
             onPageSizeChange={setPageSize}
           />
           <p className="text-xs text-gray-500 mt-3 italic">
-            Showing up to 500 most recent trades.
+            Showing up to 100 most recent trades. Data is up to 5 minutes stale.
           </p>
         </>
       ) : (
