@@ -180,20 +180,19 @@ export async function GET(request: Request) {
   const total = Number(countRaw[0]?.total || 0);
   const data = (await dataResult.json()) as ActivityTrade[];
 
-  return Response.json({
+  return new Response(JSON.stringify({
     data,
     total,
     page: Math.floor(offset / limit) + 1,
     pageSize: limit,
     totalPages: Math.ceil(total / limit),
-  }),
-  {
+  }), {
     status: 200,
     headers: {
       'Content-Type': 'application/json',
       'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=60',
     },
-  };
+  });
   } catch (error) {
     console.error('Error running query:', error);
     return Response.json(
