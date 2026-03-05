@@ -1,5 +1,7 @@
 import { clickhouseClient } from '@/lib/clickhouse';
 
+export const revalidate = 300; // 5 minutes in seconds
+
 interface ActivityTrade {
   trade_dttm: string;
   trader_id: string;
@@ -16,20 +18,21 @@ interface ActivityTrade {
   trader_tags: string;
 }
 
-export async function POST(request: Request) {
+export async function GET(request: Request) {
   try {
-    const {
-      trader_id,
-      event_id,
-      min_value,
-      max_value,
-      side,
-      market_status,
-      start_date,
-      end_date,
-      limit = 100,
-      offset = 0
-    } = await request.json();
+    const { searchParams } = new URL(request.url);
+    
+    const trader_id = searchParams.get('trader_id');
+    const event_id = searchParams.get('event_id');
+    const min_value = searchParams.get('min_value');
+    const max_value = searchParams.get('max_value');
+    const side = searchParams.get('side');
+    const market_status = searchParams.get('market_status');
+    const trader_tags = searchParams.get('trader_tags');
+    const start_date = searchParams.get('start_date');
+    const end_date = searchParams.get('end_date');
+    const limit = parseInt(searchParams.get('limit') || '100', 10);
+    const offset = parseInt(searchParams.get('offset') || '0', 10);
 
     // Build the inner WHERE clause for the trades subquery (filters that can be pushed down)
     let innerWhereClause = 'WHERE 1=1';
@@ -44,6 +47,15 @@ export async function POST(request: Request) {
         .map((id: string) => `'${id.trim()}'`)
         .join(',');
       innerWhereClause += ` AND trader_id IN (${traderIds})`;
+    }
+
+// Handle trader_tags filter (comma-separated) - needs join, use outer clause
+    if (trader_tags) {
+      const tags = trader_tags
+        .split(',')
+        .map((tag: string) => `'${tag.trim()}'`)
+        .join(',');
+      outerWhereClause += ` AND tt.tags IN (${tags})`;
     }
 
     // Handle side filter (buy/sell) - can be pushed to inner query
@@ -67,12 +79,12 @@ export async function POST(request: Request) {
     }
 
     // Add range filters for value - can be pushed to inner query
-    if (min_value !== undefined) {
-      innerWhereClause += ` AND (amount * price) >= ${min_value}`;
+    if (min_value !== undefined && min_value !== null) {
+      innerWhereClause += ` AND (amount * price) >= ${parseFloat(min_value)}`;
     }
 
-    if (max_value !== undefined) {
-      innerWhereClause += ` AND (amount * price) <= ${max_value}`;
+    if (max_value !== undefined && max_value !== null) {
+      innerWhereClause += ` AND (amount * price) <= ${parseFloat(max_value)}`;
     }
 
     // Handle multi-select for event_id (comma-separated) - needs join, use outer clause
@@ -112,7 +124,7 @@ export async function POST(request: Request) {
       SELECT trade_dttm, token_id, trader_id, side, amount, price
       FROM polymarket_trades
       ${innerWhereClause}
-      LIMIT 100000
+      LIMIT 10000
     ) t
     INNER JOIN polymarket_markets_active m ON t.token_id = m.token_id
     INNER JOIN polymarket_events e ON m.event_id = e.event_id
@@ -168,12 +180,18 @@ export async function POST(request: Request) {
   const total = Number(countRaw[0]?.total || 0);
   const data = (await dataResult.json()) as ActivityTrade[];
 
-  return Response.json({
+  return new Response(JSON.stringify({
     data,
     total,
     page: Math.floor(offset / limit) + 1,
     pageSize: limit,
     totalPages: Math.ceil(total / limit),
+  }), {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=60',
+    },
   });
   } catch (error) {
     console.error('Error running query:', error);
