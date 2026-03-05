@@ -760,38 +760,31 @@ export function usePolymarketData() {
     traderId: string,
     eventTitle: string | null
   ) => {
+    const params = new URLSearchParams({
+      trader_id: traderId,
+      ...(eventTitle && { event_title: eventTitle })
+    });
     const response = await fetchWithRetry(
-      '/api/traders-pnl-history',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          trader_id: traderId,
-          event_title: eventTitle
-        })
-      },
+      `/api/traders-pnl-history?${params}`,
+      {},
       'Failed to fetch trader PnL history'
     );
     return response.json();
   };
-
+  
   const fetchTraderPositionsHistory = async (
     traderId: string,
     eventTitle: string | null
   ) => {
+    const params = new URLSearchParams({
+      trader_id: traderId,
+      ...(eventTitle && { event_title: eventTitle })
+    });
     const response = await fetchWithRetry(
-      '/api/traders-positions-history',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          trader_id: traderId,
-          event_title: eventTitle
-        })
-      },
+      `/api/traders-positions-history?${params}`,
+      {},
       'Failed to fetch trader positions history'
     );
-
     return response.json();
   };
 

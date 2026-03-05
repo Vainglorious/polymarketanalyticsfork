@@ -1419,26 +1419,17 @@ const Detail = ({ traderId, traderName }: Props) => {
           ...prev,
           history: true
         }));
-
+      
+        const params = new URLSearchParams({
+          trader_id: traderId,
+          ...(filterStates.historicalEventTitle && { event_title: filterStates.historicalEventTitle })
+        });
+      
         const [historyResponse, positionHistoryResponse] = await Promise.all([
-          fetch('/api/traders-pnl-history', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              trader_id: traderId,
-              event_title: filterStates.historicalEventTitle
-            })
-          }),
-          fetch('/api/traders-positions-history', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              trader_id: traderId,
-              event_title: filterStates.historicalEventTitle
-            })
-          })
+          fetch(`/api/traders-pnl-history?${params}`),
+          fetch(`/api/traders-positions-history?${params}`)
         ]);
-
+      
         const [historyData, positionHistoryData] = await Promise.all([
           historyResponse.json(),
           positionHistoryResponse.json()
@@ -1834,7 +1825,7 @@ const Detail = ({ traderId, traderName }: Props) => {
                 <TabsList className="relative bg-white border border-gray-200">
                   <TabsTrigger value="overview">Overview</TabsTrigger>
                   <TabsTrigger value="positions">Positions</TabsTrigger>
-                  <TabsTrigger value="historical">Historical PnL</TabsTrigger>
+                  {/* <TabsTrigger value="historical">Historical PnL</TabsTrigger> */}
                   <TabsTrigger value="categories">Categories</TabsTrigger>
                   <TabsTrigger value="trades">Trades</TabsTrigger>
                   <TabsTrigger value="crypto">Crypto</TabsTrigger>
