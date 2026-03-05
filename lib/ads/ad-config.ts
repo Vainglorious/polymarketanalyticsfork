@@ -14,7 +14,7 @@ export const AD_GROUPS: Record<AdGroup, AdGroupConfig> = {
       { threshold: 0.6, advertiserId: 'polygun' },
       { threshold: 0.70, advertiserId: 'informationmarket' },
       { threshold: 0.80, advertiserId: 'walletv' },
-      { threshold: 0.1, advertiserId: 'schrodinger' },
+      { threshold: 1, advertiserId: 'schrodinger' },
       // { threshold: 0.99, advertiserId: 'premium'},
       // { threshold: 1, advertiserId: null }
     ]
