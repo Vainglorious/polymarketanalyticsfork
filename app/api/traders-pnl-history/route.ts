@@ -6,9 +6,18 @@ interface PnLDataPoint {
   daily_pnl_usd: number;
 }
 
-export async function POST(request: Request) {
+export async function GET(request: Request) {
   try {
-    const { trader_id, event_title } = await request.json();
+    const { searchParams } = new URL(request.url);
+    const trader_id = searchParams.get('trader_id');
+    const event_title = searchParams.get('event_title');
+
+    if (!trader_id) {
+      return NextResponse.json(
+        { error: 'trader_id is required' },
+        { status: 400 }
+      );
+    }
 
     const lowercaseId = trader_id.toLowerCase();
 
@@ -33,7 +42,12 @@ export async function POST(request: Request) {
 
     const data = (await result.json()) as PnLDataPoint[];
 
-    return NextResponse.json({ data });
+    return NextResponse.json({ data },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=59'
+        }
+      });
   } catch (error) {
     console.error('Error:', error);
     return NextResponse.json(
