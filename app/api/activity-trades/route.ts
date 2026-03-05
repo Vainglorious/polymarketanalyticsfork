@@ -27,7 +27,7 @@ export async function POST(request: Request) {
       market_status,
       start_date,
       end_date,
-      limit = 100,
+      limit = 1000,
       offset = 0
     } = await request.json();
 
