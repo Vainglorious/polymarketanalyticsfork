@@ -1211,32 +1211,24 @@ const PortfolioDetail = () => {
 
       try {
         // For each trader, fetch PnL history and position history
-        const pnlDataPromises = traderSources.map((trader) =>
-          fetch('/api/traders-pnl-history', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              trader_id: trader.id,
-              event_title: historicalEventTitle
-            })
-          }).then((res) => res.json())
-        );
-
-        const positionHistoryPromises = traderSources.map((trader) =>
-          fetch('/api/traders-positions-history', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              trader_id: trader.id,
-              event_title: historicalEventTitle
-            })
-          }).then((res) => res.json())
-        );
-
-        const pnlResults = await Promise.allSettled(pnlDataPromises); // Changed to allSettled
-        const positionResults = await Promise.allSettled(
-          positionHistoryPromises
-        ); // Changed to allSettled
+        const pnlDataPromises = traderSources.map((trader) => {
+          const params = new URLSearchParams({
+            trader_id: trader.id,
+            ...(historicalEventTitle && { event_title: historicalEventTitle })
+          });
+          return fetch(`/api/traders-pnl-history?${params}`).then((res) => res.json());
+        });
+      
+        const positionHistoryPromises = traderSources.map((trader) => {
+          const params = new URLSearchParams({
+            trader_id: trader.id,
+            ...(historicalEventTitle && { event_title: historicalEventTitle })
+          });
+          return fetch(`/api/traders-positions-history?${params}`).then((res) => res.json());
+        });
+      
+        const pnlResults = await Promise.allSettled(pnlDataPromises);
+        const positionResults = await Promise.allSettled(positionHistoryPromises);
 
         // Combine PnL data from all traders
         const combinedPnlData: Record<string, number> = {};

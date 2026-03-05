@@ -1419,26 +1419,17 @@ const Detail = ({ traderId, traderName }: Props) => {
           ...prev,
           history: true
         }));
-
+      
+        const params = new URLSearchParams({
+          trader_id: traderId,
+          ...(filterStates.historicalEventTitle && { event_title: filterStates.historicalEventTitle })
+        });
+      
         const [historyResponse, positionHistoryResponse] = await Promise.all([
-          fetch('/api/traders-pnl-history', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              trader_id: traderId,
-              event_title: filterStates.historicalEventTitle
-            })
-          }),
-          fetch('/api/traders-positions-history', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              trader_id: traderId,
-              event_title: filterStates.historicalEventTitle
-            })
-          })
+          fetch(`/api/traders-pnl-history?${params}`),
+          fetch(`/api/traders-positions-history?${params}`)
         ]);
-
+      
         const [historyData, positionHistoryData] = await Promise.all([
           historyResponse.json(),
           positionHistoryResponse.json()
