@@ -1,5 +1,7 @@
 import { clickhouseClient } from '@/lib/clickhouse';
 
+export const revalidate = 300; // 5 minutes in seconds
+
 interface ActivityTrade {
   trade_dttm: string;
   trader_id: string;
@@ -29,7 +31,7 @@ export async function GET(request: Request) {
     const trader_tags = searchParams.get('trader_tags');
     const start_date = searchParams.get('start_date');
     const end_date = searchParams.get('end_date');
-    const limit = parseInt(searchParams.get('limit') || '100', 10);
+    const limit = parseInt(searchParams.get('limit') || '1000', 10);
     const offset = parseInt(searchParams.get('offset') || '0', 10);
 
     // Build the inner WHERE clause for the trades subquery (filters that can be pushed down)
@@ -122,7 +124,7 @@ export async function GET(request: Request) {
       SELECT trade_dttm, token_id, trader_id, side, amount, price
       FROM polymarket_trades
       ${innerWhereClause}
-      LIMIT 100000
+      LIMIT 10000
     ) t
     INNER JOIN polymarket_markets_active m ON t.token_id = m.token_id
     INNER JOIN polymarket_events e ON m.event_id = e.event_id
@@ -184,7 +186,14 @@ export async function GET(request: Request) {
     page: Math.floor(offset / limit) + 1,
     pageSize: limit,
     totalPages: Math.ceil(total / limit),
-  });
+  }),
+  {
+    status: 200,
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=60',
+    },
+  };
   } catch (error) {
     console.error('Error running query:', error);
     return Response.json(
