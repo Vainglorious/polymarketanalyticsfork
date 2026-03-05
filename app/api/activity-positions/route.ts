@@ -36,20 +36,19 @@ const allowedSortColumns: Record<string, string> = {
   close_date: 'e.enddate'
 };
 
-export async function POST(request: Request) {
+export async function GET(request: Request) {
   try {
-    const {
-      trader_id,
-      event_id,
-      min_value,
-      max_value,
-      min_pnl,
-      max_pnl,
-      market_status,
-      trader_tags,
-      sortBy, // New: column to sort by
-      sortDesc // New: boolean for descending sort
-    } = await request.json();
+    const { searchParams } = new URL(request.url);
+    const trader_id = searchParams.get('trader_id') || undefined;
+    const event_id = searchParams.get('event_id') || undefined;
+    const min_value = searchParams.get('min_value') ? Number(searchParams.get('min_value')) : undefined;
+    const max_value = searchParams.get('max_value') ? Number(searchParams.get('max_value')) : undefined;
+    const min_pnl = searchParams.get('min_pnl') ? Number(searchParams.get('min_pnl')) : undefined;
+    const max_pnl = searchParams.get('max_pnl') ? Number(searchParams.get('max_pnl')) : undefined;
+    const market_status = searchParams.get('market_status') || undefined;
+    const trader_tags = searchParams.get('trader_tags') || undefined;
+    const sortBy = searchParams.get('sortBy') || undefined;
+    const sortDesc = searchParams.get('sortDesc') === 'true';
 
     // Build the WHERE clause based on the provided filters
     let whereClause =
@@ -191,7 +190,11 @@ export async function POST(request: Request) {
 
     const data = (await result.json()) as ActivityPosition[];
 
-    return Response.json({ data });
+    return Response.json({ data }, {
+      headers: {
+        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=60',
+      }
+  });
   } catch (error) {
     console.error('Error running query:', error);
     return Response.json(

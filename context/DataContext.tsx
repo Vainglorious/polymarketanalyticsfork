@@ -1671,11 +1671,13 @@ export function usePolymarketData() {
   }
 
   const fetchActivityPositions = async (params: ActivityPositionsApiParams) => {
-    const response = await fetch('/api/activity-positions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(params)
+    const queryParams = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        queryParams.set(key, String(value));
+      }
     });
+    const response = await fetch(`/api/activity-positions?${queryParams.toString()}`);
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
       throw new Error(
